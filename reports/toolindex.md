@@ -615,6 +615,7 @@ returns a pair, passed on as one thing, costs a run.
 | `read(branch)` | iterator | Every entry of a folder, as the engine merges it, with the file it comes from. |
 | `events()` | value | Window -> how many events a player sees in it. |
 | `messages()` | dict | Message type -> its place, whether it pauses by default, its group, and its messages. |
+| `unnamed(kinds, settings)` | list | The message types a player's own settings (`messagetypes_custom.txt`, as text) do not name. A |
 | `interactions()` | value | What the recipient of an interaction the AI can send gets, -> the interactions. |
 | `warnings()` | value | Important action type -> its actions; an `alert` stands in the top bar, `action` in the list |
 | `main()` | nothing | - |

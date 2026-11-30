@@ -2400,6 +2400,18 @@
   "measured": "2026-11-09 13:55",
   "player": "SU_rI_"
  },
+ "marriage_interaction_notification_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ]
+  ],
+  "measured": "2026-11-30 10:07",
+  "player": "Harold"
+ },
  "marriage_interaction_window": {
   "exe": "101125752-1792594002",
   "keys": [

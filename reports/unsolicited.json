@@ -1,20 +1,20 @@
 {
  "events": {
-  "character_event": 6015,
-  "activity_window": 1380,
-  "letter_event": 667,
+  "character_event": 6316,
+  "activity_window": 1416,
+  "letter_event": 704,
+  "big_event_window": 199,
   "court_event": 193,
-  "big_event_window": 164,
-  "scheme_successful_event": 153,
+  "scheme_successful_event": 179,
+  "scheme_failed_event": 166,
   "widget_activity_locale_fullscreen_event": 143,
-  "scheme_failed_event": 141,
   "scheme_conclusion_event_no_header": 88,
-  "fullscreen_event": 70,
-  "visit_settlement_window": 51,
+  "visit_settlement_window": 82,
+  "fullscreen_event": 75,
   "duel_event": 11,
   "tournament_fullscreen_pivotal_event_widget": 8,
+  "anonymous_letter_event": 5,
   "tour_arrival_event": 4,
-  "anonymous_letter_event": 4,
   "scheme_preparations_event": 2,
   "chariot_race_pivotal_moment_widget": 1,
   "activity_locale_fullscreen_event_widget": 1
@@ -24,1009 +24,1015 @@
    "display": "toast",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 5
   },
   "character_level_change": {
    "display": "toast",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 2
   },
   "character_lifestyle": {
    "display": "toast",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 2
   },
   "character_nickname": {
    "display": "toast",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 2
   },
   "character_stress": {
    "display": "toast",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 2
   },
   "secondary_character_stress": {
    "display": "feed",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 1
   },
   "character_health": {
    "display": "feed",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 5
   },
   "character_trait": {
    "display": "toast",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 2
   },
   "relationship_gained": {
    "display": "toast",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 10
   },
   "hook_on_me": {
    "display": "toast",
    "auto_pause": false,
    "group": "diplomacy",
-   "messages": 0
+   "messages": 3
   },
   "hook_on_other": {
    "display": "toast",
    "auto_pause": false,
    "group": "diplomacy",
-   "messages": 0
+   "messages": 3
   },
   "marriage_started": {
    "display": "toast",
    "auto_pause": false,
    "group": "diplomacy",
-   "messages": 0
+   "messages": 2
   },
   "marriage_ended": {
    "display": "feed",
    "auto_pause": false,
    "group": "diplomacy",
-   "messages": 0
+   "messages": 5
   },
   "legitimacy_change": {
    "display": "feed",
    "auto_pause": false,
    "group": "character",
-   "messages": 0
+   "messages": 4
   },
   "child_born": {
    "display": "toast",
    "auto_pause": false,
    "group": "family",
-   "messages": 0
+   "messages": 1
   },
   "grandchild_born": {
    "display": "hidden",
    "auto_pause": false,
    "group": "family",
-   "messages": 0
+   "messages": 1
   },
   "child_language": {
    "display": "toast",
    "auto_pause": false,
    "group": "family",
-   "messages": 0
+   "messages": 2
   },
   "known_pregnancy": {
    "display": "feed",
    "auto_pause": false,
    "group": "family",
-   "messages": 0
+   "messages": 1
   },
   "family_became_concubine": {
    "display": "feed",
    "auto_pause": false,
    "group": "family",
-   "messages": 0
+   "messages": 1
   },
   "family_marriage_started": {
    "display": "feed",
    "auto_pause": false,
    "group": "family",
-   "messages": 0
+   "messages": 1
   },
   "marriage_ended_heir": {
    "display": "feed",
    "auto_pause": false,
    "group": "family",
-   "messages": 0
+   "messages": 4
   },
   "realm_priest_endorsement": {
    "display": "feed",
    "auto_pause": false,
    "group": "council",
-   "messages": 0
+   "messages": 2
   },
   "council_task": {
    "display": "feed",
    "auto_pause": false,
    "group": "council",
-   "messages": 0
+   "messages": 4
   },
   "councillor_ongoing": {
    "display": "feed",
    "auto_pause": false,
    "group": "council",
-   "messages": 0
+   "messages": 15
   },
   "councillor": {
    "display": "toast",
    "auto_pause": false,
    "group": "council",
-   "messages": 0
+   "messages": 1
   },
   "councillor_liege": {
    "display": "toast",
    "auto_pause": false,
    "group": "council",
-   "messages": 0
+   "messages": 2
   },
   "dynasty_prestige": {
    "display": "toast",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 2
   },
   "dynasty_perk": {
    "display": "toast",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 2
   },
   "dynasty_head_change": {
    "display": "toast",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 3
   },
   "dynasty_cadet_created": {
    "display": "toast",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 2
   },
   "dynasty_child_of_age": {
    "display": "hidden",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 1
   },
   "child_of_age": {
    "display": "hidden",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 1
   },
   "house_head_change": {
    "display": "toast",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 3
   },
   "house_feud_status": {
    "display": "feed",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 17
   },
   "courtier_arrived": {
    "display": "feed",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 1
   },
   "courtier_arrived_notable": {
    "display": "feed",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 2
   },
   "courtier_leaving": {
    "display": "feed",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 2
   },
   "courtier_child_of_age": {
    "display": "feed",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 1
   },
   "court_position": {
    "display": "toast",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 2
   },
   "court_position_held": {
    "display": "toast",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 4
   },
   "scheme_agent": {
    "display": "feed",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 0
+   "messages": 5
   },
   "scheme_ended": {
    "display": "feed",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 0
+   "messages": 11
   },
   "scheme_progress": {
    "display": "feed",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 0
+   "messages": 19
   },
   "scheme_completion": {
    "display": "toast",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 0
+   "messages": 2
   },
   "scheme_opportunity_threshold": {
    "display": "feed",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 0
+   "messages": 1
   },
   "countermeasure_change": {
    "display": "feed",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 0
+   "messages": 1
   },
   "secret_discovered": {
    "display": "feed",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 0
+   "messages": 1
   },
   "secret_exposed": {
    "display": "feed",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 0
+   "messages": 1
   },
   "interaction_consequence": {
    "display": "hidden",
    "auto_pause": false,
    "group": "default",
-   "messages": 0
+   "messages": 1
   },
   "ransom_result": {
    "display": "toast",
    "auto_pause": false,
    "group": "default",
-   "messages": 0
+   "messages": 1
   },
   "death_family": {
    "display": "feed",
    "auto_pause": false,
    "group": "death",
-   "messages": 0
+   "messages": 1
   },
   "death_councillor": {
    "display": "feed",
    "auto_pause": false,
    "group": "death",
-   "messages": 0
+   "messages": 1
   },
   "death_prisoner": {
    "display": "feed",
    "auto_pause": false,
    "group": "death",
-   "messages": 0
+   "messages": 1
   },
   "death_relation": {
    "display": "feed",
    "auto_pause": false,
    "group": "death",
-   "messages": 0
+   "messages": 3
   },
   "death_notable": {
    "display": "feed",
    "auto_pause": false,
    "group": "death",
-   "messages": 0
+   "messages": 3
   },
   "title_gained": {
    "display": "toast",
    "auto_pause": false,
    "group": "title",
-   "messages": 0
+   "messages": 3
   },
   "title_lost": {
    "display": "toast",
    "auto_pause": false,
    "group": "title",
-   "messages": 0
+   "messages": 3
   },
   "title_primary_changed": {
    "display": "toast",
    "auto_pause": false,
    "group": "title",
-   "messages": 0
+   "messages": 1
   },
   "title_rank_changed": {
    "display": "toast",
    "auto_pause": false,
    "group": "title",
-   "messages": 0
+   "messages": 2
   },
   "clergy_title_transfer": {
    "display": "feed",
    "auto_pause": false,
    "group": "title",
-   "messages": 0
+   "messages": 2
   },
   "independence_gained": {
    "display": "toast",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 2
   },
   "vassal_contract_changed": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 4
   },
   "liege_changed": {
    "display": "toast",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 1
   },
   "government_changed": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 6
   },
   "law_changed": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 3
   },
   "law_liege": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 4
   },
   "faction": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 12
   },
   "faction_liege": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 9
   },
   "liege_ceded_title": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 2
   },
   "alliance_formed": {
    "display": "toast",
    "auto_pause": false,
    "group": "diplomacy",
-   "messages": 0
+   "messages": 2
   },
   "alliance_broken": {
    "display": "feed",
    "auto_pause": false,
    "group": "diplomacy",
-   "messages": 0
+   "messages": 4
   },
   "confederation": {
    "display": "feed",
    "auto_pause": false,
    "group": "diplomacy",
-   "messages": 0
+   "messages": 15
   },
   "war_participation": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 4
   },
   "war_participation_ally": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 7
   },
   "war_participation_enemy": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 7
   },
   "war_target": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "war_ended": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 2
   },
   "war_ended_liege": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 4
   },
   "war_ended_neighbor": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "war_declared_liege": {
    "display": "toast",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "war_target_liege": {
    "display": "toast",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "war_target_vassal": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "war_target_tributary": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "war_target_suzerain": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 2
   },
   "tributary_war": {
    "display": "toast",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "war_troops_gained": {
    "display": "toast",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "war_troops_dismissed": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 2
   },
   "war_enemy_troops": {
    "display": "feed",
    "auto_pause": false,
    "group": "war",
-   "messages": 0
+   "messages": 1
   },
   "combat_casualties": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 3
   },
   "combat_prisoners": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 4
   },
   "raid_completed": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 3
   },
   "raid_lost": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "raid_intent_invalidated": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "barter_completed": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "barter_loot_delivered": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "barter_aborted": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "barter_loot_lost": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "barter_loot_won": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "siege_won": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 3
   },
   "siege_won_loot": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "siege_started_enemy": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "siege_won_enemy": {
    "display": "feed",
    "auto_pause": false,
    "group": "battle",
-   "messages": 0
+   "messages": 1
   },
   "artifact_claim": {
    "display": "feed",
    "auto_pause": false,
    "group": "artifact",
-   "messages": 0
+   "messages": 2
   },
   "artifact_ownership": {
    "display": "feed",
    "auto_pause": false,
    "group": "artifact",
-   "messages": 0
+   "messages": 2
   },
   "building_started": {
    "display": "hidden",
    "auto_pause": false,
    "group": "domain",
-   "messages": 0
+   "messages": 2
   },
   "building_completed": {
    "display": "feed",
    "auto_pause": false,
    "group": "domain",
-   "messages": 0
+   "messages": 7
   },
   "county_corruption": {
    "display": "feed",
    "auto_pause": false,
    "group": "domain",
-   "messages": 0
+   "messages": 4
   },
   "culture_head": {
    "display": "toast",
    "auto_pause": false,
    "group": "culture",
-   "messages": 0
+   "messages": 2
   },
   "culture_traditions": {
    "display": "feed",
    "auto_pause": false,
    "group": "culture",
-   "messages": 0
+   "messages": 1
   },
   "culture_innovation": {
    "display": "toast",
    "auto_pause": false,
    "group": "culture",
-   "messages": 0
+   "messages": 3
   },
   "culture_era": {
    "display": "toast",
    "auto_pause": false,
    "group": "culture",
-   "messages": 0
+   "messages": 2
   },
   "culture_hybridized_nearby": {
    "display": "feed",
    "auto_pause": false,
    "group": "culture",
-   "messages": 0
+   "messages": 1
   },
   "culture_conversion_notable": {
    "display": "feed",
    "auto_pause": false,
    "group": "culture",
-   "messages": 0
+   "messages": 1
   },
   "faith_excommunication": {
    "display": "feed",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 1
   },
   "head_of_faith_changed": {
    "display": "toast",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 4
   },
   "holy_site_changed": {
    "display": "toast",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 10
   },
   "liege_converting_holding": {
    "display": "feed",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 3
   },
   "rite_updated": {
    "display": "toast",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 1
   },
   "holy_order_founded": {
    "display": "feed",
    "auto_pause": false,
    "group": "holy_order",
-   "messages": 0
+   "messages": 2
   },
   "holy_order_destroyed": {
    "display": "feed",
    "auto_pause": false,
    "group": "holy_order",
-   "messages": 0
+   "messages": 1
   },
   "holy_order_founded_enemy": {
    "display": "feed",
    "auto_pause": false,
    "group": "holy_order",
-   "messages": 0
+   "messages": 1
   },
   "holy_order_patronage": {
    "display": "feed",
    "auto_pause": false,
    "group": "holy_order",
-   "messages": 0
+   "messages": 4
   },
   "holy_order_hired": {
    "display": "feed",
    "auto_pause": false,
    "group": "holy_order",
-   "messages": 0
+   "messages": 1
   },
   "court_amenity": {
    "display": "toast",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 1
   },
   "court_language": {
    "display": "toast",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 1
   },
   "court_grandeur": {
    "display": "toast",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 2
   },
   "courtier_court_trait": {
    "display": "feed",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 1
   },
   "court_inspiration": {
    "display": "toast",
    "auto_pause": false,
    "group": "court",
-   "messages": 0
+   "messages": 2
   },
   "struggle_catalyst": {
    "display": "feed",
    "auto_pause": false,
    "group": "struggle",
-   "messages": 0
+   "messages": 4
   },
   "struggle_phase": {
    "display": "feed",
    "auto_pause": false,
    "group": "struggle",
-   "messages": 0
+   "messages": 2
   },
   "house_unity_stage": {
    "display": "feed",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 1
   },
   "house_unity_change": {
    "display": "feed",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 1
+  },
+  "house_unity_effect": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "dynasty",
+   "messages": 2
   },
   "diarch": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 16
   },
   "accolade_activity": {
    "display": "toast",
    "auto_pause": false,
    "group": "accolade",
-   "messages": 0
+   "messages": 2
   },
   "accolade_rank": {
    "display": "toast",
    "auto_pause": false,
    "group": "accolade",
-   "messages": 0
+   "messages": 6
   },
   "accolade_succession": {
    "display": "feed",
    "auto_pause": false,
    "group": "accolade",
-   "messages": 0
+   "messages": 1
   },
   "accolade_eligibility": {
    "display": "feed",
    "auto_pause": false,
    "group": "accolade",
-   "messages": 0
+   "messages": 1
   },
   "accolade_squire_training": {
    "display": "feed",
    "auto_pause": false,
    "group": "accolade",
-   "messages": 0
+   "messages": 1
   },
   "accolade_knight_training": {
    "display": "feed",
    "auto_pause": false,
    "group": "accolade",
-   "messages": 0
+   "messages": 1
   },
   "accolade_mercenary": {
    "display": "feed",
    "auto_pause": false,
    "group": "accolade",
-   "messages": 0
+   "messages": 1
   },
   "tournament_arrival": {
    "display": "toast",
    "auto_pause": false,
    "group": "activity",
-   "messages": 0
+   "messages": 1
   },
   "tournament_knight_arrives": {
    "display": "toast",
    "auto_pause": false,
    "group": "activity",
-   "messages": 0
+   "messages": 1
   },
   "tournament_qualification": {
    "display": "toast",
    "auto_pause": false,
    "group": "activity",
-   "messages": 0
+   "messages": 2
   },
   "tournament_qualification_champion": {
    "display": "toast",
    "auto_pause": false,
    "group": "activity",
-   "messages": 0
+   "messages": 1
   },
   "tournament_qualification_knight": {
    "display": "toast",
    "auto_pause": false,
    "group": "activity",
-   "messages": 0
+   "messages": 1
   },
   "legend_promoter": {
    "display": "feed",
    "auto_pause": false,
    "group": "legend",
-   "messages": 0
+   "messages": 2
   },
   "legend_seed": {
    "display": "toast",
    "auto_pause": false,
    "group": "legend",
-   "messages": 0
+   "messages": 1
   },
   "epidemic_outbreak": {
    "display": "feed",
    "auto_pause": false,
    "group": "epidemic",
-   "messages": 0
+   "messages": 1
   },
   "epidemic_spread": {
    "display": "feed",
    "auto_pause": false,
    "group": "epidemic",
-   "messages": 0
+   "messages": 1
   },
   "court_contracted_epidemic": {
    "display": "feed",
    "auto_pause": false,
    "group": "epidemic",
-   "messages": 0
+   "messages": 1
   },
   "court_recover_epidemic": {
    "display": "feed",
    "auto_pause": false,
    "group": "epidemic",
-   "messages": 0
+   "messages": 1
   },
   "appointment_candidacy": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 4
   },
   "candidate_title_gained": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 3
   },
   "candidate_title_lost": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 2
   },
   "governance_contracts": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 1
   },
   "governor_notification": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 1
   },
   "provincial_army_assignment": {
    "display": "hidden",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 1
   },
   "admin_border_change": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 3
   },
   "admin_provincial_army_requests": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 2
   },
   "admin_new_powerful_family": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 1
   },
   "admin_new_noble_family": {
    "display": "feed",
    "auto_pause": false,
    "group": "administrative",
-   "messages": 0
+   "messages": 1
   },
   "laamp_contracts": {
    "display": "feed",
    "auto_pause": false,
    "group": "adventurer",
-   "messages": 0
+   "messages": 1
   },
   "laamp_follower_event": {
    "display": "feed",
    "auto_pause": false,
    "group": "adventurer",
-   "messages": 0
+   "messages": 1
   },
   "laamp_nearby": {
    "display": "feed",
    "auto_pause": false,
    "group": "adventurer",
-   "messages": 0
+   "messages": 1
   },
   "domicile_moved": {
    "display": "feed",
    "auto_pause": false,
    "group": "domain",
-   "messages": 0
+   "messages": 4
   },
   "migration_into_realm": {
    "display": "toast",
    "auto_pause": false,
    "group": "nomadic",
-   "messages": 0
+   "messages": 1
   },
   "migration_into_neighbour": {
    "display": "feed",
    "auto_pause": false,
    "group": "nomadic",
-   "messages": 0
+   "messages": 1
   },
   "tributaries_breaking_free": {
    "display": "feed",
    "auto_pause": false,
    "group": "nomadic",
-   "messages": 0
+   "messages": 2
   },
   "yurt_yearly_benefits": {
    "display": "feed",
@@ -1038,127 +1044,211 @@
    "display": "feed",
    "auto_pause": false,
    "group": "nomadic",
-   "messages": 0
+   "messages": 1
   },
   "gok_gained_vassal": {
    "display": "feed",
    "auto_pause": false,
    "group": "nomadic",
-   "messages": 0
+   "messages": 2
   },
   "great_steppe": {
    "display": "toast",
    "auto_pause": false,
    "group": "situation",
-   "messages": 0
+   "messages": 1
   },
   "silk_road": {
    "display": "feed",
    "auto_pause": false,
    "group": "situation",
-   "messages": 0
+   "messages": 7
+  },
+  "guelph_ghibelline": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "situation",
+   "messages": 14
   },
   "house_relation_changed": {
    "display": "feed",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 4
   },
   "mandala_aspect": {
    "display": "feed",
    "auto_pause": false,
    "group": "mandala",
-   "messages": 0
+   "messages": 1
   },
   "mandala_contract": {
    "display": "feed",
    "auto_pause": false,
    "group": "mandala",
-   "messages": 0
+   "messages": 1
   },
   "tributary": {
    "display": "feed",
    "auto_pause": false,
    "group": "domain",
-   "messages": 0
+   "messages": 9
   },
   "natural_disaster_started": {
    "display": "feed",
    "auto_pause": false,
    "group": "natural_disaster",
-   "messages": 0
+   "messages": 2
   },
   "natural_disaster_army_damaged": {
    "display": "feed",
    "auto_pause": false,
    "group": "natural_disaster",
-   "messages": 0
+   "messages": 2
   },
   "great_project": {
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 4
   },
   "great_project_contribution": {
    "display": "toast",
    "auto_pause": false,
    "group": "realm",
-   "messages": 0
+   "messages": 2
   },
   "appointed_to_title": {
    "display": "toast",
    "auto_pause": false,
    "group": "title",
-   "messages": 0
+   "messages": 1
   },
   "character_becomes_saint": {
    "display": "feed",
    "auto_pause": false,
    "group": "dynasty",
-   "messages": 0
+   "messages": 2
   },
   "spiritual_fulfillment_changed": {
    "display": "toast",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 3
+  },
+  "merchant_nearby": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "merchant",
+   "messages": 2
+  },
+  "trade_contracts": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "merchant",
+   "messages": 3
+  },
+  "trade_routes": {
+   "display": "toast",
+   "auto_pause": false,
+   "group": "merchant",
+   "messages": 9
+  },
+  "trade_route_changes": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "merchant",
+   "messages": 2
+  },
+  "trade_route_maturity": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "merchant",
+   "messages": 1
+  },
+  "market_toll_changes": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "merchant",
+   "messages": 3
+  },
+  "trade_good_category_level_change": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "merchant",
+   "messages": 2
+  },
+  "army_affects_trade": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "war",
+   "messages": 1
+  },
+  "voting_session": {
+   "display": "toast",
+   "auto_pause": false,
+   "group": "realm",
+   "messages": 1
+  },
+  "republic_notification": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "republic",
+   "messages": 1
+  },
+  "republic_popular_opinion": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "republic",
+   "messages": 2
+  },
+  "house_aspiration_level_change": {
+   "display": "toast",
+   "auto_pause": false,
+   "group": "dynasty",
+   "messages": 1
   },
   "clerical_region": {
    "display": "feed",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 5
   },
   "ecumenical_council_ruling": {
    "display": "feed",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 1
   },
   "great_schism_progress": {
    "display": "feed",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 1
   },
   "order_espousing_beliefs": {
    "display": "feed",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 2
+  },
+  "build_queue": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "domain",
+   "messages": 2
   },
   "generic_interface_message_good": {
    "display": "feed",
    "auto_pause": false,
    "group": "default",
-   "messages": 0
+   "messages": 2
   },
   "generic_interface_message_bad": {
    "display": "feed",
    "auto_pause": false,
    "group": "default",
-   "messages": 0
+   "messages": 2
   },
   "generic_interface_message_neutral": {
    "display": "feed",
@@ -1170,25 +1260,25 @@
    "display": "toast",
    "auto_pause": false,
    "group": "default",
-   "messages": 0
+   "messages": 242
   },
   "multiplayer": {
    "display": "feed",
    "auto_pause": false,
    "group": "default",
-   "messages": 0
+   "messages": 3
   },
   "custom_message": {
    "display": "popup",
    "auto_pause": false,
    "group": "default",
-   "messages": 0
+   "messages": 1
   },
   "passive_religious_learning": {
    "display": "feed",
    "auto_pause": false,
    "group": "religion",
-   "messages": 0
+   "messages": 4
   }
  },
  "interactions": {
@@ -1229,6 +1319,11 @@
    "force_join_faction_interaction",
    "fp3_request_honorary_titles_interaction",
    "fp3_request_house_unity_change_interaction",
+   "gg_banish_guelph_ghibelline_family_interaction",
+   "start_gg_switch_sides_interaction",
+   "start_gg_claim_leadership_interaction",
+   "start_gg_align_undecided_interaction",
+   "start_gg_replace_ruler_interaction",
    "accuse_of_decandence_interaction",
    "extoll_virtuousness_interaction",
    "revoke_leased_title_interaction",
@@ -1262,6 +1357,7 @@
    "court_interaction",
    "sway_interaction",
    "learn_language_interaction",
+   "influence_house_ambition_interaction",
    "appoint_podesta_interaction",
    "abandon_hook_interaction",
    "dismiss_strong_hook_interaction",
@@ -1318,6 +1414,26 @@
    "leave_house_bloc_interaction",
    "kick_from_house_bloc_interaction",
    "improve_house_relation_in_bloc_interaction",
+   "leverage_charter_authority_interaction",
+   "company_commission_inspiration_interaction",
+   "start_hostile_takeover_interaction",
+   "steal_market_insights_interaction",
+   "evict_merchant_interaction",
+   "start_gdp_disrupt_trade_routes_interaction",
+   "bestow_civic_liberties_interaction",
+   "revoke_civic_liberties_interaction",
+   "agitate_civic_unrest_interaction",
+   "revoke_free_city_status_interaction",
+   "gdp_republic_promote_for_title_interaction",
+   "gdp_incite_unrest_start_interaction",
+   "dismantle_trade_post_interaction",
+   "oust_trade_post_interaction",
+   "start_patrician_promote_interaction",
+   "start_patrician_slander_interaction",
+   "start_patrician_find_secrets_interaction",
+   "gdp_indict_before_assembly_interaction",
+   "start_steal_trade_post_interaction",
+   "rescind_trade_monopoly_interaction",
    "designate_theocratic_heir_interaction",
    "increase_theocratic_heir_candidacy",
    "support_clerical_candidacy_interaction",
@@ -1333,9 +1449,11 @@
   ],
   "an icon in the top bar": [
    "adopt_interaction",
+   "merchant_adopt_interaction",
    "negotiate_alliance_interaction",
    "perk_alliance_interaction",
    "gift_artifact_interaction",
+   "sell_artifact_interaction",
    "demand_artifact_interaction",
    "demand_dynasty_banner_interaction",
    "destroy_artifact_interaction",
@@ -1418,6 +1536,21 @@
    "assume_house_bloc_leadership_interaction",
    "grant_house_bloc_leadership_interaction",
    "demand_aspiration_change_interaction",
+   "merchant_ransom_interaction",
+   "grant_free_city_status_interaction",
+   "gdp_republic_aquire_land_interaction",
+   "invite_to_trade_league_interaction",
+   "request_trade_league_membership_interaction",
+   "gdp_pay_off_debt_for_hook_interaction",
+   "gdp_request_trade_support_interaction",
+   "gdp_trade_post_solicit_alliance_interaction",
+   "gdp_petition_governorate_interaction",
+   "gdp_sway_to_approve_decree_interaction",
+   "gdp_republic_appoint_senator_interaction",
+   "gdp_republic_revoke_senator_interaction",
+   "revoke_trade_post_interaction",
+   "request_trade_post_interaction",
+   "gdp_republic_request_patrician_support_interaction",
    "request_realm_priest_replacement_interaction",
    "pam_sway_schism_stance_interaction",
    "destroy_cardinalate_interaction",
@@ -1442,6 +1575,8 @@
    "liege_dismiss_entrenched_regency_interaction",
    "fp3_demand_submission_interaction",
    "fp3_challenge_house_head_interaction",
+   "gg_compromise_interaction",
+   "gg_recruit_partisan_interaction",
    "challenge_to_single_combat_interaction",
    "imprison_interaction",
    "demand_conversion_player_ruler_interaction",
@@ -1484,6 +1619,27 @@
    "celestial_request_treasury_interaction",
    "celestial_request_commander_interaction",
    "celestial_request_examination_support_interaction",
+   "merchant_patron_request_interaction",
+   "patron_request_interaction",
+   "merchant_purchase_land_interaction",
+   "merchant_join_republic_interaction",
+   "merchant_procure_estate_interaction",
+   "loan_money_interaction",
+   "demand_repayment_interaction",
+   "sponsor_war_interaction",
+   "request_trade_monopoly_for_character_interaction",
+   "grant_merchant_charter_interaction",
+   "request_merchant_charter_interaction",
+   "revoke_merchant_charter_interaction",
+   "gdp_merchant_seize_realm_call_debtor_interaction",
+   "merge_company_interaction",
+   "share_market_insights_interaction",
+   "merchant_trade_hook_interaction",
+   "share_market_competitiveness_interaction",
+   "request_league_leadership_interaction",
+   "request_trade_monopoly_for_republic_interaction",
+   "request_trade_monopoly_for_trade_league_interaction",
+   "expel_rival_leagues_interaction",
    "decommission_mandala_temple_interaction"
   ],
   "a window": [
@@ -1593,6 +1749,13 @@
    "action_low_fertility",
    "action_switch_to_tributary",
    "action_upgrade_dominance",
+   "action_can_select_house_ambition",
+   "action_elevate_republic_tier",
+   "action_above_trade_post_limit",
+   "action_merchant_company_purpose",
+   "action_increase_company_size",
+   "action_create_trade_route",
+   "action_assign_trader",
    "action_excommunicated_recovery",
    "action_losing_realm_to_clerical_region",
    "action_pam_decision_confession",
@@ -1686,6 +1849,9 @@
    "action_station_men_at_arms",
    "action_title_lost_from_realm_by_vassal_war",
    "action_can_raze_holding",
+   "action_take_loan",
+   "action_loan_owed",
+   "action_demand_repayment",
    "action_can_create_title",
    "action_can_usurp_title",
    "action_has_any_display_cb_on",
@@ -1738,6 +1904,28 @@
    "action_new_criminal_task_contract",
    "action_new_governance_issue",
    "action_new_tier_3_governance_issue",
+   "action_patrician_in_debt",
+   "action_can_construct_trade_posts",
+   "action_can_make_patron_request_interaction",
+   "action_can_make_loan_money_interaction",
+   "action_can_compel_seize_realm_debtor_to_war",
+   "action_can_make_sponsor_war_interaction",
+   "action_merchant_company_in_debt",
+   "action_trade_opportunities_available",
+   "action_luxury_contracts_available",
+   "action_unity_contracts_available",
+   "action_request_charter",
+   "action_leverage_charter",
+   "action_merchant_patron_fund_buildings_promise",
+   "action_gdp_trade_envoys_return_promise",
+   "action_move_company_size",
+   "action_move_company_nearby_market",
+   "action_associate_request",
+   "action_associate_request_move_company",
+   "action_can_merchant_ransom",
+   "action_entice_merchants",
+   "action_commission_merchant",
+   "action_distribution_route_fulfills_no_needs",
    "action_excommunication_at_risk",
    "action_in_line_for_local_clerical_region",
    "action_can_request_new_clerical_region",
@@ -1808,7 +1996,6 @@
    "action_reactive_advice_regency_for_liege",
    "action_reactive_advice_regency_for_regent",
    "action_reactive_advice_set_future_regent",
-   "action_reactive_advice_travel_planning",
    "action_reactive_advice_house_unity",
    "action_reactive_advice_tax_collector",
    "action_reactive_advice_legitimacy",
@@ -1847,7 +2034,13 @@
    "action_lesson_tgp_playtest_intro_mandala",
    "action_reactive_advice_should_form_hybrid_culture",
    "action_reactive_advice_royal_court",
-   "action_reactive_advice_struggle"
+   "action_reactive_advice_struggle",
+   "action_reactive_advice_building_needs",
+   "action_reactive_advice_construction_queue",
+   "action_reactive_advice_merchant_introduction",
+   "action_reactive_advice_company_direction",
+   "action_reactive_advice_sponsor_construction",
+   "action_reactive_advice_republican_politics"
   ]
  }
 }

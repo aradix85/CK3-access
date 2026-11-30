@@ -6,7 +6,8 @@ Usage:  python -m tools.ck3.unsolicited
 Writes reports\unsolicited.json, per channel what the files say:
 - events: the window a player sees each event in, `hidden = yes` left out;
 - messages: per message type its place (feed, toast, popup or hidden), whether it pauses by default,
-  its group, and how many messages use it;
+  its group, and how many messages use it; and it says which types the player's own settings in
+  the game's Documents folder do not name, as a patch adds types;
 - interactions the AI can send (an `ai_targets` and a frequency): whether the recipient gets a
   window (`popup_on_receive`) that also pauses (`pause_on_receive`), accepts without being asked
   (`auto_accept`), or else gets an icon in the top bar;
@@ -22,7 +23,7 @@ import collections
 import json
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 
 from tools import paths, terminal
 from tools.ck3 import database, guimap
@@ -102,10 +103,19 @@ def events() -> dict[str, int]:
 
 def messages() -> dict[str, dict[str, str | bool | int]]:
     """Message type -> its place, whether it pauses by default, its group, and its messages."""
-    used = collections.Counter(pairs.get('type', '') for _, (_, pairs, _) in read('messages'))
+    used = collections.Counter(pairs.get('message_filter_type', '') for _, (_, pairs, _) in read('messages'))
     return {key: {'display': pairs.get('display', 'feed'), 'auto_pause': pairs.get('auto_pause') == 'yes',
                   'group': pairs.get('group', 'default'), 'messages': used[key]}
             for _, (key, pairs, _) in read('message_filter_types')}
+
+
+def unnamed(kinds: Iterable[str], settings: str) -> list[str]:
+    """The message types a player's own settings (`messagetypes_custom.txt`, as text) do not name. A
+    patch adds types, and those come where the game puts them by default, not where the player put
+    the rest: on 1.21 fifteen, feed or toast without a pause, beside 195 set to a popup that pauses
+    (found 30 November 2026)."""
+    named = {name for _, _, blocks in entries(settings) for name in blocks}
+    return [kind for kind in kinds if kind not in named]
 
 
 def interactions() -> dict[str, list[str]]:
@@ -144,6 +154,12 @@ def main() -> None:
     pausing = sum(bool(m['auto_pause']) for m in kinds.values())
     print(f'message types: {len(kinds)}, ' + ', '.join(f'{p} {n}' for p, n in places.most_common())
           + f'; pausing by default: {pausing}')
+    custom = os.path.join(paths.require('DOCS'), 'messagetypes_custom.txt')
+    if os.path.exists(custom):
+        with open(custom, encoding='utf-8-sig') as file:
+            missing = unnamed(kinds, file.read())
+        print(f"message types the player's own settings do not name: {len(missing)}"
+              + ''.join(f'\n   {kind}, by default {kinds[kind]["display"]}' for kind in missing))
     print('interactions the AI can send: ' + ', '.join(f'{k} {len(v)}' for k, v in received.items()))
     print('warnings: ' + ', '.join(f'{k} {len(v)}' for k, v in actions.items()))
     print(f'written to {OUT}')

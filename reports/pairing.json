@@ -1,14 +1,14 @@
 {
- "caption of the widget above": 487,
- "data function": 5363,
- "data function through key": 1725,
- "data functions together": 7088,
- "harvest": "2026-11-26 17:08",
+ "caption of the widget above": 488,
+ "data function": 5373,
+ "data function through key": 1728,
+ "data functions together": 7101,
+ "harvest": "2026-11-30 10:07",
  "key not in localization": 3,
  "key quoting another key": 32,
- "named live widgets": 73946,
- "named live widgets on their own name": 70650,
- "no key on disk": 267,
+ "named live widgets": 73982,
+ "named live widgets on their own name": 70704,
+ "no key on disk": 268,
  "no source on disk": 653,
  "no source on disk, per window": {
   "activity_list": 3,
@@ -583,8 +583,8 @@
    1
   ],
   "marriage_interaction_notification_window": [
-   190,
-   208
+   244,
+   244
   ],
   "marriage_interaction_window": [
    1271,
@@ -979,19 +979,19 @@
    81
   ]
  },
- "paired": 8552,
+ "paired": 8566,
  "placeholder, code fills it": 17,
  "plain key": 1020,
  "plain key agrees": 1006,
  "plain key differs": 14,
  "sentence in the file": 125,
  "sentence in the file agrees": 125,
- "texts": 9205,
+ "texts": 9219,
  "top functions": {
   "Add_int32": 32,
   "ArmyComposition": 45,
   "ChangeGHWTargetWindowTitleItem": 172,
-  "Character": 596,
+  "Character": 599,
   "CharacterListFilter": 82,
   "DoctrineGroupItem": 29,
   "DoctrineType": 115,
@@ -1009,14 +1009,14 @@
   "TravelOption": 40,
   "War": 50
  },
- "unexplained": 937,
+ "unexplained": 938,
  "unexplained bare number in player windows": 416,
  "unexplained bare number in player windows, drawn": 8,
  "unexplained in developer windows": 71,
- "unexplained in player windows": 866,
- "unexplained in player windows, drawn": 442,
+ "unexplained in player windows": 867,
+ "unexplained in player windows, drawn": 443,
  "unexplained with data context": 710,
- "widgets in harvest": 157965,
+ "widgets in harvest": 158022,
  "windows": 233,
- "with data context": 7442
+ "with data context": 7453
 }

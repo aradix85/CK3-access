@@ -23,3 +23,9 @@ def test_first_level_only() -> None:
     assert pairs == {'type': 'letter_event', 'window': 'fullscreen_event', 'hidden': 'no'}
     assert blocks == {'trigger', 'ai_targets', 'flags'}
     assert found['plain'] == ({'display': 'toast'}, set())
+
+
+def test_types_the_settings_do_not_name() -> None:
+    settings = 'settings={\n\their_change={\n\t\tdisplay=popup\n\t\tauto_pause=yes\n\t}\n\twar_ended={\n\t\tdisplay=feed\n\t}\n}\n'
+    assert unsolicited.unnamed(['heir_change', 'trade_routes', 'war_ended', 'build_queue'], settings) == [
+        'trade_routes', 'build_queue']

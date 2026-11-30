@@ -1,6 +1,6 @@
 {
- "harvest": "2026-11-26 17:08",
- "without a player record": 120,
+ "harvest": "2026-11-30 10:07",
+ "without a player record": 119,
  "still to do for play": 40,
  "still to do, by reason": {
   "no player record yet": 40,
@@ -9,7 +9,7 @@
  "counts": {
   "developer": 27,
   "multiplayer": 17,
-  "decided": 36,
+  "decided": 35,
   "event": 0,
   "interaction": 9,
   "chain": 9,
@@ -284,10 +284,6 @@
    "load_ruler_window": {
     "file": "gui/window_ruler_designer_load.gui",
     "state": "not important for play: appearance, customisation, achievements or setup a blind player gains nothing from; reopened only on negative feedback from players (2 November 2026)"
-   },
-   "marriage_interaction_notification_window": {
-    "file": "gui/interaction_marriage_notification_window.gui",
-    "state": "closed without a harvest: one attempt failed, or only luck, the AI or an uncertain search brings it up; reopened only on negative feedback from players (2 November 2026)"
    },
    "portrait_window": {
     "file": "gui/window_barbershop.gui",

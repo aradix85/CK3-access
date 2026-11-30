@@ -2,6 +2,13 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-11-30
+- What comes in unasked holds on 1.21: events, court events, messages, AI requests, war results and the edge of the top bar behave as on 1.20.
+- A message that names no type lands in the feed at the bottom right, with no window and no pause; 44 of 1537 calls in the game's script name none.
+- `python -m tools.ck3.unsolicited` says which message types the player's own settings do not name; 1.21 added fifteen, 210 in all.
+- That report counted no message under any type, as it read the wrong key; it counts 806 now.
+- The AI's marriage offer came as an icon in the top bar two months into the game; its window has a record and a key round of 1.21.
+
 ## 2026-11-26
 - The comparison round ran over five states of 1.21: of 159 windows 59 are the same, 73 changed, 26 need a state prepared first and one is gone.
 - No player's route broke with the patch beyond the moved function keys and the holding; the domicile was rebuilt, 29 names new.
