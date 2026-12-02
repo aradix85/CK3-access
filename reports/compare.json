@@ -317,7 +317,7 @@
   },
   "holding_view": {
    "kind": "changed",
-   "says": "59 names new (abort_button, below_glow, bestow_civic_liberties_interaction, building_needs_list_tutorial_uses_this, button_revoke_lease, cancel_construct_holding and 53 more), 21 gone (Conditional_margin_widget, building_button, building_icon, building_icon_can_upgrade, building_slot, cancel_holding_construction and 15 more), 106 kept"
+   "says": "65 names new (abort_button, below_glow, bestow_civic_liberties_interaction, building_drag_track_button, building_level_icon, building_needs_list_tutorial_uses_this and 59 more), 19 gone (Conditional_margin_widget, building_icon, building_icon_can_upgrade, cancel_holding_construction, duchy_capital_building, historical_info_widget and 13 more), 108 kept; opened by hand: alt+S, GUIDistrictItem.OnClick in holding_view, was shortcut alt+S"
   },
   "holy_site_creation_window": {
    "kind": "changed",

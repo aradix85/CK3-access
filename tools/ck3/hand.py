@@ -21,6 +21,8 @@ memories and the inventory sit behind the main portrait of the character window;
 foreground until the walk ends. Wait for `target`, record it into the harvest, and go on from it.
 A step without `=target` only changes the window standing open, as a tab does: the hostage exchange
 sits in the war overview's peace terms, which the engine shows once a terms tab is pressed. A
+step whose target is the window it is pressed in records that window as the press left it: a
+district of the holding view builds its building choice into the view itself. A
 window on the way that already has a record from a player route keeps it, as in the chain round,
 with the view of its step written into it; the last target is always recorded. A step's view is
 every view the pressed widget opens by the files whose name is no window name, whether the step
@@ -201,7 +203,7 @@ def walk(game: windowmap.Game, source: str, steps: list[Step], route: str, table
                 fires = spot['fires'] if spot else []
             print(f"in {source} pressed {pressed}; "
                   f"opened {', '.join(sorted(opened)) or 'nothing'}{'; ' + why if why else ''}")
-            if pressed is None or (target and target not in opened):
+            if pressed is None or (target and target != source and target not in opened):
                 return f"{step} in {source} brought up {', '.join(sorted(opened)) or 'nothing'}{'; ' + why if why else ''}"
             route += f', {step} in {source}'
             if target:

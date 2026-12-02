@@ -1,0 +1,43 @@
+"""`pairing.align_children` without the game: a widget that restacks itself is found behind its
+siblings, and no other widget is.
+
+The holding view of 1.21 declares its building window before its content, and the window calls
+`PdxGuiWidget.StackTop` once it is shown: from then on the tree has the content first (measured
+2 December 2026 on Harold)."""
+from typing import cast
+
+from tools.ck3 import guimap, pairing
+
+
+def on_disk(kind: str, *states: str) -> guimap.Node:
+    return {'type': kind, 'attrs': [], 'children': [
+        {'type': 'state', 'attrs': [('name', '_show'), ('on_finish', call)], 'children': []} for call in states]}
+
+
+def live(*classes: str) -> list[pairing.Harvested]:
+    return [cast(pairing.Harvested, {'class': name, 'address': str(number)}) for number, name in enumerate(classes)]
+
+
+def sources(disk: list[guimap.Node], row: list[pairing.Harvested]) -> list[str | None]:
+    return [source['type'] if source else None for source, _ in pairing.align_children(disk, row, lambda kind: kind)]
+
+
+def test_a_window_that_restacked_itself_is_found_behind_its_siblings() -> None:
+    disk = [on_disk('window', pairing.RESTACK), on_disk('vbox')]
+    assert sources(disk, live('VBoxLayout', 'Window')) == ['vbox', 'window']
+
+
+def test_file_order_holds_until_the_window_was_shown() -> None:
+    disk = [on_disk('window', pairing.RESTACK), on_disk('vbox')]
+    assert sources(disk, live('Window', 'VBoxLayout')) == ['window', 'vbox']
+
+
+def test_a_widget_that_does_not_restack_is_not_looked_for_elsewhere() -> None:
+    """Order is what the alignment runs on; only a call that changes it loosens it."""
+    disk = [on_disk('window', '[GetVariableSystem.Clear( x )]'), on_disk('vbox')]
+    assert None in sources(disk, live('VBoxLayout', 'Window'))
+
+
+def test_two_windows_that_were_shown_both_stand_behind() -> None:
+    disk = [on_disk('window', pairing.RESTACK), on_disk('window', pairing.RESTACK), on_disk('vbox'), on_disk('hbox')]
+    assert sources(disk, live('VBoxLayout', 'HBoxLayout', 'Window', 'Window')) == ['vbox', 'hbox', 'window', 'window']

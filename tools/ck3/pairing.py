@@ -106,9 +106,44 @@ PAIR, MISMATCH, REPEAT, LIVE_ONLY, DISK_ONLY = 0.0, 3.0, 0.3, 2.0, 1.0
 ORDER = {'pair': 0, 'repeat': 1, 'disk': 2, 'live': 3}
 
 
-def align_row(disk: list[guimap.Node], live: list[Harvested],
-              root: guimap.Root) -> list[tuple[guimap.Node | None, Harvested]]:
-    """Two rows of children laid against each other on class and order alone.
+Row = list[tuple[guimap.Node | None, Harvested]]
+
+RESTACK = '[PdxGuiWidget.StackTop]'
+
+
+def restacks(node: guimap.Node) -> bool:
+    """Does this widget put itself on top of its siblings when one of its states runs?"""
+    return any(child['type'] == 'state' and any(value == RESTACK for _, value in child['attrs'])
+               for child in node['children'])
+
+
+def align_children(disk: list[guimap.Node], live: list[Harvested], root: guimap.Root) -> Row:
+    """The children of one widget aligned: in file order, or with a widget that restacks itself
+    moved behind its siblings, whichever fits the live row better.
+
+    **A widget that calls `PdxGuiWidget.StackTop` when it is shown moves to the end of its parent's
+    children, and stays there.** The holding view of 1.21 declares its building window first and
+    its content second; opened fresh the tree has them so, after a press on a district the window
+    stands last, and it still does once the view was shut and opened again (measured 2 December
+    2026 on Harold, five records). Aligned in file order the content then lost its source: 669 of
+    1806 widgets landed on a disk block and none carried the call of a district button. Which
+    order holds is only in the live row, so both are tried and file order wins a tie.
+    """
+    cost, out = align_row(disk, live, root)
+    moved = True
+    while moved:
+        moved = False
+        for child in [node for node in disk if restacks(node)]:
+            behind = [node for node in disk if node is not child] + [child]
+            again = align_row(behind, live, root)
+            if again[0] < cost:
+                disk, (cost, out), moved = behind, again, True
+                break
+    return out
+
+
+def align_row(disk: list[guimap.Node], live: list[Harvested], root: guimap.Root) -> tuple[float, Row]:
+    """Two rows of children laid against each other on class and order alone, with what it cost.
 
     Four moves, because the difference runs both ways. A widget can sit on disk and never be
     built - a branch behind a condition that is false right now. And one template row on disk can
@@ -136,7 +171,7 @@ def align_row(disk: list[guimap.Node], live: list[Harvested],
                        (cost[i][j - 1] + (REPEAT if same else LIVE_ONLY),
                         ORDER['repeat' if same else 'live'], 'repeat' if same else 'live'))
             cost[i][j], came[i][j] = best[0], best[2]
-    out: list[tuple[guimap.Node | None, Harvested]] = []
+    out: Row = []
     i, j = n, m
     while i or j:
         step = came[i][j]
@@ -152,7 +187,7 @@ def align_row(disk: list[guimap.Node], live: list[Harvested],
         else:
             out.append((None, live[j - 1]))
             j -= 1
-    return list(reversed(out))
+    return cost[n][m], list(reversed(out))
 
 
 def live_tree(record: Record) -> tuple[dict[str, list[Harvested]], Harvested]:
@@ -213,7 +248,7 @@ def pairs(window: str, table: guimap.Table, local: guimap.LocalTable, known: gui
             plugged = {c['address']: _plugin(folder, c['name'], table, local) for c in children}
             work += [(plugged[c['address']], c, here) for c in children if plugged[c['address']]]
             children = [c for c in children if not plugged[c['address']]]
-        for child_source, child_built in align_row(widget_children(source, root), children, root):
+        for child_source, child_built in align_children(widget_children(source, root), children, root):
             work.append((child_source, child_built, here))
     return out
 

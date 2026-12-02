@@ -2,6 +2,13 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-02
+- `python -m tools.ck3.witness` lays the reader beside the recogniser: over 140 records of 1.21 it says 3266 of 4052 lines, and no text a window carries is unsaid.
+- A widget that calls `StackTop` stands behind its siblings from then on; the alignment tries that order too, and the holding view pairs again after a district.
+- The holding view has its record with a district open and the building choice in it, 1806 widgets; the build queue has one with an item in it.
+- A hand step whose target is the window it is pressed in records that window as the press left it.
+- Fifteen advice lessons start by themselves, three of them when a window opens; one stood over the trade route planner in two captures.
+
 ## 2026-11-30
 - What comes in unasked holds on 1.21: events, court events, messages, AI requests, war results and the edge of the top bar behave as on 1.20.
 - A message that names no type lands in the feed at the bottom right, with no window and no pause; 44 of 1537 calls in the game's script name none.

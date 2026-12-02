@@ -462,7 +462,9 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `widget_children(node, root)` | value | The children of a node that can reach the live tree, in file order. |
-| `align_row(disk, live, root)` | value | Two rows of children laid against each other on class and order alone. |
+| `restacks(node)` | value | Does this widget put itself on top of its siblings when one of its states runs? |
+| `align_children(disk, live, root)` | value | The children of one widget aligned: in file order, or with a widget that restacks itself |
+| `align_row(disk, live, root)` | 2-tuple | Two rows of children laid against each other on class and order alone, with what it cost. |
 | `live_tree(record)` | 2-tuple | The harvest is a flat list with an address and a parent address; this is it as a tree. |
 | `pairs(window, table, local, known, root, record=None, disk_tree=None)` | value | Every live widget of one window with its source on disk, and the data context it inherits. |
 | `insertion_folders()` | value | Container -> the folder whose widgets the engine puts into it, each under its file's name: |
@@ -666,6 +668,19 @@ returns a pair, passed on as one thing, costs a run.
 | `unmapped(pid, game=None)` | 3-tuple | Which windows the running game built that the map on disk does not know. |
 | `store_window_keys(pid, found)` | nothing | Add a round of keys inside windows to `reports\window_keys.json`, per window, with the |
 | `keys_only(pid, modified=False)` | nothing | Only the key round, and add what it finds to the map without touching anything else in it. |
+| `main()` | nothing | - |
+
+## ck3\witness.py
+*The reader beside the recogniser: what a capture shows that the reader does not say.*
+
+| call | returns | does |
+|---|---|---|
+| `flat(text)` | value | A text as the recogniser and the tree can agree on it: letters and digits, look-alikes folded. |
+| `overlaps(a, b)` | value | - |
+| `partial(line, text)` | value of float | How much of `line` is found in one stretch of `text`, 0 to 1. |
+| `carried(line, texts)` | bool of value | Do these texts carry this recognised line - inside one, made up of several, or nearly one? |
+| `judged(record, found, says)` | value | The recognised lines of one record, sorted by the counting rule above. |
+| `around(verdicts)` | set | The lines without a widget that stand at one place in `EVERYWHERE` windows or more. |
 | `main()` | nothing | - |
 
 ## nvda\check_speech_by_ear.py

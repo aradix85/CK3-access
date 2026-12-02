@@ -1,14 +1,14 @@
 {
  "caption of the widget above": 488,
- "data function": 5373,
- "data function through key": 1728,
- "data functions together": 7101,
- "harvest": "2026-11-30 10:07",
+ "data function": 5384,
+ "data function through key": 1738,
+ "data functions together": 7122,
+ "harvest": "2026-12-02 10:27",
  "key not in localization": 3,
  "key quoting another key": 32,
- "named live widgets": 73982,
- "named live widgets on their own name": 70704,
- "no key on disk": 268,
+ "named live widgets": 74088,
+ "named live widgets on their own name": 70810,
+ "no key on disk": 269,
  "no source on disk": 653,
  "no source on disk, per window": {
   "activity_list": 3,
@@ -163,8 +163,8 @@
    555
   ],
   "build_queue_window": [
-   22,
-   22
+   24,
+   24
   ],
   "call_ally_interaction_notification_window": [
    483,
@@ -459,8 +459,8 @@
    23
   ],
   "holding_view": [
-   464,
-   464
+   568,
+   568
   ],
   "holy_site_creation_window": [
    96,
@@ -979,14 +979,14 @@
    81
   ]
  },
- "paired": 8566,
- "placeholder, code fills it": 17,
- "plain key": 1020,
- "plain key agrees": 1006,
+ "paired": 8588,
+ "placeholder, code fills it": 18,
+ "plain key": 1019,
+ "plain key agrees": 1005,
  "plain key differs": 14,
  "sentence in the file": 125,
  "sentence in the file agrees": 125,
- "texts": 9219,
+ "texts": 9241,
  "top functions": {
   "Add_int32": 32,
   "ArmyComposition": 45,
@@ -1009,14 +1009,14 @@
   "TravelOption": 40,
   "War": 50
  },
- "unexplained": 938,
- "unexplained bare number in player windows": 416,
- "unexplained bare number in player windows, drawn": 8,
+ "unexplained": 940,
+ "unexplained bare number in player windows": 417,
+ "unexplained bare number in player windows, drawn": 9,
  "unexplained in developer windows": 71,
- "unexplained in player windows": 867,
- "unexplained in player windows, drawn": 443,
- "unexplained with data context": 710,
- "widgets in harvest": 158022,
+ "unexplained in player windows": 869,
+ "unexplained in player windows, drawn": 445,
+ "unexplained with data context": 712,
+ "widgets in harvest": 158570,
  "windows": 233,
- "with data context": 7453
+ "with data context": 7476
 }
