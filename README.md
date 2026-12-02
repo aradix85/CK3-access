@@ -15,9 +15,9 @@ NVDA. No game files are copied or redistributed.
   included, from inside the process to map the interface — it never takes focus.
 - **It survives patches:** every memory offset is derived from the running game and rechecked at start.
 - **Events are read aloud live**, with the key that answers them.
-- **303 windows are mapped** on 1.21.0.3, checked against what the running game builds. 253 were
-  harvested on 1.20.1.2 along a player's route, with the keys inside them pressed, and joined to the
-  `.gui` files; on 1.21 they are being opened again and compared record by record.
+- **303 windows are mapped** on 1.21.0.3, checked against what the running game builds. 233 are
+  harvested and joined to the `.gui` files; on 1.21 those a player opens are being opened again along
+  the player's route, with the keys inside them pressed, and compared record by record.
   `python -m tools.ck3.missing` writes which windows have no such record, and why, to
   `reports/missing.json`.
 - **A reader** hands out one unit per keystroke, speech and braille together. Switched-off buttons say

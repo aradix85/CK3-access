@@ -8,6 +8,7 @@ Outcomes, newest day first. No release yet.
 - The holding view has its record with a district open and the building choice in it, 1806 widgets; the build queue has one with an item in it.
 - A hand step whose target is the window it is pressed in records that window as the press left it.
 - Fifteen advice lessons start by themselves, three of them when a window opens; one stood over the trade route planner in two captures.
+- The 26 numbers over the harvest are counted again on the mixed harvest, 140 records of 1.21 and 93 older; all 80 numbers match the disk again.
 
 ## 2026-11-30
 - What comes in unasked holds on 1.21: events, court events, messages, AI requests, war results and the edge of the top bar behave as on 1.20.
