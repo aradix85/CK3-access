@@ -23,7 +23,7 @@ running until it is answered, so answering is what keeps the date moving.
 holds the pause icon, drawn while the clock runs, and the play icon, drawn while it stands
 (`[Or(IsPausedByEvent, IsManuallyPaused)]` in hud.gui); one space turned each round and the date
 moved with it (measured 5 November 2026 on Harold). **When this ends, however it ends, the clock
-is stopped by hand** (`stopped_by_hand`), so that answering what stands does not start it.
+is stopped by hand** (`harvest.stopped_by_hand`), so that answering what stands does not start it.
 
 **A window it records into the harvest gets its keys pressed where it stands** (`windowmap.
 keys_in_place`), Escape last, and the answer goes into `reports\window_keys.json`: such a window
@@ -70,29 +70,6 @@ IDLE = 20
 ON_MAP = {'combat_window': ('combat_widget', 'CombatMapIcon.OnClick')}
 
 
-def running(nodes: widgettree.Nodes) -> bool:
-    """Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only
-    while it runs."""
-    bar = next(a for a, k in nodes.items() if k[6] == 'pause_play_icons')
-    return bool(onscreen.shown(nodes, [next(a for a, k in nodes.items() if k[5] == bar)]))
-
-
-def stopped_by_hand(nodes: widgettree.Nodes) -> bool:
-    """Is the clock stopped the way a space stops it? An event stops it as well, but only until it
-    is answered: with this tool gone and an event standing, answering it let the clock run eight
-    months (measured 5 November 2026 on Harold). The icon drawn while it stands by hand is the second
-    child of the widget two levels above `tutorial_highlight_bottom_right_bar`: a space turned it on
-    and off, also with an event standing, which kept the clock stopped (measured the same day).
-
-    **A message that pauses shows the same icon**, with nothing pressed, and that pause is not by
-    hand: shutting the message starts the clock, and so does a space while it stands. A message that
-    comes while the clock already stands by hand leaves it standing when it shuts (measured
-    7 November 2026 on Harold)."""
-    named = next(a for a, k in nodes.items() if k[6] == 'tutorial_highlight_bottom_right_bar')
-    bar = nodes[nodes[named][5]][5]
-    return bool(onscreen.shown(nodes, [[a for a, k in nodes.items() if k[5] == bar][1]]))
-
-
 def set_clock(game: windowmap.Game, on: bool, baseline: set[str] | None = None) -> None:
     """Start the clock, or stop it by hand, and prove it on the bar at the bottom. A space is
     given three seconds to show: one second was once too short, so the next space turned the clock
@@ -107,7 +84,7 @@ def set_clock(game: windowmap.Game, on: bool, baseline: set[str] | None = None) 
         nodes, _, drawn = game.state()
         if on and baseline is not None and drawn - baseline:
             return True
-        return running(nodes) if on else stopped_by_hand(nodes)
+        return harvest.running(nodes) if on else harvest.stopped_by_hand(nodes)
 
     for _ in range(3):
         if done():
@@ -297,7 +274,7 @@ def main() -> None:
     goals = [a for a in sys.argv[4:] if not a.startswith('--')]
     game = windowmap.Game(pid)
     openers.game_classes = game.window_classes
-    if running(game.tree()):
+    if harvest.running(game.tree()):
         raise SystemExit('the clock is running: pause the game first')
     tables = guimap.tables()
     windows: dict[str, windowmap.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
@@ -381,7 +358,7 @@ def main() -> None:
                 stood = None
                 continue
             if not icons and not fresh:
-                if running(nodes):
+                if harvest.running(nodes):
                     stood = None
                 elif stood is None:
                     stood = time.time()
@@ -390,7 +367,7 @@ def main() -> None:
                     set_clock(game, True, baseline)
                     stood = None
                 continue
-            date, ran = harvest.game_date(nodes), running(nodes)
+            date, ran = harvest.game_date(nodes), harvest.running(nodes)
             came = (f"the clock {'running' if ran else 'stopped'} as it came" if not (icons and earlier)
                     else 'standing before the clock ran')
             waited = f', {time.time() - stood:.1f} seconds after it stopped' if stood else ''
@@ -416,7 +393,7 @@ def main() -> None:
                 set_clock(game, True, baseline)
     finally:
         # A message standing now would hold the clock with the icon of a stop by hand, and the next
-        # thing to shut it would start the clock (`stopped_by_hand`): shut what stands, then stop.
+        # thing to shut it would start the clock (`harvest.stopped_by_hand`): shut what stands, then stop.
         answer(game, baseline, tables)
         set_clock(game, False)
         print(f"stopped on {harvest.game_date(game.tree())}; recorded {', '.join(sorted(recorded)) or 'nothing'} into {out}")
