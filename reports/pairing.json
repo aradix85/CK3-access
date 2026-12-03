@@ -1,14 +1,14 @@
 {
- "caption of the widget above": 488,
- "data function": 5384,
- "data function through key": 1738,
- "data functions together": 7122,
- "harvest": "2026-12-02 10:27",
- "key not in localization": 3,
- "key quoting another key": 32,
- "named live widgets": 74088,
- "named live widgets on their own name": 70810,
- "no key on disk": 269,
+ "caption of the widget above": 492,
+ "data function": 5698,
+ "data function through key": 1831,
+ "data functions together": 7529,
+ "harvest": "2026-12-03 11:00",
+ "key not in localization": 4,
+ "key quoting another key": 33,
+ "named live widgets": 78754,
+ "named live widgets on their own name": 75470,
+ "no key on disk": 280,
  "no source on disk": 653,
  "no source on disk, per window": {
   "activity_list": 3,
@@ -134,6 +134,10 @@
    108,
    109
   ],
+  "assembly_window": [
+   954,
+   955
+  ],
   "attach_to_army_window": [
    58,
    60
@@ -246,6 +250,10 @@
    194,
    206
   ],
+  "competitors_leaderboard_window": [
+   351,
+   352
+  ],
   "component_library_window": [
    710,
    748
@@ -301,6 +309,10 @@
   "debug_tutorial_window": [
    8,
    8
+  ],
+  "decision_approval_window": [
+   701,
+   701
   ],
   "decisiondetail_view": [
    60,
@@ -430,6 +442,10 @@
    800,
    802
   ],
+  "government_republic_window": [
+   363,
+   363
+  ],
   "grant_titles_interaction_window": [
    87,
    87
@@ -441,6 +457,10 @@
   "great_holy_war_window": [
    230,
    245
+  ],
+  "guelph_ghibelline_catalysts_window": [
+   17,
+   17
   ],
   "herd_leaderboard_window": [
    493,
@@ -722,6 +742,10 @@
    58,
    58
   ],
+  "situation_gg_history_window": [
+   26,
+   26
+  ],
   "situation_sub_region_window": [
    24,
    24
@@ -790,9 +814,17 @@
    1209,
    1209
   ],
+  "tolls_subwindow": [
+   30,
+   30
+  ],
   "tournament_contest_information": [
    146,
    153
+  ],
+  "trade_market_interaction_window": [
+   143,
+   143
   ],
   "trade_market_window": [
    297,
@@ -805,6 +837,10 @@
   "trade_window": [
    211,
    214
+  ],
+  "trader_planner_character_list_window": [
+   94,
+   96
   ],
   "transfer_vassal_interaction_window": [
    2286,
@@ -850,6 +886,10 @@
    139,
    141
   ],
+  "voting_session_result": [
+   611,
+   611
+  ],
   "war_declared_overview": [
    304,
    340
@@ -877,6 +917,14 @@
   "window_court_visuals": [
    16,
    16
+  ],
+  "window_gdp_guelph_ghibelline": [
+   238,
+   239
+  ],
+  "window_guelph_ghibelline_participant_groups": [
+   1132,
+   1133
   ],
   "window_house_aspiration": [
    78,
@@ -979,44 +1027,44 @@
    81
   ]
  },
- "paired": 8588,
+ "paired": 9063,
  "placeholder, code fills it": 18,
- "plain key": 1019,
- "plain key agrees": 1005,
+ "plain key": 1074,
+ "plain key agrees": 1060,
  "plain key differs": 14,
  "sentence in the file": 125,
  "sentence in the file agrees": 125,
- "texts": 9241,
+ "texts": 9716,
  "top functions": {
   "Add_int32": 32,
   "ArmyComposition": 45,
   "ChangeGHWTargetWindowTitleItem": 172,
-  "Character": 599,
+  "Character": 713,
   "CharacterListFilter": 82,
-  "DoctrineGroupItem": 29,
   "DoctrineType": 115,
+  "DynastyHouse": 43,
   "DynastyPerk": 60,
   "EncyclopediaEntry": 2498,
-  "GeographicalRegion": 30,
+  "HouseAspiration": 34,
   "RegimentReorgEntry": 32,
   "SaveGameItem": 80,
-  "SelectLocalization": 130,
-  "Select_CString": 128,
-  "SituationCatalystEntry": 154,
-  "SituationPhase": 77,
-  "SituationPhaseType": 29,
+  "SelectLocalization": 131,
+  "Select_CString": 164,
+  "SituationCatalystEntry": 226,
+  "SituationHistoryEntry": 34,
+  "SituationPhase": 113,
   "TenetType": 64,
   "TravelOption": 40,
   "War": 50
  },
- "unexplained": 940,
+ "unexplained": 951,
  "unexplained bare number in player windows": 417,
  "unexplained bare number in player windows, drawn": 9,
  "unexplained in developer windows": 71,
- "unexplained in player windows": 869,
- "unexplained in player windows, drawn": 445,
- "unexplained with data context": 712,
- "widgets in harvest": 158570,
- "windows": 233,
- "with data context": 7476
+ "unexplained in player windows": 880,
+ "unexplained in player windows, drawn": 456,
+ "unexplained with data context": 722,
+ "widgets in harvest": 167366,
+ "windows": 245,
+ "with data context": 7918
 }

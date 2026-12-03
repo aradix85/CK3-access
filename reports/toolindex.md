@@ -151,8 +151,6 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `running(nodes)` | value | Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only |
-| `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it? An event stops it as well, but only until it |
 | `set_clock(game, on, baseline=None)` | nothing | Start the clock, or stop it by hand, and prove it on the bar at the bottom. A space is |
 | `at_war(nodes)` | value | Is the player at war? The button that raises all armies is drawn while they are and have |
 | `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `diplomatic_items` for |
@@ -267,7 +265,11 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `free_memory()` | value | Free physical memory in gigabytes, straight from Windows. |
 | `game_date(nodes)` | value of NoneType | The date the game is showing, from the widget that carries it. |
-| `paused(game)` | value | Is the clock standing still? Measured, not assumed - a running clock makes the round |
+| `running(nodes)` | value | Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only |
+| `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it? An event stops it as well, but only until it |
+| `unpaused(game)` | str of NoneType | Why the clock cannot be trusted to stand through a round, or None when it can. Measured, not |
+| `paused(game)` | value | - |
+| `require_pause(game, where='')` | nothing | Stop with a sentence unless the clock stands for a round (`unpaused`); `where` says after |
 | `header(game, baseline)` | dict | What every record of one round shares, read now: when, the build, the date, the bare |
 | `subtree(nodes, root)` | value | Every widget below this window, breadth first, with the depth and the sibling index kept. |
 | `widget_record(nodes, address, depth, index, scales, classes, flags, alphas)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |

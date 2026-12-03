@@ -2,6 +2,15 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-03
+- The fourteen windows new in 1.21 are done: twelve have a record along a player's route with their keys pressed, two no player opens; 26 windows are left.
+- The republic opens on Alt+F1; its assembly, the approval of a decree, the outcome of a vote and the four windows of the Guelphs and Ghibellines are in.
+- The outcome of a vote in the assembly survives neither shutting its window nor loading a save, so its record is from the session the vote ran in.
+- The toll window opens only for whoever holds the market; a toll exception can be asked only of an owner whose market a route of the player's runs through.
+- A date that stands is not a clock that stands: a message holds it until it is shut. A round begins only with no message up and the clock stopped by hand.
+- One of the six places read for the player held the character of a tooltip; five are left.
+- Over the twelve new records the reader says 247 of 294 recognised lines, and no text a window carries is unsaid.
+
 ## 2026-12-02
 - `python -m tools.ck3.witness` lays the reader beside the recogniser: over 140 records of 1.21 it says 3266 of 4052 lines, and no text a window carries is unsaid.
 - A widget that calls `StackTop` stands behind its siblings from then on; the alignment tries that order too, and the holding view pairs again after a district.

@@ -92,6 +92,10 @@ DECIDED = {
                                    'not drawn (read 24 October 2026)',
     'window_situation_participation': 'no player route: the one call of its view sits in the debug '
                                       'situation window (read 17 November 2026)',
+    'trader_character_list_window': 'no player route: the files only shut the trader list of the trade '
+                                    'window, and a click on the empty trader of a route there opened '
+                                    'nothing; the route planner holds the choice of a trader (read and '
+                                    'measured 3 December 2026)',
 } | dict.fromkeys((
     # No file names a call for these three: the engine raises them (read 17 November 2026).
     'basic_info_popup', 'basic_image_info_popup',
@@ -102,6 +106,8 @@ DECIDED = {
     'activity_list_detail_invite',                  # no activity of another in F9 (5 November 2026)
     'interfere_in_war_interaction_notification_window',  # no liege joined in five years of war on
                                                     # Zhuye Chixin (9 November 2026)
+    'confirm_trade_route_confirmation_popup',       # a route created and a route changed both went
+                                                    # through without it, on Vitale Faliero (3 December 2026)
 ), CLOSED) | dict.fromkeys((
     'window_barbershop', 'character_name_window', 'colorpicker_window', 'portrait_window',
     'coa_window', 'dynasty_customization_window', 'dynasty_house_customization_window',

@@ -1,19 +1,19 @@
 {
- "harvest": "2026-12-02 10:27",
- "without a player record": 119,
- "still to do for play": 40,
+ "harvest": "2026-12-03 11:00",
+ "without a player record": 107,
+ "still to do for play": 26,
  "still to do, by reason": {
-  "no player record yet": 40,
+  "no player record yet": 26,
   "a player record, but no key round yet": 0
  },
  "counts": {
   "developer": 27,
   "multiplayer": 17,
-  "decided": 35,
+  "decided": 37,
   "event": 0,
-  "interaction": 9,
+  "interaction": 8,
   "chain": 9,
-  "no window route on disk": 22
+  "no window route on disk": 9
  },
  "groups": {
   "developer": {
@@ -241,6 +241,10 @@
     "file": "gui/shared/color_picker.gui",
     "state": "not important for play: appearance, customisation, achievements or setup a blind player gains nothing from; reopened only on negative feedback from players (2 November 2026)"
    },
+   "confirm_trade_route_confirmation_popup": {
+    "file": "gui/window_trade_route_planner.gui",
+    "state": "closed without a harvest: one attempt failed, or only luck, the AI or an uncertain search brings it up; reopened only on negative feedback from players (2 November 2026)"
+   },
    "create_ceremonial_claimant_faction_against_interaction_window": {
     "file": "gui/interaction_create_claimant_faction.gui",
     "state": "closed without a harvest: one attempt failed, or only luck, the AI or an uncertain search brings it up; reopened only on negative feedback from players (2 November 2026)"
@@ -317,6 +321,10 @@
     "file": "gui/console.gui",
     "state": "the console draws it while it stands open, so in every console capture (measured 21 October 2026)"
    },
+   "trader_character_list_window": {
+    "file": "gui/window_trade.gui",
+    "state": "no player route: the files only shut the trader list of the trade window, and a click on the empty trader of a route there opened nothing; the route planner holds the choice of a trader (read and measured 3 December 2026)"
+   },
    "window_barbershop": {
     "file": "gui/window_barbershop.gui",
     "state": "not important for play: appearance, customisation, achievements or setup a blind player gains nothing from; reopened only on negative feedback from players (2 November 2026)"
@@ -371,10 +379,6 @@
    "revoke_titles_interaction_window": {
     "file": "gui/interaction_revoke_title.gui",
     "state": "did not open: revoke_titles_interaction_window: in character_window pressed None; opened nothing; a right click on each of the 12 in character_window that carry it brought up nothing that shows Philippos / stopped: right:DefaultOnCharacterRightClick@Philippos in character_window brought up nothing; a right click on each of the 12 in character_window that carry it brought up nothing that shows Philippos"
-   },
-   "trade_market_interaction_window": {
-    "file": "gui/interaction_trade_market.gui",
-    "state": "not harvested yet: the map has a route for it"
    }
   },
   "chain": {
@@ -424,33 +428,9 @@
     "file": "gui/window_activity.gui",
     "state": "did not open: did not open in 3 tries"
    },
-   "assembly_window": {
-    "file": "gui/assembly_window.gui",
-    "state": "not harvested yet: the map has a route for it"
-   },
-   "competitors_leaderboard_window": {
-    "file": "gui/window_trade.gui",
-    "state": "not tried: declared as a type definition inside a types block, where GUI.CreateWidget does not look"
-   },
-   "confirm_trade_route_confirmation_popup": {
-    "file": "gui/window_trade_route_planner.gui",
-    "state": "not harvested yet: the map has a route for it"
-   },
-   "decision_approval_window": {
-    "file": "gui/window_decision_approval.gui",
-    "state": "not harvested yet: the map has a route for it"
-   },
    "faith_conversion_window": {
     "file": "gui/window_faith_conversion.gui",
     "state": "did not open: faith_conversion_window: stopped: mainline_rite_tenets_window did not open along alt+R"
-   },
-   "government_republic_window": {
-    "file": "gui/window_government_republic.gui",
-    "state": "not harvested yet: the map has a route for it"
-   },
-   "guelph_ghibelline_catalysts_window": {
-    "file": "gui/window_gdp_guelph_ghibelline.gui",
-    "state": "not tried: declared as a type definition inside a types block, where GUI.CreateWidget does not look"
    },
    "potential_agent_window": {
     "file": "gui/window_intrigue_potential_scheme_agent.gui",
@@ -467,34 +447,6 @@
    "siege_window": {
     "file": "gui/window_siege.gui",
     "state": "did not open: siege_window: stopped: DefaultOnSiegeClick in holding_view brought up nothing; nothing in holding_view can be pressed for it: hidden by the game"
-   },
-   "situation_gg_history_window": {
-    "file": "gui/window_gdp_guelph_ghibelline.gui",
-    "state": "not tried: declared as a type definition inside a types block, where GUI.CreateWidget does not look"
-   },
-   "tolls_subwindow": {
-    "file": "gui/window_trade_market.gui",
-    "state": "not harvested yet: the map has a route for it"
-   },
-   "trader_character_list_window": {
-    "file": "gui/window_trade.gui",
-    "state": "not tried: declared as a type definition inside a types block, where GUI.CreateWidget does not look"
-   },
-   "trader_planner_character_list_window": {
-    "file": "gui/window_trade_route_planner.gui",
-    "state": "not tried: declared as a type definition inside a types block, where GUI.CreateWidget does not look"
-   },
-   "voting_session_result": {
-    "file": "gui/voting_session_result.gui",
-    "state": "not harvested yet: the map has a route for it"
-   },
-   "window_gdp_guelph_ghibelline": {
-    "file": "gui/window_gdp_guelph_ghibelline.gui",
-    "state": "not harvested yet: the map has a route for it"
-   },
-   "window_guelph_ghibelline_participant_groups": {
-    "file": "gui/window_gdp_guelph_ghibelline.gui",
-    "state": "not tried: declared as a type definition inside a types block, where GUI.CreateWidget does not look"
    },
    "window_natural_disaster_participant_groups": {
     "file": "gui/window_tgp_natural_disaster.gui",
@@ -565,6 +517,7 @@
   ],
   "treasury_budget_change": [
    "activity_locale_window",
+   "government_republic_window",
    "my_realm_window",
    "royal_court_window"
   ]

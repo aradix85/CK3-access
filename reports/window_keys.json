@@ -325,6 +325,18 @@
   "measured": "2026-11-09 13:55",
   "player": "SU_rI_"
  },
+ "assembly_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ]
+  ],
+  "measured": "2026-12-03 10:33",
+  "player": "Vitale"
+ },
  "attach_to_army_window": {
   "exe": "101125752-1792594002",
   "keys": [
@@ -769,6 +781,28 @@
   "measured": "2026-11-08 12:04",
   "player": "Harold"
  },
+ "competitors_leaderboard_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window, shut trade_window"
+   ],
+   [
+    "confirm",
+    "RETURN",
+    "shut the window, shut trade_window, opened trade_route_planner_window, window_trade_good"
+   ],
+   [
+    "confirm_2",
+    "alt+c",
+    "shut the window, shut trade_window, opened trade_route_planner_window, window_trade_good"
+   ]
+  ],
+  "measured": "2026-12-03 10:33",
+  "player": "Vitale"
+ },
  "concubine_interaction_window": {
   "exe": "101125752-1792594002",
   "keys": [
@@ -988,6 +1022,18 @@
   ],
   "measured": "2026-11-07 18:58",
   "player": "Harold"
+ },
+ "decision_approval_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window, shut decisiondetail_view"
+   ]
+  ],
+  "measured": "2026-12-03 09:52",
+  "player": "Vitale"
  },
  "decisiondetail_view": {
   "exe": "101125752-1792594002",
@@ -1511,6 +1557,68 @@
   "measured": "2026-10-22 16:41",
   "player": "Andronikos"
  },
+ "government_republic_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ],
+   [
+    "tab_1",
+    "ctrl+1",
+    "changed the text: 21 lines, was 29"
+   ],
+   [
+    "sub_tab_1 on tab_1",
+    "alt+1",
+    "nothing"
+   ],
+   [
+    "sub_tab_2 on tab_1",
+    "alt+2",
+    "nothing"
+   ],
+   [
+    "tab_2",
+    "ctrl+2",
+    "changed the text: 29 lines, was 21"
+   ],
+   [
+    "sub_tab_1 on tab_2",
+    "alt+1",
+    "nothing"
+   ],
+   [
+    "sub_tab_2 on tab_2",
+    "alt+2",
+    "changed the text: 62 lines, was 29"
+   ],
+   [
+    "tab_3",
+    "ctrl+3",
+    "changed the text: 118 lines, was 62"
+   ],
+   [
+    "sub_tab_1 on tab_3",
+    "alt+1",
+    "nothing"
+   ],
+   [
+    "sub_tab_2 on tab_3",
+    "alt+2",
+    "nothing"
+   ],
+   [
+    "tab_1 again",
+    "ctrl+1",
+    "changed the text: 21 lines, was 118"
+   ]
+  ],
+  "measured": "2026-12-03 10:33",
+  "player": "Vitale"
+ },
  "grant_titles_interaction_window": {
   "exe": "101125752-1792594002",
   "keys": [
@@ -1571,6 +1679,18 @@
   ],
   "measured": "2026-11-17 12:27",
   "player": "Harold"
+ },
+ "guelph_ghibelline_catalysts_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ]
+  ],
+  "measured": "2026-12-03 10:33",
+  "player": "Vitale"
  },
  "herd_leaderboard_window": {
   "exe": "101125752-1792594002",
@@ -2904,6 +3024,18 @@
   "measured": "2026-11-09 15:38",
   "player": "Chixin"
  },
+ "situation_gg_history_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ]
+  ],
+  "measured": "2026-12-03 10:33",
+  "player": "Vitale"
+ },
  "situation_sub_region_window": {
   "exe": "101125752-1792594002",
   "keys": [
@@ -3243,6 +3375,18 @@
   "measured": "2026-11-08 12:15",
   "player": "Harold"
  },
+ "tolls_subwindow": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ]
+  ],
+  "measured": "2026-12-03 10:48",
+  "player": "Domenico"
+ },
  "tournament_contest_information": {
   "exe": "101125752-1792594002",
   "keys": [
@@ -3269,6 +3413,33 @@
   ],
   "measured": "2026-11-17 14:58",
   "player": "Manuel"
+ },
+ "trade_market_interaction_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "tab_1",
+    "ctrl+1",
+    "nothing"
+   ],
+   [
+    "tab_2",
+    "ctrl+2",
+    "nothing"
+   ],
+   [
+    "tab_3",
+    "ctrl+3",
+    "nothing"
+   ],
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ]
+  ],
+  "measured": "2026-12-03 10:45",
+  "player": "Vitale"
  },
  "trade_market_window": {
   "exe": "114758264-1795099871",
@@ -3355,6 +3526,28 @@
   ],
   "measured": "2026-11-24 14:48",
   "player": "SU_rI_"
+ },
+ "trader_planner_character_list_window": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ],
+   [
+    "confirm",
+    "RETURN",
+    "shut the window"
+   ],
+   [
+    "confirm_2",
+    "alt+c",
+    "shut the window"
+   ]
+  ],
+  "measured": "2026-12-03 10:33",
+  "player": "Vitale"
  },
  "transfer_vassal_interaction_window": {
   "exe": "101125752-1792594002",
@@ -3447,6 +3640,28 @@
   "measured": "2026-11-09 13:55",
   "player": "SU_rI_"
  },
+ "voting_session_result": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "confirm",
+    "RETURN",
+    "shut the window"
+   ],
+   [
+    "confirm_2",
+    "alt+c",
+    "not pressed: an earlier key shut the window"
+   ],
+   [
+    "close_window",
+    "ESCAPE",
+    "not pressed: an earlier key shut the window"
+   ]
+  ],
+  "measured": "2026-12-03 11:00",
+  "player": "Vitale"
+ },
  "war_declared_overview": {
   "exe": "101125752-1792594002",
   "keys": [
@@ -3516,6 +3731,50 @@
   ],
   "measured": "2026-11-09 11:49",
   "player": "Harold"
+ },
+ "window_gdp_guelph_ghibelline": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "go_back",
+    "B",
+    "shut the window, opened window_situation_list"
+   ],
+   [
+    "go_back_2",
+    "BACKSPACE",
+    "shut the window, opened window_situation_list"
+   ],
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ],
+   [
+    "confirm",
+    "RETURN",
+    "opened guelph_ghibelline_catalysts_window"
+   ],
+   [
+    "confirm_2",
+    "alt+c",
+    "opened guelph_ghibelline_catalysts_window"
+   ]
+  ],
+  "measured": "2026-12-03 10:33",
+  "player": "Vitale"
+ },
+ "window_guelph_ghibelline_participant_groups": {
+  "exe": "114758264-1795099871",
+  "keys": [
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
+   ]
+  ],
+  "measured": "2026-12-03 10:33",
+  "player": "Vitale"
  },
  "window_house_aspiration": {
   "exe": "101125752-1792594002",
