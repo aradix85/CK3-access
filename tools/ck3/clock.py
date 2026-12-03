@@ -393,9 +393,16 @@ def main() -> None:
                 set_clock(game, True, baseline)
     finally:
         # A message standing now would hold the clock with the icon of a stop by hand, and the next
-        # thing to shut it would start the clock (`harvest.stopped_by_hand`): shut what stands, then stop.
-        answer(game, baseline, tables)
-        set_clock(game, False)
+        # thing to shut it would start the clock (`harvest.stopped_by_hand`): shut what stands, then
+        # stop, and again while something stands, for a message can come between the two. One came
+        # so on Vitale Faliero, and the Enter that shut it later let the clock run (3 December 2026).
+        for _ in range(5):
+            answer(game, baseline, tables)
+            set_clock(game, False)
+            if not game.state()[2] - baseline:
+                break
+        else:
+            raise SystemExit('the clock is not stopped by hand: something stood at every try')
         print(f"stopped on {harvest.game_date(game.tree())}; recorded {', '.join(sorted(recorded)) or 'nothing'} into {out}")
 
 

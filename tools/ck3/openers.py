@@ -53,7 +53,7 @@ from tools.ck3 import (
     widgettree,
     windowmap,
 )
-from tools.ck3.harvest import FREE_MEMORY_FLOOR, drawn_one, free_memory, game_date, paused
+from tools.ck3.harvest import FREE_MEMORY_FLOOR, drawn_one, free_memory, game_date, require_pause
 
 OUT = os.path.join(paths.REPORTS, 'openers.json')
 USAGE = ('usage: python -m tools.ck3.openers <pid> [--beside | <button> <button> ...], '
@@ -998,8 +998,7 @@ def main() -> None:
     game = windowmap.Game(pid)
     global game_classes
     game_classes = game.window_classes
-    if not paused(game):
-        raise SystemExit('the clock is running; pause the game first, or the state is not repeatable')
+    require_pause(game)
     if game.console_open():
         game.set_console(False)
 

@@ -162,8 +162,7 @@ def main() -> None:
     pid = int(sys.argv[1])
     game = windowmap.Game(pid)
     openers.game_classes = game.window_classes
-    if not harvest.paused(game):
-        raise SystemExit('the clock is running: pause the game first')
+    harvest.require_pause(game)
     _, player_name = model.player(pid)
     baseline = game.bare()
     tables = guimap.tables()

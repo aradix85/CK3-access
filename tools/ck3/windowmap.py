@@ -542,8 +542,7 @@ def window_keys_round(game: 'Game', names: list[str],
         out[name] = results
         if not harvest.close_window(game, windows.get(name, back), baseline):
             raise SystemExit(f'after {name} the state did not come back; shut it by hand')
-        if not harvest.paused(game):
-            raise SystemExit(f'after {name} the clock is running; pause the game by hand')
+        harvest.require_pause(game, f'after {name}')
     return out
 
 
@@ -835,7 +834,7 @@ def shortcut_round(game: Game, presses: list[Press] | None = None) -> dict[str, 
     baseline = game.bare()
     print('  bare screen: {}'.format(', '.join(sorted(baseline)) or 'nothing drawn'))
     # Imported here because harvest imports this module.
-    from tools.ck3.harvest import paused
+    from tools.ck3.harvest import require_pause
     for name, press, twice in presses:
         press()
         time.sleep(1.8)
@@ -865,9 +864,7 @@ def shortcut_round(game: Game, presses: list[Press] | None = None) -> dict[str, 
             # stops rather than adapts.
             raise SystemExit('after {} the state did not come back; still drawn: {}. '
                              'Shut it by hand before starting again'.format(name, ', '.join(sorted(restored - baseline))))
-        if not paused(game):
-            raise SystemExit(f'after {name} the clock is running. Pause the game by hand; a running '
-                             'clock makes the state unrepeatable')
+        require_pause(game, f'after {name}')
         print(f"  {name!s:<10} {', '.join(sorted(added)) or 'no change'}")
     return out
 

@@ -34,7 +34,7 @@ import time
 
 from tools import terminal, windowgrab
 from tools.ck3 import channel, states, windowmap
-from tools.ck3.harvest import paused
+from tools.ck3.harvest import paused, require_pause
 from tools.nvda import speech
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
@@ -169,8 +169,7 @@ def main(pid: int) -> None:
     print('state:', states.wait(pid), flush=True)
     game = windowmap.Game(pid)
     baseline = game.bare()
-    if not paused(game):
-        raise SystemExit('the clock is running; pause the game first')
+    require_pause(game)
     print('counter:', ' | '.join(line for line in channel.ask('count').split('\n') if line.startswith('count')))
     hwnd = windowgrab.window_of(pid)[0]
     hers = user32.GetForegroundWindow()

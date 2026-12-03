@@ -59,6 +59,8 @@ MAP = os.path.join(paths.REPORTS, 'windows.json')
 OPENERS = os.path.join(paths.REPORTS, 'openers.json')
 FREE_MEMORY_FLOOR = 2.0          # gigabytes of physical memory left free; a round stops below it
 OPEN_TRIES = 3
+# The window of a message shown as a popup: it pauses, with the icon of a stop by hand (`unpaused`).
+MESSAGE = 'window_message_popup'
 
 
 class Header(TypedDict):
@@ -169,16 +171,42 @@ def stopped_by_hand(nodes: widgettree.Nodes) -> bool:
     return bool(onscreen.shown(nodes, [[a for a, k in nodes.items() if k[5] == bar][1]]))
 
 
-def paused(game: windowmap.Game) -> bool:
-    """Is the clock standing still? Measured, not assumed - a running clock makes the round
-    unrepeatable and can kill the character halfway through."""
+def unpaused(game: windowmap.Game) -> str | None:
+    """Why the clock cannot be trusted to stand through a round, or None when it can. Measured, not
+    assumed - a running clock makes the round unrepeatable and can kill the character halfway through.
+
+    A date that stands is not enough: a message that pauses holds it with the icon of a stop by
+    hand, and the Escape that brings a round to its bare screen shuts the message and starts the
+    clock; an event holds it until it is answered (`stopped_by_hand`). So no message may stand, the
+    clock has to be stopped by hand, and then the date has to stand. Five hand routes on Vitale
+    Faliero each began on a date a message held, and ran through two and a half game years between
+    them (measured 3 December 2026)."""
     seconds: float = 6.0
-    first = game_date(game.tree())
+    nodes, _, drawn = game.state()
+    first = game_date(nodes)
     if first is None:
         raise SystemExit('no date widget in the tree: this needs a loaded game, and without it '
                          'there is no way to tell whether the clock is running')
+    if MESSAGE in drawn:
+        return 'a message stands, which holds the clock only until it is shut: shut it, then pause the game'
+    if not stopped_by_hand(nodes):
+        return 'the clock is not stopped by hand: pause the game first'
     time.sleep(seconds)
-    return first == game_date(game.tree())
+    if first != game_date(game.tree()):
+        return 'the date moves: pause the game first'
+    return None
+
+
+def paused(game: windowmap.Game) -> bool:
+    return unpaused(game) is None
+
+
+def require_pause(game: windowmap.Game, where: str = '') -> None:
+    """Stop with a sentence unless the clock stands for a round (`unpaused`); `where` says after
+    what, in a round that asks between its windows."""
+    why = unpaused(game)
+    if why:
+        raise SystemExit(f"{where + ': ' if where else ''}{why}")
 
 
 def header(game: windowmap.Game, baseline: set[str]) -> Header:
@@ -972,9 +1000,7 @@ def main() -> None:
     game = windowmap.Game(pid)
     from tools.ck3 import openers  # openers imports this module
     openers.game_classes = game.window_classes      # a click asks what lies over its button
-    if not paused(game):
-        raise SystemExit('the clock is running: pause the game first, or the state is not '
-                         'repeatable and the character can die halfway through')
+    require_pause(game)
     # Only a round that builds windows through the console touches it, and only with -debug_mode
     # is there a console at all. A round along the player routes - shortcut, click and chain -
     # runs without it, and that is the round that gives windows their data; a click there would

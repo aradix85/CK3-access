@@ -226,8 +226,7 @@ def main() -> None:
         raise SystemExit("a step holds ', ', which a route cannot keep: give the call up to its comma")
     game = windowmap.Game(pid)
     openers.game_classes = game.window_classes
-    if not harvest.paused(game):
-        raise SystemExit('the clock is running: pause the game first')
+    harvest.require_pause(game)
     windows: dict[str, windowmap.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
     along(pid, game, windows, guimap.tables(), source, how, steps)
 
