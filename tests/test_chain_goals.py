@@ -163,3 +163,21 @@ def test_a_click_lands_as_near_the_middle_as_it_can(monkeypatch: pytest.MonkeyPa
     tab = [1059.0, 1157.0, 196.0, 50.0]
     low = openers.reachable_point([button('a', tab), button('b', [1100.0, 1160.0, 120.0, 40.0])], 0xa, tab)
     assert low is not None and low[1] < 1200
+
+
+def test_a_call_that_opens_on_an_object_names_its_window_by_its_words() -> None:
+    """Which window the engine puts behind `MilitaryView.ShowKnights` is not on disk, but the words
+    are; the pairs are measured ones, out of the hand routes of the harvest (4 December 2026)."""
+    assert openers.names_window('[MilitaryView.ShowKnights]', 'knight_view') == 'MilitaryView.ShowKnights'
+    assert openers.names_window('[Culture.OpenDivergenceWindow]', 'diverge_culture_window')
+    assert openers.names_window('[TitleViewWindow.ToggleHistory]', 'title_history_window')
+    assert openers.names_window('[DeclareWarInteractionWindow.ShowAlliesForCharacter( Character.Self )]',
+                                'character_ally_list_subview')
+    assert openers.names_window('[TradeWindow.GetCompetitorsLeaderboard.Toggle]', 'competitors_leaderboard_window')
+    # Every word of the window has to be said, and a word after the verb has to be one of them.
+    assert openers.names_window('[TitleViewWindow.ToggleHistory]', 'situation_catalysts_history_window') is None
+    assert openers.names_window('[Culture.OpenDivergenceWindow]', 'culture_window') is None
+    assert openers.names_window('[SchemeItem.ShowPotentialAgents]', 'potential_faction_member_window') is None
+    # Where the words differ, the rule does not find it: a hand route stays the way in.
+    assert openers.names_window('[Culture.OpenReplaceEthosWindow]', 'replace_pillar_window') is None
+    assert openers.names_window('[GuiLaw.Enact]', 'law_change_window') is None

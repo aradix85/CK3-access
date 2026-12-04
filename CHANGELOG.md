@@ -3,16 +3,16 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-04
-- The game is on 1.21.1 since 3 December. The patch round held on two saves: offsets, character record, player, numberings and windows.
-- From disk: one gui file, three localization files, 33 templates and four titles more; no window more or gone, and the shortcut file is untouched.
+- The game is on 1.21.1 since 3 December. The patch round held on two saves; from disk no window is more or gone and the shortcut file is untouched.
 - The patch round names the windows a comparison round has to open again and checks the screen files; its score named 7 of the 39 windows whose gui files the patch rewrote.
 - A patch asks for the patch round and no more: a record is a capture to listen to, made again when its window is listened to, not upkeep.
 - A window keeps the record it has until a newer one replaces it: 26 records of 1.20 that a round had set aside are back, and none is left to do for play.
 - Four are recorded again: trade window and royal court kept their names, the holding gained six, the domicile no longer declares Escape and Ctrl+1 itself.
-- A long name is read at its own length: a title key ending at a page boundary came back unreadable and stopped the title numbering on Harold.
-- The balance is refreshed on each character's own day of the month, so on a state that has not run a month it differs from the save; the checks say so.
+- A long name is read at its own length, where a title key at a page boundary stopped the numbering; the balance, refreshed per character by month, is named apart.
 - A hand route whose last step records the window it is pressed in is read back with that target; the round of 1.21.1 had recorded nothing for the holding.
 - The reader leaves no text a window carries in a text box unsaid, over all 222 records along a player's route; the 70 of 1.20 were counted today.
+- `witness --unseen` goes the other way: of 9640 units the reader says, none is one its own window hides; 85 the recogniser reads nowhere were each accounted for.
+- A window no view, variable or state reaches is offered the call that names it by its words: 20 of 75 measured pairs the files did not reach before.
 - In the game on 1.21.1: an event inside a feast is read in full but not announced; a message beside the activity window is not read.
 - New in 1.21.1: a route's profit chart sits in tooltips, one per month, which the reader does not say; a domicile's queued building is read in the build queue.
 

@@ -435,6 +435,7 @@ returns a pair, passed on as one thing, costs a run.
 | `toggles(node, goal, context)` | value | Is this widget the button whose `down` state is the condition the goal waits on, inside the |
 | `reaches(value, goal)` | value of bool | Does this onclick reach the goal? Setting a variable counts, clearing it does not. |
 | `opens_state(call, state)` | bool | Does `call` open what `state` asks about? The same object, a verb that opens - Toggle, Open, |
+| `names_window(call, window)` | value of NoneType | The piece of `call` that opens on an object and names `window` by its words, or None. |
 | `fires_for(source, goal, context)` | 2-tuple | Every call this disk block fires, split into the ones that reach `goal` and the rest; |
 | `unhiding(source, goal, tables)` | list | The states that show a hidden trigger: every `visible` condition above a block of `source` |
 | `chain_routes(start, tables)` | value | Which windows can be reached by acting inside a window a player can already open. Disk only. |
@@ -686,7 +687,9 @@ returns a pair, passed on as one thing, costs a run.
 | `partial(line, text)` | value of float | How much of `line` is found in one stretch of `text`, 0 to 1. |
 | `carried(line, texts)` | bool of value | Do these texts carry this recognised line - inside one, made up of several, or nearly one? |
 | `judged(record, found, says)` | value | The recognised lines of one record, sorted by the counting rule above. |
+| `unseen(record, found)` | 3-tuple | (units the recogniser reads back at their place, units too short to judge, the others): the |
 | `around(verdicts)` | set | The lines without a widget that stand at one place in `EVERYWHERE` windows or more. |
+| `said_not_seen(wanted, tables)` | nothing | Print, per record along a player's route or per window named, what the reader says that |
 | `main()` | nothing | - |
 
 ## nvda\check_speech_by_ear.py

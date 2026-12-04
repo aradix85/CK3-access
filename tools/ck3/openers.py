@@ -274,6 +274,9 @@ QUESTION = re.compile(r'^\[(\w+)\.Is(\w*)\]$')
 OPENING = re.compile(r'(\w+)\.(?:Toggle|Open|Show)(\w*)')
 WORD = re.compile(r'[A-Z][a-z]*')
 STATE_WORDS = {'Shown', 'Visible', 'Open'}
+# Words a window's name or a call carries that name nothing (`names_window`).
+NAMES_NOTHING = frozenset({'window', 'view', 'popup', 'list', 'subview', 'subwindow', 'sub', 'select',
+                           'selection', 'for', 'get', 'access', 'item', 'gui'})
 
 
 def goal_of(target: str, tables: guimap.Tables) -> Goal:
@@ -393,6 +396,45 @@ def opens_state(call: str, state: str) -> bool:
     return False
 
 
+def _stem(word: str) -> str:
+    word = word.lower()
+    if word.endswith('ies'):
+        return word[:-3] + 'y'
+    return word[:-1] if word.endswith('s') and len(word) > 3 else word
+
+
+def _same_word(one: str, other: str) -> bool:
+    """`divergence` names `diverge` and `planner` names `plan`: one begins with the other."""
+    return one == other or (min(len(one), len(other)) >= 4 and (one.startswith(other) or other.startswith(one)))
+
+
+def names_window(call: str, window: str) -> str | None:
+    """The piece of `call` that opens on an object and names `window` by its words, or None.
+
+    Many windows open on a call that names their class and no view: `MilitaryView.ShowKnights`
+    opens `knight_view`, `Culture.OpenDivergenceWindow` opens `diverge_culture_window`. Which
+    window the engine puts behind such a call is not on disk, but the words are: every word of the
+    window's name has to be said by the call or by the object it is called on, and where the call
+    says words after its verb, one of those has to be a word of the window. Words that name
+    nothing do not count (`NAMES_NOTHING`).
+
+    Tried on 4 December 2026 against the 31 pairs of an opening call and the window it brought up
+    that the hand routes of the harvest hold: 21 found, among them the knights, the levies, the
+    claimants, the potential agents and the allies of a war declaration, and 10 not, where the
+    words differ (`OpenReplaceEthosWindow` opens `replace_pillar_window`, `ToggleMaaView`
+    `menatarms_view`) or a variable or a state already reaches the window. It also names a few
+    windows wrongly, `army_window` for `ShowArmyAutomationOptions`, so `chain_routes` offers it
+    only for a window nothing else reaches, and the press is the measurement."""
+    wanted = {_stem(word) for word in window.split('_')} - NAMES_NOTHING
+    for found in OPENING.finditer(call):
+        about, said = ({_stem(word) for word in re.findall(r'[A-Z][a-z]*|[a-z]+', part)} - NAMES_NOTHING
+                       for part in found.groups())
+        if (wanted and all(any(_same_word(word, other) for other in said | about) for word in wanted)
+                and (not said or any(_same_word(word, other) for word in wanted for other in said))):
+            return found.group(0)
+    return None
+
+
 def fires_for(source: guimap.Node | None, goal: Goal,
               context: tuple[str, ...]) -> tuple[list[str], list[str]]:
     """Every call this disk block fires, split into the ones that reach `goal` and the rest;
@@ -475,10 +517,14 @@ def chain_routes(start: set[str], tables: guimap.Tables) -> list[ChainRoute]:
     **A state is offered only for a target nested in the source.** One data function stands for
     the filters of every character list, so a toggle reaches the filter window of its own window
     and no other: on Saru the button in the court window drew the court's own filter window.
+
+    **A window none of this reaches is offered the call that names it by its words**
+    (`names_window`), as a press by hand, from every source whose blocks carry that call.
     """
     table, local, known, _root = tables
     goals = {w: goal_of(w, tables) for w in known}
     found: dict[str, ChainRoute] = {}
+    calls: list[tuple[str, str]] = []
     for source in sorted(start):
         tree = guimap.window(source, table, local, known)
         nodes: list[tuple[guimap.Node, tuple[str, ...]]] = []
@@ -495,6 +541,15 @@ def chain_routes(start: set[str], tables: guimap.Tables) -> list[ChainRoute]:
                 if key != 'onclick' or not value:
                     continue
                 _offer(found, source, node, context, value, here, start, known)
+                calls.append((source, value))
+    # The last resort, for a window nothing above reaches: a call that names it by its words.
+    for target in sorted(set(known) - set(start) - set(found)):
+        for source, value in calls:
+            piece = names_window(value, target)
+            if piece:
+                row = found.setdefault(target, {'target': target, 'sources': [], 'goal': Goal('call', piece), 'view': None})
+                if source not in row['sources'] and row['goal'].name == piece:
+                    row['sources'].append(source)
     return sorted(found.values(), key=lambda row: (row['view'] or '', row['target'] or ''))
 
 

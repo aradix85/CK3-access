@@ -78,3 +78,24 @@ def test_the_screen_around_the_windows_is_what_three_of_them_show_at_one_place()
     tooltip = cast(harvest.Recognised, {'text': 'Click to view', 'rect': [300, 400, 100, 22]})
     verdicts = {name: cast(witness.Verdict, {'no_widget': [date] + [tooltip] * (name == 'a')}) for name in 'abc'}
     assert witness.around(verdicts) == {(witness.flat(date['text']), 76, 58)}
+
+
+def test_what_the_reader_says_and_the_recogniser_does_not_read_back_says_why() -> None:
+    """The other direction: a row scrolled out of its list is said on purpose, a text under a
+    tooltip was covered when the capture was made, and a text where another widget of the same
+    window is read is the one case that can be the reader saying what nobody sees."""
+    area = widget('list', None, [100.0, 100.0, 300.0, 100.0])
+    area['class'] = 'ScrollArea'
+    tree = [widget('title', 'Court Positions', [110.0, 300.0, 200.0, 30.0]), area,
+            widget('row', 'Cupbearer', [110.0, 110.0, 200.0, 20.0], parent='list'),
+            widget('far', 'Seneschal', [110.0, 700.0, 200.0, 20.0], parent='list'),
+            widget('tipped', 'Royal Architect', [110.0, 400.0, 200.0, 20.0]),
+            widget('behind', 'Hidden Tab Text', [110.0, 450.0, 200.0, 20.0]),
+            widget('front', 'Shown Tab Text', [110.0, 450.0, 200.0, 20.0])]
+    found = [unit(name, str(tree[at]['text'])) for at, name in ((0, 'title'), (2, 'row'), (3, 'far'), (4, 'tipped'), (5, 'behind'))]
+    lines = [('Court Positions', [112, 302, 190, 26]), ('Cupbearer', [112, 111, 90, 18]),
+             ('Click to appoint', [112, 401, 150, 18]), ('Shown Tab Text', [112, 451, 150, 18])]
+    back, short, others = witness.unseen(record(tree, lines), found)
+    assert (back, short) == (2, 0)
+    assert [(miss['widget'], miss['reason']) for miss in others] == [
+        ('far', 'scrolled out of view'), ('tipped', 'covered from outside'), ('behind', 'under its own window')]

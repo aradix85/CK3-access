@@ -2,6 +2,11 @@ r"""The reader beside the recogniser: what a capture shows that the reader does 
 
 Usage:
     python -m tools.ck3.witness [<window> ...] [--lines]
+    python -m tools.ck3.witness --unseen [<window> ...] [--lines]
+
+With `--unseen` it goes the other way, over every record along a player's route of any build:
+which units the reader says that the recogniser does not read back at their place, and why
+(`unseen`).
 
 The harvest keeps, per window, the tree and what the recogniser read in the capture. This lays the
 lines of the reading rule (`reading.units`, `reading.sentences`) beside the recognised lines of
@@ -133,6 +138,75 @@ def judged(record: harvest.Record, found: list[reading.Unit], says: list[str]) -
     return out
 
 
+class Unseen(TypedDict):
+    """A unit the reader says that the recogniser does not read at its place."""
+    text: str
+    rect: list[int]
+    widget: str
+    reason: str
+
+
+def unseen(record: harvest.Record, found: list[reading.Unit]) -> tuple[int, int, list[Unseen]]:
+    """(units the recogniser reads back at their place, units too short to judge, the others): the
+    other direction, whether the reader says what is not there to see. A unit is read back when
+    the recognised lines that lie over its rectangle carry its text, by the same rule as `judged`
+    with the two sides changed round. A unit of fewer than `SHORTEST` characters is not judged:
+    the recogniser does not read a loose number beside an icon (`brief\\herkenning.md`).
+
+    Each of the others says why, the first that fits:
+    - `scrolled out of view`: its middle lies outside the scroll area it sits in, a row of a list
+      one scrolls to, which the reader says on purpose;
+    - `outside the capture`: its middle lies outside the screen and no scroll area holds it;
+    - `read elsewhere`: the recogniser reads its text at another place in the capture;
+    - `nothing is read there`: no recognised line lies over it;
+    - `under its own window`: a line read there is carried by another text widget of the record;
+    - `covered from outside`: the lines read there belong to no widget of the record, so a tooltip
+      or another window lay over it when the capture was made.
+    Only the second and the fifth can be the reader saying what a player does not see.
+
+    Measured 4 December 2026 over the 222 records along a player's route, 9640 units: 3680 read
+    back, 1843 too short, 4000 scrolled out of view, none outside the capture, 32 read elsewhere, 5
+    with nothing read there, 26 under their own window and 54 covered from outside. The 26 were
+    read one by one: a tooltip over a row whose visible part was still read, a paragraph the
+    recogniser split, an icon read as a letter, and one number, 2163 in the tree where the
+    capture of 4 November shows 2143, a record made with the clock running."""
+    width, height = record['size']
+    by_address = {node['address']: node for node in record['tree']}
+    lines = [(flat(seen['text']), seen['rect']) for seen in record['recognised'] if flat(seen['text'])]
+    own = [(flat(widgettree.strip_markup(node['text'] or '')), node) for node in record['tree'] if node['text']]
+    back, short = 0, 0
+    others: list[Unseen] = []
+    for unit in found:
+        node = by_address[unit['address']]
+        text, rect = flat(unit['text']), node['screen_rect']
+        if len(text) < SHORTEST:
+            short += 1
+            continue
+        here = [(line, place) for line, place in lines if overlaps(place, rect)]
+        if here and carried(text, [line for line, _ in here]):
+            back += 1
+            continue
+        across, down = rect[0] + rect[2] / 2, rect[1] + rect[3] / 2
+        box = reading.scroll_box(node, by_address)
+        if box and not (box[0] <= across <= box[0] + box[2] and box[1] <= down <= box[1] + box[3]):
+            reason = 'scrolled out of view'
+        elif not (0 <= across <= width and 0 <= down <= height):
+            reason = 'outside the capture'
+        elif carried(text, [line for line, _ in lines]):
+            reason = 'read elsewhere'
+        elif not here:
+            reason = 'nothing is read there'
+        elif any(len(line) >= SHORTEST and carried(line, [other for other, holder in own if other and holder is not node
+                                                         and overlaps(place, holder['screen_rect'])])
+                 for line, place in here):
+            reason = 'under its own window'
+        else:
+            reason = 'covered from outside'
+        others.append({'text': unit['text'], 'rect': [round(value) for value in rect], 'widget': node['name'],
+                       'reason': reason})
+    return back, short, others
+
+
 def _why(node: pairing.Harvested, by_address: dict[str, pairing.Harvested], area: tuple[int, int]) -> str:
     if node['state'] is None:
         return 'its state byte was not read'
@@ -151,10 +225,33 @@ def _place(line: harvest.Recognised) -> tuple[str, int, int]:
     return flat(line['text']), line['rect'][0] // CELL, line['rect'][1] // CELL
 
 
+def said_not_seen(wanted: list[str], tables: guimap.Tables) -> None:
+    """Print, per record along a player's route or per window named, what the reader says that
+    the recogniser does not read back, and with `--lines` each such unit."""
+    totals: collections.Counter[str] = collections.Counter()
+    for window, record in sorted(harvest.records_on_disk().items()):
+        if not record['opened'] or (wanted and window not in wanted) or (not wanted and not harvest.player_route(record)):
+            continue
+        found = reading.units(window, tables, record, (record['size'][0], record['size'][1]))
+        back, short, others = unseen(record, found)
+        reasons = collections.Counter(miss['reason'] for miss in others)
+        totals.update(reasons)
+        totals.update({'windows': 1, 'units': len(found), 'read back': back, 'too short to judge': short})
+        print(f'{window:<52} units {len(found):>4}  read back {back:>4}  short {short:>3}  not read back {len(others):>3}')
+        if '--lines' in sys.argv:
+            for miss in others:
+                if miss['reason'] != 'scrolled out of view':
+                    print(f"    {miss['reason']:<22} {miss['text'][:70]!r} at {miss['rect']}, in {miss['widget'] or 'a nameless widget'}")
+    print('\n' + ', '.join(f'{count} {what}' for what, count in totals.items()))
+
+
 def main() -> None:
     wanted = [name for name in sys.argv[1:] if not name.startswith('--')]
     build = derive.build_key()
     tables = guimap.tables()
+    if '--unseen' in sys.argv:
+        said_not_seen(wanted, tables)
+        return
     verdicts: dict[str, Verdict] = {}
     for window, record in sorted(harvest.records_on_disk().items()):
         if wanted and window not in wanted:
