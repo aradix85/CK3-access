@@ -28,6 +28,16 @@ def test_a_recorded_route_comes_back_as_steps() -> None:
     assert hand.route_of('hand: event:debug.1000', 'character_event') == ('character_event', 'event:debug.1000', [])
 
 
+def test_the_last_step_records_its_window_also_when_it_is_pressed_in_that_window() -> None:
+    """The holding view is recorded as a press on a district leaves it; read back without a target,
+    the comparison round of 1.21.1 pressed the district and recorded nothing (4 December 2026)."""
+    assert hand.route_of('hand: alt+S, GUIDistrictItem.OnClick in holding_view', 'holding_view') == (
+        'holding_view', 'alt+S', [('GUIDistrictItem.OnClick', 'holding_view')])
+    assert hand.route_of("hand: alt+S, HoldingView.SetTab('x') in holding_view, GUIDistrictItem.OnClick in holding_view",
+                         'holding_view') == ('holding_view', 'alt+S', [
+                             ("HoldingView.SetTab('x')", ''), ('GUIDistrictItem.OnClick', 'holding_view')])
+
+
 def test_a_route_the_tool_cannot_walk_again_is_refused() -> None:
     assert hand.route_of('hand: F9, Hunt, Plan Hunt, Confirm, the capital', 'activity_planner') is None
     assert hand.route_of('hand: button:button_migrate, the county tier and Sarysyn on the map clicked with '

@@ -1,9 +1,9 @@
 {
  "events": {
-  "character_event": 6316,
+  "character_event": 6317,
   "activity_window": 1416,
   "letter_event": 704,
-  "big_event_window": 199,
+  "big_event_window": 202,
   "court_event": 193,
   "scheme_successful_event": 179,
   "scheme_failed_event": 166,
@@ -276,7 +276,7 @@
    "display": "feed",
    "auto_pause": false,
    "group": "scheme",
-   "messages": 19
+   "messages": 21
   },
   "scheme_completion": {
    "display": "toast",
@@ -1110,7 +1110,7 @@
    "display": "feed",
    "auto_pause": false,
    "group": "realm",
-   "messages": 4
+   "messages": 6
   },
   "great_project_contribution": {
    "display": "toast",
@@ -1146,7 +1146,7 @@
    "display": "feed",
    "auto_pause": false,
    "group": "merchant",
-   "messages": 3
+   "messages": 5
   },
   "trade_routes": {
    "display": "toast",
@@ -1188,7 +1188,7 @@
    "display": "toast",
    "auto_pause": false,
    "group": "realm",
-   "messages": 1
+   "messages": 2
   },
   "republic_notification": {
    "display": "feed",
@@ -1236,7 +1236,7 @@
    "display": "feed",
    "auto_pause": false,
    "group": "domain",
-   "messages": 2
+   "messages": 4
   },
   "generic_interface_message_good": {
    "display": "feed",
@@ -1260,7 +1260,7 @@
    "display": "toast",
    "auto_pause": false,
    "group": "default",
-   "messages": 242
+   "messages": 243
   },
   "multiplayer": {
    "display": "feed",
@@ -1346,7 +1346,6 @@
    "systematically_maim_character_interaction",
    "fire_puppet_interaction",
    "excommunicate_interaction",
-   "lift_excommunication_interaction",
    "host_honored_guest_interaction",
    "exaltation_of_pain_wound_courtier_interaction",
    "offer_bedside_support_interaction",
@@ -1479,6 +1478,7 @@
    "convert_at_war_interaction",
    "seek_indulgences_interaction",
    "declaration_of_repentance_interaction",
+   "lift_excommunication_interaction",
    "request_excommunication_interaction",
    "hof_ask_for_gold_interaction",
    "hof_ask_for_claim_interaction",
@@ -1558,8 +1558,8 @@
    "ecclesiastic_transfer_land_interaction",
    "petition_antipope_indulgences_interaction",
    "petition_antipope_gold_interaction",
-   "ecclesiastic_incite_holy_war_interaction",
-   "ecclesiastic_incite_claim_war_interaction",
+   "ecclesiastic_incite_holy_war_attacker_interaction",
+   "ecclesiastic_incite_claim_war_attacker_interaction",
    "pam_destroy_monastic_order_interaction"
   ],
   "a window that pauses": [
@@ -1626,6 +1626,7 @@
    "merchant_procure_estate_interaction",
    "loan_money_interaction",
    "demand_repayment_interaction",
+   "sell_loan_interaction",
    "sponsor_war_interaction",
    "request_trade_monopoly_for_character_interaction",
    "grant_merchant_charter_interaction",
@@ -1640,6 +1641,7 @@
    "request_trade_monopoly_for_republic_interaction",
    "request_trade_monopoly_for_trade_league_interaction",
    "expel_rival_leagues_interaction",
+   "gdp_invite_to_republic_interaction",
    "decommission_mandala_temple_interaction"
   ],
   "a window": [
@@ -1906,10 +1908,12 @@
    "action_new_tier_3_governance_issue",
    "action_patrician_in_debt",
    "action_can_construct_trade_posts",
+   "action_can_steal_trade_post",
    "action_can_make_patron_request_interaction",
    "action_can_make_loan_money_interaction",
    "action_can_compel_seize_realm_debtor_to_war",
    "action_can_make_sponsor_war_interaction",
+   "action_can_make_patrician_sponsor_war_interaction",
    "action_merchant_company_in_debt",
    "action_trade_opportunities_available",
    "action_luxury_contracts_available",
@@ -1926,6 +1930,10 @@
    "action_entice_merchants",
    "action_commission_merchant",
    "action_distribution_route_fulfills_no_needs",
+   "action_main_trade_competitors",
+   "action_can_disrupt_trade_routes",
+   "action_can_steal_goods_expertise",
+   "action_can_hostile_takeover",
    "action_excommunication_at_risk",
    "action_in_line_for_local_clerical_region",
    "action_can_request_new_clerical_region",

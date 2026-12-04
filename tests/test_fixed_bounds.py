@@ -156,3 +156,19 @@ def test_two_provinces_touch_whatever_their_numbers() -> None:
     """20000 stood in the packing as the most a province number could be; 1.21 has 13474."""
     numbers = numpy.array([[1, 1, 25000], [30000, 30000, 25000]], dtype=numpy.int32)
     assert mapdata.touching(numbers) == {(1, 25000), (1, 30000), (25000, 30000)}
+
+
+def test_a_long_name_is_read_at_its_own_length_because_the_page_after_it_may_be_unreadable(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A title key of sixteen letters ended 32 bytes before a page boundary, and read at the length
+    of the longest key it came back unreadable (Harold, 4 December 2026)."""
+    page_end = 0x2C46454F000
+    held = {page_end - 32: b'c_nf_lin_6797_10', 0x2C464540000: b'c_nf_liang_6881_12_and_a_longer_key'}
+
+    def readmany(addresses: set[int], count: int) -> dict[int, bytes]:
+        return {a: held[a][:count] for a in addresses if not a < page_end < a + count}
+
+    monkeypatch.setattr(channel, 'readmany', readmany)
+    records = {n: struct.pack('<QQQQ', address, 0, len(text), 31 if len(text) < 32 else 47)
+               for n, (address, text) in enumerate(held.items())}
+    records[2] = b'short'.ljust(16, b'\0') + struct.pack('<QQ', 5, 15)
+    assert model.names_of(records, 0) == {0: 'c_nf_lin_6797_10', 1: 'c_nf_liang_6881_12_and_a_longer_key', 2: 'short'}

@@ -1,5 +1,5 @@
 {
- "key": "114758264-1795099871",
+ "key": "115213944-1796306538",
  "number_field_in_record": 24,
  "number_mask": 16777215,
  "fields": {
@@ -8,24 +8,24 @@
   "dynasty_house": 320
  },
  "evidence": {
-  "culture": "77 of 77 in the record",
+  "culture": "69 of 69 in the record",
   "rite": "80 of 80 in the record",
-  "dynasty_house": "49 of 49 in the record",
-  "gold": "71 of 71 through the pointer at +0x198",
+  "dynasty_house": "71 of 71 in the record",
+  "gold": "74 of 74 through the pointer at +0x198",
   "piety": "80 of 80 through the pointer at +0x198",
   "prestige": "80 of 80 through the pointer at +0x198",
   "current_strength": "80 of 80 through the pointer at +0x1a8",
   "strength": "80 of 80 through the pointer at +0x1a8",
-  "strength_for_liege": "52 of 52 through the pointer at +0x1a8",
+  "strength_for_liege": "48 of 48 through the pointer at +0x1a8",
   "strength_without_hires": "80 of 80 through the pointer at +0x1a8",
-  "levy": "65 of 65 through the pointer at +0x1a8",
+  "levy": "59 of 59 through the pointer at +0x1a8",
   "power": "80 of 80 through the pointer at +0x1a8",
   "max_power": "80 of 80 through the pointer at +0x1a8",
   "balance": "70 of 70 through the pointer at +0x198",
-  "liege_tax": "53 of 53 through the pointer at +0x1a8",
-  "dread": "27 of 27 through the pointer at +0x1a8",
-  "domain_limit": "79 of 79 through the pointer at +0x1a8",
-  "realm_capital": "68 of 68 through the pointer at +0x1a8"
+  "liege_tax": "59 of 59 through the pointer at +0x1a8",
+  "dread": "38 of 38 through the pointer at +0x1a8",
+  "domain_limit": "78 of 78 through the pointer at +0x1a8",
+  "realm_capital": "61 of 61 through the pointer at +0x1a8"
  },
  "name": {
   "offset": 8,
@@ -108,15 +108,15 @@
    "form": "int32"
   }
  },
- "derived_on": "2026-11-21, 80 characters, 0 records unreadable or reused, against Ghurshah_Suri_of_the_Ghurid_Shahdom_867_12_301_21_0_3_1121_1613.ck3",
+ "derived_on": "2026-12-04, 80 characters, 0 records unreadable or reused, against Ghurshah_Suri_of_the_Ghurid_Shahdom_868_04_211_21_1_1204_1020.ck3",
  "globals": {
-  ".?AV?$TPdxRefDatabase@VCCulture@@$07@@": 111572512,
-  ".?AV?$TPdxRefDatabase@VCFaith@@$07@@": 111571640,
-  ".?AV?$TPdxRefDatabase@VCReligion@@$07@@": 111569416,
-  ".?AVCTraitDatabase@@": 109771496,
-  ".?AV?$TPdxRefDatabase@VCCharacter@@$07@@": 109742376,
-  ".?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@": 111568456,
-  ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 111571648
+  ".?AV?$TPdxRefDatabase@VCCulture@@$07@@": 112012760,
+  ".?AV?$TPdxRefDatabase@VCFaith@@$07@@": 112011888,
+  ".?AV?$TPdxRefDatabase@VCReligion@@$07@@": 112009664,
+  ".?AVCTraitDatabase@@": 110211416,
+  ".?AV?$TPdxRefDatabase@VCCharacter@@$07@@": 110182280,
+  ".?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@": 112008672,
+  ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 112011896
  },
  "databases": {
   "culture": {
@@ -147,12 +147,13 @@
   }
  },
  "player_spots": [
-  "5d2a4f8",
-  "5d2a590",
-  "5d2a650",
-  "5d2a678",
-  "5d50448"
+  "5d8a538",
+  "5d8a5d0",
+  "5d8a690",
+  "5d8a6b8",
+  "5db05a0",
+  "6adda78"
  ],
- "player_derived_on": "2026-12-03 10:59 against character 41366, keeping the places that also held the player before (2026-11-24 15:46 against character 19429, keeping the places that also held the player before (2026-11-21 16:20 against character 32399, keeping the places that also held the player before (2026-11-21 16:13 against character 15310, keeping the places that also held the player before (2026-11-21 15:46 against character 15310))))",
- "player_key": "114758264-1795099871"
+ "player_derived_on": "2026-12-04 10:36 against character 37773, keeping the places that also held the player before (2026-12-04 10:21 against character 19429)",
+ "player_key": "115213944-1796306538"
 }

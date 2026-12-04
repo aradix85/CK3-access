@@ -394,6 +394,8 @@ def unexplained(count: collections.Counter[str], kind: str, context: tuple[str, 
 
 
 REPORT = os.path.join(paths.PROJECT, 'reports', 'pairing.json')
+# The key of the report under which each window keeps [on its own name, named] (`sweep`).
+OWN_NAME = 'on their own name, per window'
 
 
 def sweep() -> tuple[collections.Counter[str], collections.Counter[str], collections.Counter[str],
@@ -499,7 +501,7 @@ def main() -> None:
     # the developers' own windows - the reason for leaving the rest alone - is a number nobody can
     # recompute after the next round, and it quietly ages into a claim no one can check.
     report['no source on disk, per window'] = dict(unplaced.most_common())
-    report['on their own name, per window'] = own_name
+    report[OWN_NAME] = own_name
     pathlib.Path(REPORT).write_text(json.dumps(report, indent=1, sort_keys=True), encoding='utf-8')
     width = max(len(k) for k in count)
     for key in sorted(count):

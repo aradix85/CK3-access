@@ -114,18 +114,25 @@ def main(pid: int, count: int = 400, *, save: str | None = None) -> None:
     blocks = places // model.BLOCK
     print(f'game model: {int(read)} characters read across {int(blocks)} blocks, {int(wrong)} slots reused or unreadable')
     for field, (g, t) in sorted(counters.items()):
-        print(f"   {field!s:<24} {int(g)} of {int(t)}{'   recomputed on load' if field in model.RECOMPUTED_ON_LOAD else ''}")
+        why = ('   recomputed on load' if field in model.RECOMPUTED_ON_LOAD
+               else '   refreshed by month' if field in model.REFRESHED_BY_MONTH else '')
+        print(f'   {field!s:<24} {int(g)} of {int(t)}{why}')
     for line in misses:
         print(f'   {line}')
     # The verdict, because that is the whole point after a patch: which field moved? A field that
     # is recomputed around loading is called out separately - there the likely fault is the answer
     # key rather than the offset, and saying so is what stops the next session hunting a ghost.
     shifted = [f'{f} ({int(t - g)} wrong)' for f, (g, t) in sorted(counters.items())
-               if g < t and f not in model.RECOMPUTED_ON_LOAD]
+               if g < t and f not in model.RECOMPUTED_ON_LOAD + model.REFRESHED_BY_MONTH]
     stale = [f'{f} ({int(t - g)} wrong)' for f, (g, t) in sorted(counters.items())
              if g < t and f in model.RECOMPUTED_ON_LOAD]
+    young = [f'{f} ({int(t - g)} wrong)' for f, (g, t) in sorted(counters.items())
+             if g < t and f in model.REFRESHED_BY_MONTH]
     print('   %s' % ('fields that disagree with the save: ' + ', '.join(shifted) if shifted
                      else 'every field that survives a load agrees with the save'))
+    if young:
+        print("   refreshed on each character's own day of the month, so on a state that has not run a "
+              'month this points at the state rather than at a moved field: {}'.format(', '.join(young)))
     if stale:
         print('   these are recomputed around loading, so this points at the answer key rather '
               'than at a moved field: {}'.format(', '.join(stale)))

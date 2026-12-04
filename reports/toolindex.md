@@ -368,7 +368,7 @@ returns a pair, passed on as one thing, costs a run.
 | `answer_key(save_path)` | value | What the save says about every landed character, as the text the save writes. |
 | `string_at(chunk, offset)` | NoneType of value | An MSVC string laid out in place: characters, then length, then capacity. |
 | `long_string_at(chunk, offset)` | NoneType of 2-tuple | (address, length) of a string too long to sit in the record, or None. |
-| `names_of(records, offset)` | value | The name of every record, following the pointer for the long ones in one bulk read. |
+| `names_of(records, offset)` | value | The name of every record, following the pointer for the long ones, one bulk read per length. |
 | `derive_all(pid, rows)` | 6-tuple | Every offset, found by laying the save beside the memory of the running game. |
 | `build(pid, rows, against)` | value | Derive and fold the result into the model, keeping the offsets relative to the handle |
 | `sample_slots(pid, wanted=200)` | 2-tuple | Slots spread over the whole database, with what their record says about itself. |
@@ -484,6 +484,8 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `disk()` | value of str | - |
+| `to_open_again()` | value | The windows a comparison round has to open again, off disk, so that it opens no other: |
+| `screen_files()` | value | - |
 | `launcher()` | 2-tuple | The version, and a sentence on the launcher file against the copy kept as a safety net. |
 | `record(pid, save)` | value | The character record: derived against the save when this build has no derivation that |
 | `who(pid, save)` | value | - |
@@ -658,6 +660,7 @@ returns a pair, passed on as one thing, costs a run.
 | `key_effect(game, name, text_classes, standing, before, keys, toggles)` | 3-tuple | What a key just pressed in `name` did, against what stood once it was open and the texts it |
 | `shutting_last(presses)` | value | The keys with the ones that shut the window by their name at the end: a confirmation, and |
 | `steps_for(presses)` | value | The presses of one window in the order a round makes them, each with the tab it goes in on: |
+| `keys_moved(kept, found, bound)` | value | Window -> (the keys its round pressed that the files give it no longer, the keys they give it |
 | `keys_in_place(game, name)` | value | Press every key of `name`, standing open, where it stands, and say per key what happened, as |
 | `window_keys_round(game, names, by_hand)` | value | Open each window along its route, press every key in it that only changes the view, and say |
 | `modified_keys()` | value | Binding -> (spelling, modifier keys, key) for every name in `MODIFIED`, as the file binds it. |

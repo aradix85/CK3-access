@@ -74,7 +74,9 @@ Step = tuple[str, str]
 def route_of(route: str, window: str) -> tuple[str, str, list[Step]] | None:
     """(source, its press, the steps) of a `hand:` route as the record of `window` keeps it, so the
     route can be walked again (`windowmap.window_keys_round`). A step's target is the window the
-    next step is pressed in, and the last one's is `window`.
+    next step is pressed in, and the last one's is `window`, also where that is the window it is
+    pressed in: the holding view is recorded as a press on a district leaves it, and read back as
+    a step without a target that route recorded nothing (4 December 2026).
 
     None for a route this tool cannot walk again: one from a window that stood open already, one
     with a step it does not take, such as a place on the map clicked with the real mouse, and one
@@ -87,8 +89,9 @@ def route_of(route: str, window: str) -> tuple[str, str, list[Step]] | None:
         return None
     steps: list[Step] = []
     for number, (step, _, source) in enumerate(parsed):
-        after = parsed[number + 1][2] if number + 1 < len(parsed) else window
-        steps.append((step, '' if after == source else after))
+        last = number + 1 == len(parsed)
+        after = window if last else parsed[number + 1][2]
+        steps.append((step, after if last or after != source else ''))
     return (parsed[0][2] if parsed else window), how, steps
 
 

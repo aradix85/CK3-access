@@ -294,7 +294,13 @@ def long_string_at(chunk: bytes, offset: int) -> tuple[int, int] | None:
 
 
 def names_of(records: dict[int, bytes], offset: int) -> dict[int, str]:
-    """The name of every record, following the pointer for the long ones in one bulk read."""
+    """The name of every record, following the pointer for the long ones, one bulk read per length.
+
+    **A long name is read at its own length and no further**: the game owns only the bytes of
+    the string, and the page after them may be unreadable. Read at the length of the longest name,
+    the title `c_nf_lin_6797_10`, sixteen letters ending 32 bytes before a page boundary, came back
+    unreadable, and the title numbering of Harold stopped on one key in 20,376 (4 December 2026,
+    1.21.1; on Ghur played no key sat there)."""
     out: dict[int, str] = {}
     waiting: dict[int, tuple[int, int]] = {}
     for handle, chunk in records.items():
@@ -305,13 +311,14 @@ def names_of(records: dict[int, bytes], offset: int) -> dict[int, str]:
         far = long_string_at(chunk, offset)
         if far:
             waiting[handle] = far
-    if waiting:
-        longest = max(length for _, length in waiting.values())
-        fetched = channel.readmany(sorted({address for address, _ in waiting.values()}), longest)
-        for handle, (address, length) in waiting.items():
-            raw = fetched.get(address)
-            if raw is not None:
-                out[handle] = raw[:length].decode('utf-8', 'replace')
+    by_length: dict[int, set[int]] = {}
+    for address, length in waiting.values():
+        by_length.setdefault(length, set()).add(address)
+    fetched = {(address, length): raw for length, addresses in by_length.items()
+               for address, raw in channel.readmany(addresses, length).items()}
+    for handle, far in waiting.items():
+        if far in fetched:
+            out[handle] = fetched[far].decode('utf-8', 'replace')
     return out
 
 
@@ -656,6 +663,13 @@ def player(pid: int) -> tuple[int, str | None]:
 # from the loaded state, all of them agree for all characters.
 RECOMPUTED_ON_LOAD = ('current_strength', 'strength', 'strength_for_liege',
                       'strength_without_hires', 'levy', 'power', 'max_power')
+# Refreshed on each character's own day of the month, so on a state that has not run a month since
+# it began memory disagrees with the save for it. Measured 4 December 2026 on Harold, 1.21.1: begun
+# on 15 September 1066 and never run, 0 of 358 agreed and the save's number stood nowhere behind
+# the money pointer for 600 characters, with gold as the control at 600 of 600; after the clock ran
+# to 9 October, 289 of 358 agreed and the others still held their old number; on Ghur played, 15
+# months in, all agree.
+REFRESHED_BY_MONTH = ('balance',)
 
 
 def compare(pid: int, save_path: str, count: int = 400) -> tuple[

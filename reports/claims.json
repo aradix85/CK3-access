@@ -1,7 +1,7 @@
 [
  {
   "name": "size of ck3.exe",
-  "claimed": 114758264,
+  "claimed": 115213944,
   "measure": "bytes",
   "arguments": [
    "<game>\\binaries\\ck3.exe"
@@ -10,7 +10,7 @@
  },
  {
   "name": "RTTI type names according to memory.py",
-  "claimed": 62164,
+  "claimed": 62391,
   "measure": "type_names",
   "counting_rule": "memory.type_name_count() on the exe: unique MSVC RTTI type names, compared case sensitively",
   "quoted_in": ["brief\\boom.md"]
@@ -24,7 +24,7 @@
  },
  {
   "name": "gui files, game layer",
-  "claimed": 441,
+  "claimed": 442,
   "measure": "files",
   "arguments": [
    "<game>\\game\\gui",
@@ -57,17 +57,17 @@
  },
  {
   "name": "gui files in the game folder, total",
-  "claimed": 583,
+  "claimed": 584,
   "measure": "files",
   "arguments": [
    "<game>",
    "*.gui"
   ],
-  "counting_rule": "every file with the gui suffix under the game folder: 441 game layer, 49 engine layer, 92 jomini layer and one developer file for the tweaker; this count is not tied to a folder and therefore cannot go quietly too low"
+  "counting_rule": "every file with the gui suffix under the game folder: 442 game layer, 49 engine layer, 92 jomini layer and one developer file for the tweaker; this count is not tied to a folder and therefore cannot go quietly too low"
  },
  {
   "name": "English localization files",
-  "claimed": 1350,
+  "claimed": 1353,
   "measure": "files",
   "arguments": [
    "<game>\\game\\localization\\english",
@@ -113,7 +113,7 @@
  },
  {
   "name": "00_landed_titles.txt",
-  "claimed": 1377993,
+  "claimed": 1378023,
   "measure": "bytes",
   "arguments": [
    "<game>\\game\\common\\landed_titles\\00_landed_titles.txt"
@@ -210,10 +210,10 @@
  },
  {
   "name": "texts the reading rule says over the harvest",
-  "claimed": 9690,
+  "claimed": 9693,
   "measure": "unseen_texts",
   "arguments": ["texts"],
-  "counting_rule": "every widget in a harvested record whose text is not empty once the game's markup is stripped, summed over the records that hold a window; refusal records carry no tree and do not count. Since the comparison round of 24 November 2026 the harvest is mixed: records of 1.21.0.3 beside those of 1.20.1.2 that no round has replaced yet, so every number over it moves with each round"
+  "counting_rule": "every widget in a harvested record whose text is not empty once the game's markup is stripped, summed over the records that hold a window; refusal records carry no tree and do not count. Since the comparison round of 24 November 2026 the harvest is mixed: records of 1.21.1 and 1.21.0.3 beside those of 1.20.1.2 that no round has replaced yet, so every number over it moves with each round"
  },
  {
   "name": "harvested texts that are in the tree but not on the screen",
@@ -241,7 +241,7 @@
  },
  {
   "name": "text boxes in the harvest round",
-  "claimed": 4985,
+  "claimed": 4989,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -251,7 +251,7 @@
  },
  {
   "name": "text boxes the recogniser confirmed",
-  "claimed": 4401,
+  "claimed": 4407,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -280,16 +280,16 @@
  },
  {
   "name": "gui files as the engine sees them, vanilla",
-  "claimed": 562,
+  "claimed": 563,
   "measure": "gui_merged",
   "arguments": [
    false
   ],
-  "counting_rule": "the three layers merged on their shared virtual path, so a file the game layer replaces is counted once: 442 game, 71 jomini, 49 engine. Lower than the 583 counted on disk because 21 virtual paths exist in two layers"
+  "counting_rule": "the three layers merged on their shared virtual path, so a file the game layer replaces is counted once: 443 game, 71 jomini, 49 engine. Lower than the 584 counted on disk because 21 virtual paths exist in two layers"
  },
  {
   "name": "gui files as the engine sees them, with mods",
-  "claimed": 562,
+  "claimed": 563,
   "measure": "gui_merged",
   "arguments": [
    true
@@ -299,7 +299,7 @@
  },
  {
   "name": "global gui templates",
-  "claimed": 3367,
+  "claimed": 3400,
   "measure": "gui_templates",
   "arguments": [
    "global"
@@ -325,7 +325,7 @@
  },
  {
   "name": "harvested widgets that carry text",
-  "claimed": 9716,
+  "claimed": 9719,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -345,7 +345,7 @@
  },
  {
   "name": "harvested texts whose gui file names a plain localization key",
-  "claimed": 1074,
+  "claimed": 1061,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -355,7 +355,7 @@
  },
  {
   "name": "plain keys whose localization matches what was on screen",
-  "claimed": 1060,
+  "claimed": 1046,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -385,7 +385,7 @@
  },
  {
   "name": "harvested texts filled by a data function",
-  "claimed": 7529,
+  "claimed": 7526,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -465,7 +465,7 @@
  },
  {
   "name": "harvested texts the gui files do not predict",
-  "claimed": 951,
+  "claimed": 969,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -475,7 +475,7 @@
  },
  {
   "name": "unexplained texts that inherit a data context",
-  "claimed": 722,
+  "claimed": 728,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -495,7 +495,7 @@
  },
  {
   "name": "unexplained texts in windows a player opens",
-  "claimed": 880,
+  "claimed": 898,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -506,7 +506,7 @@
  },
  {
   "name": "unexplained bare numbers in windows a player opens",
-  "claimed": 417,
+  "claimed": 419,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -517,7 +517,7 @@
  },
  {
   "name": "unexplained texts in windows a player opens that the reading rule says",
-  "claimed": 456,
+  "claimed": 474,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -528,7 +528,7 @@
  },
  {
   "name": "unexplained bare numbers in windows a player opens that the reading rule says",
-  "claimed": 9,
+  "claimed": 11,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -539,7 +539,7 @@
  },
  {
   "name": "named live widgets in the harvest",
-  "claimed": 78754,
+  "claimed": 78785,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -550,13 +550,13 @@
  },
  {
   "name": "named live widgets the alignment puts on their own name",
-  "claimed": 75470,
+  "claimed": 75460,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
    "named live widgets on their own name"
   ],
-  "counting_rule": "of those, the ones whose source on disk carries the same name, read as the last name a widget carries. Names never enter the alignment, so this scores it. Over the mixed harvest a record of 1.20.1.2 is laid against the files of 1.21.0.3, which lowers the score: on 2 December 2026 the 140 records of 1.21 gave 56210 of 57194, the 93 older ones 14600 of 16894. The same rule over the harvest of 1.19.0.6 against 1.20.1.2 on disk gave 27450 of 38181, 0.719 (recomputed 22 October 2026), so that gap was the version and not the alignment",
+  "counting_rule": "of those, the ones whose source on disk carries the same name, read as the last name a widget carries. Names never enter the alignment, so this scores it. Over the mixed harvest a record of an older build is laid against the files of 1.21.1, which lowers the score: on 2 December 2026, against the files of 1.21.0.3, the 140 records of 1.21 gave 56210 of 57194, the 93 older ones 14600 of 16894; 1.21.1 took 284 off the total on 4 December 2026, in nine windows, before four of them were recorded again. The same rule over the harvest of 1.19.0.6 against 1.20.1.2 on disk gave 27450 of 38181, 0.719 (recomputed 22 October 2026), so that gap was the version and not the alignment",
   "quoted_in": ["brief\\gui.md"]
  },
  {
@@ -600,7 +600,7 @@
  },
  {
   "name": "titles in landed_titles",
-  "claimed": 19694,
+  "claimed": 19698,
   "measure": "map_layer",
   "arguments": [
    "titles"
@@ -610,7 +610,7 @@
  },
  {
   "name": "titles that name a capital",
-  "claimed": 4616,
+  "claimed": 4620,
   "measure": "map_layer",
   "arguments": [
    "capitals"
@@ -620,7 +620,7 @@
  },
  {
   "name": "titles that resolve to a county",
-  "claimed": 19655,
+  "claimed": 19659,
   "measure": "map_layer",
   "arguments": [
    "placed"

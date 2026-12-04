@@ -1,18 +1,18 @@
 {
  "caption of the widget above": 492,
- "data function": 5698,
- "data function through key": 1831,
- "data functions together": 7529,
- "harvest": "2026-12-03 11:00",
+ "data function": 5693,
+ "data function through key": 1833,
+ "data functions together": 7526,
+ "harvest": "2026-12-04 10:56",
  "key not in localization": 4,
- "key quoting another key": 33,
- "named live widgets": 78754,
- "named live widgets on their own name": 75470,
- "no key on disk": 280,
- "no source on disk": 653,
+ "key quoting another key": 34,
+ "named live widgets": 78785,
+ "named live widgets on their own name": 75460,
+ "no key on disk": 295,
+ "no source on disk": 656,
  "no source on disk, per window": {
   "activity_list": 3,
-  "activity_locale_window": 8,
+  "activity_locale_window": 10,
   "character_filter_window": 39,
   "court_window": 1,
   "decisions_view": 7,
@@ -37,6 +37,7 @@
   "ruler_designer": 96,
   "texture_node_window": 1,
   "title_customization_window": 96,
+  "trade_market_interaction_window": 1,
   "tutorial_window": 1,
   "window_barbershop": 8,
   "window_message_settings": 31,
@@ -63,7 +64,7 @@
    103
   ],
   "activity_locale_window": [
-   819,
+   808,
    943
   ],
   "activity_plan_doctrine_selection": [
@@ -343,8 +344,8 @@
    21
   ],
   "domicile_window": [
-   491,
-   500
+   505,
+   514
   ],
   "duel_event": [
    198,
@@ -479,8 +480,8 @@
    23
   ],
   "holding_view": [
-   568,
-   568
+   586,
+   586
   ],
   "holy_site_creation_window": [
    96,
@@ -763,7 +764,7 @@
    82
   ],
   "succession_event_window": [
-   142,
+   141,
    142
   ],
   "succession_select_destiny_window": [
@@ -823,7 +824,7 @@
    153
   ],
   "trade_market_interaction_window": [
-   143,
+   127,
    143
   ],
   "trade_market_window": [
@@ -831,12 +832,12 @@
    297
   ],
   "trade_route_planner_window": [
-   208,
+   207,
    210
   ],
   "trade_window": [
-   211,
-   214
+   210,
+   213
   ],
   "trader_planner_character_list_window": [
    94,
@@ -887,7 +888,7 @@
    141
   ],
   "voting_session_result": [
-   611,
+   599,
    611
   ],
   "war_declared_overview": [
@@ -1029,17 +1030,17 @@
  },
  "paired": 9063,
  "placeholder, code fills it": 18,
- "plain key": 1074,
- "plain key agrees": 1060,
- "plain key differs": 14,
+ "plain key": 1061,
+ "plain key agrees": 1046,
+ "plain key differs": 15,
  "sentence in the file": 125,
  "sentence in the file agrees": 125,
- "texts": 9716,
+ "texts": 9719,
  "top functions": {
   "Add_int32": 32,
   "ArmyComposition": 45,
   "ChangeGHWTargetWindowTitleItem": 172,
-  "Character": 713,
+  "Character": 711,
   "CharacterListFilter": 82,
   "DoctrineType": 115,
   "DynastyHouse": 43,
@@ -1048,7 +1049,7 @@
   "HouseAspiration": 34,
   "RegimentReorgEntry": 32,
   "SaveGameItem": 80,
-  "SelectLocalization": 131,
+  "SelectLocalization": 132,
   "Select_CString": 164,
   "SituationCatalystEntry": 226,
   "SituationHistoryEntry": 34,
@@ -1057,14 +1058,14 @@
   "TravelOption": 40,
   "War": 50
  },
- "unexplained": 951,
- "unexplained bare number in player windows": 417,
- "unexplained bare number in player windows, drawn": 9,
+ "unexplained": 969,
+ "unexplained bare number in player windows": 419,
+ "unexplained bare number in player windows, drawn": 11,
  "unexplained in developer windows": 71,
- "unexplained in player windows": 880,
- "unexplained in player windows, drawn": 456,
- "unexplained with data context": 722,
- "widgets in harvest": 167366,
+ "unexplained in player windows": 898,
+ "unexplained in player windows, drawn": 474,
+ "unexplained with data context": 728,
+ "widgets in harvest": 167504,
  "windows": 245,
- "with data context": 7918
+ "with data context": 7919
 }

@@ -28,7 +28,7 @@ import pathlib
 import re
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TypedDict
 
 from tools import paths, terminal
@@ -357,6 +357,24 @@ def steps_for(presses: list[Key]) -> list[tuple[Key, str | None]]:
     if (steps[last][1] or steps[last][0][0]) != first[0]:
         steps.insert(last + 1, (first, None))
     return steps
+
+
+def keys_moved(kept: Mapping[str, Mapping[str, list[list[str]]]], found: Mapping[str, list[Binding]],
+               bound: dict[str, str]) -> dict[str, tuple[list[str], list[str]]]:
+    """Window -> (the keys its round pressed that the files give it no longer, the keys they give it
+    that no round pressed), for every window with a round where the two differ. Disk only: after a
+    patch this names the windows whose key round has to run again.
+
+    The key is compared, not the row: a round writes where a key went in, `sub_tab_1 on tab_2` or
+    `tab_1 again`, so one key has several rows. A mouse button, which older rounds wrote down, is
+    no key (`presses_for`)."""
+    moved = {}
+    for window, entry in kept.items():
+        then = {keys.lower() for _, keys, _ in entry['keys']} - {'mb4'}
+        now = {keys.lower() for _, keys, _ in presses_for(found.get(window, []), bound)}
+        if then != now:
+            moved[window] = (sorted(then - now), sorted(now - then))
+    return moved
 
 
 def keys_in_place(game: 'Game', name: str) -> str | list[tuple[str, str, str]]:
@@ -947,10 +965,14 @@ def store_window_keys(pid: int, found: dict[str, str | list[tuple[str, str, str]
     Which windows open depends on the state, so a window that did not open keeps what a round on
     another state found, and gets no entry when none did: an entry is what takes a window off the
     list of keys no round pressed (`missing.keys_not_pressed`). One that opened replaces its entry.
+    The entry of a window the files no longer declare goes: the succession law window, gone since
+    1.21, kept one until 4 December 2026, and after a patch it read as a window whose keys moved.
     """
     _, player = model.player(pid)
     stand = {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': derive.build_key(), 'player': player}
     report = json.loads(pathlib.Path(WINDOW_KEYS).read_text(encoding='utf-8')) if os.path.exists(WINDOW_KEYS) else {}
+    declared = guimap.windows()
+    report = {window: entry for window, entry in report.items() if window in declared}
     for window, keys in found.items():
         if isinstance(keys, str):
             continue

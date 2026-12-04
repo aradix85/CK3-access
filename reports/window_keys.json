@@ -1198,18 +1198,8 @@
   "player": "SU_rI_"
  },
  "domicile_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115213944-1796306538",
   "keys": [
-   [
-    "tab_1",
-    "ctrl+1",
-    "changed the text: 46 lines, was 15; again: back"
-   ],
-   [
-    "close_window",
-    "ESCAPE",
-    "shut the window"
-   ],
    [
     "go_back",
     "B",
@@ -1221,7 +1211,7 @@
     "nothing"
    ]
   ],
-  "measured": "2026-10-22 16:41",
+  "measured": "2026-12-04 10:59",
   "player": "Andronikos"
  },
  "duel_event": {
@@ -3233,18 +3223,6 @@
   ],
   "measured": "2026-11-08 11:31",
   "player": "Eadmund"
- },
- "succession_law_change_window": {
-  "exe": "101125752-1792594002",
-  "keys": [
-   [
-    "close_window",
-    "ESCAPE",
-    "shut the window"
-   ]
-  ],
-  "measured": "2026-11-09 13:55",
-  "player": "SU_rI_"
  },
  "succession_select_destiny_window": {
   "exe": "101125752-1792594002",

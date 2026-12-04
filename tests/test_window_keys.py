@@ -64,3 +64,16 @@ def test_a_widget_without_an_onclick_blocks_nothing_and_a_mouse_button_is_no_key
 def test_closing_the_tooltips_only_changes_the_view_and_a_key_goes_in_once() -> None:
     rows = [row('close_window', ['ActivityWindow.Close']), row('close_tooltips', ['CloseAllTooltips'])]
     assert pressed(rows) == ['close_window']
+
+
+def test_after_a_patch_only_a_window_whose_keys_differ_is_named() -> None:
+    """A round writes one key in several rows, with where it went in, and older rounds wrote the
+    mouse button down; neither makes a window differ. On 1.21.1 the domicile stopped declaring its
+    own Escape and first tab, and that does (read 4 December 2026)."""
+    shut, back = row('close_window', ['GetVariableSystem.Clear']), row('go_back', ['OpenFromViewHistory'])
+    kept = {'same': {'keys': [['go_back', 'B', 'nothing'], ['go_back_3', 'mb4', 'nothing'],
+                              ['close_window', 'ESCAPE', 'shut the window'], ['go_back again', 'B', 'nothing']]},
+            'lost': {'keys': [['close_window', 'ESCAPE', 'shut the window'], ['go_back', 'B', 'nothing']]},
+            'gained': {'keys': [['go_back', 'B', 'nothing']]}}
+    found = {'same': [shut, back, row('go_back_3', ['OpenFromViewHistory'])], 'lost': [back], 'gained': [shut, back]}
+    assert windowmap.keys_moved(kept, found, BOUND) == {'lost': (['escape'], []), 'gained': ([], ['escape'])}
