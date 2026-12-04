@@ -58,7 +58,10 @@ def to_open_again() -> str:
     git keeps (`pairing.sweep`), the ones whose key round pressed other keys than the files give
     them now (`windowmap.keys_moved`), and the ones the files declare that the map does not know.
     On 1.21.1 that was nine windows of 245, the domicile among them for its keys as well, where
-    the round of 1.21 had opened all 159 it could (4 December 2026). The harvest has to be the one the report in git was drawn from, so run this
+    the round of 1.21 had opened all 159 it could (4 December 2026). **It names too few**: the
+    score moves when widgets a record holds change place or name, not when a window only gains
+    widgets. That patch rewrote 43 gui files declaring 39 windows, by their modification time, 33
+    of them with a record of an older build, so lay the rewritten files beside the map as well. The harvest has to be the one the report in git was drawn from, so run this
     before a round adds a record."""
     kept = subprocess.run(['git', 'show', 'HEAD:reports/pairing.json'], capture_output=True, text=True,
                           encoding='utf-8', cwd=paths.PROJECT, check=True).stdout

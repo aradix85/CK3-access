@@ -6,6 +6,7 @@ Outcomes, newest day first. No release yet.
 - The game is on 1.21.1 since 3 December. The patch round held on two saves: offsets, character record, player, numberings and windows.
 - From disk: one gui file, three localization files, 33 templates and four titles more; no window more or gone, and the shortcut file is untouched.
 - The patch round now names the windows a comparison round has to open again, and checks the screen files. On 1.21.1: nine windows of 245.
+- That names too few: the patch rewrote 43 gui files declaring 39 windows, and the score misses a window that only gained widgets; 33 records are left to open again.
 - Four are recorded again: the trade window and the royal court kept their names, the holding gained six and lost one, the domicile one each.
 - The domicile no longer declares Escape and Ctrl+1 itself; Escape still shuts it.
 - A long name is read at its own length: a title key ending at a page boundary came back unreadable and stopped the title numbering on Harold.
