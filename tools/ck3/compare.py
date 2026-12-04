@@ -2,6 +2,7 @@ r"""After a patch: the harvest of the last version beside that of this one, a se
 
 Usage:  python -m tools.ck3.compare <folder of the old harvest>
         python -m tools.ck3.compare <folder of the old harvest> --set-aside <window> ...
+        python -m tools.ck3.compare <folder of the old harvest> --put-back <window> ...
         python -m tools.ck3.compare <folder of the old harvest> --again <pid> [<window> ...]
 
 A patch changes windows, and which ones only the game can say: laid against the files of 1.21,
@@ -21,9 +22,11 @@ written over.
 `--again` does the round for the state that is loaded: every record of an older build whose player
 is the one being played now is set aside and its window opened again along the route the record
 names - a key, a click or a chain through `harvest`, a hand route through `hand`, its source on
-the key the map names now. A route that opens nothing leaves a refusal with its reason, so the
-comparison says `lost` and not `waiting`. What the clock brought up, what stood open already and
-a step taken with the real mouse cannot be walked again; those are listed and left in place.
+the key the map names now. A route that opens nothing is said with its reason and the window gets
+the record it had back (`put_back`), so the comparison says `waiting` for it: a state that lacks
+what the window asks is no route the patch broke. What the clock brought up, what stood open
+already and a step taken with the real mouse cannot be walked again; those are listed and left in
+place. `--put-back` moves the old record of each window named back by hand.
 
 Without either, every record of the folder that came from a player route is compared with the
 record the harvest holds now, and the outcome goes to `reports\compare.json`. A window the map no
@@ -91,6 +94,27 @@ def set_aside(folder: str, windows: list[str]) -> None:
             elif suffix == '.json':
                 raise SystemExit(f'the harvest holds no record of {window}')
         print(f'{window}: set aside')
+
+
+def put_back(folder: str, windows: list[str]) -> None:
+    """Move the record and the capture of each window from `folder` back into the harvest.
+
+    **A window keeps the record it has until a newer one replaces it** (her decision, 4 December
+    2026): a record is a capture for listening and for checking, not upkeep a patch demands, so
+    one whose route opened nothing on the state at hand goes back. Until that day such a window
+    stood as still to do, 26 of them after the round of 1.21, each recorded on 1.20 along a
+    player's route. It goes over the refusal a round left, never over a record that opened."""
+    for window in windows:
+        target = os.path.join(harvest.OUT, window + '.json')
+        if os.path.exists(target) and json.loads(pathlib.Path(target).read_text(encoding='utf-8'))['opened']:
+            raise SystemExit(f'the harvest holds a record of {window} that opened: it is not written over')
+        for suffix in ('.json', '.jpg'):
+            source = os.path.join(folder, window + suffix)
+            if os.path.exists(source):
+                os.replace(source, os.path.join(harvest.OUT, window + suffix))
+            elif suffix == '.json':
+                raise SystemExit(f'{folder} holds no record of {window}')
+        print(f'{window}: put back')
 
 
 def compared(folder: str) -> dict[str, tuple[str, str]]:
@@ -203,16 +227,23 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
                 raise SystemExit(f'stopping after {window}: the state did not come back')
     chains = [name for arguments, _ in todo if arguments[:2] == ['harvest', '--chain'] for name in arguments[2:]]
     said += chain_rounds(chains, lambda asked: _round(['harvest', '--chain', *asked], pid))
-    # A route that was tried and wrote no record leaves its reason; one a stopped round never
-    # reached leaves nothing, and the next run takes it up.
+    # A window whose route brought up no record keeps the one it had, with the reason said here:
+    # the line of its own route, the refusal a round of `harvest` wrote, or a round that stopped.
+    kept = []
     for arguments, window in todo:
         target = os.path.join(harvest.OUT, window + '.json')
+        now = json.loads(pathlib.Path(target).read_text(encoding='utf-8')) if os.path.exists(target) else None
+        if now and now['opened']:
+            continue
         # A hand route's own line starts with its window; another route's line can name it on the way.
         about = ([line for line in said if line.startswith(f'{window}: ')]
                  or [line for line in said if any(mentions(line, name) for name in (window, *arguments[2:]))])
-        if not os.path.exists(target) and about:
-            refusal = {'window': window, 'opened': False, 'state_returned': True, 'reason': about[-1]}
-            pathlib.Path(target).write_text(json.dumps(refusal, ensure_ascii=False, indent=1), encoding='utf-8')
+        kept.append(f"{window}: {about[-1] if about else now['reason'] if now else 'the round stopped before it'}")
+        with contextlib.redirect_stdout(io.StringIO()):
+            put_back(folder, [window])
+    print(f'\ndid not open again and keep the record they had, {len(kept)}:')
+    for line in kept:
+        print('  ' + line)
     print(f'\nnot walked again, {len(left)}:')
     for line in left:
         print('  ' + line)
@@ -264,6 +295,9 @@ def main() -> None:
     folder = os.path.abspath(sys.argv[1])
     if sys.argv[2:3] == ['--set-aside']:
         set_aside(folder, sys.argv[3:])
+        return
+    if sys.argv[2:3] == ['--put-back']:
+        put_back(folder, sys.argv[3:])
         return
     if sys.argv[2:3] == ['--again']:
         again(folder, int(sys.argv[3]), sys.argv[4:])

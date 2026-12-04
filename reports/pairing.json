@@ -1,15 +1,15 @@
 {
- "caption of the widget above": 492,
- "data function": 5693,
- "data function through key": 1833,
- "data functions together": 7526,
+ "caption of the widget above": 510,
+ "data function": 6107,
+ "data function through key": 2089,
+ "data functions together": 8196,
  "harvest": "2026-12-04 10:56",
  "key not in localization": 4,
  "key quoting another key": 34,
- "named live widgets": 78785,
- "named live widgets on their own name": 75460,
- "no key on disk": 295,
- "no source on disk": 656,
+ "named live widgets": 90405,
+ "named live widgets on their own name": 86217,
+ "no key on disk": 318,
+ "no source on disk": 657,
  "no source on disk, per window": {
   "activity_list": 3,
   "activity_locale_window": 10,
@@ -28,6 +28,7 @@
   "hybridize_culture_window": 8,
   "jomini_settings_window": 47,
   "ledger_window": 1,
+  "legend_creation": 1,
   "legends_window": 2,
   "mainline_rite_tenets_window": 6,
   "map_debug_menu": 42,
@@ -47,9 +48,25 @@
   "window_treasury_budget_change": 4
  },
  "on their own name, per window": {
+  "accolade_attribute_selection_view": [
+   80,
+   80
+  ],
+  "accolade_view": [
+   100,
+   107
+  ],
   "achievements_window": [
    24,
    24
+  ],
+  "activity_guest_list": [
+   929,
+   981
+  ],
+  "activity_intent_selection": [
+   176,
+   184
   ],
   "activity_list": [
    261,
@@ -67,6 +84,10 @@
    808,
    943
   ],
+  "activity_log": [
+   168,
+   186
+  ],
   "activity_plan_doctrine_selection": [
    164,
    164
@@ -78,6 +99,10 @@
   "activity_planner": [
    569,
    590
+  ],
+  "activity_window": [
+   2157,
+   2334
   ],
   "add_tradition_window": [
    151,
@@ -167,6 +192,10 @@
    553,
    555
   ],
+  "blackmail_interaction_window": [
+   345,
+   381
+  ],
   "build_queue_window": [
    24,
    24
@@ -174,6 +203,10 @@
   "call_ally_interaction_notification_window": [
    483,
    537
+  ],
+  "call_ally_interaction_window": [
+   352,
+   388
   ],
   "cardinals_window": [
    1120,
@@ -183,6 +216,10 @@
    37,
    37
   ],
+  "challengers_subwindow": [
+   78,
+   86
+  ],
   "change_court_type_window": [
    46,
    46
@@ -190,6 +227,10 @@
   "change_ghw_target_window": [
    2058,
    2076
+  ],
+  "character_ally_list_subview": [
+   73,
+   80
   ],
   "character_event": [
    920,
@@ -263,9 +304,17 @@
    7,
    7
   ],
+  "concubine_interaction_window": [
+   672,
+   726
+  ],
   "confederation_window": [
    396,
    397
+  ],
+  "council_task_interaction_window": [
+   170,
+   184
   ],
   "council_window": [
    4832,
@@ -278,6 +327,10 @@
   "court_scene_editor_window": [
    75,
    76
+  ],
+  "court_task_interaction_window": [
+   151,
+   165
   ],
   "court_window": [
    644,
@@ -322,6 +375,10 @@
   "decisions_view": [
    190,
    190
+  ],
+  "declare_war_window": [
+   314,
+   335
   ],
   "default_search_list_node": [
    8,
@@ -403,6 +460,10 @@
    97,
    97
   ],
+  "faith_conversion_window": [
+   874,
+   977
+  ],
   "faith_window": [
    722,
    722
@@ -458,6 +519,10 @@
   "great_holy_war_window": [
    230,
    245
+  ],
+  "great_project": [
+   200,
+   206
   ],
   "guelph_ghibelline_catalysts_window": [
    17,
@@ -571,6 +636,14 @@
    1657,
    1662
   ],
+  "legend_chronicle": [
+   43,
+   43
+  ],
+  "legend_creation": [
+   622,
+   648
+  ],
   "legends_window": [
    153,
    153
@@ -651,9 +724,21 @@
    38,
    38
   ],
+  "potential_agent_window": [
+   379,
+   411
+  ],
   "potential_councillor_window": [
    1151,
    1153
+  ],
+  "potential_faction_member_window": [
+   1601,
+   1765
+  ],
+  "potential_great_project_contributors_window": [
+   190,
+   204
   ],
   "property_node_window": [
    7,
@@ -682,6 +767,10 @@
   "replace_pillar_window": [
    89,
    89
+  ],
+  "revoke_titles_interaction_window": [
+   71,
+   75
   ],
   "rite_creation_window": [
    284,
@@ -730,6 +819,10 @@
   "select_commander_window": [
    945,
    947
+  ],
+  "siege_window": [
+   72,
+   74
   ],
   "silk_road_catalysts_window": [
    30,
@@ -919,6 +1012,10 @@
    16,
    16
   ],
+  "window_exchange_hostages": [
+   498,
+   538
+  ],
   "window_gdp_guelph_ghibelline": [
    238,
    239
@@ -958,6 +1055,10 @@
   "window_move_domicile": [
    6,
    6
+  ],
+  "window_natural_disaster_participant_groups": [
+   304,
+   317
   ],
   "window_pam_christian_church": [
    402,
@@ -1011,6 +1112,10 @@
    251,
    252
   ],
+  "window_tgp_natural_disaster": [
+   138,
+   145
+  ],
   "window_the_great_steppe": [
    323,
    324
@@ -1028,44 +1133,44 @@
    81
   ]
  },
- "paired": 9063,
+ "paired": 9815,
  "placeholder, code fills it": 18,
- "plain key": 1061,
- "plain key agrees": 1046,
+ "plain key": 1119,
+ "plain key agrees": 1104,
  "plain key differs": 15,
- "sentence in the file": 125,
- "sentence in the file agrees": 125,
- "texts": 9719,
+ "sentence in the file": 126,
+ "sentence in the file agrees": 126,
+ "texts": 10472,
  "top functions": {
-  "Add_int32": 32,
-  "ArmyComposition": 45,
+  "Add_int32": 38,
+  "ArmyComposition": 47,
   "ChangeGHWTargetWindowTitleItem": 172,
-  "Character": 711,
+  "Character": 900,
   "CharacterListFilter": 82,
+  "CharacterListItem": 115,
   "DoctrineType": 115,
   "DynastyHouse": 43,
   "DynastyPerk": 60,
   "EncyclopediaEntry": 2498,
   "HouseAspiration": 34,
-  "RegimentReorgEntry": 32,
   "SaveGameItem": 80,
-  "SelectLocalization": 132,
+  "SelectLocalization": 133,
   "Select_CString": 164,
   "SituationCatalystEntry": 226,
   "SituationHistoryEntry": 34,
   "SituationPhase": 113,
   "TenetType": 64,
   "TravelOption": 40,
-  "War": 50
+  "War": 51
  },
- "unexplained": 969,
+ "unexplained": 993,
  "unexplained bare number in player windows": 419,
  "unexplained bare number in player windows, drawn": 11,
  "unexplained in developer windows": 71,
- "unexplained in player windows": 898,
- "unexplained in player windows, drawn": 474,
- "unexplained with data context": 728,
- "widgets in harvest": 167504,
- "windows": 245,
- "with data context": 7919
+ "unexplained in player windows": 922,
+ "unexplained in player windows, drawn": 498,
+ "unexplained with data context": 752,
+ "widgets in harvest": 186616,
+ "windows": 271,
+ "with data context": 8666
 }

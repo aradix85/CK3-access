@@ -1,9 +1,9 @@
 {
  "harvest": "2026-12-04 10:56",
- "without a player record": 107,
- "still to do for play": 26,
+ "without a player record": 81,
+ "still to do for play": 0,
  "still to do, by reason": {
-  "no player record yet": 26,
+  "no player record yet": 0,
   "a player record, but no key round yet": 0
  },
  "counts": {
@@ -11,9 +11,9 @@
   "multiplayer": 17,
   "decided": 37,
   "event": 0,
-  "interaction": 8,
-  "chain": 9,
-  "no window route on disk": 9
+  "interaction": 0,
+  "chain": 0,
+  "no window route on disk": 0
  },
  "groups": {
   "developer": {
@@ -347,116 +347,9 @@
    }
   },
   "event": {},
-  "interaction": {
-   "blackmail_interaction_window": {
-    "file": "gui/interaction_blackmail.gui",
-    "state": "did not open: blackmail_interaction_window: stopped: Character.OpenPlayerInteraction( 'blackmail_interaction' )@Is a Cannibal>Blackmail in intrigue_window brought up nothing; nothing in intrigue_window can be pressed for it: no live widget carries the call"
-   },
-   "call_ally_interaction_window": {
-    "file": "gui/interaction_call_ally.gui",
-    "state": "did not open: call_ally_interaction_window: stopped: DiplomacyItem.OnClick@Malcolm in character_window brought up nothing; nothing in character_window can be pressed for it: no live widget carries the call"
-   },
-   "character_ally_list_subview": {
-    "file": "gui/interaction_declare_war.gui",
-    "state": "did not open: character_ally_list_subview: stopped: InteractionItem.OnClick@Declare War in character_interaction_menu_window brought up nothing; nothing in character_interaction_menu_window can be pressed for it: switched off by the game"
-   },
-   "concubine_interaction_window": {
-    "file": "gui/interaction_concubine.gui",
-    "state": "did not open: concubine_interaction_window: in character_interaction_menu_window pressed None; opened nothing; nothing in character_interaction_menu_window can be pressed for it: switched off by the game / stopped: InteractionItem.OnClick@Find Concubine in character_interaction_menu_window brought up nothing; nothing in character_interaction_menu_window can be pressed for it: switched off by the game"
-   },
-   "council_task_interaction_window": {
-    "file": "gui/interaction_council_task.gui",
-    "state": "did not open: council_task_interaction_window: in character_interaction_menu_window pressed None; opened nothing; nothing in character_interaction_menu_window can be pressed for it: switched off by the game / stopped: InteractionItem.OnClick@Ask for Council Position in character_interaction_menu_window brought up nothing; nothing in character_interaction_menu_window can be pressed for it: switched off by the game"
-   },
-   "court_task_interaction_window": {
-    "file": "gui/interaction_court_task.gui",
-    "state": "did not open: court_task_interaction_window: in character_interaction_menu_window pressed None; opened nothing; nothing in character_interaction_menu_window can be pressed for it: no live widget carries the call / stopped: InteractionItem.OnClick@Vassal>2 more in character_interaction_menu_window brought up nothing; nothing in character_interaction_menu_window can be pressed for it: no live widget carries the call"
-   },
-   "declare_war_window": {
-    "file": "gui/interaction_declare_war.gui",
-    "state": "did not open: declare_war_window: stopped: InteractionItem.OnClick@Declare War in character_interaction_menu_window brought up nothing; nothing in character_interaction_menu_window can be pressed for it: switched off by the game"
-   },
-   "revoke_titles_interaction_window": {
-    "file": "gui/interaction_revoke_title.gui",
-    "state": "did not open: revoke_titles_interaction_window: in character_window pressed None; opened nothing; a right click on each of the 12 in character_window that carry it brought up nothing that shows Philippos / stopped: right:DefaultOnCharacterRightClick@Philippos in character_window brought up nothing; a right click on each of the 12 in character_window that carry it brought up nothing that shows Philippos"
-   }
-  },
-  "chain": {
-   "accolade_view": {
-    "file": "gui/window_accolade.gui",
-    "state": "did not open: accolade_view: stopped: 'accolade_view' in knight_view brought up nothing; nothing in knight_view can be pressed for it: no live widget carries the call"
-   },
-   "activity_guest_list": {
-    "file": "gui/window_activity_guest_list.gui",
-    "state": "did not open: harvest --chain activity_guest_list: chain routes tried 1: recorded 0, confirmed a window that already had a record 0, not reached 1"
-   },
-   "activity_intent_selection": {
-    "file": "gui/window_activity_intent_selection.gui",
-    "state": "did not open: harvest --chain activity_intent_selection: chain routes tried 1: recorded 0, confirmed a window that already had a record 0, not reached 1"
-   },
-   "activity_log": {
-    "file": "gui/window_activity_log.gui",
-    "state": "did not open: harvest --chain activity_log: chain routes tried 1: recorded 0, confirmed a window that already had a record 0, not reached 1"
-   },
-   "challengers_subwindow": {
-    "file": "gui/window_faith.gui",
-    "state": "did not open: 1/3 challengers_subwindow              faith_window: nothing in faith_window can be pressed for it: hidden by the game"
-   },
-   "great_project": {
-    "file": "gui/window_great_project.gui",
-    "state": "did not open: great_project: stopped: goal:great_project in decisions_view brought up nothing; nothing in decisions_view can be pressed for it: no live widget carries the call"
-   },
-   "legend_chronicle": {
-    "file": "gui/window_legend_chronicle.gui",
-    "state": "did not open: legend_chronicle: stopped: goal:legend_chronicle in legends_window brought up nothing; nothing in legends_window can be pressed for it: hidden by the game"
-   },
-   "legend_creation": {
-    "file": "gui/window_legend_creation.gui",
-    "state": "did not open: legend_creation: stopped: goal:legend_creation in legends_window brought up nothing; nothing in legends_window can be pressed for it: switched off by the game"
-   },
-   "window_exchange_hostages": {
-    "file": "gui/window_war_overview.gui",
-    "state": "did not open: window_exchange_hostages: stopped: HostageExchangeWindow.OpenDemandHostage in war_overview_window brought up nothing; nothing in war_overview_window can be pressed for it: hidden by the game"
-   }
-  },
-  "no window route on disk": {
-   "accolade_attribute_selection_view": {
-    "file": "gui/window_accolade_attribute_selection.gui",
-    "state": "did not open: accolade_attribute_selection_view: stopped: 'accolade_view' in knight_view brought up nothing; nothing in knight_view can be pressed for it: no live widget carries the call"
-   },
-   "activity_window": {
-    "file": "gui/window_activity.gui",
-    "state": "did not open: did not open in 3 tries"
-   },
-   "faith_conversion_window": {
-    "file": "gui/window_faith_conversion.gui",
-    "state": "did not open: faith_conversion_window: stopped: mainline_rite_tenets_window did not open along alt+R"
-   },
-   "potential_agent_window": {
-    "file": "gui/window_intrigue_potential_scheme_agent.gui",
-    "state": "did not open: potential_agent_window: stopped: SchemeItem.ShowPotentialAgents in intrigue_window brought up nothing; nothing in intrigue_window can be pressed for it: no live widget carries the call"
-   },
-   "potential_faction_member_window": {
-    "file": "gui/window_intrigue_potential_faction_member.gui",
-    "state": "did not open: potential_faction_member_window: in factions_window pressed None; opened nothing; nothing in factions_window can be pressed for it: no live widget carries the call / stopped: FactionItem.ShowPotentialMembers in factions_window brought up nothing; nothing in factions_window can be pressed for it: no live widget carries the call"
-   },
-   "potential_great_project_contributors_window": {
-    "file": "gui/window_potential_great_project_contributors.gui",
-    "state": "did not open: potential_great_project_contributors_window: stopped: goal:great_project in decisions_view brought up nothing; nothing in decisions_view can be pressed for it: no live widget carries the call"
-   },
-   "siege_window": {
-    "file": "gui/window_siege.gui",
-    "state": "did not open: siege_window: stopped: DefaultOnSiegeClick in holding_view brought up nothing; nothing in holding_view can be pressed for it: hidden by the game"
-   },
-   "window_natural_disaster_participant_groups": {
-    "file": "gui/window_tgp_natural_disaster.gui",
-    "state": "did not open: window_natural_disaster_participant_groups: in window_situation_list pressed None; opened nothing; nothing in window_situation_list can be pressed for it: no live widget carries the call / stopped: Situation.GetWindowName@Earthquake in window_situation_list brought up nothing; nothing in window_situation_list can be pressed for it: no live widget carries the call"
-   },
-   "window_tgp_natural_disaster": {
-    "file": "gui/window_tgp_natural_disaster.gui",
-    "state": "did not open: window_tgp_natural_disaster: in window_situation_list pressed None; opened nothing; nothing in window_situation_list can be pressed for it: no live widget carries the call / stopped: Situation.GetWindowName@Earthquake in window_situation_list brought up nothing; nothing in window_situation_list can be pressed for it: no live widget carries the call"
-   }
-  }
+  "interaction": {},
+  "chain": {},
+  "no window route on disk": {}
  },
  "views not reached": {
   "activity_list_detail_invite_window": [
@@ -483,6 +376,7 @@
    "faith_window"
   ],
   "knights": [
+   "accolade_view",
    "create_accolade_view"
   ],
   "language": [

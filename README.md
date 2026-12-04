@@ -15,9 +15,9 @@ NVDA. No game files are copied or redistributed.
   included, from inside the process to map the interface — it never takes focus.
 - **It survives patches:** every memory offset is derived from the running game and rechecked at start.
 - **Events are read aloud live**, with the key that answers them.
-- **303 windows are mapped**, on 1.21.0.3 and the same 303 on 1.21.1, checked against what the running game builds. 245 are
-  harvested and joined to the `.gui` files; on 1.21 those a player opens are being opened again along
-  the player's route, with the keys inside them pressed, and compared record by record.
+- **303 windows are mapped**, on 1.21.0.3 and the same 303 on 1.21.1, checked against what the running game builds. 271 are
+  harvested and joined to the `.gui` files, every one a player opens along the player's route with
+  the keys inside it pressed; 152 of those records are of 1.21, the rest of 1.20.
   `python -m tools.ck3.missing` writes which windows have no such record, and why, to
   `reports/missing.json`.
 - **A reader** hands out one unit per keystroke, speech and braille together. Switched-off buttons say
@@ -200,9 +200,11 @@ Two functions: `output(text, mode, braille)` and `failure(where, what, remedy)`.
 Across three version changes the widget offsets held, the globals moved and were derived again
 by themselves, and the character record grew once. 1.21.0.3 was the first to break something: the
 text of a text box moved, and two fixed read sizes and two rules read off one version stopped the
-tools (`CHANGELOG.md`, 2026-11-21). On 1.21.1 everything held; the patch rewrote the gui files of
-39 windows, which are being opened again (`CHANGELOG.md`, 2026-12-04). The window map is that of 1.21.0.3; the harvest of 1.20.1.2 is
-being opened again window by window. The gui and localization files are read from disk as the engine merges them, so they
+tools (`CHANGELOG.md`, 2026-11-21). On 1.21.1 everything held and nothing in the reader had to
+change, though the patch rewrote the gui files of 39 windows (`CHANGELOG.md`, 2026-12-04). **A
+patch asks for the patch round and no more**: a harvested record is a capture to listen to and
+to check against, not upkeep, and is made again when its window is listened to. The window map
+is that of 1.21.0.3. The gui and localization files are read from disk as the engine merges them, so they
 follow a patch by themselves. To find what a patch broke, start the game on a played save and run
 `python -m tools.ck3.patchround <pid>`, then once more on a second save: it walks the steps below
 and says per check, in a sentence, what held and what moved. By hand they are, in this order:
@@ -218,9 +220,10 @@ and says per check, in a sentence, what held and what moved. By hand they are, i
    `python -m tools.ck3.harvest <pid>` and run `python -m tools.ck3.missing`.
 6. With `-debug_mode`, `python -m tools.ck3.windowmap <pid>`, then `--modified-keys`, then
    `python -m tools.ck3.openers <pid>`: the window map, its keys and its buttons again.
-7. On each saved state, `python -m tools.ck3.compare <folder for the old records> --again <pid>
-   <window> ...`, then the same without `--again`: each window is opened again along the route
-   its old record names, and a sentence per window says what the patch changed. Which windows:
+7. Only for a window whose record is wanted fresh: `python -m tools.ck3.compare <folder for the
+   old records> --again <pid> <window> ...`, then the same without `--again`: each window is
+   opened again along the route its old record names, a sentence per window says what the patch
+   changed, and one whose route opens nothing keeps the record it had. Which windows:
    the round names them under `to open again`, the ones that pair with the files otherwise than
    before and the ones whose keys the files changed, and add every window declared in a gui
    file the patch rewrote, which that score misses when a window only gained widgets; without

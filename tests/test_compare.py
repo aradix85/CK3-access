@@ -1,5 +1,10 @@
 """The comparison of two harvest records says what a patch did to a window, without a game."""
-from tools.ck3 import compare
+import json
+import pathlib
+
+import pytest
+
+from tools.ck3 import compare, harvest
 
 
 def record(exe: str, names: list[str], route: str = 'shortcut F2') -> dict[str, object]:
@@ -76,3 +81,23 @@ def test_a_route_that_no_longer_opens_it_is_lost() -> None:
     old = record('1.20', ['header'])
     refused = {'window': 'my_realm_window', 'opened': False, 'exe': '1.21', 'reason': 'did not open in 3 tries'}
     assert compare.verdict(old, refused) == ('lost', 'the route no longer opens it: did not open in 3 tries')
+
+
+def test_a_window_keeps_the_record_it_had_until_a_newer_one_replaces_it(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A record set aside whose route opened nothing goes back over the refusal the round left, with
+    its capture, and never over a record that opened (her decision, 4 December 2026)."""
+    out, aside = tmp_path / 'harvest', tmp_path / 'aside'
+    out.mkdir()
+    aside.mkdir()
+    monkeypatch.setattr(harvest, 'OUT', str(out))
+    (aside / 'siege_window.json').write_text(json.dumps(record('1.20', ['header'])), encoding='utf-8')
+    (aside / 'siege_window.jpg').write_bytes(b'capture')
+    (out / 'siege_window.json').write_text(json.dumps({'window': 'siege_window', 'opened': False, 'reason': 'hidden'}),
+                                           encoding='utf-8')
+    compare.put_back(str(aside), ['siege_window'])
+    assert json.loads((out / 'siege_window.json').read_text(encoding='utf-8'))['exe'] == '1.20'
+    assert (out / 'siege_window.jpg').read_bytes() == b'capture' and not list(aside.iterdir())
+    (aside / 'siege_window.json').write_text(json.dumps(record('1.19', ['header'])), encoding='utf-8')
+    with pytest.raises(SystemExit, match='not written over'):
+        compare.put_back(str(aside), ['siege_window'])
