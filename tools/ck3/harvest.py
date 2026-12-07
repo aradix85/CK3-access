@@ -286,8 +286,15 @@ def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int,
 
 
 def capture(pid: int, name: str) -> Capture:
-    """The window as pixels, plus everything the recogniser reads in it, with positions."""
+    """The window as pixels, plus everything the recogniser reads in it, with positions.
+
+    A capture smaller than the drawing area of this run is refused: on 7 December 2026 six of 26
+    came back at 1280x800, the top left of the game with a strip of its title bar, while the tree
+    stood at 1920x1200 - so everything right of 1280 or below 800 counted as off screen."""
     image, width, height = windowgrab.grab(pid)
+    if (width, height) != onscreen.drawing_area():
+        raise SystemExit(f'the capture of {name} is {width}x{height} where the drawing area is '
+                         f"{'x'.join(map(str, onscreen.drawing_area()))}, so it is not kept")
     path = os.path.join(OUT, name + '.jpg')
     image.convert('RGB').save(path, 'JPEG', quality=70)
     lines = ocr.read_image(image)

@@ -1,13 +1,13 @@
 {
  "caption of the widget above": 510,
- "data function": 6107,
- "data function through key": 2089,
- "data functions together": 8196,
- "harvest": "2026-12-04 10:56",
+ "data function": 6116,
+ "data function through key": 2101,
+ "data functions together": 8217,
+ "harvest": "2026-12-07 15:22",
  "key not in localization": 4,
- "key quoting another key": 34,
- "named live widgets": 90405,
- "named live widgets on their own name": 86217,
+ "key quoting another key": 35,
+ "named live widgets": 90545,
+ "named live widgets on their own name": 86357,
  "no key on disk": 318,
  "no source on disk": 657,
  "no source on disk, per window": {
@@ -197,8 +197,8 @@
    381
   ],
   "build_queue_window": [
-   24,
-   24
+   22,
+   22
   ],
   "call_ally_interaction_notification_window": [
    483,
@@ -453,8 +453,8 @@
    1
   ],
   "epidemics_window": [
-   109,
-   109
+   179,
+   179
   ],
   "factions_window": [
    97,
@@ -645,8 +645,8 @@
    648
   ],
   "legends_window": [
-   153,
-   153
+   223,
+   223
   ],
   "letter_event": [
    48,
@@ -713,8 +713,8 @@
    263
   ],
   "my_realm_window": [
-   445,
-   446
+   446,
+   447
   ],
   "organization_window": [
    1376,
@@ -921,8 +921,8 @@
    143
   ],
   "trade_market_window": [
-   297,
-   297
+   298,
+   298
   ],
   "trade_route_planner_window": [
    207,
@@ -1133,14 +1133,14 @@
    81
   ]
  },
- "paired": 9815,
+ "paired": 9840,
  "placeholder, code fills it": 18,
- "plain key": 1119,
- "plain key agrees": 1104,
+ "plain key": 1122,
+ "plain key agrees": 1107,
  "plain key differs": 15,
  "sentence in the file": 126,
  "sentence in the file agrees": 126,
- "texts": 10472,
+ "texts": 10497,
  "top functions": {
   "Add_int32": 38,
   "ArmyComposition": 47,
@@ -1148,16 +1148,16 @@
   "Character": 900,
   "CharacterListFilter": 82,
   "CharacterListItem": 115,
+  "Decision": 38,
   "DoctrineType": 115,
   "DynastyHouse": 43,
   "DynastyPerk": 60,
   "EncyclopediaEntry": 2498,
   "HouseAspiration": 34,
   "SaveGameItem": 80,
-  "SelectLocalization": 133,
+  "SelectLocalization": 132,
   "Select_CString": 164,
   "SituationCatalystEntry": 226,
-  "SituationHistoryEntry": 34,
   "SituationPhase": 113,
   "TenetType": 64,
   "TravelOption": 40,
@@ -1170,7 +1170,7 @@
  "unexplained in player windows": 922,
  "unexplained in player windows, drawn": 498,
  "unexplained with data context": 752,
- "widgets in harvest": 186616,
+ "widgets in harvest": 186807,
  "windows": 271,
- "with data context": 8666
+ "with data context": 8690
 }

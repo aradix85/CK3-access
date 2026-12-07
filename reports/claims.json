@@ -210,21 +210,21 @@
  },
  {
   "name": "texts the reading rule says over the harvest",
-  "claimed": 10446,
+  "claimed": 10471,
   "measure": "unseen_texts",
   "arguments": ["texts"],
   "counting_rule": "every widget in a harvested record whose text is not empty once the game's markup is stripped, summed over the records that hold a window; refusal records carry no tree and do not count. Since the comparison round of 24 November 2026 the harvest is mixed: records of 1.21.1 and 1.21.0.3 beside those of 1.20.1.2 that no round has replaced yet, so every number over it moves with each round"
  },
  {
   "name": "harvested texts that are in the tree but not on the screen",
-  "claimed": 477,
+  "claimed": 494,
   "measure": "unseen_texts",
   "arguments": ["all"],
   "counting_rule": "of those texts, the ones the reading rule skips: the rectangle falls outside the drawing area of that record - for a widget in a scroll area, the rectangle of that scroll area, since a player scrolls to what lies in it (her rule of 27 October 2026) - or an ancestor sits at alpha zero, or an ancestor carries 0x08 in its state byte - the game hiding it. The union is smaller than the sum because a text can fail two at once"
  },
  {
   "name": "files that go into the repo",
-  "claimed": 107,
+  "claimed": 109,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },
@@ -241,7 +241,7 @@
  },
  {
   "name": "text boxes in the harvest round",
-  "claimed": 5526,
+  "claimed": 5532,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -251,7 +251,7 @@
  },
  {
   "name": "text boxes the recogniser confirmed",
-  "claimed": 4849,
+  "claimed": 4882,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -325,7 +325,7 @@
  },
  {
   "name": "harvested widgets that carry text",
-  "claimed": 10472,
+  "claimed": 10497,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -335,7 +335,7 @@
  },
  {
   "name": "harvested texts paired with a place in a gui file",
-  "claimed": 9815,
+  "claimed": 9840,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -345,7 +345,7 @@
  },
  {
   "name": "harvested texts whose gui file names a plain localization key",
-  "claimed": 1119,
+  "claimed": 1122,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -355,7 +355,7 @@
  },
  {
   "name": "plain keys whose localization matches what was on screen",
-  "claimed": 1104,
+  "claimed": 1107,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -385,7 +385,7 @@
  },
  {
   "name": "harvested texts filled by a data function",
-  "claimed": 8196,
+  "claimed": 8217,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -539,7 +539,7 @@
  },
  {
   "name": "named live widgets in the harvest",
-  "claimed": 90405,
+  "claimed": 90545,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -550,7 +550,7 @@
  },
  {
   "name": "named live widgets the alignment puts on their own name",
-  "claimed": 86217,
+  "claimed": 86357,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",

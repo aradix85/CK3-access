@@ -54,6 +54,7 @@ from two days before, and ten had no round.
 import json
 import os
 import pathlib
+import time
 from collections.abc import Mapping
 from typing import TypedDict
 
@@ -178,6 +179,22 @@ def keys_not_pressed(played: set[str]) -> dict[str, list[str]]:
     return out
 
 
+def older_than_files(records: Mapping[str, harvest.Record | harvest.Refused]) -> dict[str, str]:
+    """Window -> its player and route, for every opened player record whose gui file is newer than
+    the record: a patch rewrote what the capture shows (her decision of 7 December 2026 to keep the
+    harvest on the newest version). The file is the one that declares the window; a shared template
+    it uses is not followed."""
+    game = os.path.join(paths.require('GAME'), 'game')
+    out = {}
+    for window, record in sorted(records.items()):
+        if not record['opened'] or not harvest.player_route(record):
+            continue
+        written = os.path.getmtime(os.path.join(game, str(record['file'])))
+        if time.strftime('%Y-%m-%d %H:%M', time.localtime(written)) > str(record['measured']):
+            out[window] = f"{record['player_name']}: {record['route']}"
+    return out
+
+
 def reckon() -> tuple[dict[str, dict[str, Missing]], dict[str, list[str]], dict[str, list[str]],
                       dict[str, list[str]], list[str]]:
     """Every window of the map without a player record, by group; every view a button on disk
@@ -216,6 +233,7 @@ def main() -> None:
     groups, views, reached, keys, gone = reckon()
     total = sum(len(windows) for windows in groups.values())
     to_do = sum(len(windows) for group, windows in groups.items() if group not in FALL_AWAY)
+    older = older_than_files(harvest.records_on_disk())
     report = {'harvest': pairing.harvested_at(), 'without a player record': total,
               'still to do for play': to_do + len(keys),
               'still to do, by reason': {'no player record yet': to_do,
@@ -223,7 +241,8 @@ def main() -> None:
               'counts': {group: len(windows) for group, windows in groups.items()}, 'groups': groups,
               'views not reached': views, 'views reached': reached,
               'windows whose keys no round pressed': len(keys), 'keys not pressed': keys,
-              'records of a window the map no longer knows': gone}
+              'records of a window the map no longer knows': gone,
+              'player records older than their gui file': len(older), 'older records': older}
     pathlib.Path(REPORT).write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding='utf-8')
     print(f'{to_do + len(keys)} windows still to do for play: {to_do} of the {total} mapped windows without '
           f'a player record, and {len(keys)} with one but no key round yet')
@@ -241,6 +260,9 @@ def main() -> None:
     for window, bindings in keys.items():
         print(f"  {window} - {', '.join(bindings)}")
     print(f"\nrecords of a window the map no longer knows: {len(gone)}{' - ' if gone else ''}{', '.join(gone)}")
+    print(f'\nplayer records older than their gui file: {len(older)}')
+    for window, where in older.items():
+        print(f'  {window} - {where[:150]}')
     print(f'\nwritten to {os.path.relpath(REPORT, paths.PROJECT)}')
 
 

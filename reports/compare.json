@@ -1,25 +1,113 @@
 {
- "baseline": "harvest-2026-12-04-1.21.0.3",
+ "baseline": "harvest-2026-12-07-replaced",
  "counts": {
-  "changed": 2,
-  "same": 2
+  "same": 22,
+  "changed": 4
  },
  "windows": {
-  "domicile_window": {
-   "kind": "changed",
-   "says": "1 names new (selected_frame), 1 gone (domicile_frame_asian), 101 kept"
-  },
-  "holding_view": {
-   "kind": "changed",
-   "says": "6 names new (build_new_immediately_icon, build_new_premium_district_immediately_icon, build_new_regular_district_immediately_icon, internal_building_progressbar, road_tier_icon, road_tier_icon_0), 1 gone (build_new_icon), 172 kept"
-  },
-  "royal_court_window": {
+  "admin_vassal_detail_view": {
    "kind": "same",
-   "says": "the same 280 names"
+   "says": "the same 104 names"
   },
-  "trade_window": {
+  "assembly_window": {
    "kind": "same",
-   "says": "the same 71 names"
+   "says": "the same 63 names"
+  },
+  "build_queue_window": {
+   "kind": "changed",
+   "says": "1 gone (drag_indicator), 19 kept"
+  },
+  "competitors_leaderboard_window": {
+   "kind": "same",
+   "says": "the same 87 names"
+  },
+  "epidemics_window": {
+   "kind": "changed",
+   "says": "61 names new (acclaimed_knight, advancement_movement, adventurer_top_decor, best_friend, blood_brother, can_be_punished and 55 more), 42 kept"
+  },
+  "factions_window": {
+   "kind": "same",
+   "says": "the same 70 names"
+  },
+  "government_republic_window": {
+   "kind": "same",
+   "says": "the same 126 names"
+  },
+  "guelph_ghibelline_catalysts_window": {
+   "kind": "same",
+   "says": "the same 17 names"
+  },
+  "hired_troop_detail_view": {
+   "kind": "same",
+   "says": "the same 119 names"
+  },
+  "holding_tracks_view": {
+   "kind": "same",
+   "says": "the same 1 names"
+  },
+  "intrigue_window": {
+   "kind": "same",
+   "says": "the same 54 names"
+  },
+  "inventory_view": {
+   "kind": "same",
+   "says": "the same 119 names"
+  },
+  "law_change_window": {
+   "kind": "same",
+   "says": "the same 27 names"
+  },
+  "legends_window": {
+   "kind": "changed",
+   "says": "6 names new (court_chronicler, court_position_card, court_position_effects, court_position_icon, court_position_portrait, court_position_tasks), 109 kept"
+  },
+  "menatarms_view": {
+   "kind": "same",
+   "says": "the same 35 names"
+  },
+  "menatarmstype_view": {
+   "kind": "same",
+   "says": "the same 43 names"
+  },
+  "military_view": {
+   "kind": "same",
+   "says": "the same 78 names"
+  },
+  "my_realm_window": {
+   "kind": "changed",
+   "says": "1 names new (tab_subjects), 155 kept"
+  },
+  "situation_gg_history_window": {
+   "kind": "same",
+   "says": "the same 18 names"
+  },
+  "subordinates_filter_window": {
+   "kind": "same",
+   "says": "the same 28 names"
+  },
+  "tolls_subwindow": {
+   "kind": "same",
+   "says": "the same 13 names; opened by hand: alt+S, goal:trade_market_window in holding_view, button:toll_level_button in trade_market_window, was hand: alt+s, goal:trade_market_window in holding_view, button:toll_level_button in trade_market_window"
+  },
+  "trade_market_window": {
+   "kind": "same",
+   "says": "the same 82 names"
+  },
+  "trader_planner_character_list_window": {
+   "kind": "same",
+   "says": "the same 44 names"
+  },
+  "window_gdp_guelph_ghibelline": {
+   "kind": "same",
+   "says": "the same 70 names"
+  },
+  "window_guelph_ghibelline_participant_groups": {
+   "kind": "same",
+   "says": "the same 98 names"
+  },
+  "window_house_relation_history": {
+   "kind": "same",
+   "says": "the same 85 names"
   }
  }
 }

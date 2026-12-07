@@ -1,5 +1,5 @@
 {
- "harvest": "2026-12-04 10:56",
+ "harvest": "2026-12-07 15:22",
  "without a player record": 81,
  "still to do for play": 0,
  "still to do, by reason": {
@@ -496,5 +496,37 @@
  },
  "windows whose keys no round pressed": 0,
  "keys not pressed": {},
- "records of a window the map no longer knows": []
+ "records of a window the map no longer knows": [],
+ "player records older than their gui file": 29,
+ "older records": {
+  "activity_window": "SU_rI_: shortcut alt+A",
+  "army_reorganization_window": "Harold: hand: button:tutorial_highlight_raise_troops, the clock from 15 to 26 September 1066, ArmyWindow.SplitHalfSelected in army_window, Escape, the army icon on the map with nothing selected (UnitMapIcon.OnClickArmyGroup), ArmyWindow.ToggleReorganizationWindow in army_window",
+  "attach_to_army_window": "Harold: hand: button:tutorial_highlight_raise_troops, the clock from 15 to 26 September 1066, ArmyWindow.SplitHalfSelected in army_window twice, the army icon on the map until one army is selected (UnitMapIcon.OnClickArmyGroup), a debug war from the console with King Malcolm as attacker and two armies of his spawned in London, ArmyWindow.ToggleAttachToWindow in army_window",
+  "challengers_subwindow": "Harold: chain PushButton in faith_window",
+  "combat_window": "Harold: clock: CombatMapIcon.OnClick on the map on 8th of March, 1068 AD",
+  "concubine_interaction_window": "Saru: hand: F1, right:DefaultOnCharacterRightClick@This is you in character_window, InteractionItem.OnClick@Find Concubine in character_interaction_menu_window",
+  "court_task_interaction_window": "SU_rI_: hand: F1, CharacterWindow.SetTab('family') in character_window, right:DefaultOnCharacterRightClick in character_window, InteractionItem.OnClick@Vassal>2 more in character_interaction_menu_window, InteractionItem.OnClick@Grant Court Position in character_interaction_menu_window",
+  "great_holy_war_window": "Harold: hand: a great holy war for Jerusalem from the console (start_great_holy_war on the faith), then its icon under great_holy_wars on the HUD with the view great_holy_war",
+  "holding_type_selection_view": "Harold: hand: alt+S, the first empty holding of the county row in holding_view (GUICountyHolding.OnClick, a posted click), HoldingView.OnConstructHoldingClick in holding_view",
+  "migration_involved_character_list_window": "Saru: hand: button:button_migrate, the county tier and Sarysyn on the map clicked with the real mouse, MigrationWindow.ToggleInvolvedCharacterListWindow in window_migration",
+  "potential_agent_window": "Harold: hand: F6, SchemeItem.ShowPotentialAgents in intrigue_window",
+  "raid_window": "Saru: hand: F3, PlayerRaiseAllRaidRegiments in military_view, the Arg of Samander right-clicked on the map with the real mouse, the clock to the raid, DefaultOnRaidClick on raidable_holding_widget on the map on 30th of November, 1066 AD",
+  "revoke_titles_interaction_window": "Andronikos: hand: F1, CharacterWindow.SetTab('subjects') in character_window, right:DefaultOnCharacterRightClick@Philippos in character_window, InteractionItem.OnClick@Revoke Title in character_interaction_menu_window",
+  "siege_window": "Harold: hand: alt+S, DefaultOnSiegeClick in holding_view",
+  "situation_sub_region_window": "Saru: hand: V, Dvin typed in find_title_view, ToggleOnCoatOfArmsClick@Arg of Dvin in find_title_view, TitleViewWindow.GoToHolding in title_view_window, HoldingView.PanToCountyCapital in holding_view, Escape to the bare screen, 0, Situation.GetWindowName@Silk Road in window_situation_list, the sub_region_icon of silk_road_situation_icon_widget at Dvin on the map",
+  "succession_event_window": "Godwine: clock: the game showed it when Harold died on 16th of May, 1080 AD, of his wounds, with an heir",
+  "succession_select_destiny_window": "Godwine: clock: the game showed succession_event_window when Harold died on 16th of May, 1080 AD, of his wounds, with an heir, select_destiny_button in succession_event_window",
+  "task_contract": "Hereweard: hand: the clock from 15 to 18 September 1066, ToggleGameViewData('task_contract' on task_contract_icon on the map on 19th of September, 1066 AD",
+  "tournament_contest_information": "Manuel: hand: a Grand Tournament planned from F9 as Emperor Manuel, the clock to 24 November 1178 when the game showed activity_locale_window, alt+A, SetContestInfoTab( 'overview' ) on the card of the Melee in activity_locale_window",
+  "trade_market_interaction_window": "Vitale: hand: standing:Request Toll Exception under Diplomacy in the menu on the owner's portrait in the market window of Verona, which a click on the map in the trade markets map mode opened, with a route of the player's through that market; the menu and its rows clicked with the real mouse",
+  "trade_route_planner_window": "SU_rI_: hand: F5, TradeWindow.PlanNewTradeRoute in trade_window",
+  "travel_entourage_list_window": "Rimbert: hand: F9, activity_list_detail_host_window@Ecumenical Council in activity_list, ActivityListDetailHostView.Confirm in activity_list_detail_host, ActivityPlanner.ProgressPlanningStage in activity_planner, Tonbridge on the map clicked with the real mouse, TravelPlanner.ToggleEntourageListWindow in activity_planner",
+  "travel_planner_window": "Hereweard: hand: alt+d, move_domcicle_button in domicile_window, Brussels on the map clicked with the real mouse",
+  "tutorial_window": "Murchad: frontend: new_game_button, Start Tutorial for Petty King Murchad in the tutorial prompt, Start Tutorial; the game showed it at the step Characters of the quick tutorial, which asks for a click on your character",
+  "voting_session_result": "Vitale: hand: standing:the round button of the voting session at the bottom right, clicked once a vote in the assembly had ended; the result does not survive a load, so the vote was proposed and run in this session",
+  "war_declared_overview": "Harold: clock: the game showed it when the claimant faction for Tostig declared war on Harold, June 1073",
+  "window_exchange_hostages": "Harold: hand: alt+W, WarOverviewWindow.SetEffectsTabVictory in war_overview_window, HostageExchangeWindow.OpenDemandHostage in war_overview_window",
+  "window_migration": "Saru: hand: button:button_migrate, the county tier and Sarysyn on the map clicked with the real mouse",
+  "window_trade_good": "SU_rI_: hand: F5, TradeWindow.PlanNewTradeRoute in trade_window"
+ }
 }
