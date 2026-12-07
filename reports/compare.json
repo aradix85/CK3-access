@@ -1,10 +1,18 @@
 {
  "baseline": "harvest-2026-12-07-replaced",
  "counts": {
-  "same": 22,
-  "changed": 4
+  "changed": 20,
+  "same": 23
  },
  "windows": {
+  "activity_planner": {
+   "kind": "changed",
+   "says": "6 names new (container_guelph_ghibelline_group_icons, ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor), 3 gone (activity_button, special_option_button, special_option_name), 192 kept; opened by hand: button:tab_activities, activity_list_detail_host_window@Grand Tournament in activity_list, ActivityListDetailHostView.Confirm in activity_list_detail_host, was hand: F9, Hunt, Plan Hunt, Confirm, the capital"
+  },
+  "activity_window": {
+   "kind": "changed",
+   "says": "5 names new (ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor), 240 kept; opened by hand: standing:a feast in Ghur planned from the activities tab and started, with gold from the console; the game showed it as the feast began, was shortcut alt+A"
+  },
   "admin_vassal_detail_view": {
    "kind": "same",
    "says": "the same 104 names"
@@ -17,9 +25,25 @@
    "kind": "changed",
    "says": "1 gone (drag_indicator), 19 kept"
   },
+  "challengers_subwindow": {
+   "kind": "changed",
+   "says": "6 names new (container_guelph_ghibelline_group_icons, ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor), 75 kept"
+  },
+  "combat_window": {
+   "kind": "changed",
+   "says": "5 names new (ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor), 1 gone (maa_icon), 98 kept; opened by clock: CombatMapIcon.OnClick on the map on 15th of December, 1066 AD, was clock: CombatMapIcon.OnClick on the map on 8th of March, 1068 AD"
+  },
   "competitors_leaderboard_window": {
    "kind": "same",
    "says": "the same 87 names"
+  },
+  "concubine_interaction_window": {
+   "kind": "changed",
+   "says": "6 names new (ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor, other_effects_from_intermediary), 153 kept"
+  },
+  "court_task_interaction_window": {
+   "kind": "changed",
+   "says": "6 names new (container_guelph_ghibelline_group_icons, ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor), 94 kept; opened by hand: standing:F1, the family tab, a right click on the first portrait, and the folded rows of one group of the interaction menu opened, InteractionItem.OnClick@Grant Court Position in character_interaction_menu_window, was hand: F1, CharacterWindow.SetTab('family') in character_window, right:DefaultOnCharacterRightClick in character_window, InteractionItem.OnClick@Vassal>2 more in character_interaction_menu_window, InteractionItem.OnClick@Grant Court Position in character_interaction_menu_window"
   },
   "epidemics_window": {
    "kind": "changed",
@@ -33,6 +57,10 @@
    "kind": "same",
    "says": "the same 126 names"
   },
+  "great_holy_war_window": {
+   "kind": "changed",
+   "says": "6 names new (container_guelph_ghibelline_group_icons, ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor), 132 kept; opened by hand: button:holy_war_icon_prep, was hand: a great holy war for Jerusalem from the console (start_great_holy_war on the faith), then its icon under great_holy_wars on the HUD with the view great_holy_war"
+  },
   "guelph_ghibelline_catalysts_window": {
    "kind": "same",
    "says": "the same 17 names"
@@ -44,6 +72,10 @@
   "holding_tracks_view": {
    "kind": "same",
    "says": "the same 1 names"
+  },
+  "holding_type_selection_view": {
+   "kind": "changed",
+   "says": "3 names new (expander, scrollbar_fade, vertical_scrollbar), 19 kept; opened by hand: standing:alt+S, then ctrl+3, the tab of an empty holding in the county row, HoldingView.OnConstructHoldingClick in holding_view, was hand: alt+S, the first empty holding of the county row in holding_view (GUICountyHolding.OnClick, a posted click), HoldingView.OnConstructHoldingClick in holding_view"
   },
   "intrigue_window": {
    "kind": "same",
@@ -77,6 +109,18 @@
    "kind": "changed",
    "says": "1 names new (tab_subjects), 155 kept"
   },
+  "potential_agent_window": {
+   "kind": "changed",
+   "says": "5 names new (ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor), 93 kept; opened by hand: F7, SchemeItem.ShowPotentialAgents in intrigue_window, was hand: F6, SchemeItem.ShowPotentialAgents in intrigue_window"
+  },
+  "revoke_titles_interaction_window": {
+   "kind": "changed",
+   "says": "2 names new (effect_descriptions, market_capital), 54 kept; opened by hand: F1, CharacterWindow.SetTab('subjects') in character_window, right:DefaultOnCharacterRightClick in character_window, InteractionItem.OnClick@Revoke Title in character_interaction_menu_window, was hand: F1, CharacterWindow.SetTab('subjects') in character_window, right:DefaultOnCharacterRightClick@Philippos in character_window, InteractionItem.OnClick@Revoke Title in character_interaction_menu_window"
+  },
+  "siege_window": {
+   "kind": "changed",
+   "says": "1 names new (merchant_top_decor), 48 kept"
+  },
   "situation_gg_history_window": {
    "kind": "same",
    "says": "the same 18 names"
@@ -84,6 +128,18 @@
   "subordinates_filter_window": {
    "kind": "same",
    "says": "the same 28 names"
+  },
+  "succession_event_window": {
+   "kind": "changed",
+   "says": "1 names new (header_retired), 54 kept; opened by hand: standing:the game showed it when Harold died of his wounds from the console, was clock: the game showed it when Harold died on 16th of May, 1080 AD, of his wounds, with an heir"
+  },
+  "succession_select_destiny_window": {
+   "kind": "changed",
+   "says": "1 names new (merchant_top_decor), 29 kept; opened by hand: standing:the game showed it when Harold died of his wounds from the console, button:select_destiny_button in succession_event_window, was clock: the game showed succession_event_window when Harold died on 16th of May, 1080 AD, of his wounds, with an heir, select_destiny_button in succession_event_window"
+  },
+  "task_contract": {
+   "kind": "changed",
+   "says": "1 names new (merchant_top_decor), 37 kept; opened by clock: ToggleGameViewData('task_contract') on the map on 1st of January, 1067 AD, was hand: the clock from 15 to 18 September 1066, ToggleGameViewData('task_contract' on task_contract_icon on the map on 19th of September, 1066 AD"
   },
   "tolls_subwindow": {
    "kind": "same",
@@ -96,6 +152,18 @@
   "trader_planner_character_list_window": {
    "kind": "same",
    "says": "the same 44 names"
+  },
+  "tutorial_window": {
+   "kind": "same",
+   "says": "the same 16 names; opened by hand: standing:new_game_button, Start Tutorial for Petty King Murchad in the tutorial prompt, Start Tutorial in the welcome lesson; the game showed it at the step Camera of the quick tutorial, was frontend: new_game_button, Start Tutorial for Petty King Murchad in the tutorial prompt, Start Tutorial; the game showed it at the step Characters of the quick tutorial, which asks for a click on your character"
+  },
+  "war_declared_overview": {
+   "kind": "changed",
+   "says": "10 names new (ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor, sigil and 4 more), 78 kept; opened by hand: standing:the game showed it when France declared a debug war on Harold from the console, was clock: the game showed it when the claimant faction for Tostig declared war on Harold, June 1073"
+  },
+  "window_exchange_hostages": {
+   "kind": "changed",
+   "says": "6 names new (container_guelph_ghibelline_group_icons, ghibelline_leader, ghibelline_member, guelph_leader, guelph_member, merchant_top_decor), 129 kept"
   },
   "window_gdp_guelph_ghibelline": {
    "kind": "same",

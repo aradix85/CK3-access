@@ -67,7 +67,9 @@ IDLE = 20
 # siege: its icon fades out once the camera is zoomed out past level 8 (`warfare_out` in
 # map_icon_layer.gui), and with all of England in view a round that saw sieges reported drew none
 # (measured 8 November 2026); `siege_window` opens from the holding view of a besieged capital.
-ON_MAP = {'combat_window': ('combat_widget', 'CombatMapIcon.OnClick')}
+ON_MAP = {'combat_window': ('combat_widget', 'CombatMapIcon.OnClick'),
+          # A contract pin: its button sits two levels down (map_icon_layer.gui, read 7 December 2026).
+          'task_contract': ('task_contract_icon', "ToggleGameViewData('task_contract')")}
 
 
 def set_clock(game: windowmap.Game, on: bool, baseline: set[str] | None = None) -> None:
@@ -159,17 +161,24 @@ def inside(nodes: widgettree.Nodes, address: int) -> bool:
 
 
 def map_spot(game: windowmap.Game, nodes: widgettree.Nodes, window: str) -> tuple[int, int] | None:
-    """Where a click on the map opens `window` (`ON_MAP`): the middle of the first of its buttons a
-    click reaches, or None while none is drawn there."""
+    """Where a click on the map opens `window` (`ON_MAP`): the middle of the first button below its
+    widget that a click reaches, in the order of the tree, or None while none is drawn there. The
+    battle's button is the widget's one child; a contract's sits two levels down."""
     drawn = onscreen.shown(nodes, [a for a, k in nodes.items() if k[6] == ON_MAP[window][0]])
     if not drawn:
         return None
     scales = onscreen.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
+    children: dict[int, list[int]] = {}
+    for address, row in nodes.items():
+        children.setdefault(row[5], []).append(address)
     for address in drawn:
-        button = next(a for a, k in nodes.items() if k[5] == address)
-        if openers.on_screen(button, nodes, scales, classes) is None:
-            return middle(nodes, button)
+        todo = list(children.get(address, []))
+        while todo:
+            button = todo.pop(0)
+            if 'Button' in (classes.get(button) or '') and openers.on_screen(button, nodes, scales, classes) is None:
+                return middle(nodes, button)
+            todo += children.get(button, [])
     return None
 
 

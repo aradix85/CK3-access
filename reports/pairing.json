@@ -1,15 +1,15 @@
 {
- "caption of the widget above": 510,
- "data function": 6116,
- "data function through key": 2101,
- "data functions together": 8217,
- "harvest": "2026-12-07 15:22",
+ "caption of the widget above": 506,
+ "data function": 6095,
+ "data function through key": 2098,
+ "data functions together": 8193,
+ "harvest": "2026-12-07 17:49",
  "key not in localization": 4,
  "key quoting another key": 35,
- "named live widgets": 90545,
- "named live widgets on their own name": 86357,
- "no key on disk": 318,
- "no source on disk": 657,
+ "named live widgets": 90627,
+ "named live widgets on their own name": 86843,
+ "no key on disk": 313,
+ "no source on disk": 655,
  "no source on disk, per window": {
   "activity_list": 3,
   "activity_locale_window": 10,
@@ -24,7 +24,6 @@
   "environment_debug_window": 8,
   "epidemics_window": 3,
   "flag_preview_window": 3,
-  "holding_type_selection_view": 1,
   "hybridize_culture_window": 8,
   "jomini_settings_window": 47,
   "ledger_window": 1,
@@ -39,7 +38,6 @@
   "texture_node_window": 1,
   "title_customization_window": 96,
   "trade_market_interaction_window": 1,
-  "tutorial_window": 1,
   "window_barbershop": 8,
   "window_message_settings": 31,
   "window_personal_beliefs": 1,
@@ -97,12 +95,12 @@
    189
   ],
   "activity_planner": [
-   569,
-   590
+   593,
+   595
   ],
   "activity_window": [
-   2157,
-   2334
+   2461,
+   2473
   ],
   "add_tradition_window": [
    151,
@@ -217,8 +215,8 @@
    37
   ],
   "challengers_subwindow": [
-   78,
-   86
+   93,
+   93
   ],
   "change_court_type_window": [
    46,
@@ -289,8 +287,8 @@
    16
   ],
   "combat_window": [
-   194,
-   206
+   186,
+   186
   ],
   "competitors_leaderboard_window": [
    351,
@@ -305,8 +303,8 @@
    7
   ],
   "concubine_interaction_window": [
-   672,
-   726
+   767,
+   769
   ],
   "confederation_window": [
    396,
@@ -329,8 +327,8 @@
    76
   ],
   "court_task_interaction_window": [
-   151,
-   165
+   177,
+   177
   ],
   "court_window": [
    644,
@@ -517,8 +515,8 @@
    7
   ],
   "great_holy_war_window": [
-   230,
-   245
+   258,
+   258
   ],
   "great_project": [
    200,
@@ -541,8 +539,8 @@
    1
   ],
   "holding_type_selection_view": [
-   16,
-   23
+   32,
+   32
   ],
   "holding_view": [
    586,
@@ -725,8 +723,8 @@
    38
   ],
   "potential_agent_window": [
-   379,
-   411
+   434,
+   436
   ],
   "potential_councillor_window": [
    1151,
@@ -769,8 +767,8 @@
    89
   ],
   "revoke_titles_interaction_window": [
-   71,
-   75
+   73,
+   77
   ],
   "rite_creation_window": [
    284,
@@ -821,8 +819,8 @@
    947
   ],
   "siege_window": [
-   72,
-   74
+   76,
+   76
   ],
   "silk_road_catalysts_window": [
    30,
@@ -857,16 +855,16 @@
    82
   ],
   "succession_event_window": [
-   141,
-   142
+   143,
+   143
   ],
   "succession_select_destiny_window": [
-   81,
-   84
+   87,
+   87
   ],
   "task_contract": [
-   57,
-   58
+   59,
+   59
   ],
   "tax_slot_assigned_vassals_filter_window": [
    52,
@@ -957,7 +955,7 @@
    33
   ],
   "tutorial_window": [
-   22,
+   23,
    23
   ],
   "unit_watch_window": [
@@ -985,8 +983,8 @@
    611
   ],
   "war_declared_overview": [
-   304,
-   340
+   148,
+   148
   ],
   "war_overview_window": [
    578,
@@ -1013,8 +1011,8 @@
    16
   ],
   "window_exchange_hostages": [
-   498,
-   538
+   568,
+   570
   ],
   "window_gdp_guelph_ghibelline": [
    238,
@@ -1133,19 +1131,19 @@
    81
   ]
  },
- "paired": 9840,
- "placeholder, code fills it": 18,
- "plain key": 1122,
- "plain key agrees": 1107,
- "plain key differs": 15,
- "sentence in the file": 126,
- "sentence in the file agrees": 126,
- "texts": 10497,
+ "paired": 9805,
+ "placeholder, code fills it": 21,
+ "plain key": 1112,
+ "plain key agrees": 1098,
+ "plain key differs": 14,
+ "sentence in the file": 127,
+ "sentence in the file agrees": 127,
+ "texts": 10460,
  "top functions": {
-  "Add_int32": 38,
+  "Add_int32": 36,
   "ArmyComposition": 47,
   "ChangeGHWTargetWindowTitleItem": 172,
-  "Character": 900,
+  "Character": 896,
   "CharacterListFilter": 82,
   "CharacterListItem": 115,
   "Decision": 38,
@@ -1155,7 +1153,7 @@
   "EncyclopediaEntry": 2498,
   "HouseAspiration": 34,
   "SaveGameItem": 80,
-  "SelectLocalization": 132,
+  "SelectLocalization": 131,
   "Select_CString": 164,
   "SituationCatalystEntry": 226,
   "SituationPhase": 113,
@@ -1163,14 +1161,14 @@
   "TravelOption": 40,
   "War": 51
  },
- "unexplained": 993,
+ "unexplained": 989,
  "unexplained bare number in player windows": 419,
  "unexplained bare number in player windows, drawn": 11,
  "unexplained in developer windows": 71,
- "unexplained in player windows": 922,
- "unexplained in player windows, drawn": 498,
- "unexplained with data context": 752,
- "widgets in harvest": 186807,
+ "unexplained in player windows": 918,
+ "unexplained in player windows, drawn": 497,
+ "unexplained with data context": 750,
+ "widgets in harvest": 186836,
  "windows": 271,
- "with data context": 8690
+ "with data context": 8661
 }

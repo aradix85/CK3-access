@@ -148,12 +148,12 @@
   "player": "SU_rI_"
  },
  "activity_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "event_tooltips",
     "alt+e",
-    "changed the text: 11 lines, was 9"
+    "changed the text: 10 lines, was 8"
    ],
    [
     "close_tooltips",
@@ -163,15 +163,15 @@
    [
     "confirm",
     "RETURN",
-    "nothing"
+    "not pressed: an earlier key shut the window"
    ],
    [
     "confirm_2",
     "alt+c",
-    "nothing"
+    "not pressed: an earlier key shut the window"
    ]
   ],
-  "measured": "2026-10-22 16:15",
+  "measured": "2026-12-07 17:27",
   "player": "SU_rI_"
  },
  "add_tradition_window": {
@@ -770,7 +770,7 @@
   "player": "Harold"
  },
  "combat_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "close_window",
@@ -778,7 +778,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-11-08 12:04",
+  "measured": "2026-12-07 16:14",
   "player": "Harold"
  },
  "competitors_leaderboard_window": {
@@ -897,7 +897,7 @@
   "player": "SU_rI_"
  },
  "court_task_interaction_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "close_window",
@@ -905,7 +905,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-11-09 13:55",
+  "measured": "2026-12-07 17:20",
   "player": "SU_rI_"
  },
  "court_window": {
@@ -1719,9 +1719,9 @@
   "player": "Harold"
  },
  "holding_type_selection_view": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [],
-  "measured": "2026-11-16 13:37",
+  "measured": "2026-12-07 15:58",
   "player": "Harold"
  },
  "holding_view": {
@@ -3213,31 +3213,31 @@
   "player": "SU_rI_"
  },
  "succession_event_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "close_window",
     "ESCAPE",
-    "shut layer_window, opened ingame_pausemenu"
+    "nothing"
    ]
   ],
-  "measured": "2026-11-08 11:31",
-  "player": "Eadmund"
+  "measured": "2026-12-07 16:28",
+  "player": "Godwine"
  },
  "succession_select_destiny_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "close_window",
     "ESCAPE",
-    "shut layer_window, opened ingame_pausemenu"
+    "nothing"
    ]
   ],
-  "measured": "2026-11-08 11:31",
-  "player": "Eadmund"
+  "measured": "2026-12-07 16:29",
+  "player": "Godwine"
  },
  "task_contract": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "tab_1",
@@ -3255,7 +3255,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-11-12 11:32",
+  "measured": "2026-12-07 17:06",
   "player": "Hereweard"
  },
  "title_add_law_window": {
@@ -3596,9 +3596,9 @@
   "player": "Hereweard"
  },
  "tutorial_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [],
-  "measured": "2026-11-16 11:37",
+  "measured": "2026-12-07 17:12",
   "player": "Murchad"
  },
  "visit_settlement_window": {
@@ -3641,7 +3641,7 @@
   "player": "Vitale"
  },
  "war_declared_overview": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "confirm",
@@ -3659,7 +3659,7 @@
     "not pressed: an earlier key shut the window"
    ]
   ],
-  "measured": "2026-11-08 12:05",
+  "measured": "2026-12-07 16:11",
   "player": "Harold"
  },
  "war_overview_window": {

@@ -8,7 +8,9 @@ Outcomes, newest day first. No release yet.
 - A walk that met a widget twice is no candidate for the interface root; the real interface met none of 111,222 twice.
 - The patch round no longer names a window the files give no key: the empty shell `holding_tracks_view` kept the Escape of its round on 1.20.
 - The harvest is kept on the newest version: 26 of the 55 player records older than their gui file were made again; the reader says every text in them.
-- `missing` names each player record older than the gui file of its window, with player and route: 29 are left, each asking for a prepared state or a mouse step.
+- `missing` names each player record older than the gui file of its window, with player and route.
+- 16 more set up with the console and game time: war, battle, siege, holy war, a scheme, a death, a feast, a schism; 13 are left, each needing the real mouse or a switched-off button.
+- The watcher clicks the first button below a map icon, so a contract pin opens as a battle does.
 - A capture smaller than the drawing area is refused: six came back at 1280x800, the top left of the game, and were made again at full size.
 - The doge state held its former character in one of the six places of the player; derived again against its save, five are kept.
 - Travel days were nearly double the game's own: a county pair now counts 4.6 pixels of straight line a day, the median over 120 legs the game estimated.
