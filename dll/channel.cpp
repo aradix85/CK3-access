@@ -354,14 +354,53 @@ static void cmd_scan(Span span)
 // no parent: a zero read for an unreadable field looks exactly like a measurement. So is a name or a
 // text that cannot be read; the line then carries it empty.
 
-// One walk: the queue of widgets still to visit, the regions found readable, and where a widget's
-// name and text are read into.
+// One walk: the queue of widgets still to visit, every widget ever queued, the regions found
+// readable, and where a widget's name and text are read into.
 struct Walk {
     unsigned long long* work;
     unsigned space, count, done;
+    unsigned long long* seen;
+    unsigned seen_space, seen_count;
     Known known;
     char name[512], text[8192];
 };
+
+static unsigned slot(unsigned long long p, unsigned space)
+{
+    return (unsigned)(((p >> 3U) * 0x9E3779B97F4A7C15ULL) >> 32U) & (space - 1U);
+}
+
+// A tree holds each widget once. A child met a second time is a loop or a list shared with another
+// object, and walking it again multiplies the queue: on 7 December 2026 (Harold, 1.21.1.1) the top
+// of a climb that was no interface grew the game by gigabytes in minutes and answered nothing.
+// `seen` is open-addressed, zero for an empty slot, and doubles before it is half full. 1 when `p`
+// is new, 0 when it was there, -1 when the table cannot grow.
+static int remember(Walk& walk, unsigned long long p)
+{
+    if (walk.seen_count * 2U >= walk.seen_space) {
+        unsigned bigger = walk.seen_space * 2U;
+        unsigned long long* table = (unsigned long long*)calloc(bigger, sizeof(unsigned long long));
+        if (!table) return -1;
+        for (unsigned i = 0; i < walk.seen_space; i++) {
+            unsigned long long q = walk.seen[i];
+            if (!q) continue;
+            unsigned j = slot(q, bigger);
+            while (table[j]) j = (j + 1U) & (bigger - 1U);
+            table[j] = q;
+        }
+        free(walk.seen);
+        walk.seen = table;
+        walk.seen_space = bigger;
+    }
+    unsigned j = slot(p, walk.seen_space);
+    while (walk.seen[j]) {
+        if (walk.seen[j] == p) return 0;
+        j = (j + 1U) & (walk.seen_space - 1U);
+    }
+    walk.seen[j] = p;
+    walk.seen_count++;
+    return 1;
+}
 
 static bool emit_widget(Walk& walk, const unsigned char* p)
 {
@@ -428,8 +467,12 @@ static bool visit(Walk& walk, const unsigned char* p)
         return true;
     }
     const unsigned long long* children = as_pointer<const unsigned long long*>(list_start);
+    unsigned again = 0;
     for (unsigned i = 0; i < how_many; i++) {
         if (!children[i]) continue;
+        int fresh = remember(walk, children[i]);
+        if (fresh < 0) { emit("error: out of memory at %u nodes\n", walk.count); return false; }
+        if (!fresh) { again++; continue; }
         if (walk.count == walk.space) {
             unsigned long long* bigger =
                 (unsigned long long*)realloc(walk.work, sizeof(unsigned long long) * walk.space * 2);
@@ -439,6 +482,7 @@ static bool visit(Walk& walk, const unsigned char* p)
         }
         walk.work[walk.count++] = children[i];
     }
+    if (again) emit("missing\t%llx\t%u children met before: no tree\n", (unsigned long long)p, again);
     return true;
 }
 
@@ -451,10 +495,15 @@ static void cmd_tree(const unsigned char* root)
     walk.space = 20000;
     walk.work = (unsigned long long*)malloc(sizeof(unsigned long long) * walk.space);
     if (!walk.work) { emit("error: out of memory\n"); return; }
+    walk.seen_space = 32768;
+    walk.seen_count = 0;
+    walk.seen = (unsigned long long*)calloc(walk.seen_space, sizeof(unsigned long long));
+    if (!walk.seen) { free(walk.work); emit("error: out of memory\n"); return; }
     walk.count = 0;
     walk.done = 0;
     walk.known = Known{};
     walk.work[walk.count++] = (unsigned long long)root;
+    remember(walk, (unsigned long long)root);
 
     bool going = true;
     while (going && walk.done < walk.count) {
@@ -469,6 +518,8 @@ static void cmd_tree(const unsigned char* root)
     }
     free(walk.work);
     walk.work = NULL;
+    free(walk.seen);
+    walk.seen = NULL;
     if (going) emit("done\t%u\n", walk.done);
 }
 

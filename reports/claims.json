@@ -1,7 +1,7 @@
 [
  {
   "name": "size of ck3.exe",
-  "claimed": 115213944,
+  "claimed": 115219576,
   "measure": "bytes",
   "arguments": [
    "<game>\\binaries\\ck3.exe"
@@ -122,7 +122,7 @@
  },
  {
   "name": "channel.dll",
-  "claimed": 162816,
+  "claimed": 163328,
   "measure": "bytes",
   "arguments": [
    "<project>\\dll\\channel.dll"

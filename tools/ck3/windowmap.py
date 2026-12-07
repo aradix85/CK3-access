@@ -367,12 +367,14 @@ def keys_moved(kept: Mapping[str, Mapping[str, list[list[str]]]], found: Mapping
 
     The key is compared, not the row: a round writes where a key went in, `sub_tab_1 on tab_2` or
     `tab_1 again`, so one key has several rows. A mouse button, which older rounds wrote down, is
-    no key (`presses_for`)."""
+    no key (`presses_for`). A window the files give no key is not named, because a round has
+    nothing to press there: `holding_tracks_view`, an empty shell since 1.21, kept the Escape of
+    its round on 1.20 and was named after 1.21.1.1 (7 December 2026)."""
     moved = {}
     for window, entry in kept.items():
         then = {keys.lower() for _, keys, _ in entry['keys']} - {'mb4'}
         now = {keys.lower() for _, keys, _ in presses_for(found.get(window, []), bound)}
-        if then != now:
+        if now and then != now:
             moved[window] = (sorted(then - now), sorted(now - then))
     return moved
 

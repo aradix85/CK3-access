@@ -31,9 +31,13 @@ from tools.ck3 import database, guimap
 # third, because the map stretches with latitude; a fitted projection was tried and is not better.
 KM_PER_PIXEL = 1.509
 
-# 2.5 pixels a day, the median over 234 travel plans a save had in flight. The spread is about a
-# factor two, from terrain, sea crossings and the fifteen days an embarkation costs.
-PIXELS_PER_DAY = 2.5
+# 4.6 pixels of straight line a day: the median over 120 first legs of travel plans in two saves of
+# 1.21.0.3, against the arrival the game itself estimates (7 December 2026). Per leg it runs from
+# 3.6 to 7.2 (tenth to ninetieth percentile), from the traveller's speed, the detour of the route,
+# terrain and sea crossings. The game itself sums, per step of its route, the distance over the
+# traveller's speed (NTravel in common/defines, times their modifiers), slowed by the movement_speed
+# of the terrain left, plus 15 days to embark and 5 to disembark.
+PIXELS_PER_DAY = 4.6
 
 # Eight equal sectors: a bearing counts as an axis while the other axis is less than tan 22.5 degrees
 # of it, so every word covers the bearings nearest to it. Measured against the true angle on the map

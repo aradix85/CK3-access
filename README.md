@@ -25,7 +25,7 @@ NVDA. No game files are copied or redistributed.
 - **A map layer from the files alone:** neighbours, de jure titles, distance, bearing, travel days.
 - **The game state is readable** without searching, checked against a save.
 
-Runs on Crusader Kings III 1.21.1 without mods, and NVDA 2026.2.
+Runs on Crusader Kings III 1.21.1.1 without mods, and NVDA 2026.2.
 
 ## 2. Requirements
 
@@ -94,7 +94,8 @@ left or right click, a key, a character or a key combination. It contains no gam
 speech.
 - Tested without the game: `tests/test_channel.py` drives every command through the real pipe
   against a fake widget tree, also under AddressSanitizer. The build stops on any warning.
-- A limit either grows or announces itself, never silently.
+- A limit either grows or announces itself, never silently. The walk queues each widget once, so a
+  loop in memory ends and is reported instead of growing the game.
 - **The pipe is a workbench, not a product.** The player build will be compiled without it; the DLL
   never opens a network connection.
 
@@ -201,7 +202,8 @@ Across three version changes the widget offsets held, the globals moved and were
 by themselves, and the character record grew once. 1.21.0.3 was the first to break something: the
 text of a text box moved, and two fixed read sizes and two rules read off one version stopped the
 tools (`CHANGELOG.md`, 2026-11-21). On 1.21.1 everything held and nothing in the reader had to
-change, though the patch rewrote the gui files of 39 windows (`CHANGELOG.md`, 2026-12-04). **A
+change, though the patch rewrote the gui files of 39 windows (`CHANGELOG.md`, 2026-12-04); so it
+did on the hotfix 1.21.1.1, which replaced only the executable (`CHANGELOG.md`, 2026-12-07). **A
 patch asks for the patch round and no more**: a harvested record is a capture to listen to and
 to check against, not upkeep, and is made again when its window is listened to. The window map
 is that of 1.21.0.3. The gui and localization files are read from disk as the engine merges them, so they

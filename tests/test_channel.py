@@ -210,6 +210,8 @@ def test_every_command(host: Host) -> None:
     check('tree ' + h(A), 'a pointer whose length wraps round past the top is unreadable, and nothing faults',
           lambda ls: ['missing', h(L), 'text unreadable'] in kind(ls, 'missing')
           and not any('exception' in line for line in ls))
+    check('tree ' + h(A), 'a child met before is a loss and is not walked again, so a loop ends',
+          lambda ls: ['missing', h(E), '2 children met before: no tree'] in kind(ls, 'missing'))
     check('tree ' + h(A), 'a child without a widget vtable is a loss',
           lambda ls: ['missing', h(C), 'no widget vtable'] in kind(ls, 'missing'))
     check('tree ' + h(C), 'a root without one answers nothing: the top of a climb',

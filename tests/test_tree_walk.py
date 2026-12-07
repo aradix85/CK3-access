@@ -11,7 +11,7 @@ and the real seam.
 
 import pytest
 
-from tools.ck3 import channel, widgettree
+from tools.ck3 import channel, derive, widgettree
 from tools.nvda import speech
 
 WIDGET = 'w\t1000\t5\t0\t0\t10\t10\t0\troot\t'
@@ -77,6 +77,16 @@ def test_a_text_lost_on_another_class_is_no_loss(heard: speech.Recorder, monkeyp
     widgettree.widgets(0x1000)
     assert capsys.readouterr().err == ''
     assert heard.spoken == []
+
+
+def test_a_walk_that_meets_a_widget_twice_is_no_candidate_root(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The search for the interface takes the first tree big enough, so a walk from a loose vtable
+    value that reached real widgets again and again must count as no tree at all."""
+    answer(monkeypatch, WIDGET, 'w\t2000\t5\t0\t0\t10\t10\t1000\tchild\t')
+    assert derive.tree(0x1000) == {0x1000: 5, 0x2000: 5}
+    answer(monkeypatch, WIDGET, 'w\t2000\t5\t0\t0\t10\t10\t1000\tchild\t',
+           'missing\t2000\t1 children met before: no tree')
+    assert derive.tree(0x1000) == {}
 
 
 def test_an_unreadable_name_is_a_loss_on_any_class(heard: speech.Recorder, monkeypatch: pytest.MonkeyPatch,

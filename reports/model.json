@@ -1,5 +1,5 @@
 {
- "key": "115213944-1796306538",
+ "key": "115219576-1796396062",
  "number_field_in_record": 24,
  "number_mask": 16777215,
  "fields": {
@@ -108,15 +108,15 @@
    "form": "int32"
   }
  },
- "derived_on": "2026-12-04, 80 characters, 0 records unreadable or reused, against Ghurshah_Suri_of_the_Ghurid_Shahdom_868_04_211_21_1_1204_1020.ck3",
+ "derived_on": "2026-12-07, 80 characters, 0 records unreadable or reused, against Ghurshah_Suri_of_the_Ghurid_Shahdom_868_04_211_21_1_1_1207_1052.ck3",
  "globals": {
-  ".?AV?$TPdxRefDatabase@VCCulture@@$07@@": 112012760,
-  ".?AV?$TPdxRefDatabase@VCFaith@@$07@@": 112011888,
-  ".?AV?$TPdxRefDatabase@VCReligion@@$07@@": 112009664,
-  ".?AVCTraitDatabase@@": 110211416,
-  ".?AV?$TPdxRefDatabase@VCCharacter@@$07@@": 110182280,
-  ".?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@": 112008672,
-  ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 112011896
+  ".?AV?$TPdxRefDatabase@VCCulture@@$07@@": 112016776,
+  ".?AV?$TPdxRefDatabase@VCFaith@@$07@@": 112015912,
+  ".?AV?$TPdxRefDatabase@VCReligion@@$07@@": 112013696,
+  ".?AVCTraitDatabase@@": 110215448,
+  ".?AV?$TPdxRefDatabase@VCCharacter@@$07@@": 110186312,
+  ".?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@": 112012704,
+  ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 112015920
  },
  "databases": {
   "culture": {
@@ -147,13 +147,13 @@
   }
  },
  "player_spots": [
-  "5d8a538",
-  "5d8a5d0",
-  "5d8a690",
-  "5d8a6b8",
-  "5db05a0",
-  "6adda78"
+  "5d8b538",
+  "5d8b5d0",
+  "5d8b690",
+  "5d8b6b8",
+  "5db15a0",
+  "6ade6f0"
  ],
- "player_derived_on": "2026-12-04 10:36 against character 37773, keeping the places that also held the player before (2026-12-04 10:21 against character 19429)",
- "player_key": "115213944-1796306538"
+ "player_derived_on": "2026-12-07 11:32 against character 37773, keeping the places that also held the player before (2026-12-07 10:53 against character 19429)",
+ "player_key": "115219576-1796396062"
 }

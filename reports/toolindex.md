@@ -199,7 +199,7 @@ returns a pair, passed on as one thing, costs a run.
 | `scan(from_address, to_address)` | 2-tuple | Address -> vtable, and what the scan left out. Both come from the vtable comparison and do |
 | `skips(answer)` | value | What a scan or find left out. The DLL skips the stacks of its own threads, where copies of |
 | `skipped(*searches)` | value | What one or more searches left out, summed, as a clause; empty when nothing was. |
-| `tree(root)` | value | - |
+| `tree(root)` | dict of value | Widget -> vtable under `root`, or nothing when the walk met a widget twice: then `root` was |
 | `chunks_of(addresses, size)` | 2-tuple | The first `size` bytes of each object, in the order asked: the position proof takes the first |
 | `object_size(addresses)` | 2-tuple | The size of one object of a class, measured, and the share of neighbours that showed it. |
 | `children_from_parents(chunks, f_parent, addresses)` | value | - |

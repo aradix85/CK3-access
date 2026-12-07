@@ -110,11 +110,17 @@ def skipped(*searches: Skips) -> str:
 
 
 def tree(root: int) -> dict[int, int]:
+    """Widget -> vtable under `root`, or nothing when the walk met a widget twice: then `root` was
+    no top of a tree but a loose vtable value with a stale child list, whose walk on Harold reached
+    the interface over and over (7 December 2026). A candidate root that big would otherwise pass
+    for the interface; the real interface meets none twice, 111,222 widgets that day."""
     found: dict[int, int] = {}
     for line in channel.ask(f'tree {root:x}', timeout=60).split('\n'):
         part = line.split('\t')
         if part[0] == 'w':
             found[int(part[1], 16)] = int(part[2], 16)
+        elif part[0] == 'missing' and part[2].endswith('no tree'):
+            return {}
     return found
 
 

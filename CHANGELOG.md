@@ -2,6 +2,14 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-07
+- The game is on 1.21.1.1 since 4 December, a hotfix that replaced only the executable. The patch round held on two saves, and nothing in the reader changed.
+- The tree walk queues each widget once: from a seed that was no interface it looped, never answered and grew the game by 5 GB in minutes. It now ends and says so.
+- A walk that met a widget twice is no candidate for the interface root; the real interface met none of 111,222 twice.
+- The patch round no longer names a window the files give no key: the empty shell `holding_tracks_view` kept the Escape of its round on 1.20.
+- Travel days were nearly double the game's own: a county pair now counts 4.6 pixels of straight line a day, the median over 120 legs the game estimated.
+- The game sums its travel per step: distance over the traveller's speed, slowed by terrain, plus days to embark; over the game's own routes that is 5% off at the median.
+
 ## 2026-12-04
 - The game is on 1.21.1 since 3 December. The patch round held on two saves; from disk no window is more or gone and the shortcut file is untouched.
 - The patch round names the windows a comparison round has to open again and checks the screen files; its score named 7 of the 39 windows whose gui files the patch rewrote.

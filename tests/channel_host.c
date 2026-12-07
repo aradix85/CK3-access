@@ -90,6 +90,9 @@ int main(int argc, char** argv)
     put_string(B, 0x40, "Hello", 5, NULL);
     *(u64*)(B + 0x60) = (u64)(gap + 0x100); *(unsigned*)(B + 0x68) = 2;   // child list unreadable
     put_string(E, 0x40, NULL, sizeof(long_text), long_text);
+    u64* list_e = (u64*)(page + 0x480);                           // back to the root and to B: no tree
+    list_e[0] = (u64)A; list_e[1] = (u64)B;
+    *(u64*)(E + 0x60) = (u64)list_e; *(unsigned*)(E + 0x68) = 2;
     *(u64*)(F + 0x60) = (u64)list_a; *(unsigned*)(F + 0x68) = 200000;   // not believable
     *(u64*)H = 0x1111;                                            // a vtable in the last eight bytes
 
