@@ -549,40 +549,17 @@ def drawn_one(nodes: widgettree.Nodes, candidates: list[int], name: str) -> int:
                      'the content cannot be decided here')
 
 
-def settled(game: windowmap.Game, nodes: widgettree.Nodes, address: int) -> widgettree.Nodes:
-    """The tree once the window below `address` has stopped moving: two reads half a second apart
-    that give every widget of it the same place and size.
-
-    **A window is drawn before its layout has run.** `rite_creation_window`, reached by its chain
-    on Ghur played, was recorded with "Marriage Doctrines" at y 389 where the screen had it at 914,
-    and the recogniser confirmed 2 of its 41 text boxes; a second later the tree put it at 911, and
-    it stayed there (measured 22 October 2026, twice).
-
-    **A widget that never stops is an animation, not a layout.** The icon of an empty building slot
-    in a nomad's domicile bobs a few points up and down for as long as the window stands, and that
-    stopped a chain round on Saru (measured 12 November 2026). So when every one of the last
-    reads moved exactly the same widgets, the window is taken as it stands, and a line says so.
-    """
-    tries: int = 10
-    animated: int = 4
-
-    def places(tree: widgettree.Nodes) -> dict[int, tuple[float, float, float, float]]:
-        return {a: tree[a][1:5] for a, _, _ in subtree(tree, address)}
-
-    before = places(nodes)
-    moving: list[set[int]] = []
-    for _ in range(tries):
-        time.sleep(0.5)
-        nodes = game.tree()
-        now = places(nodes)
-        if now == before:
-            return nodes
-        moving.append({a for a in now.keys() | before.keys() if now.get(a) != before.get(a)})
-        before = now
-    if all(moved == moving[-1] for moved in moving[-animated:]):
+def settled(nodes: widgettree.Nodes, address: int) -> widgettree.Nodes:
+    """The tree with the window at `address` as it stands once it has stopped moving
+    (`widgettree.settled`, with half a second between walks): a record is taken of a layout that
+    has run. An animation is taken as it stands, and a line says so; a window that keeps changing
+    stops the round."""
+    below, moving = widgettree.settled(address, 0.5, 10)
+    if moving:
+        if not widgettree.animation(moving):
+            raise SystemExit(f'{address:x} was still moving after {len(moving)} reads')
         print(f'   {len(moving[-1])} widgets below {address:x} never stand still: an animation, recorded as it stands')
-        return nodes
-    raise SystemExit(f'{address:x} was still moving after {tries} reads')
+    return widgettree.grafted(nodes, address, below)
 
 
 def record_window(game: windowmap.Game, name: str, nodes: widgettree.Nodes, header: Header, route: str,
@@ -591,7 +568,7 @@ def record_window(game: windowmap.Game, name: str, nodes: widgettree.Nodes, head
     windows = [a for a, k in nodes.items() if k[0] in game.window_classes]
     named = [a for a in windows if nodes[a][6] == name]
     address = drawn_one(nodes, named, name)
-    nodes = settled(game, nodes, address)
+    nodes = settled(nodes, address)
     family = subtree(nodes, address)
     addresses = [a for a, _, _ in family]
     scales = onscreen.scales_for(list(nodes))

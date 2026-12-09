@@ -6,6 +6,7 @@ and where.
 """
 import re
 import sys
+import time
 
 from tools.ck3 import channel, memory, vtablemap
 from tools.nvda import speech
@@ -57,6 +58,69 @@ def widgets(root: int) -> Nodes:
             speech.failure('reading the game', 'part of the screen could not be read and is left out',
                            'so what you hear may be incomplete; report it with the game version')
     return nodes
+
+
+# So many walks in a row that moved exactly the same widgets are an animation, not a layout.
+ANIMATION = 4
+
+
+def settled(root: int, pause: float, walks: int) -> tuple[Nodes, list[set[int]]]:
+    """The widgets from `root` down once they stand still: two walks `pause` seconds apart that
+    are the same in every field and in order. Returns that walk and an empty list; where it did
+    not come to rest, the last walk and, per walk, the widgets that differed from the walk before.
+
+    **A window is drawn before its layout has run.** `rite_creation_window`, reached by its chain
+    on Ghur played, was recorded with "Marriage Doctrines" at y 389 where the screen had it at 914,
+    and the recogniser confirmed 2 of its 41 text boxes; a second later the tree put it at 911, and
+    it stayed there (measured 22 October 2026, twice).
+
+    **A widget that never stops is an animation, not a layout.** The icon of an empty building slot
+    in a nomad's domicile bobs a few points up and down for as long as the window stands, and that
+    stopped a chain round on Saru (measured 12 November 2026). So the wait also ends once
+    `ANIMATION` walks in a row moved exactly the same widgets (`animation`), and after `walks`
+    walks whatever moved; the caller reads the list to tell which it was.
+    """
+    before = widgets(root)
+    moving: list[set[int]] = []
+    for _ in range(walks):
+        time.sleep(pause)
+        now = widgets(root)
+        if list(now.items()) == list(before.items()):
+            return now, []
+        moving.append({a for a in now.keys() | before.keys() if now.get(a) != before.get(a)})
+        before = now
+        if animation(moving):
+            break
+    return before, moving
+
+
+def animation(moving: list[set[int]]) -> bool:
+    """Did the last `ANIMATION` walks of `settled` each move exactly the same widgets?"""
+    return len(moving) >= ANIMATION and all(moved == moving[-1] for moved in moving[-ANIMATION:])
+
+
+def grafted(nodes: Nodes, root: int, below: Nodes) -> Nodes:
+    """`nodes` with everything from `root` down replaced by `below`, a later walk from `root`.
+
+    `below` comes in where `root` stood: the order of the dict is the draw order (`widgets`), so
+    the window keeps its place among its siblings, and its own widgets the order of their walk.
+    """
+    children: dict[int, list[int]] = {}
+    for address, widget in nodes.items():
+        children.setdefault(widget[5], []).append(address)
+    old = {root}
+    stack = [root]
+    while stack:
+        found = children.get(stack.pop(), [])
+        old.update(found)
+        stack.extend(found)
+    out: Nodes = {}
+    for address, widget in nodes.items():
+        if address == root:
+            out.update(below)
+        elif address not in old and address not in below:
+            out[address] = widget
+    return out
 
 
 # The addresses as the DLL writes them on a `missing` line, in hex text.
