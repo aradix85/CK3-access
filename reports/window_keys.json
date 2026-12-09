@@ -280,7 +280,7 @@
   "player": "SU_rI_"
  },
  "army_reorganization_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "close_window",
@@ -288,7 +288,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-11-17 11:56",
+  "measured": "2026-12-09 13:52",
   "player": "Harold"
  },
  "army_window": {
@@ -338,7 +338,7 @@
   "player": "Vitale"
  },
  "attach_to_army_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "close_window",
@@ -346,7 +346,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-11-17 12:06",
+  "measured": "2026-12-09 13:55",
   "player": "Harold"
  },
  "barter_window": {
@@ -2570,6 +2570,12 @@
   "measured": "2026-11-16 12:46",
   "player": "Harold"
  },
+ "migration_involved_character_list_window": {
+  "exe": "115219576-1796396062",
+  "keys": [],
+  "measured": "2026-12-09 13:09",
+  "player": "Saru"
+ },
  "military_view": {
   "exe": "101125752-1792594002",
   "keys": [
@@ -2781,7 +2787,7 @@
   "player": "Saru"
  },
  "raid_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "close_window",
@@ -2789,7 +2795,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-11-12 10:59",
+  "measured": "2026-12-09 13:22",
   "player": "Saru"
  },
  "rally_point_window": {
@@ -3027,7 +3033,7 @@
   "player": "Vitale"
  },
  "situation_sub_region_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "close_window",
@@ -3035,7 +3041,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-11-12 09:56",
+  "measured": "2026-12-09 13:13",
   "player": "Saru"
  },
  "struggle_involvement_window": {
@@ -3366,7 +3372,7 @@
   "player": "Domenico"
  },
  "tournament_contest_information": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "tab_1",
@@ -3376,7 +3382,7 @@
    [
     "tab_2",
     "ctrl+2",
-    "changed the text: 59 lines, was 12"
+    "changed the text: 7 lines, was 12"
    ],
    [
     "tab_3",
@@ -3389,11 +3395,11 @@
     "nothing"
    ]
   ],
-  "measured": "2026-11-17 14:58",
+  "measured": "2026-12-09 14:01",
   "player": "Manuel"
  },
  "trade_market_interaction_window": {
-  "exe": "114758264-1795099871",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "tab_1",
@@ -3416,7 +3422,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-12-03 10:45",
+  "measured": "2026-12-09 13:39",
   "player": "Vitale"
  },
  "trade_market_window": {
@@ -3554,6 +3560,12 @@
   "measured": "2026-11-08 12:15",
   "player": "Harold"
  },
+ "travel_entourage_list_window": {
+  "exe": "115219576-1796396062",
+  "keys": [],
+  "measured": "2026-12-09 13:34",
+  "player": "Rimbert"
+ },
  "travel_option_selection_window": {
   "exe": "101125752-1792594002",
   "keys": [
@@ -3567,7 +3579,7 @@
   "player": "Hereweard"
  },
  "travel_planner_window": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "travel_option",
@@ -3580,7 +3592,7 @@
     "shut the window"
    ]
   ],
-  "measured": "2026-11-12 11:29",
+  "measured": "2026-12-09 13:27",
   "player": "Hereweard"
  },
  "travel_route_edit_window": {
@@ -3619,7 +3631,7 @@
   "player": "SU_rI_"
  },
  "voting_session_result": {
-  "exe": "114758264-1795099871",
+  "exe": "115219576-1796396062",
   "keys": [
    [
     "confirm",
@@ -3637,7 +3649,7 @@
     "not pressed: an earlier key shut the window"
    ]
   ],
-  "measured": "2026-12-03 11:00",
+  "measured": "2026-12-09 13:45",
   "player": "Vitale"
  },
  "war_declared_overview": {
@@ -3841,13 +3853,8 @@
   "player": "Harold"
  },
  "window_migration": {
-  "exe": "101125752-1792594002",
+  "exe": "115219576-1796396062",
   "keys": [
-   [
-    "close_window",
-    "ESCAPE",
-    "shut the window"
-   ],
    [
     "tab_1",
     "ctrl+1",
@@ -3861,10 +3868,15 @@
    [
     "tab_3",
     "ctrl+3",
-    "nothing"
+    "changed the text: 25 lines, was 25"
+   ],
+   [
+    "close_window",
+    "ESCAPE",
+    "shut the window"
    ]
   ],
-  "measured": "2026-10-23 14:48",
+  "measured": "2026-12-09 13:08",
   "player": "Saru"
  },
  "window_move_domicile": {

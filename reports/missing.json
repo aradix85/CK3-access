@@ -1,5 +1,5 @@
 {
- "harvest": "2026-12-07 17:49",
+ "harvest": "2026-12-09 14:00",
  "without a player record": 81,
  "still to do for play": 0,
  "still to do, by reason": {
@@ -497,20 +497,6 @@
  "windows whose keys no round pressed": 0,
  "keys not pressed": {},
  "records of a window the map no longer knows": [],
- "player records older than their gui file": 13,
- "older records": {
-  "army_reorganization_window": "Harold: hand: button:tutorial_highlight_raise_troops, the clock from 15 to 26 September 1066, ArmyWindow.SplitHalfSelected in army_window, Escape, the army icon on the map with nothing selected (UnitMapIcon.OnClickArmyGroup), ArmyWindow.ToggleReorganizationWindow in army_window",
-  "attach_to_army_window": "Harold: hand: button:tutorial_highlight_raise_troops, the clock from 15 to 26 September 1066, ArmyWindow.SplitHalfSelected in army_window twice, the army icon on the map until one army is selected (UnitMapIcon.OnClickArmyGroup), a debug war from the console with King Malcolm as attacker and two armies of his spawned in London, ArmyWindow.ToggleAttachToWindow in army_window",
-  "migration_involved_character_list_window": "Saru: hand: button:button_migrate, the county tier and Sarysyn on the map clicked with the real mouse, MigrationWindow.ToggleInvolvedCharacterListWindow in window_migration",
-  "raid_window": "Saru: hand: F3, PlayerRaiseAllRaidRegiments in military_view, the Arg of Samander right-clicked on the map with the real mouse, the clock to the raid, DefaultOnRaidClick on raidable_holding_widget on the map on 30th of November, 1066 AD",
-  "situation_sub_region_window": "Saru: hand: V, Dvin typed in find_title_view, ToggleOnCoatOfArmsClick@Arg of Dvin in find_title_view, TitleViewWindow.GoToHolding in title_view_window, HoldingView.PanToCountyCapital in holding_view, Escape to the bare screen, 0, Situation.GetWindowName@Silk Road in window_situation_list, the sub_region_icon of silk_road_situation_icon_widget at Dvin on the map",
-  "tournament_contest_information": "Manuel: hand: a Grand Tournament planned from F9 as Emperor Manuel, the clock to 24 November 1178 when the game showed activity_locale_window, alt+A, SetContestInfoTab( 'overview' ) on the card of the Melee in activity_locale_window",
-  "trade_market_interaction_window": "Vitale: hand: standing:Request Toll Exception under Diplomacy in the menu on the owner's portrait in the market window of Verona, which a click on the map in the trade markets map mode opened, with a route of the player's through that market; the menu and its rows clicked with the real mouse",
-  "trade_route_planner_window": "SU_rI_: hand: F5, TradeWindow.PlanNewTradeRoute in trade_window",
-  "travel_entourage_list_window": "Rimbert: hand: F9, activity_list_detail_host_window@Ecumenical Council in activity_list, ActivityListDetailHostView.Confirm in activity_list_detail_host, ActivityPlanner.ProgressPlanningStage in activity_planner, Tonbridge on the map clicked with the real mouse, TravelPlanner.ToggleEntourageListWindow in activity_planner",
-  "travel_planner_window": "Hereweard: hand: alt+d, move_domcicle_button in domicile_window, Brussels on the map clicked with the real mouse",
-  "voting_session_result": "Vitale: hand: standing:the round button of the voting session at the bottom right, clicked once a vote in the assembly had ended; the result does not survive a load, so the vote was proposed and run in this session",
-  "window_migration": "Saru: hand: button:button_migrate, the county tier and Sarysyn on the map clicked with the real mouse",
-  "window_trade_good": "SU_rI_: hand: F5, TradeWindow.PlanNewTradeRoute in trade_window"
- }
+ "player records older than their gui file": 0,
+ "older records": {}
 }

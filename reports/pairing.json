@@ -1,14 +1,14 @@
 {
  "caption of the widget above": 506,
- "data function": 6095,
- "data function through key": 2098,
- "data functions together": 8193,
- "harvest": "2026-12-07 17:49",
+ "data function": 6102,
+ "data function through key": 2115,
+ "data functions together": 8217,
+ "harvest": "2026-12-09 14:00",
  "key not in localization": 4,
  "key quoting another key": 35,
- "named live widgets": 90627,
- "named live widgets on their own name": 86843,
- "no key on disk": 313,
+ "named live widgets": 90666,
+ "named live widgets on their own name": 86991,
+ "no key on disk": 297,
  "no source on disk": 655,
  "no source on disk, per window": {
   "activity_list": 3,
@@ -37,7 +37,7 @@
   "ruler_designer": 96,
   "texture_node_window": 1,
   "title_customization_window": 96,
-  "trade_market_interaction_window": 1,
+  "trade_route_planner_window": 1,
   "window_barbershop": 8,
   "window_message_settings": 31,
   "window_personal_beliefs": 1,
@@ -143,8 +143,8 @@
    24
   ],
   "army_reorganization_window": [
-   434,
-   450
+   466,
+   466
   ],
   "army_window": [
    167,
@@ -163,8 +163,8 @@
    955
   ],
   "attach_to_army_window": [
-   58,
-   60
+   62,
+   62
   ],
   "barter_window": [
    48,
@@ -699,8 +699,8 @@
    498
   ],
   "migration_involved_character_list_window": [
-   224,
-   232
+   223,
+   225
   ],
   "military_view": [
    169,
@@ -747,8 +747,8 @@
    34
   ],
   "raid_window": [
-   60,
-   62
+   64,
+   64
   ],
   "rally_point_window": [
    47,
@@ -911,20 +911,20 @@
    30
   ],
   "tournament_contest_information": [
-   146,
-   153
+   159,
+   159
   ],
   "trade_market_interaction_window": [
-   127,
-   143
+   217,
+   217
   ],
   "trade_market_window": [
    298,
    298
   ],
   "trade_route_planner_window": [
-   207,
-   210
+   232,
+   234
   ],
   "trade_window": [
    210,
@@ -939,16 +939,16 @@
    2286
   ],
   "travel_entourage_list_window": [
-   790,
-   828
+   868,
+   870
   ],
   "travel_option_selection_window": [
    15,
    35
   ],
   "travel_planner_window": [
-   212,
-   221
+   225,
+   227
   ],
   "travel_route_edit_window": [
    33,
@@ -979,8 +979,8 @@
    141
   ],
   "voting_session_result": [
-   599,
-   611
+   485,
+   485
   ],
   "war_declared_overview": [
    148,
@@ -1047,7 +1047,7 @@
    161
   ],
   "window_migration": [
-   191,
+   195,
    197
   ],
   "window_move_domicile": [
@@ -1131,19 +1131,19 @@
    81
   ]
  },
- "paired": 9805,
+ "paired": 9822,
  "placeholder, code fills it": 21,
- "plain key": 1112,
- "plain key agrees": 1098,
+ "plain key": 1121,
+ "plain key agrees": 1107,
  "plain key differs": 14,
  "sentence in the file": 127,
  "sentence in the file agrees": 127,
- "texts": 10460,
+ "texts": 10477,
  "top functions": {
   "Add_int32": 36,
   "ArmyComposition": 47,
   "ChangeGHWTargetWindowTitleItem": 172,
-  "Character": 896,
+  "Character": 894,
   "CharacterListFilter": 82,
   "CharacterListItem": 115,
   "Decision": 38,
@@ -1161,14 +1161,14 @@
   "TravelOption": 40,
   "War": 51
  },
- "unexplained": 989,
+ "unexplained": 973,
  "unexplained bare number in player windows": 419,
  "unexplained bare number in player windows, drawn": 11,
  "unexplained in developer windows": 71,
- "unexplained in player windows": 918,
- "unexplained in player windows, drawn": 497,
- "unexplained with data context": 750,
- "widgets in harvest": 186836,
+ "unexplained in player windows": 902,
+ "unexplained in player windows, drawn": 481,
+ "unexplained with data context": 746,
+ "widgets in harvest": 186977,
  "windows": 271,
- "with data context": 8661
+ "with data context": 8685
 }

@@ -6,6 +6,8 @@ Outcomes, newest day first. No release yet.
 - A live window is read once it stands still: read from the key that opens it, five windows of five said other lines than a second later, two of them none at all.
 - One rule for the reader, a click and the harvest: walk only the window until two walks are the same; a glow in alpha does not count, and an animation ends the wait.
 - Not covered, and listed as work: the character finder fills its list up to 2.5 s after it opens, and a window can take a quarter second to be drawn.
+- The last 13 player records older than their gui file were made again with the real mouse, her yes; none is left, and the reader says every text in them.
+- A raid window comes up by itself when the selected army starts the raid; the sub-region icon of the Silk Road's west now stands at Tabriz, not Dvin.
 - The map has no single scale: over 134 counties with a known real place it runs from 1.2 km per pixel around England to 2.4 in Arabia and Africa.
 - Kilometres follow the map, in step with the game's travel days: one scale, the median over every pair of those anchors, 1.757 km per pixel where 1.509 fitted Europe only.
 
