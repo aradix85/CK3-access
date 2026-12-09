@@ -134,9 +134,10 @@ whatever lies underneath.
   read what is drawn, put the state back (`tools/ck3/openers.py`).
 - **Modifiers:** a posted key carries no modifier state, so `combo` holds the modifier for the game
   while the combination runs.
-- **Hovering:** the game shows the tooltip of whatever lies under its own hover point. The real
-  pointer moves that point only while the game is in front; a posted click moves it too, so the
-  tooltip of the widget clicked stands afterwards. The text stands in `_tooltip_root_`, a root
+- **Hovering:** the game shows the tooltip of whatever lies under its own hover point. While the
+  game is in front a posted move sets that point, with no click and without the real pointer;
+  behind another window the real pointer rules. A click on the map takes what lies under the hover
+  point, so: hover, read the tooltip, then click. The text stands in `_tooltip_root_`, a root
   outside the widget tree (`derive.tooltip_root`) that keeps its last text, so `onscreen.shown`
   decides which text is current. For now the explain key reads the tooltip the gui files predict.
 

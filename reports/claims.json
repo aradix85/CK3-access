@@ -122,7 +122,7 @@
  },
  {
   "name": "channel.dll",
-  "claimed": 163328,
+  "claimed": 164864,
   "measure": "bytes",
   "arguments": [
    "<project>\\dll\\channel.dll"

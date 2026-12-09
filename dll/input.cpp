@@ -100,20 +100,32 @@ void cmd_waitkey(DWORD timeout)
 // A message the window refuses is said, never answered as sent.
 static void refused(void) { emit("error: the game window refused a message\n"); }
 
-// mouse and rmouse: a left or a right click. A window message carries a point in 16 bits a side, so
-// a bigger one is refused rather than wrapped round onto another place. A click moves the game's
-// hover point with it: the tooltip of the widget clicked stands afterwards, with the game in the
-// background (measured 17 November 2026). The right click is there for what only a right click
-// opens, such as the menu of interactions on a portrait.
-void cmd_mouse(unsigned x, unsigned y, bool right)
+// The mouse, as posted messages. A window message carries a point in 16 bits a side, so a bigger
+// one is refused rather than wrapped round onto another place. Every one of them moves the game's
+// hover point: the tooltip of what lies there stands afterwards, with the game in the background
+// (measured 17 November 2026). `hover` is the move alone, for a tooltip without the click, since a
+// choice on the map takes what lay under the hover point before the click (measured 9 December
+// 2026). The right click is there for what only a right click opens, such as the menu of
+// interactions on a portrait. `mousedown`, `drag` and `mouseup` are a drag in its parts: the
+// button down at a point, a move with the button held, and the button up.
+void cmd_mouse(unsigned x, unsigned y, Mouse what)
 {
     if (x > 0x7FFF || y > 0x7FFF) { emit("error: the point %u %u does not fit a window message\n", x, y); return; }
     if (!ensure_window()) return;
     const LPARAM spot = MAKELPARAM(x, y);
-    if (!PostMessageW(g_window, WM_MOUSEMOVE, 0, spot) ||
-        !PostMessageW(g_window, right ? WM_RBUTTONDOWN : WM_LBUTTONDOWN, right ? MK_RBUTTON : MK_LBUTTON, spot) ||
-        !PostMessageW(g_window, right ? WM_RBUTTONUP : WM_LBUTTONUP, 0, spot)) { refused(); return; }
-    emit("%s\t%u\t%u\n", right ? "rmouse" : "mouse", x, y);
+    const auto post = [spot](UINT message, WPARAM held) { return PostMessageW(g_window, message, held, spot) != 0; };
+    bool sent = post(WM_MOUSEMOVE, what == Mouse::drag ? MK_LBUTTON : 0);
+    const char* name = "hover";
+    switch (what) {
+    case Mouse::hover: break;
+    case Mouse::drag: name = "drag"; break;
+    case Mouse::click: name = "mouse"; sent = sent && post(WM_LBUTTONDOWN, MK_LBUTTON) && post(WM_LBUTTONUP, 0); break;
+    case Mouse::right_click: name = "rmouse"; sent = sent && post(WM_RBUTTONDOWN, MK_RBUTTON) && post(WM_RBUTTONUP, 0); break;
+    case Mouse::down: name = "mousedown"; sent = sent && post(WM_LBUTTONDOWN, MK_LBUTTON); break;
+    case Mouse::up: name = "mouseup"; sent = sent && post(WM_LBUTTONUP, 0); break;
+    }
+    if (!sent) { refused(); return; }
+    emit("%s\t%u\t%u\n", name, x, y);
 }
 
 // The game ignores a posted key whose lParam is zero, so lParam is built the way Windows builds it

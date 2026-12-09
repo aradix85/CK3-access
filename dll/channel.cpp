@@ -690,6 +690,7 @@ static void dispatch(char* command)
     };
     auto at = [](unsigned long long number) { return as_pointer<const unsigned char*>(number); };
     unsigned long long v[3] = {0};
+    const auto mouse = [&v](Mouse what) { cmd_mouse(static_cast<unsigned>(v[0]), static_cast<unsigned>(v[1]), what); };
     const char* pattern = rest;   // findin: what follows its two addresses
     if (is("set") && *rest)                                cmd_set(rest);
     else if (is("vtables") && *rest)                       cmd_vtables(rest);
@@ -705,10 +706,12 @@ static void dispatch(char* command)
     else if (strcmp(command, "keys off") == 0)             keys_enable(false);
     else if (is("swallow"))                                cmd_swallow(rest);
     else if (is("waitkey") && args(rest, "u", v))          cmd_waitkey(static_cast<DWORD>(v[0]));
-    else if (is("mouse") && args(rest, "uu", v))
-        cmd_mouse(static_cast<unsigned>(v[0]), static_cast<unsigned>(v[1]), false);
-    else if (is("rmouse") && args(rest, "uu", v))
-        cmd_mouse(static_cast<unsigned>(v[0]), static_cast<unsigned>(v[1]), true);
+    else if (is("mouse") && args(rest, "uu", v))           mouse(Mouse::click);
+    else if (is("rmouse") && args(rest, "uu", v))          mouse(Mouse::right_click);
+    else if (is("hover") && args(rest, "uu", v))           mouse(Mouse::hover);
+    else if (is("mousedown") && args(rest, "uu", v))       mouse(Mouse::down);
+    else if (is("drag") && args(rest, "uu", v))            mouse(Mouse::drag);
+    else if (is("mouseup") && args(rest, "uu", v))         mouse(Mouse::up);
     else if (is("sendkey") && args(rest, "u", v))          cmd_sendkey(static_cast<unsigned>(v[0]));
     else if (is("sendchar") && args(rest, "u", v))         cmd_sendchar(static_cast<unsigned>(v[0]));
     else if (strcmp(command, "count") == 0)                cmd_count();

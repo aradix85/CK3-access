@@ -8,8 +8,10 @@ Outcomes, newest day first. No release yet.
 - Not covered, and listed as work: the character finder fills its list up to 2.5 s after it opens, and a window can take a quarter second to be drawn.
 - The last 13 player records older than their gui file were made again with the real mouse, her yes; none is left, and the reader says every text in them.
 - A raid window comes up by itself when the selected army starts the raid; the sub-region icon of the Silk Road's west now stands at Tabriz, not Dvin.
-- After Go to location the county capital lies under the middle of the screen: 14 counties of 14, a median 2.9 map pixels from the centre of its province.
-- On 1.21.1.1 a posted click left the tooltip where it stood, on a button and on the map; on 1.20.1.2 it brought the button's. Listed as work.
+- After Go to location the county capital lies under the middle of the screen at every zoom: 14 of 14 zoomed out, 6 of 6 zoomed in.
+- The channel has `hover`, the move without a click, and a drag in parts. With the game in front it set the tooltip 7 times of 7; behind, the real pointer rules.
+- A map click takes what lies under the hover point: hover, read the tooltip, then click. A migration target is chosen that way, with no real mouse.
+- A barony outside the capital is found from the map step times the scale Home gives, the tooltip as the check: three of three, nothing opened.
 - The map has no single scale: over 134 counties with a known real place it runs from 1.2 km per pixel around England to 2.4 in Arabia and Africa.
 - Kilometres follow the map, in step with the game's travel days: one scale, the median over every pair of those anchors, 1.757 km per pixel where 1.509 fitted Europe only.
 
