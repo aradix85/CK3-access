@@ -2,6 +2,10 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-09
+- The map has no single scale: over 134 counties with a known real place it runs from 1.2 km per pixel around England to 2.4 in Arabia and Africa.
+- Kilometres now come from a scale per place, derived from those 134 anchors: 3.7% off at the median on anchors left out, where one scale was 10%.
+
 ## 2026-12-07
 - The game is on 1.21.1.1 since 4 December, a hotfix that replaced only the executable. The patch round held on two saves, and nothing in the reader changed.
 - The tree walk queues each widget once: from a seed that was no interface it looped, never answered and grew the game by 5 GB in minutes. It now ends and says so.
@@ -9,7 +13,7 @@ Outcomes, newest day first. No release yet.
 - The patch round no longer names a window the files give no key: the empty shell `holding_tracks_view` kept the Escape of its round on 1.20.
 - The harvest is kept on the newest version: 26 of the 55 player records older than their gui file were made again; the reader says every text in them.
 - `missing` names each player record older than the gui file of its window, with player and route.
-- 16 more set up with the console and game time: war, battle, siege, holy war, a scheme, a death, a feast, a schism; 13 are left, each needing the real mouse or a switched-off button.
+- 16 more set up with the console and game time: war, battle, siege, holy war, a scheme, a death, a feast, a schism; 13 are left, needing the real mouse or a switched-off button.
 - The watcher clicks the first button below a map icon, so a contract pin opens as a battle does.
 - A capture smaller than the drawing area is refused: six came back at 1280x800, the top left of the game, and were made again at full size.
 - The doge state held its former character in one of the six places of the player; derived again against its save, five are kept.

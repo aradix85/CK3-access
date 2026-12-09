@@ -15,9 +15,11 @@ import ast
 import fnmatch
 import glob
 import json
+import math
 import os
 import pathlib
 import re
+import statistics
 import sys
 from collections.abc import Callable
 from typing import NotRequired, TypedDict
@@ -392,7 +394,27 @@ def map_layer(what: str) -> int:
         _MAP['titles'] = len(world.titles)
         _MAP['capitals'] = sum(1 for row in world.titles.values() if 'capital' in row)
         _MAP['placed'] = sum(1 for key in world.titles if world.county_for(key))
+        _MAP['anchors'] = len(world.anchor_points)
+        _MAP['held_out_tenths'] = _held_out_error(world.anchor_points, world.anchor_places)
     return _MAP[what]
+
+
+def _held_out_error(points: dict[str, tuple[float, float]],
+                    places: dict[str, tuple[float, float]]) -> int:
+    """The median error of the kilometres between two anchors, in tenths of a percent, with every
+    anchor judged while it is left out of the scales. Judged on its own pairs, a fit once looked
+    five times better than it was (1 September 2026)."""
+    from tools.ck3 import mapdata
+    errors = []
+    for held, place in places.items():
+        rest = {key: there for key, there in places.items() if key != held}
+        scales = mapdata.anchor_scales(points, rest)
+        for other, there in rest.items():
+            scale = (mapdata.scale_at(scales, points, points[held])
+                     + mapdata.scale_at(scales, points, points[other])) / 2
+            km = math.dist(points[held], points[other]) * scale
+            errors.append(abs(km / mapdata.great_circle(place, there) - 1))
+    return round(1000 * statistics.median(errors))
 
 
 def _shortcut_rows() -> list[tuple[str, str]]:
