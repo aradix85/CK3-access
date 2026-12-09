@@ -281,7 +281,7 @@ returns a pair, passed on as one thing, costs a run.
 | `close_window(game, row, baseline)` | bool | Shut it again and wait until the state before it is back. Anything left open contaminates |
 | `answer_event(game, baseline)` | nothing | Press the first option of every window standing that the baseline does not have. |
 | `drawn_one(nodes, candidates, name)` | value | Of several window objects carrying the same name, the one that is actually drawn. |
-| `settled(game, nodes, address)` | value | The tree once the window below `address` has stopped moving: two reads half a second apart |
+| `settled(nodes, address)` | value | The tree with the window at `address` as it stands once it has stopped moving |
 | `record_window(game, name, nodes, header, route, attempts, file, started, views)` | dict | Everything this project can read of one drawn window, plus a capture. It stays open. |
 | `harvest(game, name, row, baseline, header)` | 2-tuple | One window, from opening to the state coming back. Returns the record, or a reason. |
 | `stop_checks(pid, player, player_name, before)` | nothing | The three conditions asked before every window: memory, the channel, and the player. |
@@ -646,6 +646,9 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `widgets(root)` | value | The whole tree with fields attached: address -> (vtable, x, y, width, height, parent, name, text). |
+| `settled(root, pause, walks)` | 2-tuple | The widgets from `root` down once they stand still: two walks `pause` seconds apart that |
+| `animation(moving)` | value | Did the last `ANIMATION` walks of `settled` each move exactly the same widgets? |
+| `grafted(nodes, root, below)` | value | `nodes` with everything from `root` down replaced by `below`, a later walk from `root`. |
 | `strip_markup(text)` | value | Strips the game's markup codes; those do not appear in the localization files. |
 | `class_map(pid, addresses)` | dict | Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list. |
 

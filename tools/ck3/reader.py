@@ -228,9 +228,13 @@ def loop(reader: Reader) -> None:
     An event is the exception, because it arrives while nobody touches anything. That is what the
     layer counts are for, and they cost one question a round.
 
-    The race that looks like it is here is not: every window is built up front and kept in the
-    tree, so opening one only flips its flag, and the walk of the tree that precedes the flag read
-    takes seconds. By the time we ask, the game has long since answered.
+    **The key arrives before the game has acted on it**, so what is read right away is a window
+    in the middle of its layout: `reading.live` waits until the window on top stands still
+    (`openers.live_record`). Two things that wait does not cover, both measured 9 December 2026 on
+    Ghur played: a window can take a quarter of a second to be drawn at all (`trade_window`, its
+    first opening), which the walk of the whole tree before the flag read outlasts today; and
+    the character finder fills its list up to two and a half seconds after it opened, with over
+    a second of rest in between, so its first read holds the filters without the characters.
     """
     while True:
         pressed = keys_waiting(channel.ask(f'waitkey {int(POLL)}', timeout=POLL / 1000.0 + 30))

@@ -60,6 +60,10 @@ USAGE = ('usage: python -m tools.ck3.openers <pid> [--beside | <button> <button>
          'or <pid> --chain <window> <target>')
 ONLY_A_VIEW = re.compile(r"^\[\s*(?:Open|Toggle)GameView(?:Data)?\s*\(\s*'([^']+)'[^\[\]]*\)\s*\]$")
 SETTLE = 1.8
+# A live window is read once two walks of it this many seconds apart are the same, and after this
+# many walks as it stands (`live_record`).
+STILL = 0.1
+STILL_WALKS = 40
 # The window classes of this run, set by whoever starts one; unset, the first read of it breaks.
 game_classes: set[int]
 
@@ -235,6 +239,14 @@ def live_record(game: windowmap.Game, pid: int, window: str, address: int | None
 
     **Hand in the tree as well when you already have one.** A caller that picked the window out of
     the drawn set has just walked it; walking it again costs seconds and cannot see anything new.
+
+    **The window is read once it stands still** (`widgettree.settled`), and that walk of it takes
+    its place in the tree: a window is drawn before its layout has run. Read from the key that
+    opens it, five windows of five said other lines than a second later: no line at all in
+    `rite_creation_window` and the encyclopedia, 9 of 22 in the realm window, "3 skills" for 5 in
+    the character window, the council without its title (measured 9 December 2026 on Ghur
+    played, 1.21.1.1). An animation is read as it stands, and so is a window that is still
+    changing when the walks run out: a player hears what is there.
     """
     nodes = nodes if nodes is not None else game.tree()
     windows = [a for a, k in nodes.items() if k[0] in game_classes]
@@ -243,6 +255,8 @@ def live_record(game: windowmap.Game, pid: int, window: str, address: int | None
         if not named:
             raise SystemExit(f'{window} is not in the tree at all')
         address = drawn_one(nodes, named, window)
+    below, _ = widgettree.settled(address, STILL, STILL_WALKS)
+    nodes = widgettree.grafted(nodes, address, below)
     family = harvest.subtree(nodes, address)
     addresses = [a for a, _, _ in family]
     # **Ask the scales for this window, not for the whole tree.** They come back four hundred
