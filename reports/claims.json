@@ -638,13 +638,14 @@
   "quoted_in": ["brief\\kaart.md"]
  },
  {
-  "name": "distance error between anchors, each left out, in tenths of a percent",
-  "claimed": 37,
+  "name": "metres per pixel of the map",
+  "claimed": 1757,
   "measure": "map_layer",
   "arguments": [
-   "held_out_tenths"
+   "metres_per_pixel"
   ],
-  "counting_rule": "for every anchor, the scales are worked out without it and every pair it is in is estimated as the pixels times the mean scale at both ends; the median of |estimate over great-circle distance - 1| over all those pairs, times 1000 and rounded. This carries the choice of a scale per place over one scale for the whole map, which was a median 10 percent off"
+  "counting_rule": "the median over every pair of anchors of their great-circle distance over the distance between their points on the map, in metres and rounded; the one scale every spoken distance uses, so a patch that redraws the map moves it",
+  "quoted_in": ["brief\\kaart.md"]
  },
  {
   "name": "key bindings in shortcuts.shortcuts",

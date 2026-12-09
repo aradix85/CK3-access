@@ -9,13 +9,17 @@ Nothing here is cached. The province centres and the adjacency come out of `prov
 few seconds, and a cached copy would be a file that quietly disagrees with the player's own map
 after a patch or a new mod. Derive rather than write down.
 
-The map has no single scale: over 134 counties with a known real place it runs from 1.2 km per
-pixel around England and the Volga to 2.4 in Arabia, Africa and Southeast Asia (9 December 2026).
-So kilometres come from the anchors in `map_anchors.json` - the real place of 134 counties, from
-Wikipedia, each within 25 km of a second list made apart from it - and the scale between them is
-derived from the map as it is, never written down.
+Kilometres follow the map, not the globe: one scale for all of it, so that a distance keeps step
+with the travel days the game counts in pixels and with what a sighted player sees (her decision,
+9 December 2026). The map itself has no single scale - over 134 counties with a known real place it
+runs from 1.2 km per pixel around England and the Volga to 2.4 in Arabia, Africa and Southeast
+Asia - so the one scale is the median over every pair of those anchors, derived from the map as it
+is: 1.757 on 1.21.1.1, a median 10 percent off the real distance, up to 22 too long in western
+Europe and 17 too short in Africa. The anchors sit in `map_anchors.json`: the real place of 134
+counties, from Wikipedia, each within 25 km of a second list made apart from it.
 """
 import collections
+import itertools
 import json
 import math
 import os
@@ -32,14 +36,6 @@ from tools import paths, terminal
 from tools.ck3 import database, guimap
 
 ANCHORS = pathlib.Path(__file__).with_name('map_anchors.json')
-
-# An anchor's scale is the median over its partners within this reach, and the scale at a point is
-# the mean of the nearest anchors, weighted by one over the squared distance. Judged on each anchor
-# while it was left out (9 December 2026): a median 3.7 percent off the real distance and 11 at the
-# ninetieth percentile, where one scale for the whole map was 10 and 21; four to eight anchors and a
-# reach of 1000 to 2500 km all landed within half a percent of that.
-ANCHOR_REACH_KM = 1500
-NEAREST_ANCHORS = 6
 EARTH_RADIUS_KM = 6371.0
 
 # 4.6 pixels of straight line a day: the median over 120 first legs of travel plans in two saves of
@@ -74,28 +70,11 @@ def great_circle(one: tuple[float, float], two: tuple[float, float]) -> float:
     return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(half))
 
 
-def anchor_scales(points: dict[str, tuple[float, float]],
-                  places: dict[str, tuple[float, float]]) -> dict[str, float]:
-    """Anchor -> kilometres per pixel around it, from its point on the map and its real place. An
-    anchor with fewer than three partners in reach measures nothing it can stand on, and gets none."""
-    out: dict[str, float] = {}
-    for key, place in places.items():
-        ratios = []
-        for partner, other in places.items():
-            km = great_circle(place, other)
-            if partner != key and km < ANCHOR_REACH_KM:
-                ratios.append(km / math.dist(points[key], points[partner]))
-        if len(ratios) >= 3:
-            out[key] = statistics.median(ratios)
-    return out
-
-
-def scale_at(scales: dict[str, float], points: dict[str, tuple[float, float]],
-             here: tuple[float, float]) -> float:
-    """Kilometres per pixel at a point of the map, from the anchors nearest to it."""
-    nearest = sorted(scales, key=lambda key: math.dist(points[key], here))[:NEAREST_ANCHORS]
-    weights = [1 / max(1.0, math.dist(points[key], here)) ** 2 for key in nearest]
-    return sum(w * scales[key] for w, key in zip(weights, nearest, strict=True)) / sum(weights)
+def map_scale(points: dict[str, tuple[float, float]], places: dict[str, tuple[float, float]]) -> float:
+    """Kilometres per pixel for the whole map: the median over every pair of anchors of their real
+    distance over their distance on the map."""
+    return statistics.median(great_circle(places[one], places[two]) / math.dist(points[one], points[two])
+                             for one, two in itertools.combinations(points, 2))
 
 
 def province_colours() -> dict[int, int]:
@@ -303,8 +282,7 @@ class Map:
         places = {key: (place[0], place[1])
                   for key, place in json.loads(ANCHORS.read_text(encoding='utf-8')).items()}
         self.anchor_points = {key: point for key in places if (point := self.where(key))}
-        self.anchor_places = {key: places[key] for key in self.anchor_points}
-        self.anchor_scales = anchor_scales(self.anchor_points, self.anchor_places)
+        self.km_per_pixel = map_scale(self.anchor_points, places)
         self.neighbours: collections.defaultdict[str, set[str]] = collections.defaultdict(set)
         self.water: collections.defaultdict[str, collections.Counter[str]] = (
             collections.defaultdict(collections.Counter))
@@ -352,15 +330,12 @@ class Map:
         return float(x), float(y)          # plain floats: numpy booleans do not subtract
 
     def apart(self, one: str, two: str) -> tuple[float, float, float] | None:
-        """(pixels, kilometres, days) between two counties, all three approximate. The kilometres
-        take the mean of the scale at both ends."""
+        """(pixels, kilometres, days) between two counties, all three approximate."""
         here, there = self.where(one), self.where(two)
         if here is None or there is None:
             return None
         pixels = math.dist(here, there)
-        scale = (scale_at(self.anchor_scales, self.anchor_points, here)
-                 + scale_at(self.anchor_scales, self.anchor_points, there)) / 2
-        return pixels, pixels * scale, pixels / PIXELS_PER_DAY
+        return pixels, pixels * self.km_per_pixel, pixels / PIXELS_PER_DAY
 
     def bearing(self, one: str, two: str) -> str | None:
         """Eight points. North is up, so y runs the other way round."""

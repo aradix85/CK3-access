@@ -325,8 +325,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `great_circle(one, two)` | value | Kilometres between two (latitude, longitude) places on the globe. |
-| `anchor_scales(points, places)` | value | Anchor -> kilometres per pixel around it, from its point on the map and its real place. An |
-| `scale_at(scales, points, here)` | value | Kilometres per pixel at a point of the map, from the anchors nearest to it. |
+| `map_scale(points, places)` | value | Kilometres per pixel for the whole map: the median over every pair of anchors of their real |
 | `province_colours()` | value | Colour -> province number, from `definition.csv`. The colour is the only link between the |
 | `province_image()` | value | The map as province numbers, one per pixel. |
 | `centres(numbers=None)` | dict | Province number -> (x, y), the mean of its pixels. |

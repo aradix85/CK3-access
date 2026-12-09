@@ -4,7 +4,7 @@ Outcomes, newest day first. No release yet.
 
 ## 2026-12-09
 - The map has no single scale: over 134 counties with a known real place it runs from 1.2 km per pixel around England to 2.4 in Arabia and Africa.
-- Kilometres now come from a scale per place, derived from those 134 anchors: 3.7% off at the median on anchors left out, where one scale was 10%.
+- Kilometres follow the map, in step with the game's travel days: one scale, the median over every pair of those anchors, 1.757 km per pixel where 1.509 fitted Europe only.
 
 ## 2026-12-07
 - The game is on 1.21.1.1 since 4 December, a hotfix that replaced only the executable. The patch round held on two saves, and nothing in the reader changed.
