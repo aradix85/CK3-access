@@ -8,7 +8,7 @@ import pathlib
 
 import pytest
 
-from tools.ck3 import guimap
+from tools.ck3 import guimap, pairing
 
 
 def window(tmp_path: pathlib.Path, name: str, files: dict[str, str]) -> guimap.Node:
@@ -67,3 +67,39 @@ def test_a_repeat_with_the_same_slots_ends_and_a_nesting_with_its_own_does_not(
     endless = window(tmp_path, 'endless', {'gui/window.gui': types + (
         ' window = { name = "endless" loop = { blockoverride "more" { loop = {} } } }')})
     assert names(endless) == ['endless', 'loop', 'loop']
+
+
+def test_a_widget_met_again_inside_itself_is_followed_as_deep_as_the_game_built_it(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The family tree of the dynasty: on disk the item ends at an empty node, in the game it goes
+    as many generations down as the dynasty has, and each of them has to find its source. Until
+    10 December 2026 the alignment stopped at the empty node: 121 of the 574 named widgets of the
+    harvested tree landed on their own name."""
+    tree = window(tmp_path, 'w', {'gui/window.gui': (
+        'types T { type tree_item = container { name = "item" textbox = { name = "who" } '
+        'container = { name = "kids" tree_item = {} } } } window = { name = "w" tree_item = {} }')})
+    kids = tree['children'][0]['children'][1]
+    again = kids['children'][0]['children'][1]
+    assert names(tree) == ['w', 'item', 'who', 'kids', 'item', 'who']
+    assert again['children'] == [] and again['repeats'] is kids
+
+    live: list[pairing.Harvested] = []
+
+    def built(kind: str, name: str, parent: str, depth: int, index: int = 0) -> str:
+        address = str(len(live) + 1)
+        live.append({'address': address, 'parent': parent, 'depth': depth, 'index': index,
+                     'class': kind, 'name': name, 'text': None, 'own_rect': [], 'screen_rect': [],
+                     'scale': [], 'alpha': 1.0, 'state': 0, 'clipped': False})
+        return address
+
+    above = built('Window', 'w', '0', 0)
+    for generation in range(4):
+        item = built('Container', 'item', above, 2 * generation + 1)
+        built('Textbox', 'who', item, 2 * generation + 2)
+        above = built('Container', 'kids', item, 2 * generation + 2, 1)
+    monkeypatch.setattr(pairing, 'insertion_folders', dict)
+    paired = pairing.pairs('w', {}, {}, {}, lambda kind: 'container' if kind == 'tree_item' else kind,
+                           {'tree': live}, tree)
+    assert len(paired) == len(live) == 13
+    assert all(source is not None and guimap.attribute(source, 'name') == widget['name']
+               for source, widget, _ in paired)

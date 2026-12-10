@@ -239,6 +239,9 @@ def pairs(window: str, table: guimap.Table, local: guimap.LocalTable, known: gui
             for child in by_parent.get(built['address'], []):
                 work.append((None, child, context))
             continue
+        # A widget met again inside itself is on disk an empty node naming the one it repeats
+        # (`guimap.build`); the live tree says how many levels deep the game built it.
+        source = source.get('repeats', source)
         here = context + guimap.contexts(source)
         out.append((source, built, here))
         children = by_parent.get(built['address'], [])

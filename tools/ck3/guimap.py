@@ -15,7 +15,7 @@ import os
 import pathlib
 import re
 from collections.abc import Callable, Iterator
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from tools import paths
 
@@ -42,10 +42,12 @@ class Definition(TypedDict):
 
 
 class Node(TypedDict):
-    """A widget expanded: its attributes as (key, value), and its children built the same way."""
+    """A widget expanded: its attributes as (key, value), and its children built the same way.
+    `repeats` stands on the empty node of a widget met again inside itself (`build`)."""
     type: str | None
     attrs: list[tuple[str | None, str | None]]
     children: 'list[Node]'
+    repeats: 'NotRequired[Node]'
 
 
 # Template name -> definition, global; (file, name) -> definition for `local_type` and
@@ -388,7 +390,7 @@ def _flattened(key: str | None, body: list[Entry], scope: str, templates: Templa
 
 def build(key: str | None, body: list[Entry], scope: str, templates: Templates,
           overrides: Overrides | None = None, depth: int = 0, in_tooltip: bool = False,
-          above: tuple[tuple[Entry, Overrides], ...] = ()) -> Node:
+          above: tuple[tuple[Entry, Overrides], ...] = (), built: tuple[Node, ...] = ()) -> Node:
     """One widget, fully expanded: inherited defaults, mixed-in templates, slots filled.
 
     Every block becomes a node, including property groups like `size` and `state`. Nothing has to
@@ -410,23 +412,32 @@ def build(key: str | None, body: list[Entry], scope: str, templates: Templates,
     scroll box among them, and cost `window_tgp_dynastic_cycle` 17 paired names; the pairing of
     the harvest stays the same with this rule. Past MAX_DEPTH is then a GuiError: the deepest
     window goes 46 levels down.
+
+    **The empty node names the node it repeats**, under `repeats`: the widget above it that was
+    built from the same entry with the same slots, which is what the game builds there again for
+    as many levels as it has data. A walk over `children` stays finite; whoever follows the live
+    tree down, as `pairing.pairs` does, steps from the empty node to the one it repeats.
     """
     if depth >= MAX_DEPTH:
         raise GuiError(f'{scope}: {key} lies deeper than {MAX_DEPTH} widgets')
     flat, effective = _flattened(key, body, scope, templates, overrides)
     node: Node = {'type': key, 'attrs': [], 'children': []}
+    # `above` ends at the entry this node was built from and `built` at the node, so the two run
+    # in step from the end; `built` starts one earlier, at the window, which no entry stands for.
+    built += (node,)
     for entry, where in flat:
         if entry['body'] is None:
             node['attrs'].append((entry['key'], entry['value']))
         elif entry['key'] == 'tooltipwidget' and in_tooltip:
             continue
-        elif any(entry is earlier and _same(slots, effective) for earlier, slots in above):
-            node['children'].append({'type': entry['key'], 'attrs': [], 'children': []})
         else:
-            node['children'].append(build(entry['key'], entry['body'], where, templates, effective,
-                                          depth + 1,
-                                          in_tooltip or entry['key'] == 'tooltipwidget',
-                                          above + ((entry, effective),)))
+            again = [earlier for (met, slots), earlier in zip(reversed(above), reversed(built), strict=False)
+                     if entry is met and _same(slots, effective)]
+            node['children'].append(
+                {'type': entry['key'], 'attrs': [], 'children': [], 'repeats': again[0]} if again
+                else build(entry['key'], entry['body'], where, templates, effective, depth + 1,
+                           in_tooltip or entry['key'] == 'tooltipwidget',
+                           above + ((entry, effective),), built))
     return node
 
 

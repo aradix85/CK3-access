@@ -234,7 +234,7 @@ returns a pair, passed on as one thing, costs a run.
 | `read(path)` | value | - |
 | `walk(nodes)` | iterator | Every entry in a parsed file, at any depth. |
 | `type_table(rows=None)` | 2-tuple | Every template the engine knows, as name -> definition. |
-| `build(key, body, scope, templates, overrides=None, depth=0, in_tooltip=False, above=())` | value | One widget, fully expanded: inherited defaults, mixed-in templates, slots filled. |
+| `build(key, body, scope, templates, overrides=None, depth=0, in_tooltip=False, above=(), built=())` | value | One widget, fully expanded: inherited defaults, mixed-in templates, slots filled. |
 | `attribute(node, key)` | value | The value of the last attribute with this key, or None when the widget has none. |
 | `contexts(node)` | value | Every data context this widget sets, in file order, the last one last. |
 | `written(node)` | value | What the file puts in this widget as its text: `text`, a localization key, or else |
