@@ -418,12 +418,15 @@ returns a pair, passed on as one thing, costs a run.
 | `alphas_for(addresses)` | dict | The alpha of many objects, the way `flags_for` reads the state byte. One that cannot be read |
 | `shown(nodes, addresses)` | dict | Of `addresses`, the ones nothing hides, each with its own state byte. |
 | `shown_in_record(node, by_address)` | bool | `shown` and `is_visible` together, for a widget as a record holds it: nothing up the chain |
+| `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll area above the widget, or None outside any: `frame`, for |
 | `scales_for(addresses)` | value | Per widget (own scale, scale from above). The two sit next to each other, so one read round. |
 | `screen_pos(nodes, address, scales)` | 2-tuple | The place on screen: the own position plus that of every parent, with the scale applied. |
 | `scale_anchors()` | value | Per scaled container, by its own name or the nearest name above it: does the centring |
 | `screen_size(nodes, address, scales)` | 2-tuple | The size as it is drawn: the own size times the own scale times the scale from above. |
 | `is_visible(nodes, address)` | bool | Alpha is a property of the whole parent chain: if one ancestor sits at 0 you see nothing, |
-| `is_clipped(nodes, address, scales, classes)` | value of bool | Is this widget scrolled out of view inside a list? |
+| `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list? |
+| `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
+| `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll area above a widget, or None outside any list. A scroll area |
 
 ## ck3\openers.py
 *Which button opens which window? Clicks them and writes `reports\openers.json`.*
@@ -557,7 +560,6 @@ returns a pair, passed on as one thing, costs a run.
 | `name_of(model)` | value | A data function as a word for the player: GetOptions -> options, GetGold|0 -> gold. |
 | `fills(source)` | NoneType of value | The data function the gui file puts in this widget, if it puts one there. |
 | `on_screen(node, by_address, area)` | bool of value | Is this widget there for a player, or only present in the tree? |
-| `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll area above the widget, or None outside any. |
 | `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept. |
 | `words_table()` | value | The localisation, read once. Over a thousand files, so not per keystroke. |
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict here: the nearest one up the chain. |

@@ -3,6 +3,11 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-10
+- A posted click while Ctrl or Shift is really held is a click with that key, on the map and on an army banner: so the player holds the key and the product clicks.
+- A modifier the channel holds itself counts only where the game acts at once, not on a banner, which looks 0.2 s after the click; no click command with a modifier was built.
+- Eleven player actions ask for Ctrl or Shift at a click, seven on the map and four in a window, read in the game's texts.
+- A click asks about the point it lands on: a button that sticks out of its list, like the empty puppet portrait, is pressed at its middle. It was called not visible before.
+- The game's tooltip behind an opinion number names every item with its amount; the number itself stops at -100 and +100.
 - A drag through the channel moves an item: button down, one move, button up, a pause between each. 16 of 16 in the build queue, on districts and on buildings.
 - It works with the game in front and behind; where the button goes up decides the place, the half of the target it lands on. Without any pause nothing moved.
 - The building choice of a district is a window without a name; the reader stopped on it. It now reads it as part of the holding view, 41 lines where the view alone says 24.

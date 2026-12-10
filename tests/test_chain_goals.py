@@ -9,7 +9,7 @@ import pathlib
 
 import pytest
 
-from tools.ck3 import guimap, onscreen, openers, pairing
+from tools.ck3 import guimap, onscreen, openers, pairing, widgettree
 
 TYPES = ('types T {'
          ' type list_filter = window { name = "list_filter" visible = "[List.FiltersShown]" }'
@@ -163,6 +163,35 @@ def test_a_click_lands_as_near_the_middle_as_it_can(monkeypatch: pytest.MonkeyPa
     tab = [1059.0, 1157.0, 196.0, 50.0]
     low = openers.reachable_point([button('a', tab), button('b', [1100.0, 1160.0, 120.0, 40.0])], 0xa, tab)
     assert low is not None and low[1] < 1200
+
+
+def test_a_click_asks_about_the_point_it_lands_on_not_the_whole_button(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The empty puppet portrait of the intrigue window sticks 37 points out of its scroll area on
+    the left, and a click on its middle opened the puppet choice (10 December 2026, Harold): a
+    button takes a click where it lies inside its list, and one scrolled out of it nowhere."""
+    def widget(address: str, parent: str, kind: str, rect: list[float]) -> pairing.Harvested:
+        return {'address': address, 'parent': parent, 'depth': 1, 'index': 0, 'class': kind,
+                'name': '', 'text': None, 'own_rect': rect, 'screen_rect': rect, 'scale': [1.0, 1.0],
+                'alpha': 1.0, 'state': 0, 'clipped': True}
+    record: pairing.Record = {'tree': [widget('a', '0', 'ScrollArea', [1305.0, 150.0, 562.0, 1005.0]),
+                                       widget('b', 'a', 'PushButton', [1268.0, 184.0, 286.0, 314.0]),
+                                       widget('c', 'a', 'PushButton', [1320.0, 1400.0, 286.0, 314.0])]}
+    buttons = openers.clickable_map(record, {'b', 'c'})
+    assert [(row[1], row[2], row[3], row[4]) for row in buttons] == [(1305.0, 184.0, 249.0, 314.0)]
+    monkeypatch.setattr(onscreen, 'DRAWING_AREA', (1920, 1200))
+    point = openers.reachable_point(buttons, 0xb, [1268.0, 184.0, 286.0, 314.0])
+    assert point is not None and point[0] >= 1305
+
+    monkeypatch.setattr(onscreen, '_ANCHORS', {})
+    nodes: widgettree.Nodes = {1: (0, 1305.0, 150.0, 562.0, 1005.0, 0, 'list', ''),
+                               2: (0, -37.0, 34.0, 286.0, 314.0, 1, 'sticks out', ''),
+                               3: (0, 15.0, 1250.0, 286.0, 314.0, 1, 'scrolled out', '')}
+    scales = dict.fromkeys(nodes, (1.0, 1.0))
+    classes: dict[int, str | None] = {1: 'ScrollArea', 2: 'PushButton', 3: 'PushButton'}
+    assert onscreen.is_clipped(nodes, 2, scales, classes), 'not wholly in view, which the recogniser asks'
+    assert not onscreen.middle_clipped(nodes, 2, scales, classes), 'its middle is, which a click asks'
+    assert onscreen.middle_clipped(nodes, 3, scales, classes)
+    assert not onscreen.middle_clipped(nodes, 1, scales, classes), 'outside any list nothing is clipped'
 
 
 def test_a_call_that_opens_on_an_object_names_its_window_by_its_words() -> None:

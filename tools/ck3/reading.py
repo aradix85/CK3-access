@@ -200,8 +200,8 @@ def on_screen(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
     day the reader skipped what was not wholly inside its box, and every long event description was
     silent: on Ghur played, `debug.1000` gave a text box of 2805 characters and 1153 points high in
     a box that shows a third of it, and the reader said the title and the options and nothing else.
-    The record's `clipped` keeps the old meaning, for the recogniser and for a click, which need
-    the whole widget in view.
+    The record's `clipped` keeps the old meaning, for the recogniser, which needs the whole widget
+    in view; a click asks about the point it lands on (`onscreen.middle_clipped`).
 
     What still hides a widget is measured, not guessed. Alpha belongs to the whole parent chain and
     not to the widget: one ancestor at zero and nothing below it is visible. A widget, or the scroll

@@ -330,6 +330,23 @@ def is_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: d
     return not (ax - 1 <= x and ay - 1 <= y and x + width <= ax + aw + 1 and y + height <= ay + ah + 1)
 
 
+def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: dict[int, str | None]) -> bool:
+    """Does the middle of this widget, where a click goes, lie outside the frame of its list?
+
+    The question a click asks, where `is_clipped` asks whether the whole widget is in view, which
+    the recogniser needs. Measured 10 December 2026 on Harold, 1.21.1.1: the three empty puppet
+    portraits of the intrigue window are scaled 1.1 and stick 22 to 37 points out of their scroll
+    area, and a click on the middle of each of their two buttons opened the puppet choice, six of
+    six, while the whole-widget rule called them not visible."""
+    box = frame(nodes, address, scales, classes)
+    if box is None:
+        return False
+    x, y = screen_pos(nodes, address, scales)
+    width, height = screen_size(nodes, address, scales)
+    ax, ay, aw, ah = box
+    return not (ax <= x + width / 2 < ax + aw and ay <= y + height / 2 < ay + ah)
+
+
 def frame(nodes: widgettree.Nodes, address: int, scales: Scales,
           classes: dict[int, str | None]) -> tuple[float, float, float, float] | None:
     """The box of the nearest scroll area above a widget, or None outside any list. A scroll area

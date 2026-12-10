@@ -629,6 +629,11 @@ def clickable_map(record: pairing.Record, acting: set[str]) -> list[Clickable]:
     and by the state byte on 1.20. Counting those made every row of the category that *is* on show
     look covered - the province pin came out as unreachable under six rows of categories nobody
     could see. Drawn is `onscreen.shown_in_record`, over the whole parent chain.
+
+    **A button in a list takes a click only where it lies inside the frame of that list**, so its
+    rectangle here is the part inside (`onscreen.scroll_box`). Until 10 December 2026 a button
+    that stuck out of its list at all was left out, and the empty puppet portraits of the intrigue
+    window, which a click reaches, could not be pressed.
     """
     order = draw_order(record)
     by_address = {widget['address']: widget for widget in record['tree']}
@@ -640,7 +645,12 @@ def clickable_map(record: pairing.Record, acting: set[str]) -> list[Clickable]:
         if widget['address'] not in acting:
             continue
         x, y, width, height = widget['screen_rect']
-        if width <= 0 or height <= 0 or widget['clipped']:
+        box = onscreen.scroll_box(widget, by_address)
+        if box is not None:
+            right, bottom = min(x + width, box[0] + box[2]), min(y + height, box[1] + box[3])
+            x, y = max(x, box[0]), max(y, box[1])
+            width, height = right - x, bottom - y
+        if width <= 0 or height <= 0:
             continue
         if not onscreen.shown_in_record(widget, by_address):
             continue
@@ -875,10 +885,13 @@ def on_screen(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales,
     refused by it. `onscreen.drawing_area` asks Windows once per run instead. **And it is the middle
     that has to be on screen, where the click goes, not the whole rectangle:** the three peace terms
     tabs of the war overview reach 7 points past the bottom of 1200 and were refused until
-    23 October 2026, while their middle opened the terms.
+    23 October 2026, while their middle opened the terms. **The frame of a list asks the same of the
+    middle** (`onscreen.middle_clipped`), since 10 December 2026.
     """
-    if not onscreen.is_visible(nodes, address) or onscreen.is_clipped(nodes, address, scales, classes):
+    if not onscreen.is_visible(nodes, address):
         return 'not visible'
+    if onscreen.middle_clipped(nodes, address, scales, classes):
+        return 'scrolled out of view'
     x, y = onscreen.screen_pos(nodes, address, scales)
     width, height = onscreen.screen_size(nodes, address, scales)
     if width <= 0 or height <= 0:
