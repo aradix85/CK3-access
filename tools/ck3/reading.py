@@ -214,20 +214,10 @@ def on_screen(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
     `onscreen.shown_in_record`.
     """
     width, height = area
-    x, y, w, h = scroll_box(node, by_address) or node['screen_rect']
+    x, y, w, h = onscreen.scroll_box(node, by_address) or node['screen_rect']
     if x + w <= 0 or y + h <= 0 or x >= width or y >= height:
         return False
     return onscreen.shown_in_record(node, by_address)
-
-
-def scroll_box(node: pairing.Harvested, by_address: dict[str, pairing.Harvested]) -> list[float] | None:
-    """The rectangle of the nearest scroll area above the widget, or None outside any."""
-    above = by_address.get(node['parent'])
-    while above is not None:
-        if 'Scroll' in (above['class'] or '') and above['screen_rect'][2] > 1 and above['screen_rect'][3] > 1:
-            return above['screen_rect']
-        above = by_address.get(above['parent'])
-    return None
 
 
 EXPANDED: dict[str, guimap.Node] = {}

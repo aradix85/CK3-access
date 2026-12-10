@@ -150,6 +150,17 @@ def shown_in_record(node: pairing.Harvested, by_address: dict[str, pairing.Harve
     return True
 
 
+def scroll_box(node: pairing.Harvested, by_address: dict[str, pairing.Harvested]) -> list[float] | None:
+    """The rectangle of the nearest scroll area above the widget, or None outside any: `frame`, for
+    a widget as a record holds it."""
+    above = by_address.get(node['parent'])
+    while above is not None:
+        if 'Scroll' in (above['class'] or '') and above['screen_rect'][2] > 1 and above['screen_rect'][3] > 1:
+            return above['screen_rect']
+        above = by_address.get(above['parent'])
+    return None
+
+
 def scales_for(addresses: Iterable[int]) -> Scales:
     """Per widget (own scale, scale from above). The two sit next to each other, so one read round.
 
@@ -310,15 +321,25 @@ def is_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: d
     outside that box is not on screen. `classes` is the class map, because the scroll area is
     recognised by its class and not by its name.
     """
+    box = frame(nodes, address, scales, classes)
+    if box is None:
+        return False
     x, y = screen_pos(nodes, address, scales)
     width, height = screen_size(nodes, address, scales)
+    ax, ay, aw, ah = box
+    return not (ax - 1 <= x and ay - 1 <= y and x + width <= ax + aw + 1 and y + height <= ay + ah + 1)
+
+
+def frame(nodes: widgettree.Nodes, address: int, scales: Scales,
+          classes: dict[int, str | None]) -> tuple[float, float, float, float] | None:
+    """The box of the nearest scroll area above a widget, or None outside any list. A scroll area
+    without a size frames nothing."""
     p = nodes[address][5]
     while p in nodes:
         if 'Scroll' in (classes.get(p) or ''):
             ax, ay = screen_pos(nodes, p, scales)
             aw, ah = screen_size(nodes, p, scales)
             if aw > 1 and ah > 1:
-                return not (ax - 1 <= x and ay - 1 <= y
-                            and x + width <= ax + aw + 1 and y + height <= ay + ah + 1)
+                return ax, ay, aw, ah
         p = nodes[p][5]
-    return False
+    return None

@@ -187,7 +187,7 @@ def unseen(record: harvest.Record, found: list[reading.Unit]) -> tuple[int, int,
             back += 1
             continue
         across, down = rect[0] + rect[2] / 2, rect[1] + rect[3] / 2
-        box = reading.scroll_box(node, by_address)
+        box = onscreen.scroll_box(node, by_address)
         if box and not (box[0] <= across <= box[0] + box[2] and box[1] <= down <= box[1] + box[3]):
             reason = 'scrolled out of view'
         elif not (0 <= across <= width and 0 <= down <= height):
