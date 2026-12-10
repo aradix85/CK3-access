@@ -14,7 +14,7 @@ Outcomes, newest day first. No release yet.
 - The localization reader dropped every sentence with a comment behind it, 12526 lines, mostly names. Repaired, one lookup turns a name key into its spoken name, Chinese ones too.
 - An override written inside the content of a slot now counts, for that content only: the rows of the marriage window find their alliances, 1351 of 1353 names where 1271 did.
 - The settings window is paired from its one file of widgets, 147 of 153 names where 33 did; of text and raw_text the last written counts, which names "1/2" in the holding view.
-- A number is no longer named after a condition: war losses read as battle losses, not "not zero". A row folds each of its lists apart: a marriage candidate says her ally's strength.
+- A number is no longer named after a condition: war losses read as battle losses, not "not zero". A row folds each list apart: a marriage candidate says her ally's strength.
 
 ## 2026-12-09
 - A live window is read once it stands still: read from the key that opens it, five windows of five said other lines than a second later, two of them none at all.
