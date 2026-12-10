@@ -140,6 +140,9 @@ whatever lies underneath.
   point, so: hover, read the tooltip, then click. The text stands in `_tooltip_root_`, a root
   outside the widget tree (`derive.tooltip_root`) that keeps its last text, so `onscreen.shown`
   decides which text is current. For now the explain key reads the tooltip the gui files predict.
+- **Dragging:** where the game offers only a drag, as for the order of the build queue, a posted
+  button down, one move and button up, with a pause between each, move the item, with the game in
+  front or behind; the half of the target the button goes up on decides the place.
 
 ### 6.5 Reading the game
 

@@ -626,6 +626,19 @@ def read(window: str, tables: guimap.Tables | None = None) -> list[Line]:
     return sentences(units(window, tables or guimap.tables(), record, (width, height)), window)
 
 
+def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> int:
+    """The named window a drawn window is read as: itself, or the nearest named window above it.
+
+    A window without a name is no window on disk; it is a part of the window it hangs in. The
+    building choice of the holding view is one (`widgetid = "district_view"`, no name), solid and
+    stacked on top, so it was taken for the window on top and the reading stopped at a window
+    called '' (measured 10 December 2026 on Harold, 1.21.1.1).
+    """
+    while not (nodes[address][0] in window_classes and nodes[address][6]):
+        address = nodes[address][5]
+    return address
+
+
 def live(pid: int, window: str | None = None, game: windowmap.Game | None = None,
          tables: guimap.Tables | None = None) -> tuple[str | None, list[Line]]:
     """The window that is on top in the running game, as the lines it says.
@@ -683,7 +696,7 @@ def live(pid: int, window: str | None = None, game: windowmap.Game | None = None
         clear = [a for a in drawn if a not in solid and shows_text(a)]
         if not solid and not clear:
             return None, []
-        here = max(solid or clear, key=path)
+        here = owner(nodes, max(solid or clear, key=path), game.window_classes)
         window = nodes[here][6]
 
     record, _, _, _ = openers.live_record(game, pid, window, here, nodes)

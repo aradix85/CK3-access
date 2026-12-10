@@ -1,0 +1,31 @@
+"""A window without a name is read as part of the named window it hangs in.
+
+The building choice of the holding view is a window with a `widgetid` and no name, solid and
+stacked on top of its parent. Taken for the window on top, it stopped the reading at a window
+called '' (measured 10 December 2026 on Harold, 1.21.1.1).
+"""
+import pytest
+
+from tools.ck3 import reading, widgettree
+
+WINDOW, PANEL = 7, 8        # two classes: a window, and anything else
+ROOT, HOLDING, BOX, CHOICE, QUEUE = 1, 2, 3, 4, 5
+
+NODES: widgettree.Nodes = {HOLDING: (WINDOW, 0.0, 0.0, 10.0, 10.0, ROOT, 'holding_view', ''),
+                           BOX: (PANEL, 0.0, 0.0, 10.0, 10.0, HOLDING, 'named_box', ''),
+                           CHOICE: (WINDOW, 0.0, 0.0, 10.0, 10.0, BOX, '', ''),
+                           QUEUE: (WINDOW, 0.0, 0.0, 10.0, 10.0, ROOT, 'build_queue_window', '')}
+
+
+def test_a_named_window_is_read_as_itself() -> None:
+    assert reading.owner(NODES, QUEUE, {WINDOW}) == QUEUE
+
+
+def test_a_nameless_window_is_read_as_the_named_window_above_it() -> None:
+    assert reading.owner(NODES, CHOICE, {WINDOW}) == HOLDING
+
+
+def test_a_nameless_window_under_no_named_window_stops() -> None:
+    loose = {CHOICE: (WINDOW, 0.0, 0.0, 10.0, 10.0, ROOT, '', '')}
+    with pytest.raises(KeyError):
+        reading.owner(loose, CHOICE, {WINDOW})

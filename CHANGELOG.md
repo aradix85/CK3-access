@@ -2,6 +2,11 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-10
+- A drag through the channel moves an item: button down, one move, button up, a pause between each. 16 of 16 in the build queue, on districts and on buildings.
+- It works with the game in front and behind; where the button goes up decides the place, the half of the target it lands on. Without any pause nothing moved.
+- The building choice of a district is a window without a name; the reader stopped on it. It now reads it as part of the holding view, 41 lines where the view alone says 24.
+
 ## 2026-12-09
 - A live window is read once it stands still: read from the key that opens it, five windows of five said other lines than a second later, two of them none at all.
 - One rule for the reader, a click and the harvest: walk only the window until two walks are the same; a glow in alpha does not count, and an animation ends the wait.

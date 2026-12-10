@@ -570,6 +570,7 @@ returns a pair, passed on as one thing, costs a run.
 | `joined(found)` | value | A bare number and the label beside it under the same parent are one unit, label first. |
 | `sentences(found, window)` | value | The units as the lines a player hears: each one what it says, and what explains it. |
 | `read(window, tables=None)` | value | One harvested window as the lines it says. |
+| `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it. |
 | `live(pid, window=None, game=None, tables=None)` | 2-tuple | The window that is on top in the running game, as the lines it says. |
 | `main()` | nothing | - |
 
