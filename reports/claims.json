@@ -224,7 +224,7 @@
  },
  {
   "name": "files that go into the repo",
-  "claimed": 111,
+  "claimed": 112,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },
@@ -385,7 +385,7 @@
  },
  {
   "name": "harvested texts filled by a data function",
-  "claimed": 8222,
+  "claimed": 8223,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",

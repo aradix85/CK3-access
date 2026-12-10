@@ -685,7 +685,12 @@ def plugin_widget(folder: str, name: str, table: Table, local: LocalTable) -> No
     raise GuiError(f'{virtual} has no block named {name!r}')
 
 
-LOCALIZATION = re.compile(r'^\s*([^\s:#][^\s:]*):\s*\d*\s*"(.*)"\s*$')
+# A sentence runs from the first quote to the last one on its line, because it may hold quotes
+# of its own (`"#EMP You failed too?!#!" yells ...`); what follows the last quote is a comment.
+# Until 10 December 2026 the line had to end at that quote, which dropped every sentence with a
+# comment behind it: 12526 lines of 1.21.1.1, 10618 of them in the folders `names` and
+# `dynasties`, so `Ning_5BE7: "Níng" # 寧` was no key. No comment in those files holds a quote.
+LOCALIZATION = re.compile(r'^\s*([^\s:#][^\s:]*):\s*\d*\s*"(.*)"[^"]*$')
 
 
 def localization() -> dict[str, str]:
