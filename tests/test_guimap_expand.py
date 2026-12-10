@@ -69,6 +69,42 @@ def test_a_repeat_with_the_same_slots_ends_and_a_nesting_with_its_own_does_not(
     assert names(endless) == ['endless', 'loop', 'loop']
 
 
+def test_an_override_inside_the_content_of_a_slot_holds_for_that_content_only(
+        tmp_path: pathlib.Path) -> None:
+    """The marriage window fills a slot of its list with a grid and, beside the grid, an override
+    for the rows of that grid; the event window shows that such an override stops at the content
+    it is written in. Until 10 December 2026 it counted nowhere."""
+    types = ('types T { type row = container { name = "row" block "box" { textbox = { name = "default_box" } } } '
+             'type list = container { block "items" {} row = { name = "own_row" } } }')
+    tree = window(tmp_path, 'w', {'gui/window.gui': types + (
+        ' window = { name = "w" list = { blockoverride "items" { row = {} '
+        'blockoverride "box" { textbox = { name = "filled_box" } } } } }')})
+    assert names(tree) == ['w', 'row', 'filled_box', 'own_row', 'default_box']
+
+
+def test_of_text_and_raw_text_the_last_written_counts(tmp_path: pathlib.Path) -> None:
+    tree = window(tmp_path, 'w', {'gui/window.gui': (
+        'types T { type label = textbox { text = "DEFAULT_TEXT" } } '
+        'window = { name = "w" label = { raw_text = "[View.GetSlots]" } label = {} }')})
+    assert [guimap.written(child) for child in tree['children']] == ['[View.GetSlots]', 'DEFAULT_TEXT']
+
+
+def test_a_plugged_widget_is_found_by_the_name_its_type_gives_it(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The settings window: one file of bare instances, the name in the type."""
+    types, one = tmp_path / 'setting_types.gui', tmp_path / 'settings.gui'
+    types.write_text('types S { type setting_title = textbox { name = "title" } '
+                     'type setting_bool = widget { name = "bool" } }', encoding='utf-8')
+    one.write_text('setting_title = {}\nsetting_bool = {}\n', encoding='utf-8')
+    rows: list[guimap.Row] = [('game', 'gui/settings/setting_types.gui', str(types)),
+                              ('game', guimap.SETTING_WIDGETS, str(one))]
+    monkeypatch.setattr(guimap, 'files', lambda: rows)
+    table, local = guimap.type_table(rows)
+    assert guimap.plugin_widget(guimap.SETTING_WIDGETS, 'bool', table, local)['type'] == 'setting_bool'
+    with pytest.raises(guimap.GuiError, match='no block named'):
+        guimap.plugin_widget(guimap.SETTING_WIDGETS, 'nothing', table, local)
+
+
 def test_a_widget_met_again_inside_itself_is_followed_as_deep_as_the_game_built_it(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The family tree of the dynasty: on disk the item ends at an empty node, in the game it goes

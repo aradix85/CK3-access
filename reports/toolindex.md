@@ -243,7 +243,7 @@ returns a pair, passed on as one thing, costs a run.
 | `tables()` | 4-tuple | Everything a window is expanded with, built once. |
 | `window(name, table=None, local=None, known=None)` | value | A window resolved into a widget tree. A file that does not fit the grammar raises GuiError. |
 | `window_attributes(name, tables)` | list | The attributes of the window itself, inherited and mixed in the way `window` expands it, |
-| `plugin_widget(folder, name, table, local)` | value | A widget the engine puts into a window by the name of its file, resolved like a window. |
+| `plugin_widget(place, name, table, local)` | value | A widget the engine puts into a window by its name, resolved like a window. `place` is a |
 | `localization()` | value | Key -> sentence, from the localization files of the game and of the active mods. |
 | `strip_style(text)` | value | The style markup as it is written in the localization files: `#weak ... #!`. |
 

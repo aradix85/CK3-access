@@ -1,15 +1,15 @@
 {
- "caption of the widget above": 506,
- "data function": 6107,
- "data function through key": 2116,
- "data functions together": 8223,
+ "caption of the widget above": 507,
+ "data function": 6156,
+ "data function through key": 2124,
+ "data functions together": 8280,
  "harvest": "2026-12-09 14:00",
  "key not in localization": 3,
  "key quoting another key": 35,
  "named live widgets": 90666,
- "named live widgets on their own name": 87444,
- "no key on disk": 297,
- "no source on disk": 650,
+ "named live widgets on their own name": 87642,
+ "no key on disk": 303,
+ "no source on disk": 593,
  "no source on disk, per window": {
   "activity_list": 3,
   "activity_locale_window": 10,
@@ -24,13 +24,11 @@
   "epidemics_window": 3,
   "flag_preview_window": 3,
   "hybridize_culture_window": 8,
-  "jomini_settings_window": 47,
   "ledger_window": 1,
   "legend_creation": 1,
   "legends_window": 2,
   "mainline_rite_tenets_window": 6,
   "map_debug_menu": 42,
-  "marriage_interaction_window": 10,
   "rename_popup": 8,
   "rite_creation_window": 8,
   "ruler_designer": 96,
@@ -598,7 +596,7 @@
    19
   ],
   "jomini_settings_window": [
-   33,
+   147,
    153
   ],
   "kill_list": [
@@ -678,7 +676,7 @@
    244
   ],
   "marriage_interaction_window": [
-   1271,
+   1351,
    1353
   ],
   "memories_window": [
@@ -766,7 +764,7 @@
    89
   ],
   "revoke_titles_interaction_window": [
-   73,
+   77,
    77
   ],
   "rite_creation_window": [
@@ -1130,19 +1128,19 @@
    81
   ]
  },
- "paired": 9827,
- "placeholder, code fills it": 21,
+ "paired": 9884,
+ "placeholder, code fills it": 1,
  "plain key": 1121,
  "plain key agrees": 1107,
  "plain key differs": 14,
- "sentence in the file": 127,
- "sentence in the file agrees": 127,
+ "sentence in the file": 141,
+ "sentence in the file agrees": 141,
  "texts": 10477,
  "top functions": {
   "Add_int32": 36,
   "ArmyComposition": 47,
   "ChangeGHWTargetWindowTitleItem": 172,
-  "Character": 894,
+  "Character": 899,
   "CharacterListFilter": 82,
   "CharacterListItem": 115,
   "Decision": 38,
@@ -1160,14 +1158,14 @@
   "TravelOption": 40,
   "War": 51
  },
- "unexplained": 968,
- "unexplained bare number in player windows": 419,
- "unexplained bare number in player windows, drawn": 11,
- "unexplained in developer windows": 71,
- "unexplained in player windows": 897,
- "unexplained in player windows, drawn": 477,
- "unexplained with data context": 741,
+ "unexplained": 897,
+ "unexplained bare number in player windows": 412,
+ "unexplained bare number in player windows, drawn": 4,
+ "unexplained in developer windows": 56,
+ "unexplained in player windows": 841,
+ "unexplained in player windows, drawn": 421,
+ "unexplained with data context": 724,
  "widgets in harvest": 186977,
  "windows": 271,
- "with data context": 8690
+ "with data context": 8700
 }

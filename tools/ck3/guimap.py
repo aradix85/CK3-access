@@ -58,6 +58,8 @@ LocalTable = dict[tuple[str, str | None], Definition]
 Scoped = tuple[Entry, str]
 # Slot -> the `blockoverride` that fills it.
 Overrides = dict[str | None, Scoped]
+# An entry with its file and the slots in force for it and for what is built under it.
+Filled = tuple[Entry, str, Overrides]
 # Window name -> the file it is written in, and its entry.
 Known = dict[str, tuple[str, Entry]]
 # Type name -> the end of its inheritance chain, as `root_finder` builds it.
@@ -353,39 +355,53 @@ def _inline_using(nodes: list[Scoped], templates: Templates, depth: int = 0) -> 
 
 
 def _fill_blocks(nodes: list[Scoped], overrides: Overrides, templates: Templates,
-                 seen: frozenset[str | None] = frozenset()) -> list[Scoped]:
-    """Named slots take the content that was written for them, or their own default.
+                 seen: frozenset[str | None] = frozenset()) -> list[Filled]:
+    """Named slots take the content that was written for them, or their own default; each entry
+    comes back with the slots in force for it.
 
     `seen` holds the slots being filled right now. Content written for a slot can declare a slot
     of the same name again, and then filling it means filling it forever - measured on 39 of the
     196 windows, which ran Python out of stack before anything said why. The engine fills it once,
-    so the repeat is left out."""
-    out: list[Scoped] = []
+    so the repeat is left out.
+
+    **A `blockoverride` written inside the content of a slot is in force for that content, and
+    for nothing beside it.** The marriage window fills `container_implementation` of its character
+    list with a grid and, next to the grid, a `blockoverride "bottom_middle_box"` for the rows of
+    that grid: the game builds the alliances there, and until 10 December 2026 the rows kept their
+    default box on disk, because only the overrides a widget wrote itself counted. The event
+    window sets the limit: its portrait fills `coa` with status icons and a `blockoverride
+    "dead_icon" {}`, and the game still builds the dead icon in the portrait's own status row,
+    which stands outside that content (three in the harvested event window).
+    """
+    out: list[Filled] = []
     for entry, scope in nodes:
         if entry['key'] == 'blockoverride':
             continue
         if entry['key'] != 'block':
-            out.append((entry, scope))
+            out.append((entry, scope, overrides))
             continue
         if entry['arg'] in seen:
             continue
         source, where = overrides.get(entry['arg'], (entry, scope))
-        content = [(inner, where) for inner in source['body'] or []]
-        out += _fill_blocks(_inline_using(content, templates), overrides, templates,
+        content = _inline_using([(inner, where) for inner in source['body'] or []], templates)
+        brought: Overrides = {inner['arg']: (inner, at) for inner, at in content
+                              if inner['key'] == 'blockoverride'}
+        out += _fill_blocks(content, {**overrides, **brought} if brought else overrides, templates,
                             seen | {entry['arg']})
     return out
 
 
 def _flattened(key: str | None, body: list[Entry], scope: str, templates: Templates,
-               overrides: Overrides | None) -> tuple[list[Scoped], Overrides]:
-    """The entries of one widget after inheritance, `using` and slots, with the slots in force."""
+               overrides: Overrides | None) -> list[Filled]:
+    """The entries of one widget after inheritance, `using` and slots, each with the slots in
+    force for it: the ones from above, then the ones this widget writes itself."""
     nodes = _inline_using(templates.inherited(key, scope) + [(entry, scope) for entry in body],
                           templates)
     effective: Overrides = dict(overrides or {})
     for entry, where in nodes:
         if entry['key'] == 'blockoverride':
             effective[entry['arg']] = (entry, where)
-    return _fill_blocks(nodes, effective, templates), effective
+    return _fill_blocks(nodes, effective, templates)
 
 
 def build(key: str | None, body: list[Entry], scope: str, templates: Templates,
@@ -420,12 +436,11 @@ def build(key: str | None, body: list[Entry], scope: str, templates: Templates,
     """
     if depth >= MAX_DEPTH:
         raise GuiError(f'{scope}: {key} lies deeper than {MAX_DEPTH} widgets')
-    flat, effective = _flattened(key, body, scope, templates, overrides)
     node: Node = {'type': key, 'attrs': [], 'children': []}
     # `above` ends at the entry this node was built from and `built` at the node, so the two run
     # in step from the end; `built` starts one earlier, at the window, which no entry stands for.
     built += (node,)
-    for entry, where in flat:
+    for entry, where, effective in _flattened(key, body, scope, templates, overrides):
         if entry['body'] is None:
             node['attrs'].append((entry['key'], entry['value']))
         elif entry['key'] == 'tooltipwidget' and in_tooltip:
@@ -483,8 +498,18 @@ def written(node: Node) -> str | None:
     and 2888 `tooltip` against 588 `raw_tooltip`. 18 of the `raw_text` are a bare localization key,
     and the one of those the harvest holds showed its sentence on screen, so a key is looked up
     there too (`pairing.text_source`).
+
+    **Of the two, the one written last counts**, as with any attribute: a type writes
+    `text = DEFAULT_TEXT` and its instance `raw_text` after it, and the screen shows the
+    `raw_text`, 20 of 20 such texts in the harvest (10 December 2026), "1/2" under the district
+    header of the holding view among them. No harvested text has a source with both a real key and
+    a `raw_text`.
     """
-    return attribute(node, 'text') or attribute(node, 'raw_text')
+    found = None
+    for name, value in node['attrs']:
+        if name in ('text', 'raw_text') and value:
+            found = value
+    return found
 
 
 def windows(rows: list[Row] | None = None, table: Table | None = None) -> Known:
@@ -652,16 +677,26 @@ def window_attributes(name: str, tables: Tables) -> list[tuple[str | None, str |
     """
     table, local, known, _root = tables
     virtual, entry = known[name]
-    flat, _ = _flattened(entry['key'], entry['body'] or [], virtual, Templates(table, local), None)
-    return [(inner['key'], inner['value']) for inner, _ in flat if inner['body'] is None]
+    flat = _flattened(entry['key'], entry['body'] or [], virtual, Templates(table, local), None)
+    return [(inner['key'], inner['value']) for inner, _, _ in flat if inner['body'] is None]
 
 
 DECISION_WIDGETS = 'gui/decision_view_widgets/'
 ACTIVITY_WIDGETS = 'gui/activity_window_widgets/'
+SETTING_WIDGETS = 'gui/settings/settings.gui'
+DEFINITIONS = ('types', 'template', 'local_template')
 
 
-def plugin_widget(folder: str, name: str, table: Table, local: LocalTable) -> Node:
-    """A widget the engine puts into a window by the name of its file, resolved like a window.
+def plugin_widget(place: str, name: str, table: Table, local: LocalTable) -> Node:
+    """A widget the engine puts into a window by its name, resolved like a window. `place` is a
+    folder with one file per widget, or one file that holds them all.
+
+    **The settings window is built from one file**, gui/settings/settings.gui: a bare instance of
+    a type per kind of setting - a grouping, a title, a value with its scrollbar - and the engine
+    puts one in for every setting it has; the `settings` grid is empty on disk. The name sits in
+    the type, so the block is built before it is asked for its name (measured 10 December 2026:
+    the harvested settings window went from 33 to 147 of its 153 named widgets on their own name).
+
 
     A decision can name a gui file of its own with `widget = { gui = "..." }` in common\\decisions,
     and the engine puts that file's widget into `custom_widgets_container` of the decision window;
@@ -673,15 +708,16 @@ def plugin_widget(folder: str, name: str, table: Table, local: LocalTable) -> No
     of that name in load order wins, as everywhere in the engine.
     """
     rows = files()
-    wanted = folder + name.lower() + '.gui'
+    wanted = place if place.endswith('.gui') else place + name.lower() + '.gui'
     found = [(virtual, full) for _, virtual, full in rows if virtual.replace('\\', '/').lower() == wanted]
     if not found:
-        raise GuiError(f'no widget {name!r} in {folder}')
+        raise GuiError(f'no widget {name!r} in {place}')
     virtual, full = found[-1]
     for entry in read(full):
-        if entry['body'] and any(inner['key'] == 'name' and inner['value'] == name
-                                 for inner in entry['body']):
-            return build(entry['key'], entry['body'], virtual, Templates(table, local))
+        if entry['body'] is not None and entry['key'] not in DEFINITIONS:
+            node = build(entry['key'], entry['body'], virtual, Templates(table, local))
+            if attribute(node, 'name') == name:
+                return node
     raise GuiError(f'{virtual} has no block named {name!r}')
 
 

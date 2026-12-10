@@ -270,6 +270,9 @@ def insertion_folders() -> dict[str, str]:
     """
     if not _insertions:
         _insertions[CUSTOM_WIDGETS] = guimap.DECISION_WIDGETS
+        # The settings window: a widget per setting into the grid, and per setting of a group into
+        # the grid of that group, all written in one file (`guimap.plugin_widget`).
+        _insertions['settings'] = _insertions['grouping_gridbox'] = guimap.SETTING_WIDGETS
         for _, _, full in database.files('activities/activity_types'):
             # Script, not gui: lists without `=` that the gui grammar refuses, so a plain match on
             # the two flat blocks, `widget = "container"` per line.
@@ -323,7 +326,7 @@ def text_source(source: guimap.Node, localization: dict[str, str]) -> str:
     key = guimap.written(source)
     if not key:
         return 'no key on disk'
-    if not guimap.attribute(source, 'text') and key not in localization:
+    if key == guimap.attribute(source, 'raw_text') and key not in localization:
         return 'data function' if '[' in key else 'sentence in the file'
     if key == guimap.PLACEHOLDER:
         return 'placeholder, code fills it'

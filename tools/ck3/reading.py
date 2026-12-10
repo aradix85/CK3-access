@@ -117,8 +117,16 @@ QUOTED = re.compile(r"'([^']+)'")
 # `GetDataModelSize(LedgerWindow.GetWars)` into wars instead of into data model size.
 PLUMBING = ('GetDataModelSize', 'Add_int32', 'Subtract_int32', 'Multiply_int32', 'Divide_int32',
             'Select_int32', 'Select_CString', 'Select_float', 'Select_CFixedPoint',
-            'FixedPointToInt', 'Concatenate', 'AddTextIf', 'Localize')
-GENERIC = ('value', 'text', 'name', 'size', 'count', 'string')
+            'FixedPointToInt', 'Concatenate', 'AddTextIf', 'Localize',
+            'NotZero', 'IsZero', 'Not', 'And', 'Or')
+# A condition says whether and not what: the first argument of a `Select_`, which picks a colour
+# or one of two values. The war overview read its losses as "not zero 0" and the men-at-arms view
+# a cost as "is valid" (10 December 2026). The capital after it keeps `Issue` and `Canal` out.
+CONDITION = re.compile(r'(?:Is|Has|Can|Should|GreaterThan|LessThan|EqualTo|NotEqualTo|ObjectsEqual)(?![a-z])')
+# Words in front of a name that say how the game got or shaped the value; the game's own
+# spelling, `GetFormatedValue`, included.
+VERBS = ('Get', 'Access', 'Calculate', 'Calc', 'Formated', 'Formatted')
+GENERIC = ('value', 'text', 'name', 'size', 'count', 'string', 'int')
 
 
 def words_of(word: str) -> str:
@@ -154,11 +162,12 @@ def name_of(model: str) -> str:
     """
     call = model.strip('[]').split('|')[0].strip()
     found: list[str] = CHAIN.findall(call)      # no groups in the pattern, so whole matches
-    chains = [one for one in found if one.split('.')[-1] not in PLUMBING]
+    chains = [one for one in found
+              if one.split('.')[-1] not in PLUMBING and not CONDITION.match(one.split('.')[-1])]
     head = chains[0] if chains else call
     kind = head.split('.')[0]
     word = head.split('.')[-1]
-    for prefix in ('Get', 'Access'):
+    for prefix in VERBS:
         word = word.removeprefix(prefix)
     for suffix in ('String', 'Text'):
         if word.endswith(suffix) and len(word) > len(suffix):
@@ -574,16 +583,21 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
         lines: list[Line] = []
         for own, inner in rows.values():
             said_here = [spoken(unit) for unit in own] or [spoken(inner.pop(0))]
-            if inner:
-                inner_rows = {row_at(one, base + 1) for one in inner}
+            # A row can carry more than one list - the skills of a marriage candidate and her
+            # alliance - and each is folded by itself: counted together they went under the name
+            # of the first, "6 skill items" for five skills and one ally (10 December 2026).
+            lists: dict[str, list[Unit]] = {}
+            for one in inner:
+                lists.setdefault(one['models'][base], []).append(one)
+            for model_inner, members in lists.items():
+                inner_rows = {row_at(one, base + 1) for one in members}
                 if len(inner_rows) == 1:
                     # One visible entry is said in full: the chosen value of a dropdown - "New
                     # Heir, Toast" - or the one county of a duchy, and a count would hide exactly
                     # what the row is about.
-                    said_here[-1] += ', ' + ', '.join(spoken(one) for one in inner)
+                    said_here[-1] += ', ' + ', '.join(spoken(one) for one in members)
                 else:
-                    word_inner = name_of(inner[0]['models'][base])
-                    said_here[-1] += f', {len(inner_rows)} {word_inner}'
+                    said_here[-1] += f', {len(inner_rows)} {name_of(model_inner)}'
             first = own[0] if own else None
             for index, say in enumerate(said_here):
                 owner = own[index] if index < len(own) else first

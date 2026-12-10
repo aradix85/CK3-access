@@ -4,17 +4,17 @@ Outcomes, newest day first. No release yet.
 
 ## 2026-12-10
 - A posted click while Ctrl or Shift is really held is a click with that key, on the map and on an army banner: so the player holds the key and the product clicks.
-- A modifier the channel holds itself counts only where the game acts at once, not on a banner, which looks 0.2 s after the click; no click command with a modifier was built.
-- Eleven player actions ask for Ctrl or Shift at a click, seven on the map and four in a window, read in the game's texts.
+- A modifier the channel holds itself counts only where the game acts at once, so no click command with a modifier was built; eleven player actions ask for Ctrl or Shift.
 - A click asks about the point it lands on: a button that sticks out of its list, like the empty puppet portrait, is pressed at its middle. It was called not visible before.
 - The game's tooltip behind an opinion number names every item with its amount; the number itself stops at -100 and +100.
-- A drag through the channel moves an item: button down, one move, button up, a pause between each. 16 of 16 in the build queue, on districts and on buildings.
-- It works with the game in front and behind; where the button goes up decides the place, the half of the target it lands on. Without any pause nothing moved.
+- A drag through the channel moves an item: button down, one move, button up, a pause between each; 16 of 16, game in front or behind. The half of the target decides the place.
 - The building choice of a district is a window without a name; the reader stopped on it. It now reads it as part of the holding view, 41 lines where the view alone says 24.
 - The red exclamation mark before an unmet requirement in a tooltip is the icon code warning_icon with the red style after it; a requirement list in a window uses checkbox icons.
 - The family tree aligns past its first repeat: the empty node names the widget it repeats, and all 574 named widgets of the harvested tree find their source, where 121 did.
-- The localization reader dropped every sentence with a comment behind it, 12526 lines, most of them names; a sentence now runs to the last quote on its line.
-- A name key becomes its spoken name by one lookup: the table knows every first name, house and dynasty of three saves, the Chinese ones too, and the game's own saves agree.
+- The localization reader dropped every sentence with a comment behind it, 12526 lines, mostly names. Repaired, one lookup turns a name key into its spoken name, Chinese ones too.
+- An override written inside the content of a slot now counts, for that content only: the rows of the marriage window find their alliances, 1351 of 1353 names where 1271 did.
+- The settings window is paired from its one file of widgets, 147 of 153 names where 33 did; of text and raw_text the last written counts, which names "1/2" in the holding view.
+- A number is no longer named after a condition: war losses read as battle losses, not "not zero". A row folds each of its lists apart: a marriage candidate says her ally's strength.
 
 ## 2026-12-09
 - A live window is read once it stands still: read from the key that opens it, five windows of five said other lines than a second later, two of them none at all.
