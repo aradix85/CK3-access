@@ -44,7 +44,7 @@ import sys
 from collections.abc import Callable, Mapping
 
 from tools import paths, terminal
-from tools.ck3 import derive, guimap, hand, harvest, model, openers, windowmap
+from tools.ck3 import click, derive, guimap, hand, harvest, model, windowmap
 
 REPORT = os.path.join(paths.REPORTS, 'compare.json')
 SHOWN = 6           # names a sentence spells out before it only counts
@@ -208,7 +208,7 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
     by_hand = [(arguments, window) for arguments, window in todo if arguments[0] == 'hand']
     if by_hand:
         game = windowmap.Game(pid)
-        openers.game_classes = game.window_classes
+        click.game_classes = game.window_classes
         tables = guimap.tables()
         for arguments, window in by_hand:
             if os.path.exists(os.path.join(harvest.OUT, window + '.json')):

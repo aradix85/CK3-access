@@ -31,6 +31,7 @@ from typing import TypedDict
 from tools import paths, terminal
 from tools.ck3 import (
     channel,
+    click,
     guimap,
     harvest,
     livewindow,
@@ -162,7 +163,7 @@ def main() -> None:
         raise SystemExit(__doc__)
     pid = int(sys.argv[1])
     game = windowmap.Game(pid)
-    openers.game_classes = game.window_classes
+    click.game_classes = game.window_classes
     harvest.require_pause(game)
     _, player_name = model.player(pid)
     baseline = game.bare()

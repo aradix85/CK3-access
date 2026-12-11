@@ -152,6 +152,17 @@ returns a pair, passed on as one thing, costs a run.
 | `readmany(addresses, count)` | value | Raw bytes per address, in as few questions as both limits allow; an address where the game |
 | `field_for(addresses, offset, width=1)` | dict | One field of many objects, as a whole number, keyed by the object. |
 
+## ck3\click.py
+*A click on a widget of the running game, and the questions it asks first.*
+
+| call | returns | does |
+|---|---|---|
+| `window_classes()` | value | - |
+| `on_screen(address, nodes, scales, classes)` | str of value of NoneType | Why this widget cannot be clicked, or None when it can. |
+| `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
+| `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
+| `press(address, nodes, scales, classes)` | value of NoneType | Click the middle of a widget, but only if it is really on screen. None, or why not. |
+
 ## ck3\clock.py
 *Let the clock run, and record what the game shows of its own accord.*
 
@@ -164,7 +175,7 @@ returns a pair, passed on as one thing, costs a run.
 | `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
 | `map_spot(game, nodes, window)` | NoneType of value | Where a click on the map opens `window` (`ON_MAP`): the middle of the first button below its |
 | `middle(nodes, address)` | 2-tuple | - |
-| `click(game, right=False)` | 2-tuple | Click the first request icon, or with `right` take it away with a right click: the tree |
+| `click_request(game, right=False)` | 2-tuple | Click the first request icon, or with `right` take it away with a right click: the tree |
 | `option(game, window, tables)` | 2-tuple of NoneType | The first answer in `window` that a click reaches, or None. An option the game has switched |
 | `answer(game, baseline, tables)` | nothing | Answer every window beyond the bare screen, and shut what an answer leaves standing. |
 | `main()` | nothing | - |
@@ -471,9 +482,6 @@ returns a pair, passed on as one thing, costs a run.
 | `press_spot(game, goal, spot, point)` | value of NoneType | Press one widget `reachable_spots` gave, with the right button for a `right` goal; returns |
 | `press_toward(game, window, goal, tables, showing=None)` | 3-tuple of value | In `window`, open, press the first widget that reaches `goal` and a click can reach; with |
 | `trigger_spots(row, named, nodes)` | value of list | Where the click for this row could land: the widget itself, or its nameless children. |
-| `on_screen(address, nodes, scales, classes)` | str of value of NoneType | Why this widget cannot be clicked, or None when it can. |
-| `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
-| `press(address, nodes, scales, classes, row=None)` | value of NoneType | Click the middle of a widget, but only if it is really on screen. |
 | `back_to(game, target)` | value | Shut whatever opened, until `target` is drawn again. |
 | `subtree_of(nodes, window)` | value | The addresses under the drawn window object of that name. Every window is built up front, |
 | `try_button(game, row, address, nodes, scales, classes, floor, date, number, total, where, fallback=None)` | str of value | Press one button, record what opened, and put the state back. |

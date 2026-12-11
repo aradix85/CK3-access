@@ -34,6 +34,7 @@ from typing import TypedDict
 from tools import paths, terminal
 from tools.ck3 import (
     channel,
+    click,
     derive,
     guimap,
     livewindow,
@@ -460,8 +461,8 @@ def window_keys_round(game: 'Game', names: list[str],
     back to the bare screen and opens it again along its route, unless no key is left to press. A
     window that cannot be opened again gets its keys where it stands (`keys_in_place`).
     """
-    from tools.ck3 import hand, harvest, openers  # all three import this module
-    openers.game_classes = game.window_classes      # a click asks what lies over its button
+    from tools.ck3 import hand, harvest  # both import this module
+    click.game_classes = game.window_classes      # a click asks what lies over its button
     with open(OUT, encoding='utf-8') as file:
         on_disk: dict[str, Route] = json.load(file)['windows']
     windows = {**harvest.click_routes(on_disk), **{n: r for n, r in on_disk.items() if r.get('shortcut')},

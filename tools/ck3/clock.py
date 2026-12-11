@@ -45,7 +45,17 @@ import sys
 import time
 
 from tools import paths, terminal
-from tools.ck3 import channel, guimap, harvest, model, onscreen, openers, widgettree, windowmap
+from tools.ck3 import (
+    channel,
+    click,
+    guimap,
+    harvest,
+    model,
+    onscreen,
+    openers,
+    widgettree,
+    windowmap,
+)
 
 # What answers a window: the first option of an event, and the reject button of a request, or its
 # acknowledge button where the request needs no answer (read in the four interaction_*notification
@@ -136,7 +146,7 @@ def request_icons(game: windowmap.Game, nodes: widgettree.Nodes) -> list[int]:
         return []
     scales = onscreen.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
-    return [a for a in icons if openers.on_screen(a, nodes, scales, classes) is None]
+    return [a for a in icons if click.on_screen(a, nodes, scales, classes) is None]
 
 
 def inside(nodes: widgettree.Nodes, address: int) -> bool:
@@ -176,7 +186,7 @@ def map_spot(game: windowmap.Game, nodes: widgettree.Nodes, window: str) -> tupl
         todo = list(children.get(address, []))
         while todo:
             button = todo.pop(0)
-            if 'Button' in (classes.get(button) or '') and openers.on_screen(button, nodes, scales, classes) is None:
+            if 'Button' in (classes.get(button) or '') and click.on_screen(button, nodes, scales, classes) is None:
                 return middle(nodes, button)
             todo += children.get(button, [])
     return None
@@ -189,7 +199,7 @@ def middle(nodes: widgettree.Nodes, address: int) -> tuple[int, int]:
     return int(x + width / 2), int(y + height / 2)
 
 
-def click(game: windowmap.Game, right: bool = False) -> tuple[widgettree.Nodes, set[str]]:
+def click_request(game: windowmap.Game, right: bool = False) -> tuple[widgettree.Nodes, set[str]]:
     """Click the first request icon, or with `right` take it away with a right click: the tree
     then, and the windows that came up. Done when a window came up or the icons grew fewer. The icon
     is asked anew, for the bar builds its icons anew, and between the round that saw them and the
@@ -282,7 +292,7 @@ def main() -> None:
     war = '--war' in sys.argv
     goals = [a for a in sys.argv[4:] if not a.startswith('--')]
     game = windowmap.Game(pid)
-    openers.game_classes = game.window_classes
+    click.game_classes = game.window_classes
     if harvest.running(game.tree()):
         raise SystemExit('the clock is running: pause the game first')
     tables = guimap.tables()
@@ -388,7 +398,7 @@ def main() -> None:
                 if wanted(window):
                     record(window, game.tree(), f'clock: the game showed it on {date}', started)
             if icons:
-                nodes, opened = click(game)
+                nodes, opened = click_request(game)
                 print(f"   the icon brought up {', '.join(sorted(opened)) or 'nothing, and went'}")
                 for window in sorted(opened):
                     if wanted(window):
@@ -397,7 +407,7 @@ def main() -> None:
                 earlier = max(0, earlier - 1)
             answer(game, baseline, tables)
             if icons and len(icons_in(game.tree(), 'diplomatic_items')) == standing:
-                click(game, right=True)
+                click_request(game, right=True)
             if not done():
                 set_clock(game, True, baseline)
     finally:

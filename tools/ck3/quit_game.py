@@ -21,7 +21,7 @@ import sys
 import time
 
 from tools import paths
-from tools.ck3 import channel, derive, onscreen, openers, widgettree, windowmap
+from tools.ck3 import channel, click, derive, onscreen, widgettree, windowmap
 
 PAUSE_MENU, CONFIRMATION = 'ingame_pausemenu', 'ingame_resign_confirmation'
 # The game's own yes-or-no dialog, in shared/dialogs.gui. Escape on it says no.
@@ -40,7 +40,7 @@ def ready(pid: int) -> tuple[int, set[int]]:
     """
     _, root, _ = derive.fields_for(pid, recheck=False)
     window_classes = derive.window_classes_of(pid)
-    openers.game_classes = window_classes
+    click.game_classes = window_classes
     return root, window_classes
 
 
@@ -61,7 +61,7 @@ def press(nodes: widgettree.Nodes, scales: onscreen.Scales, classes: dict[int, s
     2026: after an aborted window round the pause menu was drawn and this still reported three
     times over that the confirmation never came up. A name is not an address - `GUI.CreateWidget`
     leaves a parked second window object of the same name behind, and a posted click lands on
-    whatever lies on top rather than on what you pointed at. `openers.on_screen` asks both
+    whatever lies on top rather than on what you pointed at. `click.on_screen` asks both
     questions per copy: alpha along the parent chain, clipping, a size, a middle inside the
     drawing area, the state byte along the chain (the game hiding it, or its window not drawn), and
     whether a window later in the tree lies over its middle. The copy that answers None is the one
@@ -76,7 +76,7 @@ def press(nodes: widgettree.Nodes, scales: onscreen.Scales, classes: dict[int, s
         return f'there is no widget called {name}'
     refused = []
     for address in found:
-        reason = openers.press(address, nodes, scales, classes)
+        reason = click.press(address, nodes, scales, classes)
         if reason is None:
             return None
         refused.append(reason)

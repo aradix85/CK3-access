@@ -46,6 +46,7 @@ from typing import NamedTuple, NotRequired, TypedDict
 from tools import paths, terminal
 from tools.ck3 import (
     channel,
+    click,
     guimap,
     livewindow,
     onscreen,
@@ -60,8 +61,6 @@ USAGE = ('usage: python -m tools.ck3.openers <pid> [--beside | <button> <button>
          'or <pid> --chain <window> <target>')
 ONLY_A_VIEW = re.compile(r"^\[\s*(?:Open|Toggle)GameView(?:Data)?\s*\(\s*'([^']+)'[^\[\]]*\)\s*\]$")
 SETTLE = 1.8
-# The window classes of this run, set by whoever starts one; unset, the first read of it breaks.
-game_classes: set[int]
 
 
 class Button(TypedDict):
@@ -666,7 +665,7 @@ def spots_for_goal(game: windowmap.Game, window: str, goal: Goal,
         out.append({'address': address, 'rect': built['screen_rect'],
                     'class': built['class'], 'name': built['name'],
                     'fires': wanted, 'also_does': others,
-                    'why_not': on_screen(address, nodes, scales, classes)})
+                    'why_not': click.on_screen(address, nodes, scales, classes)})
     return out, record, acting, nodes, scales, classes
 
 
@@ -768,7 +767,7 @@ def press_spot(game: windowmap.Game, goal: Goal, spot: Spot, point: tuple[int, i
         channel.ask(f'rmouse {point[0]} {point[1]}')
     elif spot['name']:
         full = game.tree()
-        return press(spot['address'], full, onscreen.scales_for(list(full)),
+        return click.press(spot['address'], full, onscreen.scales_for(list(full)),
                      widgettree.class_map(game.pid, {a: k[0] for a, k in full.items()}))
     else:
         channel.ask(f'mouse {point[0]} {point[1]}')
@@ -803,141 +802,6 @@ def trigger_spots(row: Button, named: list[int], nodes: widgettree.Nodes) -> lis
     return [a for a in nodes if nodes[a][5] in named and not nodes[a][6]]
 
 
-def on_screen(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales,
-              classes: dict[int, str | None]) -> str | None:
-    """Why this widget cannot be clicked, or None when it can.
-
-    **Alpha is not the same question as drawn, and that difference nearly cost a stray click.**
-    Measured 28 August 2026: all three widgets named `create_faith` pass the alpha and the size
-    test from a bare screen, and all three hang inside a window whose flag byte is 0x18 - shut.
-    A click at that point does not reach them; it lands on whatever really lies there, which is the
-    map. So the nearest window ancestor has to be drawn as well.
-
-    The four cheap tests come first and the channel questions last, because the disambiguation
-    below runs this over every widget carrying a name - one of them 225 times: the state byte along
-    the chain (0x08 on the widget or any ancestor, the nearest window included, is the game hiding
-    it), and then `window_above`, whether a later window lies over the middle.
-
-    **The edges come from the running game, and until 1 September 2026 they did not.** 1600x900
-    stood here as a constant. The drawing area became 1920x1200 that day, after which every
-    widget past x1600 or y900 was turned down as "off screen" - a sentence that reads like a
-    measurement while being an assumption. `load_button` on the front end sits at 845,931 and was
-    refused by it. `onscreen.drawing_area` asks Windows once per run instead. **And it is the middle
-    that has to be on screen, where the click goes, not the whole rectangle:** the three peace terms
-    tabs of the war overview reach 7 points past the bottom of 1200 and were refused until
-    23 October 2026, while their middle opened the terms. **The frame of a list asks the same of the
-    middle** (`onscreen.middle_clipped`), since 10 December 2026.
-    """
-    if not onscreen.is_visible(nodes, address):
-        return 'not visible'
-    if onscreen.middle_clipped(nodes, address, scales, classes):
-        return 'scrolled out of view'
-    x, y = onscreen.screen_pos(nodes, address, scales)
-    width, height = onscreen.screen_size(nodes, address, scales)
-    if width <= 0 or height <= 0:
-        return 'no size'
-    screen_width, screen_height = onscreen.drawing_area()
-    if not (0 <= x + width / 2 < screen_width and 0 <= y + height / 2 < screen_height):
-        return 'off screen'
-    # **The game hides a widget with 0x08 in its state byte, on itself or on an ancestor, and leaves
-    # alpha up** - a window as much as a button (`onscreen.flags_for`). One question for the chain.
-    chain = []
-    node = address
-    while node in nodes:
-        chain.append(node)
-        node = nodes[node][5]
-    if not onscreen.shown(nodes, [address]):
-        return 'hidden by the game'
-    above = window_above(address, chain, nodes, scales)
-    if above is not None:
-        return f'covered by {above}'
-    return None
-
-
-# The drawn windows of one tree that catch clicks, and every widget's place among its siblings,
-# worked out once per tree: (which tree, sibling index, windows).
-_above: tuple[tuple[int, int], dict[int, int], list[int], onscreen.Scales] | None = None
-
-
-def window_above(address: int, chain: list[int], nodes: widgettree.Nodes, scales: onscreen.Scales) -> str | None:
-    """A drawn window later in the tree whose rectangle holds this widget's middle, or None.
-
-    **Later in the tree is drawn on top**: measured 21 September 2026 - of two event windows the
-    one at path (0, 8, 0), in the layer `top`, caught a click meant for the one at (0, 7, 0) in the
-    layer `events` - and the modding wiki says the same of the order in a file.
-    **The window's rectangle stands in for what really catches a
-    click**, which the wiki gives as: a visible widget that is not `alwaystransparent`, inside its
-    window unless that window has `allow_outside`. Asking that of the gui files means aligning the
-    window first, seconds per click; the rectangle predicts both measured cases - the full-screen
-    event caught the click, and an `alwaystransparent` icon of the other event, lying outside its
-    window, let one through. Its two blind spots: a see-through widget inside a window makes this
-    refuse a click that would land, and a child outside a window with `allow_outside` that does
-    catch is missed. A drawn window that lets the mouse through (0x20) never counts: the planner and
-    `layer_window` cover the whole screen that way. The drawn windows, the order and the scales of
-    those windows are worked out once per tree: the caller's scales cover the window it presses in,
-    and a window over it needs its own: with the steppe event standing over the administration
-    window, 23 October 2026, this stopped on a scale it had not asked for.
-    """
-    global _above
-    key = (id(nodes), len(nodes))
-    if _above is None or _above[0] != key:
-        siblings: dict[int, int] = {}
-        counts: dict[int, int] = {}
-        for a, node in nodes.items():
-            siblings[a] = counts.get(node[5], 0)
-            counts[node[5]] = siblings[a] + 1
-        windows = [a for a, node in nodes.items() if node[0] in game_classes]
-        catching = [a for a, flag in onscreen.shown(nodes, windows).items()
-                    if not flag & onscreen.PASSES_CLICKS]
-        up: set[int] = set()
-        for a in catching:
-            while a in nodes:
-                up.add(a)
-                a = nodes[a][5]
-        _above = (key, siblings, catching, onscreen.scales_for(list(up)))
-    _, index, drawn, window_scales = _above
-
-    def path(a: int) -> tuple[int, ...]:
-        out = []
-        while a in nodes:
-            out.append(index[a])
-            a = nodes[a][5]
-        return tuple(reversed(out))
-
-    x, y = onscreen.screen_pos(nodes, address, scales)
-    width, height = onscreen.screen_size(nodes, address, scales)
-    px, py = x + width / 2, y + height / 2
-    mine, own = path(address), set(chain)
-    for win in drawn:
-        if win in own or path(win) <= mine:
-            continue
-        wx, wy = onscreen.screen_pos(nodes, win, window_scales)
-        ww, wh = onscreen.screen_size(nodes, win, window_scales)
-        if wx <= px < wx + ww and wy <= py < wy + wh:
-            return nodes[win][6] or 'a window'
-    return None
-
-
-def press(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales, classes: dict[int, str | None],
-          row: Button | None = None) -> str | None:
-    """Click the middle of a widget, but only if it is really on screen.
-
-    The point is written into `row` when there is one: a click that lands somewhere else is then
-    visible in the result without deriving the whole tree again to find out where it went.
-    """
-    reason = on_screen(address, nodes, scales, classes)
-    if reason:
-        return reason
-    x, y = onscreen.screen_pos(nodes, address, scales)
-    width, height = onscreen.screen_size(nodes, address, scales)
-    click_x, click_y = int(x + width / 2), int(y + height / 2)
-    if row is not None:
-        row['point'] = [click_x, click_y]
-        row['box'] = [round(x), round(y), round(width), round(height)]
-    channel.ask(f'mouse {int(click_x)} {int(click_y)}')
-    return None
-
-
 def back_to(game: windowmap.Game, target: set[str]) -> bool:
     """Shut whatever opened, until `target` is drawn again.
 
@@ -963,7 +827,8 @@ def subtree_of(nodes: widgettree.Nodes, window: str) -> set[int]:
     160 times - and from a neutral state there is no way to tell which was meant. Within one open
     window there almost always is exactly one.
     """
-    candidates = [a for a, k in nodes.items() if k[6] == window and k[0] in game_classes]
+    window_classes = click.window_classes()
+    candidates = [a for a, k in nodes.items() if k[6] == window and k[0] in window_classes]
     if not candidates:
         raise SystemExit(f'no window object called {window} in the tree')
     root = onscreen.drawn_one(nodes, candidates, window)
@@ -991,7 +856,13 @@ def try_button(game: windowmap.Game, row: Button, address: int, nodes: widgettre
     opened again - so a fall-back state is accepted and reported. Anything else stops the round,
     because a window left standing makes every measurement after it wrong.
     """
-    row['reason'] = press(address, nodes, scales, classes, row)
+    row['reason'] = click.press(address, nodes, scales, classes)
+    if row['reason'] is None:
+        # Where it went, so a click that landed somewhere else shows in the result.
+        x, y = onscreen.screen_pos(nodes, address, scales)
+        width, height = onscreen.screen_size(nodes, address, scales)
+        row['point'] = list(click.middle(address, nodes, scales))
+        row['box'] = [round(x), round(y), round(width), round(height)]
     if row['reason'] is not None:
         row['opens'] = None
         return 'skipped'
@@ -1018,8 +889,7 @@ def main() -> None:
         raise SystemExit(USAGE)
     pid = int(sys.argv[1])
     game = windowmap.Game(pid)
-    global game_classes
-    game_classes = game.window_classes
+    click.game_classes = game.window_classes
     require_pause(game)
     if game.console_open():
         game.set_console(False)
@@ -1057,7 +927,7 @@ def main() -> None:
             # really drawn leaves exactly one for `ledger_window` and `confederation_button`,
             # nothing for eleven others, and for `create_faith` it correctly leaves nothing where
             # alpha alone would have offered a button inside a closed window.
-            usable = [a for a in here if on_screen(a, nodes, scales, classes) is None]
+            usable = [a for a in here if click.on_screen(a, nodes, scales, classes) is None]
             if len(usable) == 1:
                 try_button(game, row, usable[0], nodes, scales, classes, baseline, date,
                            number, len(rows), 'the screen')
@@ -1080,10 +950,10 @@ def main() -> None:
         waiting = [r for r in rows if r['reason'] is not None]
         if not waiting:
             break
-        here = [a for a in by_name.get(opener, []) if on_screen(a, nodes, scales, classes) is None]
+        here = [a for a in by_name.get(opener, []) if click.on_screen(a, nodes, scales, classes) is None]
         if len(here) != 1:
             continue
-        if press(here[0], nodes, scales, classes) is not None:
+        if click.press(here[0], nodes, scales, classes) is not None:
             continue
         time.sleep(SETTLE)
         inside_nodes = game.tree()
@@ -1097,7 +967,7 @@ def main() -> None:
                                         if inside_nodes[a][6] == row['widget']], inside_nodes)
             if len(spots) > 1:
                 spots = [a for a in spots
-                         if on_screen(a, inside_nodes, inside_scales, inside_classes) is None]
+                         if click.on_screen(a, inside_nodes, inside_scales, inside_classes) is None]
             if len(spots) != 1:
                 continue
             found += 1
@@ -1108,7 +978,7 @@ def main() -> None:
                 continue
             # Escape took the parent with it, so open it again and read the tree afresh: the
             # addresses of a window are not the same after it has been closed and reopened.
-            if press(here[0], nodes, scales, classes) is not None:
+            if click.press(here[0], nodes, scales, classes) is not None:
                 break
             time.sleep(SETTLE)
             inside_nodes = game.tree()
@@ -1140,9 +1010,8 @@ def chain(pid: int, window: str, target: str) -> None:
     whatever really lies at that point - and inside a window that is nearly always something else
     that opens.
     """
-    global game_classes
     game = windowmap.Game(pid)
-    game_classes = game.window_classes
+    click.game_classes = game.window_classes
     _, _, baseline = game.state()
     if window not in baseline:
         raise SystemExit(f'{window} is not open; open it first, this only does the step inside it')

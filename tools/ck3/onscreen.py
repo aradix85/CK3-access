@@ -43,7 +43,7 @@ def use_screen(pid: int) -> tuple[int, int]:
     them 225 times in a single round. Like the two offsets above it starts as None and stays
     loud when unset: a guessed screen size rejects perfectly good widgets with the words "off
     screen", which reads exactly like a measurement and is not one. That is what 1600x900
-    written into `openers.on_screen` did once the drawing area became 1920x1200.
+    written into `click.on_screen` did once the drawing area became 1920x1200.
     """
     global DRAWING_AREA
     DRAWING_AREA = window_size(pid)

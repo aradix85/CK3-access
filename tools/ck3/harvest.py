@@ -48,7 +48,17 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Literal, TypedDict
 
 from tools import ocr, paths, terminal, windowgrab
-from tools.ck3 import channel, derive, guimap, model, onscreen, pairing, widgettree, windowmap
+from tools.ck3 import (
+    channel,
+    click,
+    derive,
+    guimap,
+    model,
+    onscreen,
+    pairing,
+    widgettree,
+    windowmap,
+)
 
 if TYPE_CHECKING:
     # openers imports this module, so only the checker may see it.
@@ -710,8 +720,7 @@ def chain_step(game: windowmap.Game, route: 'openers.ChainRoute', source: str,
     For a view whose name is no window name the press is the measurement: whichever single window
     comes up is the window the engine puts behind that view, and the record says so under `view`.
     """
-    from tools.ck3 import openers  # openers imports this module
-    openers.game_classes = game.window_classes
+    click.game_classes = game.window_classes
     started = time.time()
     back: windowmap.Route = {'click': True}         # close on Escape until the baseline is back
     nodes, attempts = open_along(game, source, direct, chained, baseline, tables)
@@ -895,8 +904,7 @@ def main() -> None:
         raise SystemExit('no {} route for: {}'.format('click' if by_click else 'phase 0', ', '.join(unknown)))
 
     game = windowmap.Game(pid)
-    from tools.ck3 import openers  # openers imports this module
-    openers.game_classes = game.window_classes      # a click asks what lies over its button
+    click.game_classes = game.window_classes      # a click asks what lies over its button
     require_pause(game)
     # Only a round that builds windows through the console touches it, and only with -debug_mode
     # is there a console at all. A round along the player routes - shortcut, click and chain -

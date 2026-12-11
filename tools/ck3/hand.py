@@ -53,7 +53,7 @@ import time
 from collections.abc import Callable
 
 from tools import gamewindow, paths, terminal
-from tools.ck3 import guimap, harvest, modifiers, onscreen, openers, widgettree, windowmap
+from tools.ck3 import click, guimap, harvest, modifiers, onscreen, openers, widgettree, windowmap
 from tools.nvda import speech
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
@@ -162,7 +162,7 @@ def press_named(game: windowmap.Game, source: str, name: str) -> tuple[widgettre
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
     refused: list[str] = []
     for address in [a for a in nodes if a in under and nodes[a][6] == name]:
-        why = openers.press(address, nodes, scales, classes)
+        why = click.press(address, nodes, scales, classes)
         if why is None:
             return (*harvest.came_up(game, before, 6), None)
         refused.append(why)
@@ -228,7 +228,7 @@ def main() -> None:
     if any(', ' in step for step, _ in steps):
         raise SystemExit("a step holds ', ', which a route cannot keep: give the call up to its comma")
     game = windowmap.Game(pid)
-    openers.game_classes = game.window_classes
+    click.game_classes = game.window_classes
     harvest.require_pause(game)
     windows: dict[str, windowmap.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
     along(pid, game, windows, guimap.tables(), source, how, steps)
