@@ -6,8 +6,8 @@ Outcomes, newest day first. No release yet.
 - The key hook names a key with the modifiers held: Ctrl+F1 is claimed without F1 and the other way round, with real keys; a modifier alone no longer makes the reader read again.
 - Only a fixed grid builds its rows as they come into view: 284 grids in 44 harvested windows are not built whole, and a grid's height over a row's is the count the game names.
 - A posted wheel scrolls a list from inside, 60 points a message, with the game in front only: every row was met, 14 of 14 and 210 of 210; behind, a drag on the slider scrolls.
-- A tutorial step is recognised from its name and text, 20 of 20 against debug mode; where 95 of 553 steps share both, the live highlight on the named widget decides.
-- A done instruction carries the icon code trigger_pass_inactive; 126 of 555 steps wait for the player, who is stopped by a hover two deep, the right-click menu and the map.
+- The load route is chosen on a measurement: Steam's file check put launcher-settings.json back and left a file beside ck3.exe, so a proxy DLL; Loadstone installs and removes both.
+- A tutorial step is recognised from its name and text, 20 of 20 against debug mode; a done instruction carries trigger_pass_inactive; 126 of 555 steps wait for the player.
 - An advice over a window: the reader reads the advice. Escape closes it only where the step has read_later; else it closes the window under it, then opens the pause menu.
 - The game keeps one object per county with rite, culture and prosperity, reached without a search past the faith database: all 3549 counties equal the save, on two states.
 - A template's widgets stand before the body's own, and only an item row repeats cheaply: every plain key now shows its sentence, 1118 of 1118, and 35 more names land right.

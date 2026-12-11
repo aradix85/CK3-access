@@ -307,8 +307,8 @@ This project stands on other people's work and ideas.
   public map of where this game keeps things in memory, and the technique of reaching a global through
   a wildcard instruction search. Nothing from the table is copied.
 - **KeinNiemand** — LargePageInjectorMods (`github.com/KeinNiemand/LargePageInjectorMods`): loading a
-  DLL into a Paradox game through `launcher-settings.json`, one of two routes the player version may
-  take.
+  DLL into a Paradox game through `launcher-settings.json`. Measured and set aside for the player
+  version: Steam's file check puts that file back, and leaves a file beside `ck3.exe` alone.
 - **The CK3 Wiki**, the Interface page for modders (`ck3.paradoxwikis.com/Interface`): draw order,
   layers, and what `alwaystransparent` and `allow_outside` do to a click.
 - **noxsidereum** (skyretk) and **d3dev** (`d3_tooltips`) — worked examples of reading RTTI and
