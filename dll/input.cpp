@@ -7,8 +7,13 @@
 #include "channel.h"
 
 // --- swallowing keys --------------------------------------------------------
+// A key is reported and swallowed as one number: the virtual key in the low byte, and above it a
+// bit for each of ctrl, shift and alt that is held when the key comes. So ctrl+F1 is another key
+// than F1, and claiming one leaves the other with the game. A modifier is held when Windows says
+// so for this message, or when `combo` holds it for the game (below).
+static constexpr unsigned WITH_CTRL = 0x100U, WITH_SHIFT = 0x200U, WITH_ALT = 0x400U, COMBINATIONS = 0x800U;
 static SRWLOCK g_lock = SRWLOCK_INIT;   // never taken twice by one thread
-static int g_keys[256];
+static unsigned g_keys[256];
 static int g_key_count = 0;
 static unsigned g_keys_dropped = 0;      // keys that found the list full; waitkey says so
 // The game's own window procedure. Set before ours goes in and kept after it comes out, so a
@@ -16,7 +21,8 @@ static unsigned g_keys_dropped = 0;      // keys that found the list full; waitk
 static WNDPROC volatile g_old_proc = NULL;
 static bool g_hooked = false;
 static HWND g_window = NULL;
-static bool g_swallow[256] = {false};   // keys the game must not see
+static bool g_swallow[COMBINATIONS] = {false};   // keys the game must not see
+static volatile LONG g_held[256];                // keys `combo` holds down right now
 
 static BOOL CALLBACK visit_window(HWND window, LPARAM)
 {
@@ -26,12 +32,19 @@ static BOOL CALLBACK visit_window(HWND window, LPARAM)
     return TRUE;
 }
 
+static bool held(int key)
+{
+    return (static_cast<USHORT>(GetKeyState(key)) & 0x8000U) != 0 || g_held[key] != 0;
+}
+
 static LRESULT CALLBACK our_proc(HWND window, UINT message, WPARAM w, LPARAM l)
 {
-    if (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) {
+    if ((message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && w < 256) {
+        const unsigned key = static_cast<unsigned>(w) | (held(VK_CONTROL) ? WITH_CTRL : 0U)
+                             | (held(VK_SHIFT) ? WITH_SHIFT : 0U) | (held(VK_MENU) ? WITH_ALT : 0U);
         AcquireSRWLockExclusive(&g_lock);
-        if (g_key_count < 256) g_keys[g_key_count++] = (int)w; else g_keys_dropped++;
-        bool swallowed = (w < 256) && g_swallow[w];
+        if (g_key_count < 256) g_keys[g_key_count++] = key; else g_keys_dropped++;
+        const bool swallowed = g_swallow[key];
         ReleaseSRWLockExclusive(&g_lock);
         if (swallowed) return 0;   // the game does not see this key
     }
@@ -86,7 +99,7 @@ void cmd_waitkey(DWORD timeout)
     for (;;) {
         AcquireSRWLockExclusive(&g_lock);
         int count = g_key_count;
-        for (int i = 0; i < count; i++) emit("key\t%d\n", g_keys[i]);
+        for (int i = 0; i < count; i++) emit("key\t%u\n", g_keys[i]);
         if (g_keys_dropped) emit("error: %u keys came in while the list of 256 was full\n", g_keys_dropped);
         g_key_count = 0;
         g_keys_dropped = 0;
@@ -126,6 +139,26 @@ void cmd_mouse(unsigned x, unsigned y, Mouse what)
     }
     if (!sent) { refused(); return; }
     emit("%s\t%u\t%u\n", name, x, y);
+}
+
+// The wheel, as posted messages: a move to the point, so the game's hover point lies on what is
+// to scroll, and one wheel message of so many notches, towards the end of a list or, with `up`,
+// towards its start. A wheel message carries its point in screen coordinates, 16 bits a side, and
+// the turn as a signed 16 bits at 120 a notch, so the notches are held well inside that.
+#define WHEEL_NOTCHES_MOST 100
+void cmd_wheel(unsigned x, unsigned y, unsigned notches, bool up)
+{
+    if (x > 0x7FFF || y > 0x7FFF) { emit("error: the point %u %u does not fit a window message\n", x, y); return; }
+    if (notches < 1 || notches > WHEEL_NOTCHES_MOST) { emit("error: %u notches; from 1 to %d\n", notches, WHEEL_NOTCHES_MOST); return; }
+    if (!ensure_window()) return;
+    POINT on_screen = {static_cast<LONG>(x), static_cast<LONG>(y)};
+    if (!ClientToScreen(g_window, &on_screen)) { emit("error: the point could not be placed on the screen: %lu\n", GetLastError()); return; }
+    const int turn = static_cast<int>(notches) * WHEEL_DELTA * (up ? 1 : -1);
+    const WPARAM turned = static_cast<WPARAM>(static_cast<WORD>(turn)) << 16U;
+    const LPARAM where = MAKELPARAM(static_cast<WORD>(on_screen.x), static_cast<WORD>(on_screen.y));
+    if (!PostMessageW(g_window, WM_MOUSEMOVE, 0, MAKELPARAM(x, y)) ||
+        !PostMessageW(g_window, WM_MOUSEWHEEL, turned, where)) { refused(); return; }
+    emit("%s\t%u\t%u\t%u\n", up ? "wheelup" : "wheel", x, y, notches);
 }
 
 // The game ignores a posted key whose lParam is zero, so lParam is built the way Windows builds it
@@ -192,7 +225,6 @@ static void* volatile g_count_real[C_TOTAL];
 static volatile LONG g_counts[C_TOTAL];
 static volatile LONG g_count_keys[2][256];       // C_KEYSTATE and C_ASYNC, per virtual key
 static bool g_count_patched = false;
-static volatile LONG g_held[256];                // keys `combo` holds down right now
 
 static void count_key(int which, int key)
 {
@@ -378,19 +410,21 @@ void cmd_combo(const char* rest)
     emit("\n");
 }
 
+// swallow <key>...: the keys the game must not see from now on, each with its modifiers as the hook
+// reports it; the list is replaced. A key that comes with another modifier held is not on it.
 void cmd_swallow(const char* rest)
 {
-    bool wanted[256] = {false};
+    bool wanted[COMBINATIONS] = {false};
     const char* p = rest;
     int count = 0;
     unsigned long long code = 0;
     while (take(&p, 'u', &code)) {
-        if (code >= 256) { emit("error: key code %llu is not a virtual key\n", code); return; }
+        if (code >= COMBINATIONS) { emit("error: key code %llu is not a virtual key with its modifiers\n", code); return; }
         if (!wanted[code]) { wanted[code] = true; count++; }
     }
     if (!all_read(p)) { emit("error: not a key code: %.40s\n", p); return; }
     AcquireSRWLockExclusive(&g_lock);
-    for (int i = 0; i < 256; i++) g_swallow[i] = wanted[i];
+    for (unsigned i = 0; i < COMBINATIONS; i++) g_swallow[i] = wanted[i];
     ReleaseSRWLockExclusive(&g_lock);
     emit("swallow\t%d\n", count);
 }

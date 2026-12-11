@@ -122,7 +122,7 @@
  },
  {
   "name": "channel.dll",
-  "claimed": 164864,
+  "claimed": 166400,
   "measure": "bytes",
   "arguments": [
    "<project>\\dll\\channel.dll"
@@ -224,7 +224,7 @@
  },
  {
   "name": "files that go into the repo",
-  "claimed": 117,
+  "claimed": 118,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },

@@ -3,17 +3,17 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-11
-- A tutorial step is recognised from its name and text: 20 steps of 20 matched the step key the game shows in debug mode; the lesson file then names the widget that lights up.
-- Of 553 steps with a text, 95 share name and text with another step; where those differ in what lights up, the live highlight on the named widget decides.
-- An instruction that is done carries the icon code trigger_pass_inactive, an open one trigger_fail; the tutorial save of 1.20 resumes its tutorial on 1.21.1.1.
-- 126 of the 555 steps wait for the player; a blind player is stopped by a hover two deep (three steps), the interaction menu on a right click (four) and the map.
+- The key hook names a key with the modifiers held: Ctrl+F1 is claimed without F1 and the other way round, with real keys; a modifier alone no longer makes the reader read again.
+- Only a fixed grid builds its rows as they come into view: 284 grids in 44 harvested windows are not built whole, and a grid's height over a row's is the count the game names.
+- A posted wheel scrolls a list from inside, 60 points a message, with the game in front only: every row was met, 14 of 14 and 210 of 210; behind, a drag on the slider scrolls.
+- A tutorial step is recognised from its name and text, 20 of 20 against debug mode; where 95 of 553 steps share both, the live highlight on the named widget decides.
+- A done instruction carries the icon code trigger_pass_inactive; 126 of 555 steps wait for the player, who is stopped by a hover two deep, the right-click menu and the map.
 - An advice over a window: the reader reads the advice. Escape closes it only where the step has read_later; else it closes the window under it, then opens the pause menu.
 - The game keeps one object per county with rite, culture and prosperity, reached without a search past the faith database: all 3549 counties equal the save, on two states.
 - A template's widgets stand before the body's own, and only an item row repeats cheaply: every plain key now shows its sentence, 1118 of 1118, and 35 more names land right.
 - The localization reader read only the game's english folder. It now reads every layer the engine loads, by the language in the file name: 990 keys more, none lost.
-- A concept's tooltip shows its name, parent and description, measured three tooltips deep; the game fills in data functions, so the product reads the live tooltip.
+- A concept's tooltip shows name, parent and description, three deep, so the product reads the live one; its place in the text follows from the game's font file, 16 links of 16.
 - The reader loads no measuring tool: the live window record moved to the product side, and a test holds what the reader can import to sixteen modules, none installed.
-- A concept's place in its text box follows from the game's own font file and the line breaks memory holds: 16 links of 16 gave their tooltip at the first hover on that spot.
 - A live button names its shortcut in memory, 2977 of 2977 names bound in the shortcut file; swallowing a key's press is enough, its release does nothing in CK3.
 
 ## 2026-12-10

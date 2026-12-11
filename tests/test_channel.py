@@ -305,6 +305,14 @@ def test_every_command(host: Host) -> None:
     check('sendchar 65536', 'past one UTF-16 unit refused', error('65536 is not a UTF-16 unit'))
     for command in ('mouse', 'rmouse', 'hover', 'mousedown', 'drag', 'mouseup'):
         arrives(f'{command} 5 5', [f'{command}\t5\t5'], [])
+    # The wheel: the turn the window receives, 120 a notch and negative towards the end of a list,
+    # with its point on the screen, which for a window parked off it is wherever Windows put it.
+    arrives('wheel 5 5 3', ['wheel\t5\t5\t3'], ['wheel -360 ? ?'])
+    arrives('wheelup 5 5 2', ['wheelup\t5\t5\t2'], ['wheel 240 ? ?'])
+    check('wheel 5 5 0', 'no notch refused', error('0 notches'))
+    check('wheel 5 5 101', 'more than a hundred notches refused', error('101 notches'))
+    check('wheelup 32768 5 1', 'a point past 16 bits refused', error('the point 32768 5 does not fit'))
+    check('wheel 5 5', 'refused', refused)
     check('hover 5 32768', 'a point past 16 bits refused', error('the point 5 32768 does not fit'))
     check('mouse 32768 5', 'a point past 16 bits refused', error('the point 32768 5 does not fit'))
     check('rmouse 5 32768', 'a point past 16 bits refused', error('the point 5 32768 does not fit'))
@@ -313,10 +321,27 @@ def test_every_command(host: Host) -> None:
     for command in ('sendkey 112 4', 'mouse 5 5 1', 'rmouse 5', 'hover 5', 'drag 5 5 5', 'waitkey 10 5'):
         check(command, 'refused', refused)
     check('swallow 38 40', 'two keys', lambda ls: ls == ['swallow\t2'])
-    check('swallow 300', 'not a virtual key', error('key code 300'))
+    check('swallow 2048', 'past the modifiers', error('key code 2048'))
     check('swallow 38 x', 'refused at x', error('not a key code'))
     check('swallow', 'none', lambda ls: ls == ['swallow\t0'])
     check('waitkey 10', 'nothing pressed', lambda ls: ls == [])
+    # A key is its code plus 256 for ctrl, 512 for shift and 1024 for alt held with it, so ctrl+F1
+    # (368) is claimed without F1 (112) and the other way round: the claimed one never reaches the
+    # window, its release does, and `waitkey` names both as they came.
+    check('swallow 368', 'ctrl+F1 alone', lambda ls: ls == ['swallow\t1'])
+    arrives('combo 50 162 112', ['combo sent\t162\t112'], ['down 11 0 0 1 0', 'up 70 0 0 1 0', 'up 11 0 0 ? 0'])
+    check('waitkey 10', 'ctrl, then F1 with ctrl held', lambda ls: ls[-2:] == ['key\t273', 'key\t368'])
+    arrives('sendkey 112', ['key sent\t112'], ['down 70 0 0 0 0', 'up 70 0 0 0 0'])
+    check('waitkey 10', 'the bare F1', lambda ls: ls[-1:] == ['key\t112'])
+    check('swallow 112', 'F1 alone', lambda ls: ls == ['swallow\t1'])
+    arrives('combo 50 162 112', ['combo sent\t162\t112'],
+            ['down 11 0 0 1 0', 'down 70 0 0 1 0', 'up 70 0 0 1 0', 'up 11 0 0 ? 0'])
+    arrives('sendkey 112', ['key sent\t112'], ['up 70 0 0 0 0'])
+    arrives('combo 50 160 164 112', ['combo sent\t160\t164\t112'],
+            ['down 10 0 1 0 0', 'sysdown 12 1 1 0 1', 'sysdown 70 1 1 0 1', 'sysup 70 1 1 0 1', 'up 12 0 1 0 ?',
+             'up 10 0 ? 0 0'])
+    check('waitkey 10', 'shift and alt held with F1', lambda ls: ls[-1:] == ['key\t1648'])
+    check('swallow', 'none again', lambda ls: ls == ['swallow\t0'])
     check('keys off', 'puts the window back', lambda ls: ls == ['keys off'])
     check('keys off', 'unchanged', lambda ls: ls == ['keys unchanged'])
 

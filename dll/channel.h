@@ -21,6 +21,7 @@ void cmd_waitkey(DWORD timeout);
 void cmd_swallow(const char* rest);
 enum class Mouse : unsigned char { hover, click, right_click, down, drag, up };
 void cmd_mouse(unsigned x, unsigned y, Mouse what);
+void cmd_wheel(unsigned x, unsigned y, unsigned notches, bool up);
 void cmd_sendkey(unsigned code);
 void cmd_sendchar(unsigned ch);
 void cmd_count(void);

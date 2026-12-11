@@ -691,6 +691,9 @@ static void dispatch(char* command)
     auto at = [](unsigned long long number) { return as_pointer<const unsigned char*>(number); };
     unsigned long long v[3] = {0};
     const auto mouse = [&v](Mouse what) { cmd_mouse(static_cast<unsigned>(v[0]), static_cast<unsigned>(v[1]), what); };
+    const auto wheel = [&v](bool up) {
+        cmd_wheel(static_cast<unsigned>(v[0]), static_cast<unsigned>(v[1]), static_cast<unsigned>(v[2]), up);
+    };
     const char* pattern = rest;   // findin: what follows its two addresses
     if (is("set") && *rest)                                cmd_set(rest);
     else if (is("vtables") && *rest)                       cmd_vtables(rest);
@@ -712,6 +715,8 @@ static void dispatch(char* command)
     else if (is("mousedown") && args(rest, "uu", v))       mouse(Mouse::down);
     else if (is("drag") && args(rest, "uu", v))            mouse(Mouse::drag);
     else if (is("mouseup") && args(rest, "uu", v))         mouse(Mouse::up);
+    else if (is("wheel") && args(rest, "uuu", v))          wheel(false);
+    else if (is("wheelup") && args(rest, "uuu", v))        wheel(true);
     else if (is("sendkey") && args(rest, "u", v))          cmd_sendkey(static_cast<unsigned>(v[0]));
     else if (is("sendchar") && args(rest, "u", v))         cmd_sendchar(static_cast<unsigned>(v[0]));
     else if (strcmp(command, "count") == 0)                cmd_count();

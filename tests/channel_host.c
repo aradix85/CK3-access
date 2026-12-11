@@ -4,7 +4,7 @@
 // It also owns one window, off the screen and never activated, so posted keys have somewhere to
 // land: every key message is written to the log named on the command line, with what this
 // process's own GetKeyState says about shift, ctrl and alt at that moment - the answer `combo`
-// changes.
+// changes - and every wheel message with its turn and its point.
 //
 // Fake layout: vtable 0, parent 8, position 0x10, size 0x18, name 0x20, text 0x40, children 0x60,
 // count 0x68. Vtable 0x1111 is a widget, 0x2222 is not.
@@ -18,6 +18,11 @@ static FILE* g_log;
 
 static LRESULT CALLBACK host_proc(HWND window, UINT message, WPARAM w, LPARAM l)
 {
+    if (message == WM_MOUSEWHEEL) {
+        fprintf(g_log, "wheel %d %d %d\n", (int)GET_WHEEL_DELTA_WPARAM(w), (int)(short)LOWORD(l), (int)(short)HIWORD(l));
+        fflush(g_log);
+        return 0;
+    }
     const char* kind = message == WM_KEYDOWN ? "down" : message == WM_SYSKEYDOWN ? "sysdown" :
                        message == WM_KEYUP ? "up" : message == WM_SYSKEYUP ? "sysup" : NULL;
     if (!kind) return DefWindowProcA(window, message, w, l);

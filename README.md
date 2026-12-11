@@ -116,8 +116,9 @@ whether something is drawn:
   off, inherited from where `enabled` is false.
 - **Alpha** along the parent chain.
 - **Scrolling decides nothing for the reader:** what lies in a scroll area that is on screen is read,
-  also a row scrolled out of view, because a player can scroll to it. Long character lists build only
-  the rows in view, so the rest of those is not read yet.
+  also a row scrolled out of view, because a player can scroll to it. A fixed grid, the class behind
+  the long lists, builds a row only when it comes into view, so the rest of those is not read yet;
+  its height over the height of a row is the count the game names.
 - **Geometry:** some windows place drawn buttons outside the drawing area at any resolution, where no
   player can reach them, so the product must say so.
 
@@ -126,7 +127,8 @@ whatever lies underneath.
 
 ### 6.4 Input
 
-- **Receiving:** the DLL hooks the game's window procedure and swallows the keys the reader owns.
+- **Receiving:** the DLL hooks the game's window procedure and swallows the keys the reader owns. A
+  key is named with the modifiers held with it, so Ctrl+F1 is claimed without F1.
 - **Acting:** Enter on the line the reader stands on will click that widget, through the same checks
   a research click passes (`openers.press_toward`); not built yet.
 - **Sending:** mouse and key messages are posted into the process to map the interface, so the
@@ -144,6 +146,8 @@ whatever lies underneath.
 - **Dragging:** where the game offers only a drag, as for the order of the build queue, a posted
   button down, one move and button up, with a pause between each, move the item, with the game in
   front or behind; the half of the target the button goes up on decides the place.
+- **Scrolling:** a posted wheel message scrolls the list under its point sixty points, with the game
+  in front only, and the game then builds the rows that came into view.
 
 ### 6.5 Reading the game
 

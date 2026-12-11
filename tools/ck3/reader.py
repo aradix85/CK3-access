@@ -56,6 +56,12 @@ from tools.ck3 import channel, guimap, livewindow, memory, onscreen, reading, wi
 from tools.nvda import speech
 
 UP, DOWN, TOGGLE, EXPLAIN = 38, 40, 123, 46
+# A key as the DLL reports and swallows it: its code, plus one of these for each modifier held with
+# it. So a claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
+CTRL, SHIFT, ALT = 0x100, 0x200, 0x400
+# Shift, ctrl and alt themselves, either side. None of the 927 bindings of the game is a modifier
+# alone (read in its shortcut file, 11 December 2026), and ctrl is what silences NVDA.
+MODIFIER_KEYS = (16, 17, 18)
 POLL = 400          # milliseconds the DLL waits for a key before answering with nothing
 
 
@@ -223,7 +229,8 @@ def loop(reader: Reader) -> None:
 
     That is what makes a watcher over the windows unnecessary: the screen does not change by itself
     because somebody pressed something, so a key that is not ours means what we are holding may be
-    stale, and the answer is to read again.
+    stale, and the answer is to read again. A modifier going down is no such key: nothing in the
+    game is bound to one alone, so it is passed over and the place in the window stays.
 
     An event is the exception, because it arrives while nobody touches anything. That is what the
     layer counts are for, and they cost one question a round.
@@ -239,6 +246,8 @@ def loop(reader: Reader) -> None:
     while True:
         pressed = keys_waiting(channel.ask(f'waitkey {int(POLL)}', timeout=POLL / 1000.0 + 30))
         for code in pressed:
+            if code & 0xFF in MODIFIER_KEYS:
+                continue
             if code == TOGGLE:
                 reader.toggle()
             elif not reader.on:
