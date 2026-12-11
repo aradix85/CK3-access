@@ -56,6 +56,10 @@ class Fields(TypedDict):
     skipped: NotRequired[str]
     gui_global: NotRequired[int]     # from the exe base: a global holding the object with the layer roots
     root_slot: NotRequired[int]      # in that object: the root of the tree, the tooltip root right after
+    picture: NotRequired[int]        # a widget's pointer to what it draws (`tools\ck3\switches.py`)
+    icon_frame: NotRequired[int]     # behind that pointer: the frame of an icon
+    button_frame: NotRequired[int]   # behind that pointer: the frame a button draws now
+    checked: NotRequired[int]        # in a check button: 0 or 1
 
 
 # What a search in the DLL left out, per kind: kind -> (regions, bytes).
@@ -998,8 +1002,34 @@ def _span(fields: Fields) -> int:
 
 
 def _publish(fields: Fields) -> None:
-    """Hand `onscreen` the three offsets it reads by."""
+    """Hand `onscreen` the offsets it reads by."""
     onscreen.use_fields(fields.get('alpha'), fields.get('flag'), fields.get('scale'))
+    onscreen.use_switches(fields.get('picture'), fields.get('button_frame'), fields.get('checked'))
+
+
+def switch_defect(fields: Fields, nodes: dict[int, int], pid: int) -> str | None:
+    """Why the places of a switch do not hold on this game, or None when they hold or were never
+    derived.
+
+    Two predictions that come true only at the right places, and no click: every check button of
+    the tree holds 0 or 1 in its byte, with both present, and the frame it draws is that byte plus
+    one. They are the second step of the derivation (`tools\\ck3\\switches.py`), which held on 524
+    of 524 check buttons on 11 December 2026; a patch that moves either place breaks them, and
+    then no widget says a state rather than a wrong one.
+    """
+    if 'checked' not in fields:
+        return None
+    checks = [a for a, kind in widgettree.class_map(pid, nodes).items() if kind == onscreen.CHECK_BUTTON]
+    checked = channel.field_for(checks, fields['checked'])
+    if set(checked.values()) != {0, 1}:
+        return (f"the {len(checked)} check buttons hold {sorted(set(checked.values()))[:6]} at "
+                f"+0x{fields['checked']:03X}, not 0 on some and 1 on others")
+    pictures = channel.field_for(checks, fields['picture'], 8)
+    frames = channel.field_for(set(pictures.values()), fields['button_frame'], 4)
+    wrong = sum(1 for a, bit in checked.items() if frames.get(pictures.get(a, 0)) != bit + 1)
+    if wrong:
+        return f'{wrong} of the {len(checked)} check buttons draw another frame than their byte says'
+    return None
 
 
 def _position_check(fields: Fields, nodes: Iterable[int]) -> list[str]:
@@ -1165,6 +1195,10 @@ def fields_for(pid: int, recheck: bool = True, player: bool = False) -> tuple[Fi
                 fields['key'] = build_key()
                 store(fields)
                 configure_channel(fields)
+            switch = switch_defect(fields, nodes, pid)
+            if switch:
+                onscreen.use_switches(None, None, None)
+                moved += f'; no switch says its state: {switch}'
             return fields, root, ('stored derivation holds' if same else
                                   'the derivation of the last build holds on this one') + moved
         reason = 'stored derivation fails: ' + '; '.join(defects)

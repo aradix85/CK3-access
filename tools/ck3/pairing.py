@@ -17,7 +17,7 @@ import json
 import os
 import pathlib
 import re
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from tools import paths
 from tools.ck3 import database, guimap, widgettree
@@ -25,11 +25,14 @@ from tools.ck3 import database, guimap, widgettree
 # One widget as the harvest writes it (`harvest.widget_record`): addresses in hex, rectangles as
 # x, y, width, height. `state` and `alpha` are None where they could not be read, which counts as
 # not drawn (`onscreen.shown_in_record`); all 91457 widgets of the harvest of 21 October 2026 carry
-# both. A harvest from before 20 September 2026 has no `state` and is not read.
+# both. A harvest from before 20 September 2026 has no `state` and is not read. `checked` and
+# `frame` are the state of a switch (`onscreen.switches_for`); a record from before 11 December
+# 2026 has neither, and then nothing is said about it.
 Harvested = TypedDict('Harvested', {
     'address': str, 'parent': str, 'depth': int, 'index': int, 'class': str | None, 'name': str,
     'text': str | None, 'own_rect': list[float], 'screen_rect': list[float], 'scale': list[float],
-    'alpha': float | None, 'state': int | None, 'clipped': bool})
+    'alpha': float | None, 'state': int | None, 'clipped': bool,
+    'checked': NotRequired[int | None], 'frame': NotRequired[int | None]})
 
 
 class Record(TypedDict):

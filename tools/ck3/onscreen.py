@@ -79,6 +79,43 @@ def _offset(which: str) -> int:
     return value
 
 
+PICTURE: int | None = None
+BUTTON_FRAME: int | None = None
+CHECKED: int | None = None
+CHECK_BUTTON = 'CheckButton'
+BUTTONS = ('PushButton', CHECK_BUTTON)      # the classes whose picture keeps its frame at `BUTTON_FRAME`
+
+
+def use_switches(picture: int | None, button_frame: int | None, checked: int | None) -> None:
+    """Publish where a button keeps the frame it draws and a check button whether it is checked, as
+    the derivation holds them (`tools\\ck3\\switches.py`).
+
+    All three are None on a build they were not derived on, and after a start whose check turned
+    them down. Then no widget says a state: that is silence, where a wrong offset would say
+    `checked` of a box that is not.
+    """
+    global PICTURE, BUTTON_FRAME, CHECKED
+    PICTURE, BUTTON_FRAME, CHECKED = picture, button_frame, checked
+
+
+def switches_for(addresses: Iterable[int], classes: dict[int, str | None]) -> tuple[dict[int, int], dict[int, int]]:
+    """(check button -> 0 or 1, button -> the frame it draws now); both empty while the places are
+    not known.
+
+    The frame stands behind the widget's pointer to what it draws, so it takes two rounds of
+    reading. Measured 11 December 2026 on Ghur played, 1.21.1.1: a check button draws frame 1
+    unchecked and 2 checked, 524 of 524, and a button whose file gives it `down` draws the down
+    frame its file names (`brief\\zichtbaarheid.md`).
+    """
+    if PICTURE is None or BUTTON_FRAME is None or CHECKED is None:
+        return {}, {}
+    buttons = [a for a in addresses if classes.get(a) in BUTTONS]
+    checked = channel.field_for((a for a in buttons if classes[a] == CHECK_BUTTON), CHECKED)
+    pictures = channel.field_for(buttons, PICTURE, 8)
+    frames = channel.field_for(set(pictures.values()), BUTTON_FRAME, 4)
+    return checked, {a: frames[picture] for a, picture in pictures.items() if picture in frames}
+
+
 SWITCHED_OFF = 0x02     # `enabled` false on this widget or an ancestor
 HIDDEN = 0x08           # a `visible` condition that does not hold, on this widget
 PASSES_CLICKS = 0x20    # `alwaystransparent`, or the class default for icons and layouts
@@ -354,8 +391,13 @@ def is_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: d
 
 def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int, scales: Scales,
                   classes: dict[int, str | None], flags: dict[int, int],
-                  alphas: dict[int, float]) -> pairing.Harvested:
+                  alphas: dict[int, float],
+                  switches: tuple[dict[int, int], dict[int, int]]) -> pairing.Harvested:
     """One widget, with every field this project can read - also the ones nothing uses yet.
+
+    `switches` is what `switches_for` gave for these widgets: `checked` is 0 or 1 on a check button
+    and `frame` the frame a button draws, both None on any other widget and while the places are
+    not known. A record from before 11 December 2026 has neither key.
 
     **Text from a text box or an input field.** The offset that holds the shown string belongs to
     `Textbox`; on most other classes it lands on something else and comes back as unreadable bytes
@@ -384,7 +426,8 @@ def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int,
             'screen_rect': [screen_x, screen_y, drawn_width, drawn_height],
             'scale': [own, above], 'alpha': alphas.get(address),
             'state': flags.get(address),
-            'clipped': is_clipped(nodes, address, scales, classes)}
+            'clipped': is_clipped(nodes, address, scales, classes),
+            'checked': switches[0].get(address), 'frame': switches[1].get(address)}
 
 
 def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: dict[int, str | None]) -> bool:

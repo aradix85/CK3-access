@@ -15,5 +15,9 @@
  "flag": 208,
  "alpha": 264,
  "gui_global": 110232040,
- "root_slot": 208
+ "root_slot": 208,
+ "picture": 200,
+ "icon_frame": 228,
+ "button_frame": 284,
+ "checked": 2328
 }

@@ -115,6 +115,9 @@ whether something is drawn:
   lets the mouse through, so a drawn window carrying it never catches a click. 0x02 means switched
   off, inherited from where `enabled` is false.
 - **Alpha** along the parent chain.
+- **A switch says its state:** a check button keeps 0 or 1 in one byte, and a button keeps the frame
+  it draws behind its pointer to its picture, which says whether a tab is the open one. Both places
+  are derived without a click (`tools/ck3/switches.py`) and rechecked at every start.
 - **Scrolling decides nothing for the reader:** what lies in a scroll area that is on screen is read,
   also a row scrolled out of view, because a player can scroll to it. A fixed grid, the class behind
   the long lists, builds a row only when it comes into view, so the rest of those is not read yet;

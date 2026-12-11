@@ -32,7 +32,7 @@ import os
 import re
 import sys
 import time
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from tools import paths
 from tools.ck3 import guimap, livewindow, onscreen, pairing, widgettree
@@ -51,6 +51,9 @@ class Unit(TypedDict):
     explain: str | None         # the tooltip up the chain, when it is a whole sentence
     address: str
     parent: str
+    rect: NotRequired[list[float]]      # where it stands on screen: x, y, width, height
+    switch: NotRequired[bool]           # a check button, whose text is its state
+    chosen: NotRequired[bool]           # a text on a button that is down: the tab that is open
 
 
 class Line(TypedDict):
@@ -337,6 +340,9 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
     out: list[Unit] = []
     for node in live_order(by_parent, top):
         text = widgettree.strip_markup(node['text'] or '').strip()
+        checked = node.get('checked')
+        if checked is not None:
+            text = CHECKED if checked else UNCHECKED
         state = node['state']
         if not text or state is None or not on_screen(node, by_address, area):
             continue
@@ -348,8 +354,47 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                     'name': node['name'],
                     'state': state_word(state),
                     'explain': explanation(node['address'], by_address, source_of, words),
-                    'address': node['address'], 'parent': node['parent']})
+                    'address': node['address'], 'parent': node['parent'],
+                    'rect': node['screen_rect'], 'switch': checked is not None,
+                    'chosen': checked is None and is_down(node, by_address, source_of)})
     return out
+
+
+# The words for the state of a switch. A check button says one of the first two; a text on a button
+# that is down says the third after itself, and one on a button that is up says nothing.
+CHECKED, UNCHECKED, CHOSEN = 'checked', 'not checked', 'selected'
+DOWN_FRAMES = ('downframe', 'downhoverframe', 'downpressedframe')
+BUTTON_ABOVE = 3        # a text sits in its button, or at most this many layouts below it
+
+
+def is_down(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
+            source_of: dict[int, guimap.Node | None]) -> bool:
+    """Does this text stand on a button that is down: the tab that is open, a part that is unfolded?
+
+    A button whose gui file gives it `down` draws the down frame its file names while the
+    condition holds, and nothing else of the button says it: no byte of its own follows the choice
+    (measured 11 December 2026 on Ghur played, 1.21.1.1, over the windows on F1 to F10: every
+    drawn button with `down` drew a frame its file names, and in six windows the down frame moved
+    with a click on another tab and back). So: the frame the record holds is one of the three down
+    frames of the file. Where the file names the same frame for down and up, or none, this says
+    no, which is silence; and under the pointer a button whose down frame is also its hover frame
+    reads as down (`brief\\zichtbaarheid.md`).
+    """
+    button = by_address.get(node['parent'])
+    for _ in range(BUTTON_ABOVE):
+        if button is None or button['class'] == 'PushButton':
+            break
+        button = by_address.get(button['parent'])
+    if button is None or button['class'] != 'PushButton' or button.get('frame') is None:
+        return False
+    source = source_of.get(id(button))
+    if source is None:
+        return False
+    attrs = {key: str(value).strip() for key, value in source['attrs']}
+    if 'down' not in attrs:
+        return False
+    down = {attrs[key] for key in DOWN_FRAMES if key in attrs}
+    return str(button['frame']) in down and attrs.get('upframe') not in down
 
 
 SCREENS: dict[str, ScreenRule] | None = None
@@ -472,7 +517,38 @@ def spoken(unit: Unit) -> str:
         label = name_of(unit['fills'])
         if label:
             said = f'{label} {said}'
+    if unit.get('chosen'):
+        said = f'{said}, {CHOSEN}'
     return '{}, {}'.format(unit['state'], said) if unit['state'] else said
+
+
+def labelled(found: list[Unit]) -> list[Unit]:
+    """A check button and the text on its line of the screen are one unit, the text first.
+
+    A check button carries no text of its own: none of the 93 drawn in the harvest holds one.
+    Its label is the text beside it, and on which side differs per window: of those 93 it is the
+    unit just after it, to its right, for 46, the unit just before it, to its left, for 37, and 6
+    have no text on their line at all (counted 11 December 2026). So the tree does not say which
+    text it is and the screen does: of the texts whose height overlaps the box, the one nearest to
+    it sideways. A box without one keeps its own line, which says only its state.
+    """
+    out = list(found)
+    for unit in found:
+        if not unit.get('switch'):
+            continue
+        x, y, width, height = unit['rect']
+        line = [index for index, other in enumerate(out)
+                if not other.get('switch') and 'rect' in other
+                and other['rect'][1] < y + height and y < other['rect'][1] + other['rect'][3]]
+        if not line:
+            continue
+        nearest = min(line, key=lambda index: min(abs(out[index]['rect'][0] - (x + width)),
+                                                  abs(x - (out[index]['rect'][0] + out[index]['rect'][2]))))
+        merged = out[nearest].copy()
+        merged['text'] = '{}, {}'.format(merged['text'], unit['text'])
+        out[nearest] = merged
+        del out[next(index for index, other in enumerate(out) if other is unit)]
+    return out
 
 
 def joined(found: list[Unit]) -> list[Unit]:
@@ -546,7 +622,7 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
     tree orders them; one that comes before any row becomes a row itself. A list of one row is that
     row, unless the screen file puts a key on the list - then the announcement carries the key.
     """
-    found = in_order(window, joined(found))
+    found = in_order(window, joined(labelled(found)))
     rule = screen_rules().get(window)
     keys = rule['keys'] if rule else {}
 

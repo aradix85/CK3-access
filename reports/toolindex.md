@@ -223,6 +223,7 @@ returns a pair, passed on as one thing, costs a run.
 | `to_root(address, f_parent, widget_vtables)` | 2-tuple | Up until the parent carries no widget vtable, and the tree from there. The climb is as long |
 | `quick_root(fields, pid)` | 2-tuple | From seed widgets up to the roots, then return the largest tree. |
 | `verify(fields, root, nodes, pid)` | value | Recheck the stored derivation against the game running right now, with predictions that are |
+| `switch_defect(fields, nodes, pid)` | NoneType of value | Why the places of a switch do not hold on this game, or None when they hold or were never |
 | `fields_for(pid, recheck=True, player=False)` | 3-tuple | The path walked at every start: the derivation, the root of the tree, and what happened. |
 | `configure_channel(fields)` | nothing | Hands the derived offsets to the DLL. The DLL knows nothing about CK3; all knowledge about |
 | `regions(pid)` | value | The memory regions of the game, asked for from the outside. |
@@ -424,6 +425,8 @@ returns a pair, passed on as one thing, costs a run.
 | `use_screen(pid)` | value | Publish the drawing area of this run, because it is not a property of the build. |
 | `drawing_area()` | value | - |
 | `use_fields(alpha, flag, scale)` | nothing | Publish the two visibility offsets and the scale offset for this build, as the derivation |
+| `use_switches(picture, button_frame, checked)` | nothing | Publish where a button keeps the frame it draws and a check button whether it is checked, as |
+| `switches_for(addresses, classes)` | 2-tuple | (check button -> 0 or 1, button -> the frame it draws now); both empty while the places are |
 | `flags_for(addresses)` | value | The state byte of many objects. It is a bit pattern, and only `HIDDEN` decides what is drawn. |
 | `alphas_for(addresses)` | dict | The alpha of many objects, the way `flags_for` reads the state byte. One that cannot be read |
 | `shown(nodes, addresses)` | dict | Of `addresses`, the ones nothing hides, each with its own state byte. |
@@ -436,7 +439,7 @@ returns a pair, passed on as one thing, costs a run.
 | `screen_size(nodes, address, scales)` | 2-tuple | The size as it is drawn: the own size times the own scale times the scale from above. |
 | `is_visible(nodes, address)` | bool | Alpha is a property of the whole parent chain: if one ancestor sits at 0 you see nothing, |
 | `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list? |
-| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |
+| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |
 | `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
 | `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll area above a widget, or None outside any list. A scroll area |
 
@@ -577,10 +580,12 @@ returns a pair, passed on as one thing, costs a run.
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict here: the nearest one up the chain. |
 | `rows_of(node, by_address, source_of)` | value | The row this unit stands in, per list around it, outermost first, as live addresses. |
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
+| `is_down(node, by_address, source_of)` | bool of value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
 | `screen_rules()` | value | Per window, what a screen file adds on top of the reading rule. |
 | `in_order(window, found)` | value | The units with what a screen file names first, first. Stable, so the rest keeps its order. |
 | `state_word(state)` | value | `unavailable` in front of a line whose button the game has switched off, or nothing. |
 | `spoken(unit)` | value | One unit as it is said. |
+| `labelled(found)` | value | A check button and the text on its line of the screen are one unit, the text first. |
 | `joined(found)` | value | A bare number and the label beside it under the same parent are one unit, label first. |
 | `sentences(found, window)` | value | The units as the lines a player hears: each one what it says, and what explains it. |
 | `read(window, tables=None)` | value | One harvested window as the lines it says. |
@@ -629,6 +634,17 @@ returns a pair, passed on as one thing, costs a run.
 | `console(pid, command)` | value | Type one command into the console and shut it again, with the checks of |
 | `holder(save_name, title)` | value | The running number of whoever holds the title, out of a save of that game. |
 | `new(pid, title, suffix='')` | 2-tuple | From the setup screen: start at random, play the holder of the title, save. Both saves. |
+| `main()` | nothing | - |
+
+## ck3\switches.py
+*Derives where a switch keeps its state: the frame a button draws and the byte of a check button.*
+
+| call | returns | does |
+|---|---|---|
+| `literal_frames(paired)` | value | Icon -> the frame its gui file writes as a number. Hidden ones count: the frame is set when |
+| `anchor(literal, own, behind)` | value | (where a widget points at what it draws, where an icon keeps its frame behind that). |
+| `switch_place(own, far)` | value | (the byte of a check button that says checked, where a button keeps its frame behind its |
+| `derive_places(game)` | 4-tuple | (picture, icon frame, button frame, checked) of the running game, with the character window |
 | `main()` | nothing | - |
 
 ## ck3\unsolicited.py

@@ -81,6 +81,7 @@ def record(game: Game, window: str, address: int | None = None,
     classes = widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed})
     flags = onscreen.flags_for(addresses)      # every widget: it says drawn and it says usable
     alphas = onscreen.alphas_for(addresses)
-    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas)
+    switches = onscreen.switches_for(addresses, classes)
+    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches)
             for a, d, i in family]
     return {'tree': tree}, nodes, scales, classes
