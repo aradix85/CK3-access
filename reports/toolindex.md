@@ -580,12 +580,14 @@ returns a pair, passed on as one thing, costs a run.
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict here: the nearest one up the chain. |
 | `rows_of(node, by_address, source_of)` | value | The row this unit stands in, per list around it, outermost first, as live addresses. |
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
-| `is_down(node, by_address, source_of)` | bool of value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
+| `value_side(node, by_address, by_parent)` | value of NoneType | `LEFT` for the text that is the value of a control - the choice a dropdown shows, the number |
+| `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
+| `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down, as its gui file means it with `down`? Two witnesses, either is enough. |
 | `screen_rules()` | value | Per window, what a screen file adds on top of the reading rule. |
 | `in_order(window, found)` | value | The units with what a screen file names first, first. Stable, so the rest keeps its order. |
 | `state_word(state)` | value | `unavailable` in front of a line whose button the game has switched off, or nothing. |
 | `spoken(unit)` | value | One unit as it is said. |
-| `labelled(found)` | value | A check button and the text on its line of the screen are one unit, the text first. |
+| `labelled(found)` | value | The value of a control and its label on the same line of the screen are one unit, the label |
 | `joined(found)` | value | A bare number and the label beside it under the same parent are one unit, label first. |
 | `sentences(found, window)` | value | The units as the lines a player hears: each one what it says, and what explains it. |
 | `read(window, tables=None)` | value | One harvested window as the lines it says. |
@@ -645,7 +647,7 @@ returns a pair, passed on as one thing, costs a run.
 | `anchor(literal, own, behind)` | value | (where a widget points at what it draws, where an icon keeps its frame behind that). |
 | `switch_place(own, far)` | value | (the byte of a check button that says checked, where a button keeps its frame behind its |
 | `derive_places(game)` | 4-tuple | (picture, icon frame, button frame, checked) of the running game, with the character window |
-| `main()` | nothing | - |
+| `renew(game)` | value | Derive the four places on the running game, store them, and say whether they moved. |
 
 ## ck3\unsolicited.py
 *Everything the game brings up unasked, per channel, read off disk: an upper bound of what the*

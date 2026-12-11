@@ -6,7 +6,7 @@ Usage:
 On a loaded, paused game, started with `python -m tools.ck3.start_game`: a played state first,
 then a second one, because where the player is kept is what two states share. It runs what was
 done by hand until 21 November 2026, when 1.21.0.3 took a session to walk: the numbers on disk
-(`tools.check`), the windows a comparison round has to open again, the screen files, the launcher file, the widget offsets, the character record against a save it
+(`tools.check`), the windows a comparison round has to open again, the screen files, the launcher file, the widget offsets, the places of a switch (`tools.ck3.switches`), the character record against a save it
 writes from the loaded state itself, the player, the six numberings, the player's seat on the
 map, the windows the game builds that the files do not declare, and the tooltip root.
 
@@ -30,6 +30,7 @@ from tools import paths, restore_launcher, terminal
 from tools.ck3 import (
     derive,
     harvest,
+    livewindow,
     model,
     numbering,
     pairing,
@@ -37,6 +38,7 @@ from tools.ck3 import (
     savegame,
     screens,
     states,
+    switches,
     windowmap,
 )
 
@@ -182,6 +184,7 @@ def main() -> None:
     said('to open again', to_open_again)
     said('screens', screen_files)
     said('offsets', lambda: derive.fields_for(pid)[2])
+    said('switches', lambda: switches.renew(livewindow.Game(pid)))
     save = said('save', lambda: states.save(pid, version.replace('.', '_') + time.strftime('_%m%d_%H%M')))
     if save:
         said('record', lambda: record(pid, save))

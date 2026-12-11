@@ -52,7 +52,7 @@ class Unit(TypedDict):
     address: str
     parent: str
     rect: NotRequired[list[float]]      # where it stands on screen: x, y, width, height
-    switch: NotRequired[bool]           # a check button, whose text is its state
+    label_side: NotRequired[str | None]     # the value of a control: where its label may stand (`labelled`)
     chosen: NotRequired[bool]           # a text on a button that is down: the tab that is open
 
 
@@ -355,9 +355,39 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                     'state': state_word(state),
                     'explain': explanation(node['address'], by_address, source_of, words),
                     'address': node['address'], 'parent': node['parent'],
-                    'rect': node['screen_rect'], 'switch': checked is not None,
-                    'chosen': checked is None and is_down(node, by_address, source_of)})
+                    'rect': node['screen_rect'],
+                    'label_side': EITHER if checked is not None else value_side(node, by_address, by_parent),
+                    'chosen': checked is None and is_down(node, by_address, by_parent, source_of)})
     return out
+
+
+EITHER, LEFT = 'either', 'left'
+DROPDOWN_ABOVE = 6      # the choice of a dropdown stands in its button, at most this many widgets below it
+
+
+def value_side(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
+               by_parent: dict[str, list[pairing.Harvested]]) -> str | None:
+    """`LEFT` for the text that is the value of a control - the choice a dropdown shows, the number
+    beside a slider - and None for any other text.
+
+    A slider is a `ScrollBar` that is not the bar of a scroll area, and its value the text beside
+    it under the same parent. The choice of a dropdown is the text inside the `Dropdown` with no
+    scroll area above it: the entries of an open one hang in a scroll area and are not its value.
+    Counted over the harvest on 11 December 2026: of 179 such choices 166 have their label as the
+    text just before them on their line, as have all five slider values; the 12 that do not are
+    "Select Saved Filter", which has no label and a button to its right.
+    """
+    above = by_address.get(node['parent'])
+    if (above is not None and above['class'] != 'ScrollArea'
+            and any(other['class'] == 'ScrollBar' for other in by_parent.get(above['address'], []))):
+        return LEFT
+    for _ in range(DROPDOWN_ABOVE):
+        if above is None or above['class'] == 'ScrollArea':
+            return None
+        if above['class'] == 'Dropdown':
+            return LEFT
+        above = by_address.get(above['parent'])
+    return None
 
 
 # The words for the state of a switch. A check button says one of the first two; a text on a button
@@ -368,33 +398,56 @@ BUTTON_ABOVE = 3        # a text sits in its button, or at most this many layout
 
 
 def is_down(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
+            by_parent: dict[str, list[pairing.Harvested]],
             source_of: dict[int, guimap.Node | None]) -> bool:
-    """Does this text stand on a button that is down: the tab that is open, a part that is unfolded?
-
-    A button whose gui file gives it `down` draws the down frame its file names while the
-    condition holds, and nothing else of the button says it: no byte of its own follows the choice
-    (measured 11 December 2026 on Ghur played, 1.21.1.1, over the windows on F1 to F10: every
-    drawn button with `down` drew a frame its file names, and in six windows the down frame moved
-    with a click on another tab and back). So: the frame the record holds is one of the three down
-    frames of the file. Where the file names the same frame for down and up, or none, this says
-    no, which is silence; and under the pointer a button whose down frame is also its hover frame
-    reads as down (`brief\\zichtbaarheid.md`).
-    """
+    """Does this text stand on a button that is down: the tab that is open, a part that is unfolded?"""
     button = by_address.get(node['parent'])
     for _ in range(BUTTON_ABOVE):
         if button is None or button['class'] == 'PushButton':
             break
         button = by_address.get(button['parent'])
-    if button is None or button['class'] != 'PushButton' or button.get('frame') is None:
-        return False
+    return (button is not None and button['class'] == 'PushButton'
+            and button_down(button, by_address, by_parent, source_of))
+
+
+def button_down(button: pairing.Harvested, by_address: dict[str, pairing.Harvested],
+                by_parent: dict[str, list[pairing.Harvested]],
+                source_of: dict[int, guimap.Node | None]) -> bool:
+    """Is this button down, as its gui file means it with `down`? Two witnesses, either is enough.
+
+    **Its frame.** A button draws the down frame its file names while the condition holds, and no
+    byte of its own follows the choice (measured 11 December 2026 on Ghur played, 1.21.1.1, over
+    the windows on F1 to F10: every drawn button with `down` drew a frame its file names, and in
+    six windows the down frame moved with a click on another tab and back). So: the frame the
+    record holds is one of the three down frames of the file, and not also the frame for up.
+    Under the pointer a button whose down frame is also its hover frame reads as down.
+
+    **A widget beside it whose `visible` is the very same condition.** The task button of a
+    councillor names one frame for down and up, and beside it stands the glow, shown while the
+    task is the active one: 15 task buttons, 5 glows, one per councillor, as on the screen. Beside
+    it is under the same parent, under the button itself, or under the parent's parent. Over the
+    harvest all 25 clickable buttons whose frames say nothing have one, and 35 of the 39 that name
+    no frame have not: there this says no, which is silence (`brief\\zichtbaarheid.md`).
+    """
     source = source_of.get(id(button))
     if source is None:
         return False
-    attrs = {key: str(value).strip() for key, value in source['attrs']}
+    attrs = {key: ' '.join(str(value).split()) for key, value in source['attrs']}
     if 'down' not in attrs:
         return False
     down = {attrs[key] for key in DOWN_FRAMES if key in attrs}
-    return str(button['frame']) in down and attrs.get('upframe') not in down
+    if button.get('frame') is not None and str(button['frame']) in down and attrs.get('upframe') not in down:
+        return True
+    above = by_address.get(button['parent'])
+    near = [button['address'], button['parent']] + ([above['parent']] if above is not None else [])
+    for address in near:
+        for other in by_parent.get(address, []):
+            beside = source_of.get(id(other))
+            if (other is not button and beside is not None and onscreen.shown_in_record(other, by_address)
+                    and any(key == 'visible' and ' '.join(str(value).split()) == attrs['down']
+                            for key, value in beside['attrs'])):
+                return True
+    return False
 
 
 SCREENS: dict[str, ScreenRule] | None = None
@@ -523,29 +576,34 @@ def spoken(unit: Unit) -> str:
 
 
 def labelled(found: list[Unit]) -> list[Unit]:
-    """A check button and the text on its line of the screen are one unit, the text first.
+    """The value of a control and its label on the same line of the screen are one unit, the label
+    first: "Show nudity, checked", "Autosave Interval, Every year", "Pan Speed, 50%".
 
     A check button carries no text of its own: none of the 93 drawn in the harvest holds one.
     Its label is the text beside it, and on which side differs per window: of those 93 it is the
     unit just after it, to its right, for 46, the unit just before it, to its left, for 37, and 6
     have no text on their line at all (counted 11 December 2026). So the tree does not say which
     text it is and the screen does: of the texts whose height overlaps the box, the one nearest to
-    it sideways. A box without one keeps its own line, which says only its state.
+    it sideways. The label of a choice or a number stands to its left (`value_side`). A value
+    without a label keeps its own line.
     """
     out = list(found)
     for unit in found:
-        if not unit.get('switch'):
+        side = unit.get('label_side')
+        if not side:
             continue
         x, y, width, height = unit['rect']
         line = [index for index, other in enumerate(out)
-                if not other.get('switch') and 'rect' in other
-                and other['rect'][1] < y + height and y < other['rect'][1] + other['rect'][3]]
+                if not other.get('label_side') and 'rect' in other
+                and other['rect'][1] < y + height and y < other['rect'][1] + other['rect'][3]
+                and (side == EITHER or other['rect'][0] < x)]
         if not line:
             continue
         nearest = min(line, key=lambda index: min(abs(out[index]['rect'][0] - (x + width)),
                                                   abs(x - (out[index]['rect'][0] + out[index]['rect'][2]))))
         merged = out[nearest].copy()
-        merged['text'] = '{}, {}'.format(merged['text'], unit['text'])
+        # A label that ends in a colon already says a value follows: "Sort by: Rank".
+        merged['text'] = '{}{} {}'.format(merged['text'], '' if merged['text'].endswith(':') else ',', unit['text'])
         out[nearest] = merged
         del out[next(index for index, other in enumerate(out) if other is unit)]
     return out

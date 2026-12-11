@@ -7,7 +7,7 @@ state - which is why the pointer is anchored first.
 """
 import pytest
 
-from tools.ck3 import onscreen, reading, switches
+from tools.ck3 import guimap, onscreen, pairing, reading, switches
 
 PICTURE, ICON_FRAME, BUTTON_FRAME, CHECKED = 200, 228, 284, 300
 
@@ -71,17 +71,68 @@ def test_no_state_is_read_while_the_places_are_unknown() -> None:
     assert onscreen.switches_for([1, 2], {1: 'CheckButton', 2: 'PushButton'}) == ({}, {})
 
 
-def unit(text: str, rect: list[float], switch: bool = False, chosen: bool = False) -> reading.Unit:
+def unit(text: str, rect: list[float], side: str | None = None, chosen: bool = False) -> reading.Unit:
     return {'text': text, 'model': None, 'models': (), 'rows': (), 'fills': None, 'name': '', 'state': None,
-            'explain': None, 'address': text, 'parent': 'grid', 'rect': rect, 'switch': switch, 'chosen': chosen}
+            'explain': None, 'address': text, 'parent': 'grid', 'rect': rect, 'label_side': side, 'chosen': chosen}
 
 
 def test_a_check_button_joins_the_text_on_its_line_whichever_side_it_stands() -> None:
-    found = [unit('Show nudity', [620, 885, 250, 33]), unit(reading.CHECKED, [875, 888, 24, 24], switch=True),
-             unit(reading.UNCHECKED, [100, 940, 24, 24], switch=True), unit('Raid', [130, 938, 80, 30]),
-             unit(reading.CHECKED, [875, 1100, 24, 24], switch=True)]
+    found = [unit('Show nudity', [620, 885, 250, 33]), unit(reading.CHECKED, [875, 888, 24, 24], reading.EITHER),
+             unit(reading.UNCHECKED, [100, 940, 24, 24], reading.EITHER), unit('Raid', [130, 938, 80, 30]),
+             unit(reading.CHECKED, [875, 1100, 24, 24], reading.EITHER)]
     said = [line['say'] for line in reading.sentences(found, 'no such window')]
     assert said == ['Show nudity, checked', 'Raid, not checked', 'checked']
+
+
+def test_a_choice_and_a_number_join_the_label_on_their_left_and_no_other() -> None:
+    found = [unit('Autosave Interval', [620, 295, 250, 33]), unit('Every year', [870, 295, 200, 32], reading.LEFT),
+             unit('Pan Speed', [620, 596, 250, 33]), unit('50%', [1180, 599, 30, 21], reading.LEFT),
+             unit('Select Saved Filter', [100, 700, 200, 32], reading.LEFT), unit('Delete preset', [320, 700, 120, 32])]
+    said = [line['say'] for line in reading.sentences(found, 'no such window')]
+    assert said == ['Autosave Interval, Every year', 'Pan Speed, 50%', 'Select Saved Filter', 'Delete preset']
+
+
+def node(address: str, parent: str, kind: str) -> pairing.Harvested:
+    return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': '', 'text': None,
+            'own_rect': [0, 0, 0, 0], 'screen_rect': [0, 0, 0, 0], 'scale': [1, 1], 'alpha': 1.0, 'state': 0,
+            'clipped': False}
+
+
+def test_the_choice_of_a_dropdown_is_a_value_and_an_entry_of_an_open_one_is_not() -> None:
+    tree = [node('drop', 'row', 'Dropdown'), node('button', 'drop', 'PushButton'), node('choice', 'button', 'Textbox'),
+            node('list', 'drop', 'ScrollArea'), node('entry', 'list', 'Textbox'),
+            node('row', 'top', 'Container'), node('bar', 'row', 'ScrollBar'), node('number', 'row', 'Textbox'),
+            node('title', 'top', 'Textbox')]
+    by_address = {one['address']: one for one in tree}
+    by_parent: dict[str, list[pairing.Harvested]] = {}
+    for one in tree:
+        by_parent.setdefault(one['parent'], []).append(one)
+    sides = {name: reading.value_side(by_address[name], by_address, by_parent) for name in ('choice', 'entry', 'number', 'title')}
+    assert sides == {'choice': reading.LEFT, 'entry': None, 'number': reading.LEFT, 'title': None}
+
+
+def source(**attrs: str) -> guimap.Node:
+    return {'type': None, 'attrs': list(attrs.items()), 'children': []}
+
+
+def task(frame: int | None, glow_state: int, frames: dict[str, str]) -> bool:
+    """A button with `down`, a frame and an icon beside it whose `visible` is the same condition."""
+    tree = [node('holder', 'top', 'Widget'), node('glow', 'holder', 'Icon'), node('button', 'holder', 'PushButton')]
+    tree[1]['state'], tree[2]['frame'] = glow_state, frame
+    by_address = {one['address']: one for one in tree}
+    source_of: dict[int, guimap.Node | None] = {id(tree[1]): source(visible='[Task.IsActive]'),
+                                                id(tree[2]): source(down='[Task.IsActive]', **frames)}
+    return reading.button_down(tree[2], by_address, {'holder': tree[1:], 'top': tree[:1]}, source_of)
+
+
+def test_a_button_is_down_by_its_frame_or_by_the_widget_beside_it_with_the_same_condition() -> None:
+    clear = {'upframe': '1', 'downframe': '4'}
+    same = {'upframe': '1', 'downframe': '1'}
+    assert task(4, onscreen.HIDDEN, clear)              # the frame says it
+    assert not task(1, onscreen.HIDDEN, clear)
+    assert task(1, 0, same)                             # the frame says nothing, the glow is shown
+    assert not task(1, onscreen.HIDDEN, same)
+    assert task(None, 0, clear)                         # a record from before the frame was read
 
 
 def test_a_text_on_a_button_that_is_down_says_selected() -> None:

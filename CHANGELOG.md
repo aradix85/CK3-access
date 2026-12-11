@@ -4,7 +4,7 @@ Outcomes, newest day first. No release yet.
 
 ## 2026-12-11
 - The key hook names a key with the modifiers held: Ctrl+F1 is claimed without F1 and the other way round, with real keys; a modifier alone no longer makes the reader read again.
-- The reader says checked or not checked with a check box's label and selected after the open tab: one byte and the frame a button draws, derived without a click, 524 of 524.
+- A control is one line with its label: checked or not checked, a dropdown's choice, a slider's value, and selected after the open tab; the places are derived without a click.
 - Only a fixed grid builds rows as they come into view, 284 grids in 44 windows; its height names the count, and a posted wheel fetches the rest, 14 of 14 and 210 of 210 rows.
 - The load route is chosen on a measurement: Steam's file check put launcher-settings.json back and left a file beside ck3.exe, so a proxy DLL; Loadstone installs and removes both.
 - A tutorial step is recognised from its name and text, 20 of 20 against debug mode; a done instruction carries trigger_pass_inactive; 126 of 555 steps wait for the player.

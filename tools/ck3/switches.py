@@ -127,16 +127,19 @@ def derive_places(game: livewindow.Game) -> tuple[int, int, int, int]:
     return picture, icon_frame, button_frame, checked
 
 
-def main() -> None:
-    game = livewindow.Game(int(sys.argv[1]))
+def renew(game: livewindow.Game) -> str:
+    """Derive the four places on the running game, store them, and say whether they moved."""
     fields = game.fields
-    fields['picture'], fields['icon_frame'], fields['button_frame'], fields['checked'] = derive_places(game)
+    before = (fields.get('picture'), fields.get('icon_frame'), fields.get('button_frame'), fields.get('checked'))
+    now = derive_places(game)
+    fields['picture'], fields['icon_frame'], fields['button_frame'], fields['checked'] = now
     defect = derive.switch_defect(fields, {a: k[0] for a, k in game.tree().items()}, game.pid)
     if defect:
         raise SystemExit(f'derived, and the check of every start turns it down: {defect}')
     derive.store(fields)
-    print('stored, and the check of every start holds')
+    return ('the four places of a switch stand where they stood' if now == before else
+            f'the places of a switch are {now}, where they were {before}') + ', and the check of every start holds'
 
 
 if __name__ == '__main__':
-    main()
+    print(renew(livewindow.Game(int(sys.argv[1]))))
