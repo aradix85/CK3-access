@@ -13,8 +13,8 @@ Outcomes, newest day first. No release yet.
 - The localization reader read only the game's english folder. It now reads every layer the engine loads, by the language in the file name: 990 keys more, none lost.
 - A game concept's tooltip shows what the files hold: its name, its parent and its description. Measured three tooltips deep, read from the tooltip root.
 - The game fills in data functions and builds some descriptions itself, so the product reads the live tooltip; 1199 of 1239 harvested descriptions are the sentence on disk.
-- Where a concept stands inside its text box follows from laying the text out with the game's own font file: 16 links of 16 gave their tooltip at the first hover on that spot.
-- That layout needs the line breaks memory holds; the channel turns them into spaces. A raster of hovers finds the links too, at 14.6 seconds for one line of text.
+- A concept's place in its text box follows from the game's own font file and the line breaks memory holds: 16 links of 16 gave their tooltip at the first hover on that spot.
+- A live button names its shortcut in memory, 2977 of 2977 names bound in the shortcut file; swallowing a key's press is enough, its release does nothing in CK3.
 
 ## 2026-12-10
 - A posted click while Ctrl or Shift is really held is a click with that key, on the map and on an army banner: so the player holds the key and the product clicks.
