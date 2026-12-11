@@ -2,6 +2,13 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-11
+- A tutorial step is recognised from its name and text: 20 steps of 20 matched the step key the game shows in debug mode; the lesson file then names the widget that lights up.
+- Of 553 steps with a text, 95 share name and text with another step; where those differ in what lights up, the live highlight on the named widget decides.
+- An instruction that is done carries the icon code trigger_pass_inactive, an open one trigger_fail; the tutorial save of 1.20 resumes its tutorial on 1.21.1.1.
+- 126 of the 555 steps wait for the player; a blind player is stopped by a hover two deep (three steps), the interaction menu on a right click (four) and the map.
+- An advice over a window: the reader reads the advice. Escape closes it only where the step has read_later; else it closes the window under it, then opens the pause menu.
+
 ## 2026-12-10
 - A posted click while Ctrl or Shift is really held is a click with that key, on the map and on an army banner: so the player holds the key and the product clicks.
 - A modifier the channel holds itself counts only where the game acts at once, so no click command with a modifier was built; eleven player actions ask for Ctrl or Shift.
