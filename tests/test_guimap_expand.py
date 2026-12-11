@@ -44,6 +44,19 @@ def test_a_local_template_is_looked_up_where_it_is_used(tmp_path: pathlib.Path) 
     assert names(tree) == ['w', 'from_part']
 
 
+def test_what_a_template_brings_stands_before_what_the_body_writes(tmp_path: pathlib.Path) -> None:
+    """The herd leaderboard writes a label and then `using = VisibleArmyComposition`; the game
+    built the template's icon and number first and the label last, in all eight rows, and in file
+    order each number landed on the label's key (measured 11 December 2026). Per body: a type's
+    template stands before the type's own children, and those before the instance's."""
+    tree = window(tmp_path, 'w', {'gui/window.gui': (
+        'template army { icon = { name = "soldier" } textbox = { name = "count" } } '
+        'types T { type row = hbox { textbox = { name = "typed" } using = army } } '
+        'window = { name = "w" hbox = { name = "box" textbox = { name = "label" } using = army } '
+        'row = { textbox = { name = "own" } } }')})
+    assert names(tree) == ['w', 'box', 'soldier', 'count', 'label', 'soldier', 'count', 'typed', 'own']
+
+
 def test_a_using_no_table_knows_stops(tmp_path: pathlib.Path) -> None:
     with pytest.raises(guimap.GuiError, match='using = nowhere'):
         window(tmp_path, 'w', {'gui/window.gui': 'window = { name = "w" using = nowhere }'})

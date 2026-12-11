@@ -1,15 +1,14 @@
 {
- "caption of the widget above": 507,
- "data function": 6156,
- "data function through key": 2124,
- "data functions together": 8280,
+ "caption of the widget above": 509,
+ "data function": 6166,
+ "data function through key": 2122,
+ "data functions together": 8288,
  "harvest": "2026-12-09 14:00",
- "key not in localization": 3,
  "key quoting another key": 35,
  "named live widgets": 90666,
- "named live widgets on their own name": 87642,
- "no key on disk": 303,
- "no source on disk": 593,
+ "named live widgets on their own name": 87677,
+ "no key on disk": 301,
+ "no source on disk": 589,
  "no source on disk, per window": {
   "activity_list": 3,
   "activity_locale_window": 10,
@@ -39,8 +38,7 @@
   "window_message_settings": 31,
   "window_personal_beliefs": 1,
   "window_silk_road": 18,
-  "window_situation_list": 2,
-  "window_treasury_budget_change": 4
+  "window_situation_list": 2
  },
  "on their own name, per window": {
   "accolade_attribute_selection_view": [
@@ -524,7 +522,7 @@
    17
   ],
   "herd_leaderboard_window": [
-   493,
+   509,
    510
   ],
   "hired_troop_detail_view": [
@@ -584,7 +582,7 @@
    76
   ],
   "inventory_view": [
-   205,
+   221,
    222
   ],
   "jomini_encyclopedia": [
@@ -804,11 +802,11 @@
    120
   ],
   "search": [
-   4,
+   5,
    6
   ],
   "search_compact": [
-   4,
+   5,
    6
   ],
   "select_commander_window": [
@@ -1000,7 +998,7 @@
    853
   ],
   "window_barbershop": [
-   108,
+   109,
    139
   ],
   "window_court_visuals": [
@@ -1128,13 +1126,12 @@
    81
   ]
  },
- "paired": 9884,
+ "paired": 9888,
  "placeholder, code fills it": 1,
- "plain key": 1121,
- "plain key agrees": 1107,
- "plain key differs": 14,
- "sentence in the file": 141,
- "sentence in the file agrees": 141,
+ "plain key": 1118,
+ "plain key agrees": 1118,
+ "sentence in the file": 145,
+ "sentence in the file agrees": 145,
  "texts": 10477,
  "top functions": {
   "Add_int32": 36,
@@ -1150,7 +1147,7 @@
   "EncyclopediaEntry": 2498,
   "HouseAspiration": 34,
   "SaveGameItem": 80,
-  "SelectLocalization": 131,
+  "SelectLocalization": 133,
   "Select_CString": 164,
   "SituationCatalystEntry": 226,
   "SituationPhase": 113,
@@ -1158,14 +1155,14 @@
   "TravelOption": 40,
   "War": 51
  },
- "unexplained": 897,
+ "unexplained": 891,
  "unexplained bare number in player windows": 412,
  "unexplained bare number in player windows, drawn": 4,
  "unexplained in developer windows": 56,
- "unexplained in player windows": 841,
- "unexplained in player windows, drawn": 421,
- "unexplained with data context": 724,
+ "unexplained in player windows": 835,
+ "unexplained in player windows, drawn": 415,
+ "unexplained with data context": 718,
  "widgets in harvest": 186977,
  "windows": 271,
- "with data context": 8700
+ "with data context": 8704
 }

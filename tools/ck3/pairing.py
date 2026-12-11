@@ -96,7 +96,28 @@ def widget_children(node: guimap.Node, root: guimap.Root) -> list[guimap.Node]:
     return out
 
 
-PAIR, MISMATCH, REPEAT, LIVE_ONLY, DISK_ONLY = 0.0, 3.0, 0.3, 2.0, 1.0
+def item_templates(node: guimap.Node, root: guimap.Root) -> set[int]:
+    """Which of `widget_children(node)` a data model repeats: the widgets written inside an `item`
+    block, by their id.
+
+    The treasury budget window writes a header row and, in `item`, a row per law group, both an
+    hbox. On class and order alone repeating the header three times and repeating the item row
+    three times cost the same, the header won, and six numbers landed on the header's keys
+    (measured 11 December 2026). Only an item is built once per record, so its repeat is the
+    cheaper one (`REPEAT` against `REPEAT_OTHER`).
+    """
+    out: set[int] = set()
+    for child in node['children']:
+        if child['type'] == 'tooltipwidget' or root(child['type']) in CLASS_OF:
+            continue
+        if child['type'] == 'item':
+            out |= {id(inner) for inner in widget_children(child, root)}
+        else:
+            out |= item_templates(child, root)
+    return out
+
+
+PAIR, MISMATCH, REPEAT, REPEAT_OTHER, LIVE_ONLY, DISK_ONLY = 0.0, 3.0, 0.3, 0.4, 2.0, 1.0
 
 # What wins when two moves cost the same. Spelled out, because leaving it to `min` means the
 # alphabet of the internal labels decides it: renaming the moves into English moved 34 texts
@@ -117,7 +138,8 @@ def restacks(node: guimap.Node) -> bool:
                for child in node['children'])
 
 
-def align_children(disk: list[guimap.Node], live: list[Harvested], root: guimap.Root) -> Row:
+def align_children(disk: list[guimap.Node], live: list[Harvested], root: guimap.Root,
+                   items: frozenset[int] = frozenset()) -> Row:
     """The children of one widget aligned: in file order, or with a widget that restacks itself
     moved behind its siblings, whichever fits the live row better.
 
@@ -129,27 +151,29 @@ def align_children(disk: list[guimap.Node], live: list[Harvested], root: guimap.
     1806 widgets landed on a disk block and none carried the call of a district button. Which
     order holds is only in the live row, so both are tried and file order wins a tie.
     """
-    cost, out = align_row(disk, live, root)
+    cost, out = align_row(disk, live, root, items)
     moved = True
     while moved:
         moved = False
         for child in [node for node in disk if restacks(node)]:
             behind = [node for node in disk if node is not child] + [child]
-            again = align_row(behind, live, root)
+            again = align_row(behind, live, root, items)
             if again[0] < cost:
                 disk, (cost, out), moved = behind, again, True
                 break
     return out
 
 
-def align_row(disk: list[guimap.Node], live: list[Harvested], root: guimap.Root) -> tuple[float, Row]:
+def align_row(disk: list[guimap.Node], live: list[Harvested], root: guimap.Root,
+              items: frozenset[int] = frozenset()) -> tuple[float, Row]:
     """Two rows of children laid against each other on class and order alone, with what it cost.
 
     Four moves, because the difference runs both ways. A widget can sit on disk and never be
     built - a branch behind a condition that is false right now. And one template row on disk can
     become as many live rows as there are records behind it, which is `REPEAT`: the same disk node
     takes another live node of the same class with it. Without that move every list in the game
-    aligns one row deep and then slips for the rest of the window.
+    aligns one row deep and then slips for the rest of the window. A node of `items`, written
+    inside an `item` block, repeats for less than any other (`item_templates`).
 
     Returns the pairs in order; a live node with no source on disk comes back paired with None,
     which is a finding rather than a gap - it says the game built something the files do not
@@ -166,9 +190,10 @@ def align_row(disk: list[guimap.Node], live: list[Harvested], root: guimap.Root)
         on_disk = CLASS_OF.get(root(disk[i - 1]['type']))
         for j in range(1, m + 1):
             same = on_disk == live[j - 1]['class']
+            again = REPEAT if id(disk[i - 1]) in items else REPEAT_OTHER
             best = min((cost[i - 1][j - 1] + (PAIR if same else MISMATCH), ORDER['pair'], 'pair'),
                        (cost[i - 1][j] + DISK_ONLY, ORDER['disk'], 'disk'),
-                       (cost[i][j - 1] + (REPEAT if same else LIVE_ONLY),
+                       (cost[i][j - 1] + (again if same else LIVE_ONLY),
                         ORDER['repeat' if same else 'live'], 'repeat' if same else 'live'))
             cost[i][j], came[i][j] = best[0], best[2]
     out: Row = []
@@ -251,7 +276,8 @@ def pairs(window: str, table: guimap.Table, local: guimap.LocalTable, known: gui
             plugged = {c['address']: _plugin(folder, c['name'], table, local) for c in children}
             work += [(plugged[c['address']], c, here) for c in children if plugged[c['address']]]
             children = [c for c in children if not plugged[c['address']]]
-        for child_source, child_built in align_children(widget_children(source, root), children, root):
+        for child_source, child_built in align_children(widget_children(source, root), children, root,
+                                                        frozenset(item_templates(source, root))):
             work.append((child_source, child_built, here))
     return out
 

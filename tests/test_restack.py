@@ -38,6 +38,19 @@ def test_a_widget_that_does_not_restack_is_not_looked_for_elsewhere() -> None:
     assert None in sources(disk, live('VBoxLayout', 'Window'))
 
 
+def test_the_row_written_in_an_item_repeats_and_the_header_beside_it_does_not() -> None:
+    """The treasury budget window: a header row and, in `item`, a row per law group, both an hbox.
+    On class and order alone the header repeated and six numbers landed on its keys (measured
+    11 December 2026)."""
+    header, row = on_disk('hbox'), on_disk('hbox')
+    box: guimap.Node = {'type': 'vbox', 'attrs': [], 'children': [header, {'type': 'item', 'attrs': [], 'children': [row]}]}
+    items = frozenset(pairing.item_templates(box, lambda kind: kind))
+    assert items == {id(row)}
+    built = live('HBoxLayout', 'HBoxLayout', 'HBoxLayout', 'HBoxLayout')
+    paired = pairing.align_children(pairing.widget_children(box, lambda kind: kind), built, lambda kind: kind, items)
+    assert [source is row for source, _ in paired] == [False, True, True, True]
+
+
 def test_two_windows_that_were_shown_both_stand_behind() -> None:
     disk = [on_disk('window', pairing.RESTACK), on_disk('window', pairing.RESTACK), on_disk('vbox'), on_disk('hbox')]
     assert sources(disk, live('VBoxLayout', 'HBoxLayout', 'Window', 'Window')) == ['vbox', 'hbox', 'window', 'window']

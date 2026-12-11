@@ -335,7 +335,7 @@
  },
  {
   "name": "harvested texts paired with a place in a gui file",
-  "claimed": 9884,
+  "claimed": 9888,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -345,7 +345,7 @@
  },
  {
   "name": "harvested texts whose gui file names a plain localization key",
-  "claimed": 1121,
+  "claimed": 1118,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -355,17 +355,17 @@
  },
  {
   "name": "plain keys whose localization matches what was on screen",
-  "claimed": 1107,
+  "claimed": 1118,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
    "plain key agrees"
   ],
-  "counting_rule": "the check that can fail: game markup stripped from the screen text, style markup and icon tokens from the localization, then compared whole. All but fourteen agree, each of those a number the alignment laid on the label beside it, in two windows (`plain key differs` in the report); that every other one agrees is also what carries the caption model - had a button's caption not been the source of the box under it, the captions would have disagreed. A `raw_text` holding a bare key counts here, and the screen showed its sentence. A line break written as \\n in the localization stands in memory as a space, so white space is compared collapsed"
+  "counting_rule": "the check that can fail: game markup stripped from the screen text, style markup and icon tokens from the localization, then compared whole. Every one agrees since 11 December 2026; until then fourteen did not, each of those a number the alignment laid on the label beside it, in two windows (`plain key differs` in the report); that every other one agrees is also what carries the caption model - had a button's caption not been the source of the box under it, the captions would have disagreed. A `raw_text` holding a bare key counts here, and the screen showed its sentence. A line break written as \\n in the localization stands in memory as a space, so white space is compared collapsed"
  },
  {
   "name": "harvested texts whose gui file writes the sentence out itself",
-  "claimed": 141,
+  "claimed": 145,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -375,7 +375,7 @@
  },
  {
   "name": "sentences written in the gui file that match what was on screen",
-  "claimed": 141,
+  "claimed": 145,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -385,7 +385,7 @@
  },
  {
   "name": "harvested texts filled by a data function",
-  "claimed": 8280,
+  "claimed": 8288,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -465,7 +465,7 @@
  },
  {
   "name": "harvested texts the gui files do not predict",
-  "claimed": 897,
+  "claimed": 891,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -475,7 +475,7 @@
  },
  {
   "name": "unexplained texts that inherit a data context",
-  "claimed": 724,
+  "claimed": 718,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -495,7 +495,7 @@
  },
  {
   "name": "unexplained texts in windows a player opens",
-  "claimed": 841,
+  "claimed": 835,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -517,7 +517,7 @@
  },
  {
   "name": "unexplained texts in windows a player opens that the reading rule says",
-  "claimed": 421,
+  "claimed": 415,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -550,7 +550,7 @@
  },
  {
   "name": "named live widgets the alignment puts on their own name",
-  "claimed": 87642,
+  "claimed": 87677,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",

@@ -323,7 +323,7 @@ class Templates:
             found = self.look_up(name, scope)
             if found is None:
                 break
-            bodies.append([(entry, found['file']) for entry in found['body']])
+            bodies.append([(entry, found['file']) for entry in _using_first(found['body'])])
             if found['parent'] == name:
                 break
             if len(bodies) > MAX_DEPTH:
@@ -332,12 +332,26 @@ class Templates:
         return [scoped for body in reversed(bodies) for scoped in body]
 
 
+def _using_first(body: list[Entry]) -> list[Entry]:
+    """The entries of one body with its `using` lines in front, the rest in file order.
+
+    **What a template brings stands before what the body writes itself, wherever the `using` line
+    is written.** The herd leaderboard writes a label and then `using = VisibleArmyComposition`,
+    which brings an icon, the number and a second icon; the game built icon, number, icon, label,
+    in all eight rows, and in file order the number landed on the label's key (measured
+    11 December 2026 on the harvest). Per body - a type's, an instance's, a template's, the
+    content of a slot - and not across them: with every template of a widget in front of
+    everything it inherits, one window lost four names.
+    """
+    return [entry for entry in body if entry['key'] == 'using'] + [entry for entry in body if entry['key'] != 'using']
+
+
 def _inline_using(nodes: list[Scoped], templates: Templates, depth: int = 0) -> list[Scoped]:
     """`using = X` drops the body of template X in at that spot, each entry keeping its file.
 
     Only its own body, not the bodies of its ancestors: `using = Font_Size_Small` inside a button
     is meant to add a font size, not to make the button inherit whatever textbox happens to
-    default to."""
+    default to. The caller has put the `using` lines of a body in front (`_using_first`)."""
     out: list[Scoped] = []
     for entry, scope in nodes:
         name = entry['value']
@@ -349,7 +363,7 @@ def _inline_using(nodes: list[Scoped], templates: Templates, depth: int = 0) -> 
             raise GuiError(f'{scope}: using = {name}, and no template has that name')
         if depth >= MAX_DEPTH:
             raise GuiError(f'{scope}: using = {name} nests deeper than {MAX_DEPTH}')
-        out += _inline_using([(inner, found['file']) for inner in found['body']], templates,
+        out += _inline_using([(inner, found['file']) for inner in _using_first(found['body'])], templates,
                              depth + 1)
     return out
 
@@ -383,7 +397,7 @@ def _fill_blocks(nodes: list[Scoped], overrides: Overrides, templates: Templates
         if entry['arg'] in seen:
             continue
         source, where = overrides.get(entry['arg'], (entry, scope))
-        content = _inline_using([(inner, where) for inner in source['body'] or []], templates)
+        content = _inline_using([(inner, where) for inner in _using_first(source['body'] or [])], templates)
         brought: Overrides = {inner['arg']: (inner, at) for inner, at in content
                               if inner['key'] == 'blockoverride'}
         out += _fill_blocks(content, {**overrides, **brought} if brought else overrides, templates,
@@ -395,7 +409,7 @@ def _flattened(key: str | None, body: list[Entry], scope: str, templates: Templa
                overrides: Overrides | None) -> list[Filled]:
     """The entries of one widget after inheritance, `using` and slots, each with the slots in
     force for it: the ones from above, then the ones this widget writes itself."""
-    nodes = _inline_using(templates.inherited(key, scope) + [(entry, scope) for entry in body],
+    nodes = _inline_using(templates.inherited(key, scope) + [(entry, scope) for entry in _using_first(body)],
                           templates)
     effective: Overrides = dict(overrides or {})
     for entry, where in nodes:

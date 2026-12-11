@@ -472,9 +472,10 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `widget_children(node, root)` | value | The children of a node that can reach the live tree, in file order. |
+| `item_templates(node, root)` | value | Which of `widget_children(node)` a data model repeats: the widgets written inside an `item` |
 | `restacks(node)` | value | Does this widget put itself on top of its siblings when one of its states runs? |
-| `align_children(disk, live, root)` | value | The children of one widget aligned: in file order, or with a widget that restacks itself |
-| `align_row(disk, live, root)` | 2-tuple | Two rows of children laid against each other on class and order alone, with what it cost. |
+| `align_children(disk, live, root, items=frozenset())` | value | The children of one widget aligned: in file order, or with a widget that restacks itself |
+| `align_row(disk, live, root, items=frozenset())` | 2-tuple | Two rows of children laid against each other on class and order alone, with what it cost. |
 | `live_tree(record)` | 2-tuple | The harvest is a flat list with an address and a parent address; this is it as a tree. |
 | `pairs(window, table, local, known, root, record=None, disk_tree=None)` | value | Every live widget of one window with its source on disk, and the data context it inherits. |
 | `insertion_folders()` | value | Container -> the folder whose widgets the engine puts into it, each under its file's name: |
