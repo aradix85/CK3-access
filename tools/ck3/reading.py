@@ -78,6 +78,7 @@ class Line(TypedDict):
     explain: str | None
     address: NotRequired[str]
     act: NotRequired[Act | None]
+    opens: NotRequired[bool]            # the line that counts a list, before its rows
 
 
 class ScreenRule(TypedDict):
@@ -805,10 +806,55 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
             out += lines
             continue
         out.append({'say': f"{len(firsts)} {word}:{', ' + said if said else ''}",
-                    'explain': None})
+                    'explain': None, 'opens': True})
         out += lines
         out.append({'say': f'end of the {word}', 'explain': None})
     return out
+
+
+def stops(lines: list[Line], record: pairing.Record) -> list[int]:
+    """Where each group of lines starts: the lines a jump lands on, in order.
+
+    **A group follows the containers the game built, and nothing is made up.** A cluster is the
+    smallest container that holds more than one line; a group is the largest container that holds
+    at most one cluster. So a councillor - title and name in one box, skill and opinion beside it -
+    is one group, and so is a heading of the settings with the options under it. Taking the
+    smallest container alone cut a councillor in three (measured 11 December 2026 on five windows,
+    then over the harvest: `brief\\presentatie.md`).
+
+    A run of lines that share such a container is one group, and its first line is a stop. The
+    line that counts a list goes with the row after it.
+    """
+    by_address = {node['address']: node for node in record['tree']}
+    inside: collections.defaultdict[str, list[str]] = collections.defaultdict(list)
+    for node in record['tree']:
+        inside[node['parent']].append(node['address'])
+    count: collections.Counter[str] = collections.Counter()
+    for line in lines:
+        above = by_address[line['address']]['parent'] if 'address' in line else ''
+        while above in by_address:
+            count[above] += 1
+            above = by_address[above]['parent']
+    clusters: collections.Counter[str] = collections.Counter()
+    for address, held in count.items():
+        if held >= 2 and not any(count[child] >= 2 for child in inside[address]):
+            above = address
+            while above in by_address:
+                clusters[above] += 1
+                above = by_address[above]['parent']
+    found: list[int] = []
+    last: str | None = None
+    for index, line in enumerate(lines):
+        if 'address' not in line:
+            continue
+        group = by_address[line['address']]['parent']
+        while group in by_address and clusters[by_address[group]['parent']] <= 1 \
+                and by_address[group]['parent'] in by_address:
+            group = by_address[group]['parent']
+        if group != last:
+            found.append(index - 1 if index and lines[index - 1].get('opens') else index)
+            last = group
+    return found
 
 
 def read(window: str, tables: guimap.Tables | None = None) -> list[Line]:

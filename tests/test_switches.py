@@ -117,6 +117,19 @@ def test_the_choice_of_a_dropdown_is_a_value_and_an_entry_of_an_open_one_is_not(
     assert reading.entries({'tree': tree}, 'drop') == [('Every month', 'pick')]
 
 
+def test_a_group_is_the_largest_box_with_one_cluster_of_lines_in_it() -> None:
+    """A council: a title, then two councillors, each a box with name and post and a skill beside it."""
+    tree = [node('window', 'top', 'Window'), node('title', 'window', 'Textbox'), node('body', 'window', 'Widget')]
+    lines: list[reading.Line] = [{'say': 'Council', 'explain': None, 'address': 'title'}]
+    for who in ('a', 'b'):
+        tree += [node(who, 'body', 'Widget'), node(who + ' names', who, 'VBoxLayout'),
+                 node(who + ' post', who + ' names', 'Textbox'), node(who + ' name', who + ' names', 'Textbox'),
+                 node(who + ' skill', who, 'Textbox')]
+        lines += [{'say': who + part, 'explain': None, 'address': who + part} for part in (' post', ' name', ' skill')]
+    lines.insert(4, {'say': '2 items:', 'explain': None, 'opens': True})      # a list counted inside the second group
+    assert reading.stops(lines, {'tree': tree}) == [0, 1, 4]
+
+
 def source(**attrs: str) -> guimap.Node:
     return {'type': None, 'attrs': list(attrs.items()), 'children': []}
 

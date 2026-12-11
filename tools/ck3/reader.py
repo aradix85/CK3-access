@@ -18,8 +18,12 @@ on 11 December 2026 (her decisions of that day; why each is free: `brief\\invoer
 
   ctrl+right the tooltip of the line you are standing on, as the gui files predict it. It was
              Delete until that day; in the game Ctrl with an arrow does nothing.
+  ctrl+left  back to the line: it is said again.
+  ctrl+down, ctrl+up   the first line of the next group, or of this one and then the one before:
+             a councillor, a heading of the settings with its options (`reading.stops`).
   enter      a click on the widget of the line: a check box turns, a button is pressed, a dropdown
-             opens. The line is read again and said, so the new state is heard.
+             opens. The line is read again and said, so the new state is heard. With Ctrl or
+             Shift held it is a click with that key.
   left, right   one step down or up on a slider, one entry back or on in a dropdown, as in
              Windows. Claimed only on a line that carries such a value: elsewhere they are the
              game's, which moves the map with them and the cursor in a text field.
@@ -65,7 +69,11 @@ from tools.nvda import speech
 # it. So a claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
 CTRL, SHIFT, ALT = 0x100, 0x200, 0x400
 UP, DOWN, TOGGLE, ENTER, LEFT, RIGHT = 38, 40, 123, 13, 37, 39
-EXPLAIN = CTRL | RIGHT
+EXPLAIN, BACK = CTRL | RIGHT, CTRL | LEFT
+JUMP_UP, JUMP_DOWN = CTRL | UP, CTRL | DOWN
+# Enter with a modifier is a click with that modifier: the player holds the key for real, and a
+# click posted meanwhile counts as one with it (measured 10 December 2026, `brief\invoer.md`).
+PRESS = (ENTER, CTRL | ENTER, SHIFT | ENTER)
 OPENS = 0.6         # seconds a dropdown takes to draw its entries after the click on its button
 # Shift, ctrl and alt themselves, either side. None of the 927 bindings of the game is a modifier
 # alone (read in its shortcut file, 11 December 2026), and ctrl is what silences NVDA.
@@ -126,6 +134,7 @@ class Reader:
         self.at = 0
         self.window: str | None = None
         self.ground: reading.Ground | None = None       # the tree the lines were read from, for a click
+        self.stops: list[int] = []                      # the lines a jump lands on
         self.claimed: list[int] = []
         click.game_classes = self.game.window_classes
         tree = widgettree.widgets(self.game.root)
@@ -168,7 +177,7 @@ class Reader:
         """
         codes = [TOGGLE]
         if self.on:
-            codes += [UP, DOWN, ENTER, EXPLAIN]
+            codes += [UP, DOWN, *PRESS, EXPLAIN, BACK, JUMP_UP, JUMP_DOWN]
             act = self.lines[self.at].get('act') if self.lines else None
             if act and ('lower' in act or 'dropdown' in act):
                 codes += [LEFT, RIGHT]
@@ -200,15 +209,16 @@ class Reader:
         self.counted = self.counts()
         before = self.window
         try:
-            window, lines, _, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
+            window, lines, record, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
         except guimap.GuiError as trouble:
-            self.lines, self.at, self.window, self.ground = [], 0, None, None
+            self.lines, self.at, self.window, self.ground, self.stops = [], 0, None, None, []
             self.claim()
             speech.failure('the reader', f'it does not know this window: {trouble}',
                            'close it and open another screen, and report the name')
             return None
         self.lines, self.window = lines, window
         self.at = stay if stay is not None and window == before and stay < len(lines) else 0
+        self.stops = reading.stops(lines, record) if record else []
         self.claim()
         if window is None:
             if asked:
@@ -228,9 +238,34 @@ class Reader:
         self.claim()
         speech.output(self.lines[goal]['say'])
 
+    def jump(self, step: int) -> None:
+        """Ctrl+down: the first line of the next group. Ctrl+up: the first line of this group, and
+        from there of the one before, as Ctrl with an arrow goes by paragraph elsewhere. Nothing
+        at the ends, and nothing is hidden: every line stays reachable with the plain arrows."""
+        ahead = [stop for stop in self.stops if (stop > self.at if step > 0 else stop < self.at)]
+        if not ahead:
+            return
+        self.at = ahead[0] if step > 0 else ahead[-1]
+        self.claim()
+        speech.output(self.lines[self.at]['say'])
+
+    def back(self) -> None:
+        """Ctrl+left: back from the explanation to the line itself, which is said again."""
+        if self.lines:
+            speech.output(self.lines[self.at]['say'])
+
     def click(self, address: str, ground: reading.Ground) -> bool:
         """Click a widget of the window that was read, with the questions a click asks first; a
-        click that cannot land says why and is not made."""
+        click that cannot land says why and is not made.
+
+        **The hover point is left where the click put it.** Measured 11 December 2026 on Ghur
+        played with the game in front, as a player has it: two seconds after a posted click on a
+        check box of the settings the tooltip root was empty, where a move without a click to the
+        same row showed its tooltip, and a tab clicked and then left by a key drew frame 1, where
+        a move onto it drew 2. On those two a click needed no move away after it. With the game
+        behind another window a posted click has left the tooltip of the clicked point standing
+        over the next button (`brief\\invoer.md`), so this is not settled for every widget.
+        """
         why = click.press(int(address, 16), *ground)
         if why:
             speech.failure('the click', f'this cannot be clicked now: {why}',
@@ -266,7 +301,7 @@ class Reader:
             return
         if 'lower' in act:
             if self.click(act['lower'] if step < 0 else act['higher'], self.ground):
-                self.refresh(asked=False, stay=self.at)
+                    self.refresh(asked=False, stay=self.at)
             return
         if 'dropdown' not in act or not self.click(act['press'], self.ground):
             return
@@ -343,7 +378,11 @@ def loop(reader: Reader) -> None:
                 reader.move(1)
             elif code == EXPLAIN:
                 reader.explain()
-            elif code == ENTER:
+            elif code == BACK:
+                reader.back()
+            elif code in (JUMP_UP, JUMP_DOWN):
+                reader.jump(-1 if code == JUMP_UP else 1)
+            elif code in PRESS:
                 reader.press()
             elif code in (LEFT, RIGHT):
                 reader.adjust(-1 if code == LEFT else 1)

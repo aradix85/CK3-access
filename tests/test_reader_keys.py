@@ -7,6 +7,7 @@ every ctrl, the reader started the window anew each time NVDA was silenced.
 import pytest
 
 from tools.ck3 import channel, reader, reading
+from tools.nvda import speech
 
 
 def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
@@ -28,6 +29,8 @@ def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
     monkeypatch.setattr(reader.Reader, 'press', lambda _self: done.append('press'))
     monkeypatch.setattr(reader.Reader, 'adjust', lambda _self, step: done.append(f'adjust {step}'))
     monkeypatch.setattr(reader.Reader, 'explain', lambda _self: done.append('explain'))
+    monkeypatch.setattr(reader.Reader, 'jump', lambda _self, step: done.append(f'jump {step}'))
+    monkeypatch.setattr(reader.Reader, 'back', lambda _self: done.append('back'))
     found = reader.Reader.__new__(reader.Reader)
     found.on, found.toast_said, found.counted = True, None, {}
     with pytest.raises(channel.Gone):
@@ -39,13 +42,33 @@ def test_the_arrows_move(monkeypatch: pytest.MonkeyPatch) -> None:
     assert after(monkeypatch, reader.DOWN, reader.UP) == ['move 1', 'move -1']
 
 
-def test_an_arrow_with_ctrl_is_a_key_of_the_game(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.CTRL | reader.UP) == ['read again, asked True']
+def test_an_arrow_with_alt_is_a_key_of_the_game(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert after(monkeypatch, reader.ALT | reader.UP) == ['read again, asked True']
 
 
-def test_enter_presses_left_and_right_step_and_ctrl_right_explains(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.ENTER, reader.LEFT, reader.RIGHT, reader.CTRL | reader.RIGHT) == [
-        'press', 'adjust -1', 'adjust 1', 'explain']
+def test_ctrl_with_an_arrow_jumps_explains_and_goes_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert after(monkeypatch, reader.CTRL | reader.DOWN, reader.CTRL | reader.UP, reader.CTRL | reader.RIGHT,
+                 reader.CTRL | reader.LEFT) == ['jump 1', 'jump -1', 'explain', 'back']
+
+
+def test_enter_presses_also_with_ctrl_or_shift_and_left_and_right_step(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert after(monkeypatch, reader.ENTER, reader.CTRL | reader.ENTER, reader.SHIFT | reader.ENTER,
+                 reader.LEFT, reader.RIGHT) == ['press', 'press', 'press', 'adjust -1', 'adjust 1']
+
+
+def test_a_jump_lands_on_the_start_of_a_group_and_stops_at_the_ends(monkeypatch: pytest.MonkeyPatch,
+                                                                    heard: speech.Recorder) -> None:
+    monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
+    found = reader.Reader.__new__(reader.Reader)
+    found.lines = [{'say': name, 'explain': None} for name in ('Council', 'Purohit', 'Souzan', 'Chancellor', 'Abdallah')]
+    found.stops, found.at = [0, 1, 3], 2
+    found.jump(-1)          # from inside a group to its first line
+    found.jump(-1)          # and from there to the group before
+    found.jump(-1)          # nothing before the first
+    found.jump(1)
+    found.jump(1)
+    found.jump(1)           # nothing after the last
+    assert heard.spoken == ['Purohit', 'Council', 'Purohit', 'Chancellor']
 
 
 def claims(monkeypatch: pytest.MonkeyPatch, line: reading.Line) -> list[str]:
@@ -67,7 +90,9 @@ def claims(monkeypatch: pytest.MonkeyPatch, line: reading.Line) -> list[str]:
 def test_left_and_right_are_claimed_only_on_a_line_with_a_value_to_step(monkeypatch: pytest.MonkeyPatch) -> None:
     plain = claims(monkeypatch, {'say': 'Show nudity, checked', 'explain': None, 'act': {'press': 'box'}})
     slider = claims(monkeypatch, {'say': 'Pan Speed, 50%', 'explain': None, 'act': {'lower': 'a', 'higher': 'b'}})
-    assert plain == [f'swallow {reader.TOGGLE} {reader.UP} {reader.DOWN} {reader.ENTER} {reader.EXPLAIN}']
+    always = [reader.TOGGLE, reader.UP, reader.DOWN, *reader.PRESS, reader.EXPLAIN, reader.BACK,
+              reader.JUMP_UP, reader.JUMP_DOWN]
+    assert plain == ['swallow ' + ' '.join(str(code) for code in always)]
     assert slider == [plain[0] + f' {reader.LEFT} {reader.RIGHT}']
 
 
