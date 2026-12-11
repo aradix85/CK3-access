@@ -11,8 +11,8 @@ Outcomes, newest day first. No release yet.
 - The game keeps one object per county with rite, culture and prosperity, reached without a search past the faith database: all 3549 counties equal the save, on two states.
 - A template's widgets stand before the body's own, and only an item row repeats cheaply: every plain key now shows its sentence, 1118 of 1118, and 35 more names land right.
 - The localization reader read only the game's english folder. It now reads every layer the engine loads, by the language in the file name: 990 keys more, none lost.
-- A game concept's tooltip shows what the files hold: its name, its parent and its description. Measured three tooltips deep, read from the tooltip root.
-- The game fills in data functions and builds some descriptions itself, so the product reads the live tooltip; 1199 of 1239 harvested descriptions are the sentence on disk.
+- A concept's tooltip shows its name, parent and description, measured three tooltips deep; the game fills in data functions, so the product reads the live tooltip.
+- The reader loads no measuring tool: the live window record moved to the product side, and a test holds what the reader can import to sixteen modules, none installed.
 - A concept's place in its text box follows from the game's own font file and the line breaks memory holds: 16 links of 16 gave their tooltip at the first hover on that spot.
 - A live button names its shortcut in memory, 2977 of 2977 names bound in the shortcut file; swallowing a key's press is enough, its release does nothing in CK3.
 

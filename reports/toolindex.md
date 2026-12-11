@@ -50,6 +50,15 @@ returns a pair, passed on as one thing, costs a run.
 | `stale_reports()` | list of value | A report drawn from the harvest that describes another harvest than the one on disk. |
 | `main(all_of_them)` | value | The checks that need nothing but this repository first, then the claims, which stop at the |
 
+## gamewindow.py
+*The window of the game as Windows holds it: which one it is, and the drawing area inside it.*
+
+| call | returns | does |
+|---|---|---|
+| `window_of(pid)` | 3-tuple | The largest visible window of that process, with its outer size. |
+| `client_size(hwnd)` | 2-tuple | The drawing area inside the window, without title bar and border. |
+| `borders(hwnd)` | 2-tuple | Where the drawing area starts inside the window: title bar and border. |
+
 ## never_silent.py
 *The proof behind the beta gate: a failure speaks instead of falling silent.*
 
@@ -105,9 +114,6 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `window_of(pid)` | 3-tuple | The largest visible window of that process, with its outer size. |
-| `client_size(hwnd)` | 2-tuple | The drawing area inside the window, without title bar and border. |
-| `borders(hwnd)` | 2-tuple | Where the drawing area starts inside the window: title bar and border. |
 | `grab(pid)` | 3-tuple | Returns (image, width, height) of the game window's drawing area. |
 
 ## ck3\anchor.py
@@ -272,15 +278,12 @@ returns a pair, passed on as one thing, costs a run.
 | `paused(game)` | value | - |
 | `require_pause(game, where='')` | nothing | Stop with a sentence unless the clock stands for a round (`unpaused`); `where` says after |
 | `header(game, baseline)` | dict | What every record of one round shares, read now: when, the build, the date, the bare |
-| `subtree(nodes, root)` | value | Every widget below this window, breadth first, with the depth and the sibling index kept. |
-| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |
 | `capture(pid, name)` | dict | The window as pixels, plus everything the recogniser reads in it, with positions. |
 | `confirmed(tree, lines, size)` | 3-tuple | (text boxes that should be on screen, how many the recogniser reads back, how many lie |
 | `click_routes(windows)` | value | Window -> the button that opens it, from `reports\openers.json`. |
 | `open_window(game, name, row, baseline)` | 2-tuple | Open one window along the route phase 0 found for it, and prove it is drawn. |
 | `close_window(game, row, baseline)` | bool | Shut it again and wait until the state before it is back. Anything left open contaminates |
 | `answer_event(game, baseline)` | nothing | Press the first option of every window standing that the baseline does not have. |
-| `drawn_one(nodes, candidates, name)` | value | Of several window objects carrying the same name, the one that is actually drawn. |
 | `settled(nodes, address)` | value | The tree with the window at `address` as it stands once it has stopped moving |
 | `record_window(game, name, nodes, header, route, attempts, file, started, views)` | dict | Everything this project can read of one drawn window, plus a capture. It stays open. |
 | `harvest(game, name, row, baseline, header)` | 2-tuple | One window, from opening to the state coming back. Returns the record, or a reason. |
@@ -318,6 +321,13 @@ returns a pair, passed on as one thing, costs a run.
 | `read_menu(game, tables, source)` | dict | Every row of the menu standing open, opened from `source`. **One category is expanded at a |
 | `menu_shown(nodes, menus, shown, limit)` | bool | Wait until the menu is drawn, or gone. It stands built before the click and was drawn |
 | `main()` | nothing | - |
+
+## ck3\livewindow.py
+*A window of the running game as a record: the game as a reader holds it, and the widgets of*
+
+| call | returns | does |
+|---|---|---|
+| `record(game, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the harvest writes them and |
 
 ## ck3\mapdata.py
 *The static map layer: where a county is, what it borders, and how far away things are.*
@@ -417,6 +427,7 @@ returns a pair, passed on as one thing, costs a run.
 | `flags_for(addresses)` | value | The state byte of many objects. It is a bit pattern, and only `HIDDEN` decides what is drawn. |
 | `alphas_for(addresses)` | dict | The alpha of many objects, the way `flags_for` reads the state byte. One that cannot be read |
 | `shown(nodes, addresses)` | dict | Of `addresses`, the ones nothing hides, each with its own state byte. |
+| `drawn_one(nodes, candidates, name)` | value | Of several window objects carrying the same name, the one that is actually drawn. |
 | `shown_in_record(node, by_address)` | bool | `shown` and `is_visible` together, for a widget as a record holds it: nothing up the chain |
 | `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll area above the widget, or None outside any: `frame`, for |
 | `scales_for(addresses)` | value | Per widget (own scale, scale from above). The two sit next to each other, so one read round. |
@@ -425,6 +436,7 @@ returns a pair, passed on as one thing, costs a run.
 | `screen_size(nodes, address, scales)` | 2-tuple | The size as it is drawn: the own size times the own scale times the scale from above. |
 | `is_visible(nodes, address)` | bool | Alpha is a property of the whole parent chain: if one ancestor sits at 0 you see nothing, |
 | `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list? |
+| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |
 | `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
 | `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll area above a widget, or None outside any list. A scroll area |
 
@@ -434,7 +446,6 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `buttons_on_disk()` | value | Every widget that opens a window when pressed, with how it does it. |
-| `live_record(game, pid, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the harvest writes them and |
 | `goal_of(target, tables)` | value | What has to happen before `target` is drawn: a view opens, a variable is set, or a state |
 | `bare(expression)` | value | An expression without its whitespace, so that two spellings of one condition compare equal. |
 | `down_states(down)` | set of value | The states a button's `down` declares: the condition itself, and each term of an `Or`. The |
@@ -449,7 +460,7 @@ returns a pair, passed on as one thing, costs a run.
 | `clickable_map(record, acting)` | value | The buttons of a window that can handle a click, with their draw order. |
 | `lands_on(buttons, point)` | value | Which widget handles a click at this point. |
 | `reachable_point(buttons, widget_address, rect)` | value of NoneType | A point on this widget that a click really reaches, or None if it is covered everywhere. |
-| `spots_for_goal(game, pid, window, goal, tables)` | 6-tuple | Every widget of an open window that the files say reaches `goal`, aligned rather than guessed. |
+| `spots_for_goal(game, window, goal, tables)` | 6-tuple | Every widget of an open window that the files say reaches `goal`, aligned rather than guessed. |
 | `shows(record, address, text)` | value | Does the widget at `address`, or one below it, show `text`? Case and markup do not count. |
 | `below(record, address)` | value | The widget at `address` and every widget under it. |
 | `grouped(record, address, group, candidates)` | value of bool | Is the widget at `address` the only one of `candidates` in the nearest group above it that |
@@ -653,6 +664,7 @@ returns a pair, passed on as one thing, costs a run.
 | `settled(root, pause, walks)` | 2-tuple | The widgets from `root` down once they stand still: two walks `pause` seconds apart that |
 | `animation(moving)` | value | Did the last `ANIMATION` walks of `settled` each move exactly the same widgets? |
 | `grafted(nodes, root, below)` | value | `nodes` with everything from `root` down replaced by `below`, a later walk from `root`. |
+| `subtree(nodes, root)` | value | Every widget below this window, breadth first, with the depth and the sibling index kept. |
 | `strip_markup(text)` | value | Strips the game's markup codes; those do not appear in the localization files. |
 | `class_map(pid, addresses)` | dict | Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list. |
 

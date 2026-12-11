@@ -219,72 +219,6 @@ def header(game: windowmap.Game, baseline: set[str]) -> Header:
             'fields': {k: v for k, v in game.fields.items() if isinstance(v, int)}}
 
 
-def subtree(nodes: widgettree.Nodes, root: int) -> list[tuple[int, int, int]]:
-    """Every widget below this window, breadth first, with the depth and the sibling index kept.
-
-    **Do not sort the children.** The order the engine keeps them in is the draw order, and it is
-    the only thing that says which of two drawn widgets lies on top - the rule that decides which
-    of a stack of event windows is the one to read. It arrives here for free: the channel walks the
-    child list in the engine's own order and `widgettree.widgets` keeps the lines in that order, so
-    the children of a parent come out of `nodes` already sorted the way the game holds them.
-
-    This used to sort by address, which throws that away and replaces it with the order the objects
-    happen to sit in memory. Measured 26 August 2026: two instances of the same header template came
-    out with their buttons in a different order, and a comparison against the gui files scored 69
-    per cent where the truth is either near zero or near one hundred. Address order correlates with
-    build order without being it, which is the worst kind of wrong - it looks like a result.
-
-    No depth limit: every widget has one parent and the walk starts at the window, so it ends by
-    itself, and a limit of 40 left anything deeper out without a word.
-    """
-    children: dict[int, list[int]] = {}
-    for address, k in nodes.items():
-        children.setdefault(k[5], []).append(address)
-    out: list[tuple[int, int, int]] = []
-    todo = [(root, 0, 0)]
-    while todo:
-        address, depth, index = todo.pop(0)
-        out.append((address, depth, index))
-        todo.extend((child, depth + 1, position)
-                    for position, child in enumerate(children.get(address, [])))
-    return out
-
-
-def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int, scales: onscreen.Scales,
-                  classes: dict[int, str | None], flags: dict[int, int],
-                  alphas: dict[int, float]) -> pairing.Harvested:
-    """One widget, with every field this project can read - also the ones nothing uses yet.
-
-    **Text from a text box or an input field.** The offset that holds the shown string belongs to
-    `Textbox`; on most other classes it lands on something else and comes back as unreadable bytes
-    that look like a reading error. Measured 24 August 2026 with a search per widget class for a text
-    offset, which found one for `Textbox` and for no other class.
-    **`Editbox` was a false negative, and the reason is worth keeping.** That search looked for
-    where text *sits*, and an input field nobody has typed into holds nothing, so there was nothing
-    to find - an instrument that cannot see a positive result. Measured again on 20 September 2026
-    by posting `Zqx` into the character finder's search field and looking for it in the widget's
-    own bytes: it sits at the same offset as ordinary widget text, with its length sixteen bytes
-    on. So what a player typed is readable, and it reads like any other text.
-    Other classes still get null here, with their class recorded, rather than
-    noise that a later pass would have to learn to distrust.
-
-    `index` is the widget's place among its parent's children, written down rather than left to the
-    order of the records, so that a reader of this file cannot lose it by sorting.
-    """
-    _vtable, x, y, width, height, parent, name, text = nodes[address]
-    screen_x, screen_y = onscreen.screen_pos(nodes, address, scales)
-    drawn_width, drawn_height = onscreen.screen_size(nodes, address, scales)
-    own, above = scales[address]
-    kind = classes[address]
-    return {'address': f'{address:x}', 'parent': f'{parent:x}', 'depth': depth, 'index': index,
-            'class': kind, 'name': name, 'text': text if kind in widgettree.TEXT_CLASSES else None,
-            'own_rect': [x, y, width, height],
-            'screen_rect': [screen_x, screen_y, drawn_width, drawn_height],
-            'scale': [own, above], 'alpha': alphas.get(address),
-            'state': flags.get(address),
-            'clipped': onscreen.is_clipped(nodes, address, scales, classes)}
-
-
 def capture(pid: int, name: str) -> Capture:
     """The window as pixels, plus everything the recogniser reads in it, with positions.
 
@@ -527,28 +461,6 @@ def answer_event(game: windowmap.Game, baseline: set[str]) -> None:
         openers.press_toward(game, window, openers.Goal('call', 'EventOption.Select'), tables)
 
 
-def drawn_one(nodes: widgettree.Nodes, candidates: list[int], name: str) -> int:
-    """Of several window objects carrying the same name, the one that is actually drawn.
-
-    `GUI.CreateWidget` builds a *new* object while the parked one keeps its name, so the tree holds
-    two of them. Taking whichever comes first harvests the empty shell, and the whole window then
-    looks like it contains nothing. Measured 24 August 2026 on `army_window`: two objects, both 292
-    widgets; the parked one at flag 0x24 carried no text at all and the drawn one at flag 0x00
-    carried Army, Always Raid and Commander. A whole round of 178 windows was taken from the wrong
-    side of that fork before this was noticed. On 1.20.0.3 the parked one carries 0x18 with alpha
-    zero and the new one 0x00, measured 3 October 2026. Drawn is `onscreen.shown`.
-    """
-    if len(candidates) == 1:
-        return candidates[0]
-    drawn = list(onscreen.shown(nodes, candidates))
-    if len(drawn) == 1:
-        return drawn[0]
-    if not drawn:
-        raise SystemExit(f'{name}: {len(candidates)} objects carry this name and none of them is drawn')
-    raise SystemExit(f'{name}: {len(candidates)} objects carry this name and {len(drawn)} of them are drawn, so which one holds '
-                     'the content cannot be decided here')
-
-
 def settled(nodes: widgettree.Nodes, address: int) -> widgettree.Nodes:
     """The tree with the window at `address` as it stands once it has stopped moving
     (`widgettree.settled`, with half a second between walks): a record is taken of a layout that
@@ -567,9 +479,9 @@ def record_window(game: windowmap.Game, name: str, nodes: widgettree.Nodes, head
     """Everything this project can read of one drawn window, plus a capture. It stays open."""
     windows = [a for a, k in nodes.items() if k[0] in game.window_classes]
     named = [a for a in windows if nodes[a][6] == name]
-    address = drawn_one(nodes, named, name)
+    address = onscreen.drawn_one(nodes, named, name)
     nodes = settled(nodes, address)
-    family = subtree(nodes, address)
+    family = widgettree.subtree(nodes, address)
     addresses = [a for a, _, _ in family]
     scales = onscreen.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
@@ -581,7 +493,7 @@ def record_window(game: windowmap.Game, name: str, nodes: widgettree.Nodes, head
     flags = onscreen.flags_for(addresses)
     alphas = onscreen.alphas_for(addresses)
     seconds = round(time.time() - started, 1)
-    tree = [widget_record(nodes, a, d, i, scales, classes, flags, alphas) for a, d, i in family]
+    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas) for a, d, i in family]
     # The console is how most of these windows were opened, and it is drawn over the left third
     # of the screen while it stands open. Leaving it there costs nothing in the tree and everything
     # in the capture, so it goes away for the length of the picture and comes back exactly as it
@@ -725,7 +637,7 @@ def window_shows(game: windowmap.Game, nodes: widgettree.Nodes, names: set[str],
     wanted = text.lower()
     for name in names:
         candidates = [a for a, k in nodes.items() if k[6] == name and k[0] in game.window_classes]
-        if onscreen.shown(nodes, [a for a, _, _ in subtree(nodes, drawn_one(nodes, candidates, name))
+        if onscreen.shown(nodes, [a for a, _, _ in widgettree.subtree(nodes, onscreen.drawn_one(nodes, candidates, name))
                                   if wanted in widgettree.strip_markup(nodes[a][7] or '').lower()]):
             return True
     return False

@@ -77,7 +77,7 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 |---|---|---|
 | 6.1 | **The channel** — `dll/channel.cpp`, `dll/input.cpp`, `dll/channel.h`, `tools/ck3/channel.py` | a few primitives over a pipe; knows nothing about the game |
 | 6.2 | **Derivation** — `tools/ck3/derive.py` | derives the memory offsets and rechecks them at each start |
-| 6.3 | **Visibility** — `tools/ck3/widgettree.py`, `tools/ck3/onscreen.py` | the widget tree, what of it is really on screen, and which window lies on top |
+| 6.3 | **Visibility** — `tools/ck3/widgettree.py`, `tools/ck3/onscreen.py`, `tools/ck3/livewindow.py` | the widget tree, what of it is really on screen, and which window lies on top |
 | 6.4 | **Input** | keys taken before the game sees them; clicks and keys posted inward |
 | 6.5 | **Reading the game** | five independent sources; their disagreement is the test |
 | 6.6 | **Presentation** — `screens/`, `tools/ck3/reading.py`, `tools/ck3/reader.py` | what gets said, in what order, on which key |
@@ -85,7 +85,8 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 
 **Direction:** installing should end up as one DLL with the NVDA controller client and the screen files
 beside it — no Python, no paths to fill in. So logic moves into the DLL when a measurement says it
-pays. Speech and braille stay outside; receiving keys stays inside.
+pays. Speech and braille stay outside; receiving keys stays inside. What moves is what the reader
+can import: `tests/test_lean_route.py` holds that list, and no measuring tool is on it.
 
 ### 6.1 The channel
 

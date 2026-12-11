@@ -1,0 +1,86 @@
+"""A window of the running game as a record: the game as a reader holds it, and the widgets of
+one drawn window in the shape the harvest writes them and the pairing reads them.
+
+This is the product side of the live tree. The reader stands on it, and so does every round that
+looks into an open window; the actions on the game - the console, the bare screen - are
+`windowmap.Game`, which builds on the `Game` here.
+"""
+from tools.ck3 import derive, onscreen, pairing, widgettree
+
+# A live window is read once two walks of it this many seconds apart are the same, and after this
+# many walks as it stands (`record`).
+STILL = 0.1
+STILL_WALKS = 40
+
+
+class Game:
+    """The running game as a reader holds it: the field offsets of this build, the root of the
+    widget tree and the classes that are a window."""
+
+    def __init__(self, pid: int, player: bool = False) -> None:
+        """`player` is the reader starting: a derivation asks the player for F1 instead of
+        pressing it (`derive.visibility_fields`)."""
+        self.pid = pid
+        self.fields, self.root, self.why = derive.fields_for(pid, player=player)
+        self.window_classes = derive.window_classes_of(pid)
+
+    def tree(self) -> widgettree.Nodes:
+        """The root is looked up once. Looking it up every round cost fifty seconds per window
+        on 23 August 2026; with the root remembered it is a few."""
+        return widgettree.widgets(self.root)
+
+
+def record(game: Game, window: str, address: int | None = None,
+           nodes: widgettree.Nodes | None = None) -> tuple[pairing.Record, widgettree.Nodes, onscreen.Scales,
+                                                        dict[int, str | None]]:
+    """The widgets of the window that is drawn right now, in the shape the harvest writes them and
+    the pairing reads them.
+
+    The chain cannot use a harvested record: the buttons inside a window sit at addresses of this
+    moment, and half of them are rows built from data that was not there when the harvest ran.
+
+    **Hand in the address when you already know which object you mean.** A name is not unique among
+    drawn windows: two events stack, both called `character_event`, and `onscreen.drawn_one` then
+    refuses rather than guess - which is right, and leaves the caller stuck if it threw away what
+    it knew. The draw order says which is on top, so a caller that worked that out passes the
+    address.
+
+    **Hand in the tree as well when you already have one.** A caller that picked the window out of
+    the drawn set has just walked it; walking it again costs seconds and cannot see anything new.
+
+    **The window is read once it stands still** (`widgettree.settled`), and that walk of it takes
+    its place in the tree: a window is drawn before its layout has run. Read from the key that
+    opens it, five windows of five said other lines than a second later: no line at all in
+    `rite_creation_window` and the encyclopedia, 9 of 22 in the realm window, "3 skills" for 5 in
+    the character window, the council without its title (measured 9 December 2026 on Ghur
+    played, 1.21.1.1). An animation is read as it stands, and so is a window that is still
+    changing when the walks run out: a player hears what is there.
+    """
+    nodes = nodes if nodes is not None else game.tree()
+    if address is None:
+        named = [a for a, k in nodes.items() if k[0] in game.window_classes and k[6] == window]
+        if not named:
+            raise SystemExit(f'{window} is not in the tree at all')
+        address = onscreen.drawn_one(nodes, named, window)
+    below, _ = widgettree.settled(address, STILL, STILL_WALKS)
+    nodes = widgettree.grafted(nodes, address, below)
+    family = widgettree.subtree(nodes, address)
+    addresses = [a for a, _, _ in family]
+    # **Ask the scales for this window, not for the whole tree.** They come back four hundred
+    # addresses per channel question, so over eighty-seven thousand nodes that is two hundred
+    # questions where two will do - and on a keystroke that was most of the wait. What
+    # `screen_pos` and `is_clipped` walk is this subtree plus the chain from the window up to the
+    # root, so that is what is asked for, and the whole chain: a scale that was never asked for
+    # stops `screen_pos` with a KeyError.
+    needed = set(addresses)
+    walk = address
+    while walk in nodes:
+        needed.add(walk)
+        walk = nodes[walk][5]
+    scales = onscreen.scales_for(needed)
+    classes = widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed})
+    flags = onscreen.flags_for(addresses)      # every widget: it says drawn and it says usable
+    alphas = onscreen.alphas_for(addresses)
+    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas)
+            for a, d, i in family]
+    return {'tree': tree}, nodes, scales, classes

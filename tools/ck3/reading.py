@@ -35,7 +35,7 @@ import time
 from typing import TypedDict
 
 from tools import paths
-from tools.ck3 import guimap, onscreen, pairing, widgettree, windowmap
+from tools.ck3 import guimap, livewindow, onscreen, pairing, widgettree
 from tools.nvda import speech
 
 
@@ -643,7 +643,7 @@ def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> in
     return address
 
 
-def live(pid: int, window: str | None = None, game: windowmap.Game | None = None,
+def live(pid: int, window: str | None = None, game: livewindow.Game | None = None,
          tables: guimap.Tables | None = None) -> tuple[str | None, list[Line]]:
     """The window that is on top in the running game, as the lines it says.
 
@@ -656,11 +656,8 @@ def live(pid: int, window: str | None = None, game: windowmap.Game | None = None
     seconds - a field check and a walk to the root, and the templates of some six hundred gui files - and
     neither changes while the game runs.
     """
-    from tools.ck3 import openers
-
     if game is None:
-        game = windowmap.Game(pid)
-    openers.game_classes = game.window_classes      # live_record reads this module global
+        game = livewindow.Game(pid)
     nodes = game.tree()
     windows = [a for a, k in nodes.items() if k[0] in game.window_classes]
     drawn = onscreen.shown(nodes, windows)
@@ -703,7 +700,7 @@ def live(pid: int, window: str | None = None, game: windowmap.Game | None = None
         here = owner(nodes, max(solid or clear, key=path), game.window_classes)
         window = nodes[here][6]
 
-    record, _, _, _ = openers.live_record(game, pid, window, here, nodes)
+    record, _, _, _ = livewindow.record(game, window, here, nodes)
     return window, sentences(units(window, tables or guimap.tables(), record,
                                    onscreen.drawing_area()), window)
 

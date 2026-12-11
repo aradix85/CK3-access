@@ -47,23 +47,19 @@ from tools import paths, terminal
 from tools.ck3 import (
     channel,
     guimap,
-    harvest,
+    livewindow,
     onscreen,
     pairing,
     widgettree,
     windowmap,
 )
-from tools.ck3.harvest import FREE_MEMORY_FLOOR, drawn_one, free_memory, game_date, require_pause
+from tools.ck3.harvest import FREE_MEMORY_FLOOR, free_memory, game_date, require_pause
 
 OUT = os.path.join(paths.REPORTS, 'openers.json')
 USAGE = ('usage: python -m tools.ck3.openers <pid> [--beside | <button> <button> ...], '
          'or <pid> --chain <window> <target>')
 ONLY_A_VIEW = re.compile(r"^\[\s*(?:Open|Toggle)GameView(?:Data)?\s*\(\s*'([^']+)'[^\[\]]*\)\s*\]$")
 SETTLE = 1.8
-# A live window is read once two walks of it this many seconds apart are the same, and after this
-# many walks as it stands (`live_record`).
-STILL = 0.1
-STILL_WALKS = 40
 # The window classes of this run, set by whoever starts one; unset, the first read of it breaks.
 game_classes: set[int]
 
@@ -221,62 +217,6 @@ def _settle(entry: guimap.Entry, file: str, windows: set[str], found: dict[str, 
             beneath.setdefault(block['name'], {'via': opens[0], 'target': opens[1],
                                                'widget': block['name'], 'file': file, 'under': True})
     return block
-
-
-def live_record(game: windowmap.Game, pid: int, window: str, address: int | None = None,
-                nodes: widgettree.Nodes | None = None) -> tuple[pairing.Record, widgettree.Nodes, onscreen.Scales,
-                                                             dict[int, str | None]]:
-    """The widgets of the window that is drawn right now, in the shape the harvest writes them and
-    the pairing reads them.
-
-    The chain cannot use a harvested record: the buttons inside a window sit at addresses of this
-    moment, and half of them are rows built from data that was not there when the harvest ran.
-
-    **Hand in the address when you already know which object you mean.** A name is not unique among
-    drawn windows: two events stack, both called `character_event`, and `drawn_one` then refuses
-    rather than guess - which is right, and leaves the caller stuck if it threw away what it knew.
-    The draw order says which is on top, so a caller that worked that out passes the address.
-
-    **Hand in the tree as well when you already have one.** A caller that picked the window out of
-    the drawn set has just walked it; walking it again costs seconds and cannot see anything new.
-
-    **The window is read once it stands still** (`widgettree.settled`), and that walk of it takes
-    its place in the tree: a window is drawn before its layout has run. Read from the key that
-    opens it, five windows of five said other lines than a second later: no line at all in
-    `rite_creation_window` and the encyclopedia, 9 of 22 in the realm window, "3 skills" for 5 in
-    the character window, the council without its title (measured 9 December 2026 on Ghur
-    played, 1.21.1.1). An animation is read as it stands, and so is a window that is still
-    changing when the walks run out: a player hears what is there.
-    """
-    nodes = nodes if nodes is not None else game.tree()
-    windows = [a for a, k in nodes.items() if k[0] in game_classes]
-    if address is None:
-        named = [a for a in windows if nodes[a][6] == window]
-        if not named:
-            raise SystemExit(f'{window} is not in the tree at all')
-        address = drawn_one(nodes, named, window)
-    below, _ = widgettree.settled(address, STILL, STILL_WALKS)
-    nodes = widgettree.grafted(nodes, address, below)
-    family = harvest.subtree(nodes, address)
-    addresses = [a for a, _, _ in family]
-    # **Ask the scales for this window, not for the whole tree.** They come back four hundred
-    # addresses per channel question, so over eighty-seven thousand nodes that is two hundred
-    # questions where two will do - and on a keystroke that was most of the wait. What
-    # `screen_pos` and `is_clipped` walk is this subtree plus the chain from the window up to the
-    # root, so that is what is asked for, and the whole chain: a scale that was never asked for
-    # stops `screen_pos` with a KeyError.
-    needed = set(addresses)
-    walk = address
-    while walk in nodes:
-        needed.add(walk)
-        walk = nodes[walk][5]
-    scales = onscreen.scales_for(needed)
-    classes = widgettree.class_map(pid, {a: nodes[a][0] for a in needed})
-    flags = onscreen.flags_for(addresses)      # every widget: it says drawn and it says usable
-    alphas = onscreen.alphas_for(addresses)
-    tree = [harvest.widget_record(nodes, a, d, i, scales, classes, flags, alphas)
-            for a, d, i in family]
-    return {'tree': tree}, nodes, scales, classes
 
 
 CONDITION = re.compile(r"(?:Get)?VariableSystem\.(HasValue|Exists)\(\s*'([^']+)'(?:\s*,\s*'([^']*)')?")
@@ -700,7 +640,7 @@ def reachable_point(buttons: list[Clickable], widget_address: int, rect: list[fl
     return None
 
 
-def spots_for_goal(game: windowmap.Game, pid: int, window: str, goal: Goal,
+def spots_for_goal(game: windowmap.Game, window: str, goal: Goal,
                    tables: guimap.Tables) -> tuple[list[Spot], pairing.Record, set[str], widgettree.Nodes,
                                                           onscreen.Scales, dict[int, str | None]]:
     """Every widget of an open window that the files say reaches `goal`, aligned rather than guessed.
@@ -711,7 +651,7 @@ def spots_for_goal(game: windowmap.Game, pid: int, window: str, goal: Goal,
     call on disk gets an address and a rectangle from the game. Everything that is left after that
     is a question `on_screen` already answers.
     """
-    record, nodes, scales, classes = live_record(game, pid, window)
+    record, nodes, scales, classes = livewindow.record(game, window)
     table, local, known, root = tables
     out: list[Spot] = []
     acting: set[str] = set()
@@ -784,7 +724,7 @@ def reachable_spots(game: windowmap.Game, window: str, goal: Goal, tables: guima
     switched-off "Allies (0)" for the defender before the attacker's "Allies (1)" (measured
     7 November 2026 on Harold).
     """
-    spots, record, acting, _, _, _ = spots_for_goal(game, game.pid, window, goal, tables)
+    spots, record, acting, _, _, _ = spots_for_goal(game, window, goal, tables)
     if showing is not None:
         group, _, text = showing.rpartition('>')
         spots = [spot for spot in spots if shows(record, spot['address'], text)]
@@ -1026,7 +966,7 @@ def subtree_of(nodes: widgettree.Nodes, window: str) -> set[int]:
     candidates = [a for a, k in nodes.items() if k[6] == window and k[0] in game_classes]
     if not candidates:
         raise SystemExit(f'no window object called {window} in the tree')
-    root = drawn_one(nodes, candidates, window)
+    root = onscreen.drawn_one(nodes, candidates, window)
     children: dict[int, list[int]] = {}
     for address, k in nodes.items():
         children.setdefault(k[5], []).append(address)

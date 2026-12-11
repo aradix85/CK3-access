@@ -52,7 +52,7 @@ import sys
 import time
 from collections.abc import Callable
 
-from tools import paths, terminal, windowgrab
+from tools import gamewindow, paths, terminal
 from tools.ck3 import guimap, harvest, modifiers, onscreen, openers, widgettree, windowmap
 from tools.nvda import speech
 
@@ -102,7 +102,7 @@ class Pointer:
     hover is the one step that takes the foreground, and NVDA says so first, as the key test does."""
 
     def __init__(self, pid: int) -> None:
-        self.game_window = windowgrab.window_of(pid)[0]
+        self.game_window = gamewindow.window_of(pid)[0]
         self.hers: int | None = None
         self.where = wt.POINT()
 

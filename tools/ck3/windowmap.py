@@ -32,7 +32,17 @@ from collections.abc import Callable, Mapping
 from typing import TypedDict
 
 from tools import paths, terminal
-from tools.ck3 import channel, derive, guimap, memory, model, onscreen, vtablemap, widgettree
+from tools.ck3 import (
+    channel,
+    derive,
+    guimap,
+    livewindow,
+    memory,
+    model,
+    onscreen,
+    vtablemap,
+    widgettree,
+)
 
 OUT = os.path.join(paths.REPORTS, 'windows.json')
 WINDOW_KEYS = os.path.join(paths.REPORTS, 'window_keys.json')
@@ -283,7 +293,6 @@ def shown_texts(game: 'Game', name: str, text_classes: set[int]) -> tuple[str, .
     no byte on the way that cannot be read. Text is read only on a text class, because the text
     field of anything else reads its neighbour in memory.
     """
-    from tools.ck3 import harvest
     nodes = game.tree()
     candidates = [a for a, k in nodes.items() if k[6] == name and k[0] in game.window_classes]
     drawn = list(onscreen.shown(nodes, candidates))
@@ -291,7 +300,7 @@ def shown_texts(game: 'Game', name: str, text_classes: set[int]) -> tuple[str, .
         return None
     if len(drawn) > 1:
         raise SystemExit(f'{len(drawn)} drawn windows are called {name}; which one to read is not decided')
-    texts = [a for a, _, _ in harvest.subtree(nodes, drawn[0])
+    texts = [a for a, _, _ in widgettree.subtree(nodes, drawn[0])
              if nodes[a][0] in text_classes and nodes[a][7]]
     visible = onscreen.shown(nodes, texts)
     return tuple(widgettree.strip_markup(nodes[a][7]) for a in texts if a in visible)
@@ -689,23 +698,14 @@ def console_drawn(nodes: widgettree.Nodes) -> bool:
     return address is not None and bool(onscreen.shown(nodes, [address]))
 
 
-class Game:
+class Game(livewindow.Game):
     """The actions on the running game, each with the measurement that says whether it landed."""
 
-    def __init__(self, pid: int, player: bool = False) -> None:
-        """`player` is the reader starting: a derivation asks the player for F1 instead of
-        pressing it (`derive.visibility_fields`)."""
-        self.pid = pid
-        self.fields, self.root, self.why = derive.fields_for(pid, player=player)
-        self.window_classes = derive.window_classes_of(pid)
+    def __init__(self, pid: int) -> None:
+        super().__init__(pid)
         self.field: int | None = None        # address of console_edit
         # The click point of that field; it does not change while the game runs.
         self.pos: tuple[int, int] | None = None
-
-    def tree(self) -> widgettree.Nodes:
-        """The root is looked up once. Looking it up every round cost fifty seconds per window
-        on 23 August 2026; with the root remembered it is a few."""
-        return widgettree.widgets(self.root)
 
     def state(self, nodes: widgettree.Nodes | None = None) -> tuple[widgettree.Nodes, collections.Counter[str], set[str]]:
         """(the tree, number of instances per widget name, names of what is drawn).

@@ -52,7 +52,7 @@ icon in the top bar, a row of `diplomatic_items`, not a window (read in
 """
 import sys
 
-from tools.ck3 import channel, guimap, memory, onscreen, reading, widgettree, windowmap
+from tools.ck3 import channel, guimap, livewindow, memory, onscreen, reading, widgettree
 from tools.nvda import speech
 
 UP, DOWN, TOGGLE, EXPLAIN = 38, 40, 123, 46
@@ -105,7 +105,7 @@ class Reader:
 
     def __init__(self, pid: int) -> None:
         self.pid = pid
-        self.game = windowmap.Game(pid, player=True)
+        self.game = livewindow.Game(pid, player=True)
         self.tables = gui_tables()
         self.on = False
         self.lines: list[reading.Line] = []
@@ -230,7 +230,7 @@ def loop(reader: Reader) -> None:
 
     **The key arrives before the game has acted on it**, so what is read right away is a window
     in the middle of its layout: `reading.live` waits until the window on top stands still
-    (`openers.live_record`). Two things that wait does not cover, both measured 9 December 2026 on
+    (`livewindow.record`). Two things that wait does not cover, both measured 9 December 2026 on
     Ghur played: a window can take a quarter of a second to be drawn at all (`trade_window`, its
     first opening), which the walk of the whole tree before the flag read outlasts today; and
     the character finder fills its list up to two and a half seconds after it opened, with over

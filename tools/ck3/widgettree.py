@@ -123,6 +123,37 @@ def grafted(nodes: Nodes, root: int, below: Nodes) -> Nodes:
     return out
 
 
+def subtree(nodes: Nodes, root: int) -> list[tuple[int, int, int]]:
+    """Every widget below this window, breadth first, with the depth and the sibling index kept.
+
+    **Do not sort the children.** The order the engine keeps them in is the draw order, and it is
+    the only thing that says which of two drawn widgets lies on top - the rule that decides which
+    of a stack of event windows is the one to read. It arrives here for free: the channel walks the
+    child list in the engine's own order and `widgets` keeps the lines in that order, so
+    the children of a parent come out of `nodes` already sorted the way the game holds them.
+
+    This used to sort by address, which throws that away and replaces it with the order the objects
+    happen to sit in memory. Measured 26 August 2026: two instances of the same header template came
+    out with their buttons in a different order, and a comparison against the gui files scored 69
+    per cent where the truth is either near zero or near one hundred. Address order correlates with
+    build order without being it, which is the worst kind of wrong - it looks like a result.
+
+    No depth limit: every widget has one parent and the walk starts at the window, so it ends by
+    itself, and a limit of 40 left anything deeper out without a word.
+    """
+    children: dict[int, list[int]] = {}
+    for address, k in nodes.items():
+        children.setdefault(k[5], []).append(address)
+    out: list[tuple[int, int, int]] = []
+    todo = [(root, 0, 0)]
+    while todo:
+        address, depth, index = todo.pop(0)
+        out.append((address, depth, index))
+        todo.extend((child, depth + 1, position)
+                    for position, child in enumerate(children.get(address, [])))
+    return out
+
+
 # The addresses as the DLL writes them on a `missing` line, in hex text.
 _MISSING_SAID: set[str] = set()
 # Per game process, the vtables of `TEXT_CLASSES` where that process loaded them.

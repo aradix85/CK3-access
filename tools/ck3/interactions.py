@@ -33,6 +33,7 @@ from tools.ck3 import (
     channel,
     guimap,
     harvest,
+    livewindow,
     model,
     onscreen,
     openers,
@@ -108,7 +109,7 @@ def read_menu(game: windowmap.Game, tables: guimap.Tables, source: str) -> Chara
     expanders: set[str] = set()
     flyout = ''
     while True:
-        spots, record, acting, _, _, _ = openers.spots_for_goal(game, game.pid, MENU, ITEM, tables)
+        spots, record, acting, _, _, _ = openers.spots_for_goal(game, MENU, ITEM, tables)
         _, read = rows(record)
         here = {a: (c if c is not None else flyout, t, s) for a, (c, t, s) in read.items()}
         for category, text, state in here.values():
@@ -184,7 +185,7 @@ def main() -> None:
             openers.press_spot(game, RIGHT, spot, point)
             if not menu_shown(nodes, menus, True, 1.0):
                 continue
-            name, _ = rows(openers.live_record(game, pid, MENU)[0])
+            name, _ = rows(livewindow.record(game, MENU)[0])
             if name not in seen:
                 seen[name] = read_menu(game, tables, argument)
                 print(f"   {name}: on {'; '.join(seen[name]['on'])}")

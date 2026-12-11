@@ -10,7 +10,7 @@ import pathlib
 import struct
 from collections.abc import Iterable
 
-from tools import windowgrab
+from tools import gamewindow
 from tools.ck3 import channel, guimap, pairing, widgettree
 
 # Per widget: its own scale, and the scale that reaches it from above.
@@ -25,8 +25,8 @@ def window_size(pid: int) -> tuple[int, int]:
     Not from `pdx_settings.txt`: that file is only written on exit and therefore does not know the
     GUI scale of this moment.
     """
-    hwnd, _, _ = windowgrab.window_of(pid)
-    return windowgrab.client_size(hwnd)
+    hwnd, _, _ = gamewindow.window_of(pid)
+    return gamewindow.client_size(hwnd)
 
 
 ALPHA: int | None = None
@@ -130,6 +130,28 @@ def shown(nodes: widgettree.Nodes, addresses: Iterable[int]) -> dict[int, int]:
     flags = flags_for({a for chain in chains.values() for a in chain})
     return {address: flags[address] for address, chain in chains.items()
             if all(a in flags and not flags[a] & HIDDEN for a in chain)}
+
+
+def drawn_one(nodes: widgettree.Nodes, candidates: list[int], name: str) -> int:
+    """Of several window objects carrying the same name, the one that is actually drawn.
+
+    `GUI.CreateWidget` builds a *new* object while the parked one keeps its name, so the tree holds
+    two of them. Taking whichever comes first harvests the empty shell, and the whole window then
+    looks like it contains nothing. Measured 24 August 2026 on `army_window`: two objects, both 292
+    widgets; the parked one at flag 0x24 carried no text at all and the drawn one at flag 0x00
+    carried Army, Always Raid and Commander. A whole round of 178 windows was taken from the wrong
+    side of that fork before this was noticed. On 1.20.0.3 the parked one carries 0x18 with alpha
+    zero and the new one 0x00, measured 3 October 2026. Drawn is `shown`.
+    """
+    if len(candidates) == 1:
+        return candidates[0]
+    drawn = list(shown(nodes, candidates))
+    if len(drawn) == 1:
+        return drawn[0]
+    if not drawn:
+        raise SystemExit(f'{name}: {len(candidates)} objects carry this name and none of them is drawn')
+    raise SystemExit(f'{name}: {len(candidates)} objects carry this name and {len(drawn)} of them are drawn, so which one holds '
+                     'the content cannot be decided here')
 
 
 def shown_in_record(node: pairing.Harvested, by_address: dict[str, pairing.Harvested]) -> bool:
@@ -328,6 +350,41 @@ def is_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: d
     width, height = screen_size(nodes, address, scales)
     ax, ay, aw, ah = box
     return not (ax - 1 <= x and ay - 1 <= y and x + width <= ax + aw + 1 and y + height <= ay + ah + 1)
+
+
+def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int, scales: Scales,
+                  classes: dict[int, str | None], flags: dict[int, int],
+                  alphas: dict[int, float]) -> pairing.Harvested:
+    """One widget, with every field this project can read - also the ones nothing uses yet.
+
+    **Text from a text box or an input field.** The offset that holds the shown string belongs to
+    `Textbox`; on most other classes it lands on something else and comes back as unreadable bytes
+    that look like a reading error. Measured 24 August 2026 with a search per widget class for a text
+    offset, which found one for `Textbox` and for no other class.
+    **`Editbox` was a false negative, and the reason is worth keeping.** That search looked for
+    where text *sits*, and an input field nobody has typed into holds nothing, so there was nothing
+    to find - an instrument that cannot see a positive result. Measured again on 20 September 2026
+    by posting `Zqx` into the character finder's search field and looking for it in the widget's
+    own bytes: it sits at the same offset as ordinary widget text, with its length sixteen bytes
+    on. So what a player typed is readable, and it reads like any other text.
+    Other classes still get null here, with their class recorded, rather than
+    noise that a later pass would have to learn to distrust.
+
+    `index` is the widget's place among its parent's children, written down rather than left to the
+    order of the records, so that a reader of this file cannot lose it by sorting.
+    """
+    _vtable, x, y, width, height, parent, name, text = nodes[address]
+    screen_x, screen_y = screen_pos(nodes, address, scales)
+    drawn_width, drawn_height = screen_size(nodes, address, scales)
+    own, above = scales[address]
+    kind = classes[address]
+    return {'address': f'{address:x}', 'parent': f'{parent:x}', 'depth': depth, 'index': index,
+            'class': kind, 'name': name, 'text': text if kind in widgettree.TEXT_CLASSES else None,
+            'own_rect': [x, y, width, height],
+            'screen_rect': [screen_x, screen_y, drawn_width, drawn_height],
+            'scale': [own, above], 'alpha': alphas.get(address),
+            'state': flags.get(address),
+            'clipped': is_clipped(nodes, address, scales, classes)}
 
 
 def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: dict[int, str | None]) -> bool:

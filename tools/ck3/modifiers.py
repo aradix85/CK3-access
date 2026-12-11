@@ -32,7 +32,7 @@ import ctypes.wintypes as wt
 import sys
 import time
 
-from tools import terminal, windowgrab
+from tools import gamewindow, terminal
 from tools.ck3 import channel, states, windowmap
 from tools.ck3.harvest import paused, require_pause
 from tools.nvda import speech
@@ -171,7 +171,7 @@ def main(pid: int) -> None:
     baseline = game.bare()
     require_pause(game)
     print('counter:', ' | '.join(line for line in channel.ask('count').split('\n') if line.startswith('count')))
-    hwnd = windowgrab.window_of(pid)[0]
+    hwnd = gamewindow.window_of(pid)[0]
     hers = user32.GetForegroundWindow()
     keys = Keys(hwnd)
     results: dict[str, dict[str, int]] = {}
