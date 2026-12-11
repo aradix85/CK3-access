@@ -20,8 +20,8 @@ the folder, where it is the baseline: the rounds of `harvest` skip a window that
 written over.
 
 `--again` does the round for the state that is loaded: every record of an older build whose player
-is the one being played now is set aside and its window opened again along the route the record
-names - a key, a click or a chain through `harvest`, a hand route through `hand`, its source on
+is the one being played now, or every window named, also one with a record of this build, is set
+aside and its window opened again along the route the record names - a key, a click or a chain through `harvest`, a hand route through `hand`, its source on
 the key the map names now. A route that opens nothing is said with its reason and the window gets
 the record it had back (`put_back`), so the comparison says `waiting` for it: a state that lacks
 what the window asks is no route the patch broke. What the clock brought up, what stood open
@@ -176,9 +176,12 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
     build = derive.build_key()
     left = []
     for window, old in sorted(harvest.records_on_disk().items()):
-        if not harvest.player_route(old) or old['exe'] == build or old['player_name'] != player:  # type: ignore[typeddict-item]
+        if not harvest.player_route(old) or old['player_name'] != player:  # type: ignore[typeddict-item]
             continue
-        if wanted and window not in wanted:
+        # A record of this build is opened again only when its window is named: that is how a
+        # record is renewed once the harvest writes a field it did not, as the state of a switch
+        # since 11 December 2026.
+        if window not in wanted and (wanted or old['exe'] == build):  # type: ignore[typeddict-item]
             continue
         if window in mapped and commands(old, mapped) is None:
             left.append(f"{window}: {old['route']}")  # type: ignore[typeddict-item]
