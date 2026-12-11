@@ -8,6 +8,8 @@ Outcomes, newest day first. No release yet.
 - An instruction that is done carries the icon code trigger_pass_inactive, an open one trigger_fail; the tutorial save of 1.20 resumes its tutorial on 1.21.1.1.
 - 126 of the 555 steps wait for the player; a blind player is stopped by a hover two deep (three steps), the interaction menu on a right click (four) and the map.
 - An advice over a window: the reader reads the advice. Escape closes it only where the step has read_later; else it closes the window under it, then opens the pause menu.
+- The game keeps one object per county with its rite, culture and prosperity, as 1.21 calls development: all 3549 counties equal the save, on two states.
+- The counties are reached without a search, through a manager at a fixed distance from the faith database; a rite names its faith and a faith its religion in their records.
 
 ## 2026-12-10
 - A posted click while Ctrl or Shift is really held is a click with that key, on the map and on an army banner: so the player holds the key and the product clicks.
