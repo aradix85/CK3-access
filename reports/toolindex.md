@@ -588,7 +588,8 @@ returns a pair, passed on as one thing, costs a run.
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict here: the nearest one up the chain. |
 | `rows_of(node, by_address, source_of)` | value | The row this unit stands in, per list around it, outermost first, as live addresses. |
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
-| `value_side(node, by_address, by_parent)` | value of NoneType | `LEFT` for the text that is the value of a control - the choice a dropdown shows, the number |
+| `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of - the choice a dropdown shows, the number beside a |
+| `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom. |
 | `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
 | `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down, as its gui file means it with `down`? Two witnesses, either is enough. |
 | `screen_rules()` | value | Per window, what a screen file adds on top of the reading rule. |
@@ -600,7 +601,7 @@ returns a pair, passed on as one thing, costs a run.
 | `sentences(found, window)` | value | The units as the lines a player hears: each one what it says, and what explains it. |
 | `read(window, tables=None)` | value | One harvested window as the lines it says. |
 | `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it. |
-| `live(pid, window=None, game=None, tables=None)` | 2-tuple | The window that is on top in the running game, as the lines it says. |
+| `live(pid, window=None, game=None, tables=None)` | 4-tuple | The window that is on top in the running game, as the lines it says; and with them the |
 | `main()` | nothing | - |
 
 ## ck3\savegame.py

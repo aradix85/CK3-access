@@ -56,8 +56,8 @@ From the project folder; the tools are a package and start as modules.
 
 The channel answers within seconds; the game needs minutes more to load. `start_game` passes its
 arguments to the game, so `-loadsave=<save>` loads a save directly, named without `.ck3`. In the
-reader, up and down step through the window, Delete explains the current line, and F12 turns the
-reader off and on. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
+reader, up and down step through the window, Enter clicks the line, left and right step a slider or
+a dropdown, Ctrl+Right explains the current line, and F12 turns the reader off and on. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
 `reports/toolindex.md` lists every call. Your antivirus may object to the injector.
 
 ## 5. Reporting a problem
@@ -179,7 +179,9 @@ among them that every `onclick` of a block fires, in order, on a click and on a 
 ### 6.6 Presentation
 
 Not sorted by screen position; one keystroke gives one unit of speech plus braille.
-`tools/ck3/reader.py` claims up, down, F12 and Delete and gives every key back on the way out. An event
+`tools/ck3/reader.py` claims up, down, Enter, Ctrl+Right and F12, and left and right only on a line
+with a value to step; it gives every key back on the way out. A click goes through
+`tools/ck3/click.py`, which asks first whether the widget can be reached. An event
 is noticed through the child counts of the layers under the root, and a toast through its container.
 Four things grow no layer and are not noticed yet: an event inside an activity, a message shown as a
 window, a request from the AI in the top bar, and a court event.

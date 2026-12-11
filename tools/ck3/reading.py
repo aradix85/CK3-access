@@ -39,6 +39,20 @@ from tools.ck3 import guimap, livewindow, onscreen, pairing, widgettree
 from tools.nvda import speech
 
 
+class Act(TypedDict, total=False):
+    """What the control on a line answers to, as addresses of the record: the widget Enter clicks,
+    the two arrow buttons of a slider, and the dropdown whose entries left and right step through."""
+    press: str
+    lower: str
+    higher: str
+    dropdown: str
+    choice: str         # what the dropdown shows now, to find among its entries
+
+
+# The tree a live window was read from, with what a click asks of it (`click.press`).
+Ground = tuple[widgettree.Nodes, onscreen.Scales, dict[int, str | None]]
+
+
 class Unit(TypedDict):
     """One text on screen, with what the gui files say about it and where it stands."""
     text: str                   # what it says, the markup taken off
@@ -54,12 +68,16 @@ class Unit(TypedDict):
     rect: NotRequired[list[float]]      # where it stands on screen: x, y, width, height
     label_side: NotRequired[str | None]     # the value of a control: where its label may stand (`labelled`)
     chosen: NotRequired[bool]           # a text on a button that is down: the tab that is open
+    act: NotRequired[Act | None]        # the control this unit is the value of
 
 
 class Line(TypedDict):
-    """One line a player hears, and the tooltip that explains it."""
+    """One line a player hears, the tooltip that explains it, the widget a click on it goes to
+    and the control it carries. The lines a list adds around its rows have neither of the last."""
     say: str
     explain: str | None
+    address: NotRequired[str]
+    act: NotRequired[Act | None]
 
 
 class ScreenRule(TypedDict):
@@ -348,6 +366,9 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
             continue
         source = source_of.get(id(node))
         chain = model_of.get(id(source), ()) if source else ()
+        act: Act | None = {'press': node['address']} if checked is not None else control(node, by_address, by_parent)
+        if act and 'dropdown' in act:
+            act['choice'] = text
         out.append({'text': text, 'model': chain[-1] if chain else None, 'models': chain,
                     'rows': rows_of(node, by_address, source_of),
                     'fills': fills(source),
@@ -356,8 +377,9 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                     'explain': explanation(node['address'], by_address, source_of, words),
                     'address': node['address'], 'parent': node['parent'],
                     'rect': node['screen_rect'],
-                    'label_side': EITHER if checked is not None else value_side(node, by_address, by_parent),
-                    'chosen': checked is None and is_down(node, by_address, by_parent, source_of)})
+                    'label_side': EITHER if checked is not None else LEFT if act else None,
+                    'chosen': checked is None and is_down(node, by_address, by_parent, source_of),
+                    'act': act})
     return out
 
 
@@ -365,29 +387,63 @@ EITHER, LEFT = 'either', 'left'
 DROPDOWN_ABOVE = 6      # the choice of a dropdown stands in its button, at most this many widgets below it
 
 
-def value_side(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
-               by_parent: dict[str, list[pairing.Harvested]]) -> str | None:
-    """`LEFT` for the text that is the value of a control - the choice a dropdown shows, the number
-    beside a slider - and None for any other text.
+def control(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
+            by_parent: dict[str, list[pairing.Harvested]]) -> Act | None:
+    """The control a text is the value of - the choice a dropdown shows, the number beside a
+    slider - or None for any other text.
 
     A slider is a `ScrollBar` that is not the bar of a scroll area, and its value the text beside
-    it under the same parent. The choice of a dropdown is the text inside the `Dropdown` with no
-    scroll area above it: the entries of an open one hang in a scroll area and are not its value.
+    it under the same parent; its buttons at either end step it, one per cent a click on Pan Speed
+    (measured 11 December 2026). The choice of a dropdown is the text inside the `Dropdown` with
+    no scroll area above it: the entries of an open one hang in a scroll area and are not its
+    value. Its button opens it.
     Counted over the harvest on 11 December 2026: of 179 such choices 166 have their label as the
     text just before them on their line, as have all five slider values; the 12 that do not are
     "Select Saved Filter", which has no label and a button to its right.
     """
     above = by_address.get(node['parent'])
-    if (above is not None and above['class'] != 'ScrollArea'
-            and any(other['class'] == 'ScrollBar' for other in by_parent.get(above['address'], []))):
-        return LEFT
+    if above is not None and above['class'] != 'ScrollArea':
+        for bar in by_parent.get(above['address'], []):
+            buttons = [one for one in by_parent.get(bar['address'], []) if one['class'] == 'PushButton']
+            if bar['class'] == 'ScrollBar' and buttons:
+                return {'lower': min(buttons, key=lambda one: one['screen_rect'][0])['address'],
+                        'higher': max(buttons, key=lambda one: one['screen_rect'][0] + one['screen_rect'][2])['address']}
+    button: str | None = None
     for _ in range(DROPDOWN_ABOVE):
         if above is None or above['class'] == 'ScrollArea':
             return None
+        if above['class'] == 'PushButton' and button is None:
+            button = above['address']
         if above['class'] == 'Dropdown':
-            return LEFT
+            return {'press': button, 'dropdown': above['address']} if button else None
         above = by_address.get(above['parent'])
     return None
+
+
+def entries(record: pairing.Record, dropdown: str) -> list[tuple[str, str]]:
+    """(text, the button to click) for every entry an open dropdown draws, top to bottom.
+
+    An entry is a text below the dropdown with a scroll area in between; a shut dropdown builds
+    none (measured 11 December 2026: Autosave Interval drew five once its button was clicked, and
+    a click on one set it and shut the list).
+    """
+    by_address = {node['address']: node for node in record['tree']}
+    found: list[tuple[float, str, str]] = []
+    for node in record['tree']:
+        text = widgettree.strip_markup(node['text'] or '').strip()
+        if not text or not onscreen.shown_in_record(node, by_address):
+            continue
+        button: str | None = None
+        scrolls = False
+        above = by_address.get(node['parent'])
+        while above is not None and above['address'] != dropdown:
+            if above['class'] == 'PushButton' and button is None:
+                button = above['address']
+            scrolls = scrolls or above['class'] == 'ScrollArea'
+            above = by_address.get(above['parent'])
+        if above is not None and scrolls and button:
+            found.append((node['screen_rect'][1], text, button))
+    return [(text, button) for _, text, button in sorted(found)]
 
 
 # The words for the state of a switch. A check button says one of the first two; a text on a button
@@ -584,8 +640,8 @@ def labelled(found: list[Unit]) -> list[Unit]:
     unit just after it, to its right, for 46, the unit just before it, to its left, for 37, and 6
     have no text on their line at all (counted 11 December 2026). So the tree does not say which
     text it is and the screen does: of the texts whose height overlaps the box, the one nearest to
-    it sideways. The label of a choice or a number stands to its left (`value_side`). A value
-    without a label keeps its own line.
+    it sideways. The label of a choice or a number stands to its left (`control`). A value
+    without a label keeps its own line. The joined unit answers to the control of its value.
     """
     out = list(found)
     for unit in found:
@@ -604,6 +660,7 @@ def labelled(found: list[Unit]) -> list[Unit]:
         merged = out[nearest].copy()
         # A label that ends in a colon already says a value follows: "Sort by: Rank".
         merged['text'] = '{}{} {}'.format(merged['text'], '' if merged['text'].endswith(':') else ',', unit['text'])
+        merged['act'] = unit.get('act')
         out[nearest] = merged
         del out[next(index for index, other in enumerate(out) if other is unit)]
     return out
@@ -662,6 +719,11 @@ def joined(found: list[Unit]) -> list[Unit]:
     return out
 
 
+def _line(say: str, unit: Unit) -> Line:
+    """A line that stands for one unit: what explains it, where a click on it goes, what it carries."""
+    return {'say': say, 'explain': unit['explain'], 'address': unit['address'], 'act': unit.get('act')}
+
+
 def sentences(found: list[Unit], window: str) -> list[Line]:
     """The units as the lines a player hears: each one what it says, and what explains it.
 
@@ -694,7 +756,7 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
     while at < len(found):
         chain = found[at]['models']
         if not chain:
-            out.append({'say': spoken(found[at]), 'explain': found[at]['explain']})
+            out.append(_line(spoken(found[at]), found[at]))
             at += 1
             continue
         outer = chain[0]
@@ -735,7 +797,7 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
             first = own[0] if own else None
             for index, say in enumerate(said_here):
                 owner = own[index] if index < len(own) else first
-                lines.append({'say': say, 'explain': owner['explain'] if owner else None})
+                lines.append(_line(say, owner) if owner else {'say': say, 'explain': None})
         model = firsts[0]['models'][-1]
         word = name_of(model)
         said = keys.get(_function(model))
@@ -778,8 +840,11 @@ def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> in
 
 
 def live(pid: int, window: str | None = None, game: livewindow.Game | None = None,
-         tables: guimap.Tables | None = None) -> tuple[str | None, list[Line]]:
-    """The window that is on top in the running game, as the lines it says.
+         tables: guimap.Tables | None = None
+         ) -> tuple[str | None, list[Line], pairing.Record | None, Ground | None]:
+    """The window that is on top in the running game, as the lines it says; and with them the
+    record they were read from and the tree a click on one of them asks (`Ground`), both None when
+    no window is drawn.
 
     This is the other half of the same rule: the units come from the tree of this moment instead
     of from a harvested record, and everything after that is shared. Which window is on top is
@@ -830,13 +895,13 @@ def live(pid: int, window: str | None = None, game: livewindow.Game | None = Non
         solid = [a for a, flag in drawn.items() if not flag & onscreen.PASSES_CLICKS]
         clear = [a for a in drawn if a not in solid and shows_text(a)]
         if not solid and not clear:
-            return None, []
+            return None, [], None, None
         here = owner(nodes, max(solid or clear, key=path), game.window_classes)
         window = nodes[here][6]
 
-    record, _, _, _ = livewindow.record(game, window, here, nodes)
-    return window, sentences(units(window, tables or guimap.tables(), record,
-                                   onscreen.drawing_area()), window)
+    record, nodes, scales, classes = livewindow.record(game, window, here, nodes)
+    lines = sentences(units(window, tables or guimap.tables(), record, onscreen.drawing_area()), window)
+    return window, lines, record, (nodes, scales, classes)
 
 
 def main() -> None:
@@ -845,7 +910,7 @@ def main() -> None:
 
     if '--live' in sys.argv:
         pid = int(windows[0])
-        name, lines = live(pid, windows[1] if len(windows) > 1 else None)
+        name, lines, _, _ = live(pid, windows[1] if len(windows) > 1 else None)
         if name is None:
             print('no window is drawn')
             return

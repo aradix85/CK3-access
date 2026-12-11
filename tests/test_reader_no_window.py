@@ -17,14 +17,16 @@ from tools.nvda import speech
 
 @pytest.fixture(autouse=True)
 def no_window(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(reading, 'live', lambda *_args, **_kwargs: (None, []))
+    monkeypatch.setattr(reading, 'live', lambda *_args, **_kwargs: (None, [], None, None))
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
+    monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
 
 
 def bare() -> reader.Reader:
     """A reader standing on nothing, without a game: only what `refresh` touches."""
     found = reader.Reader.__new__(reader.Reader)
     found.pid, found.game, found.tables = 0, None, None    # type: ignore[assignment]
+    found.window = None
     return found
 
 

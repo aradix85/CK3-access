@@ -100,15 +100,21 @@ def node(address: str, parent: str, kind: str) -> pairing.Harvested:
 
 def test_the_choice_of_a_dropdown_is_a_value_and_an_entry_of_an_open_one_is_not() -> None:
     tree = [node('drop', 'row', 'Dropdown'), node('button', 'drop', 'PushButton'), node('choice', 'button', 'Textbox'),
-            node('list', 'drop', 'ScrollArea'), node('entry', 'list', 'Textbox'),
+            node('list', 'drop', 'ScrollArea'), node('pick', 'list', 'PushButton'), node('entry', 'pick', 'Textbox'),
             node('row', 'top', 'Container'), node('bar', 'row', 'ScrollBar'), node('number', 'row', 'Textbox'),
+            node('down', 'bar', 'PushButton'), node('track', 'bar', 'PushButton'), node('up', 'bar', 'PushButton'),
             node('title', 'top', 'Textbox')]
+    for name, x, width in (('down', 870, 20), ('track', 890, 260), ('up', 1150, 20)):
+        next(one for one in tree if one['address'] == name)['screen_rect'] = [x, 600, width, 20]
+    tree[5]['text'] = 'Every month'
     by_address = {one['address']: one for one in tree}
     by_parent: dict[str, list[pairing.Harvested]] = {}
     for one in tree:
         by_parent.setdefault(one['parent'], []).append(one)
-    sides = {name: reading.value_side(by_address[name], by_address, by_parent) for name in ('choice', 'entry', 'number', 'title')}
-    assert sides == {'choice': reading.LEFT, 'entry': None, 'number': reading.LEFT, 'title': None}
+    acts = {name: reading.control(by_address[name], by_address, by_parent) for name in ('choice', 'entry', 'number', 'title')}
+    assert acts == {'choice': {'press': 'button', 'dropdown': 'drop'}, 'entry': None,
+                    'number': {'lower': 'down', 'higher': 'up'}, 'title': None}
+    assert reading.entries({'tree': tree}, 'drop') == [('Every month', 'pick')]
 
 
 def source(**attrs: str) -> guimap.Node:

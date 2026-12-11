@@ -6,7 +6,7 @@ every ctrl, the reader started the window anew each time NVDA was silenced.
 """
 import pytest
 
-from tools.ck3 import channel, reader
+from tools.ck3 import channel, reader, reading
 
 
 def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
@@ -25,6 +25,9 @@ def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     monkeypatch.setattr(reader.Reader, 'move', lambda _self, step: done.append(f'move {step}'))
     monkeypatch.setattr(reader.Reader, 'refresh', lambda _self, asked: done.append(f'read again, asked {asked}'))
+    monkeypatch.setattr(reader.Reader, 'press', lambda _self: done.append('press'))
+    monkeypatch.setattr(reader.Reader, 'adjust', lambda _self, step: done.append(f'adjust {step}'))
+    monkeypatch.setattr(reader.Reader, 'explain', lambda _self: done.append('explain'))
     found = reader.Reader.__new__(reader.Reader)
     found.on, found.toast_said, found.counted = True, None, {}
     with pytest.raises(channel.Gone):
@@ -38,6 +41,34 @@ def test_the_arrows_move(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_an_arrow_with_ctrl_is_a_key_of_the_game(monkeypatch: pytest.MonkeyPatch) -> None:
     assert after(monkeypatch, reader.CTRL | reader.UP) == ['read again, asked True']
+
+
+def test_enter_presses_left_and_right_step_and_ctrl_right_explains(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert after(monkeypatch, reader.ENTER, reader.LEFT, reader.RIGHT, reader.CTRL | reader.RIGHT) == [
+        'press', 'adjust -1', 'adjust 1', 'explain']
+
+
+def claims(monkeypatch: pytest.MonkeyPatch, line: reading.Line) -> list[str]:
+    """What the reader asks the hook to keep from the game while it stands on this line."""
+    asked: list[str] = []
+
+    def ask(command: str, **_how: float) -> str:
+        asked.append(command)
+        return ''
+
+    monkeypatch.setattr(channel, 'ask', ask)
+    found = reader.Reader.__new__(reader.Reader)
+    found.on, found.lines, found.at, found.claimed = True, [line], 0, []
+    found.claim()
+    found.claim()       # the same list is not sent twice
+    return asked
+
+
+def test_left_and_right_are_claimed_only_on_a_line_with_a_value_to_step(monkeypatch: pytest.MonkeyPatch) -> None:
+    plain = claims(monkeypatch, {'say': 'Show nudity, checked', 'explain': None, 'act': {'press': 'box'}})
+    slider = claims(monkeypatch, {'say': 'Pan Speed, 50%', 'explain': None, 'act': {'lower': 'a', 'higher': 'b'}})
+    assert plain == [f'swallow {reader.TOGGLE} {reader.UP} {reader.DOWN} {reader.ENTER} {reader.EXPLAIN}']
+    assert slider == [plain[0] + f' {reader.LEFT} {reader.RIGHT}']
 
 
 def test_a_modifier_alone_is_passed_over(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -13,11 +13,16 @@ Three keys, and deliberately no more until these have been listened to:
              them back, and F12 is the one key in the F row that `shortcuts.shortcuts` binds to
              nothing - F10 is the encyclopedia and F11 the screenshot.
 
-A fourth came on 20 September 2026 once there was something for it to say:
+A fourth came on 20 September 2026 once there was something for it to say, and three to act with
+on 11 December 2026 (her decisions of that day; why each is free: `brief\\invoer.md`):
 
-  delete     the tooltip of the line you are standing on, as the gui files predict it. Of the
-             keys you can find without looking, only F12, Insert, Delete, End and K carry no
-             named action in the game's own shortcuts, and F12 was taken.
+  ctrl+right the tooltip of the line you are standing on, as the gui files predict it. It was
+             Delete until that day; in the game Ctrl with an arrow does nothing.
+  enter      a click on the widget of the line: a check box turns, a button is pressed, a dropdown
+             opens. The line is read again and said, so the new state is heard.
+  left, right   one step down or up on a slider, one entry back or on in a dropdown, as in
+             Windows. Claimed only on a line that carries such a value: elsewhere they are the
+             game's, which moves the map with them and the cursor in a text field.
 
 Two silences, both of them decided rather than forgotten. Nothing is said at the ends of the list:
 an arrow that cannot go anywhere produces nothing, because a sentence at every end of a list is
@@ -51,14 +56,17 @@ icon in the top bar, a row of `diplomatic_items`, not a window (read in
 `hud_notification_templates.gui`, 4 November 2026).
 """
 import sys
+import time
 
-from tools.ck3 import channel, guimap, livewindow, memory, onscreen, reading, widgettree
+from tools.ck3 import channel, click, guimap, livewindow, memory, onscreen, reading, widgettree
 from tools.nvda import speech
 
-UP, DOWN, TOGGLE, EXPLAIN = 38, 40, 123, 46
 # A key as the DLL reports and swallows it: its code, plus one of these for each modifier held with
 # it. So a claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
 CTRL, SHIFT, ALT = 0x100, 0x200, 0x400
+UP, DOWN, TOGGLE, ENTER, LEFT, RIGHT = 38, 40, 123, 13, 37, 39
+EXPLAIN = CTRL | RIGHT
+OPENS = 0.6         # seconds a dropdown takes to draw its entries after the click on its button
 # Shift, ctrl and alt themselves, either side. None of the 927 bindings of the game is a modifier
 # alone (read in its shortcut file, 11 December 2026), and ctrl is what silences NVDA.
 MODIFIER_KEYS = (16, 17, 18)
@@ -116,6 +124,10 @@ class Reader:
         self.on = False
         self.lines: list[reading.Line] = []
         self.at = 0
+        self.window: str | None = None
+        self.ground: reading.Ground | None = None       # the tree the lines were read from, for a click
+        self.claimed: list[int] = []
+        click.game_classes = self.game.window_classes
         tree = widgettree.widgets(self.game.root)
         self.layers = {a: (n[6] or '-') for a, n in tree.items() if n[5] == self.game.root}
         self.counted = self.counts()
@@ -148,12 +160,26 @@ class Reader:
 
         F12 is claimed even when the reader is off, because otherwise there is nothing left to
         switch it back on with. It costs the game nothing: it binds F12 to nothing.
-        """
-        codes = [TOGGLE] + ([UP, DOWN, EXPLAIN] if self.on else [])
-        channel.ask('swallow ' + ' '.join(str(code) for code in codes))
 
-    def refresh(self, asked: bool) -> str | None:
-        """Read whatever is on top, and stand at the top of it.
+        **Left and right are claimed only on a line that carries a value to step**, a slider or a
+        dropdown (her decision, 11 December 2026): everywhere else they are the game's, which
+        moves the map with them and the cursor in a text field. So this is asked again whenever
+        the line changes, and sent only when the list did.
+        """
+        codes = [TOGGLE]
+        if self.on:
+            codes += [UP, DOWN, ENTER, EXPLAIN]
+            act = self.lines[self.at].get('act') if self.lines else None
+            if act and ('lower' in act or 'dropdown' in act):
+                codes += [LEFT, RIGHT]
+        if codes != self.claimed:
+            channel.ask('swallow ' + ' '.join(str(code) for code in codes))
+            self.claimed = codes
+
+    def refresh(self, asked: bool, stay: int | None = None, quiet: bool = False) -> str | None:
+        """Read whatever is on top, and stand at the top of it - or, after a click of the reader's
+        own, on the line `stay` it stood on, when the same window is still on top; `quiet` then
+        reads without saying the line, for a step that changed nothing.
 
         **No window is said only when the player asked**, with a key. When the game takes its last
         window away by itself the reader says nothing: shutting down, the game clears every window
@@ -172,21 +198,25 @@ class Reader:
         """
         # Counted first: a window the reader cannot read is said once, not again every round.
         self.counted = self.counts()
+        before = self.window
         try:
-            window, lines = reading.live(self.pid, game=self.game, tables=self.tables)
+            window, lines, _, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
         except guimap.GuiError as trouble:
-            self.lines, self.at = [], 0
+            self.lines, self.at, self.window, self.ground = [], 0, None, None
+            self.claim()
             speech.failure('the reader', f'it does not know this window: {trouble}',
                            'close it and open another screen, and report the name')
             return None
-        self.lines, self.at = lines, 0
+        self.lines, self.window = lines, window
+        self.at = stay if stay is not None and window == before and stay < len(lines) else 0
+        self.claim()
         if window is None:
             if asked:
                 speech.failure('the reader', 'there is no window open for it to read',
                                'open one with F1 and it will speak')
             return None
-        if lines:
-            speech.output(lines[0]['say'])
+        if lines and not quiet:
+            speech.output(lines[self.at]['say'])
         return window
 
     def move(self, step: int) -> None:
@@ -195,7 +225,62 @@ class Reader:
         if not self.lines or goal < 0 or goal >= len(self.lines):
             return
         self.at = goal
+        self.claim()
         speech.output(self.lines[goal]['say'])
+
+    def click(self, address: str, ground: reading.Ground) -> bool:
+        """Click a widget of the window that was read, with the questions a click asks first; a
+        click that cannot land says why and is not made."""
+        why = click.press(int(address, 16), *ground)
+        if why:
+            speech.failure('the click', f'this cannot be clicked now: {why}',
+                           'step to another line, or close what lies over it')
+            return False
+        time.sleep(OPENS)       # the game acts on a posted click a frame later, and then lays out
+        return True
+
+    def press(self) -> None:
+        """Enter: a click on the control of the line, or on its own widget; then the line again.
+
+        The line is read again from the game and said, so what is heard is what the click did: a
+        check box says its new state. When the click opened another window, that window is read
+        from its top, as on any key.
+        """
+        if not self.lines or self.ground is None:
+            return
+        line = self.lines[self.at]
+        address = (line.get('act') or {}).get('press') or line.get('address')
+        if address and self.click(address, self.ground):
+            self.refresh(asked=False, stay=self.at)
+
+    def adjust(self, step: int) -> None:
+        """Left or right: a slider one step down or up, a dropdown one entry back or on.
+
+        A slider is stepped with the game's own button at that end. A dropdown has to be opened to
+        know its entries, so its button is clicked, the entries are read, and the one before or
+        after the choice is clicked, which sets it and shuts the list; at either end the choice
+        itself is clicked, which only shuts it, and nothing is said.
+        """
+        act = self.lines[self.at].get('act') if self.lines else None
+        if not act or self.ground is None or self.window is None:
+            return
+        if 'lower' in act:
+            if self.click(act['lower'] if step < 0 else act['higher'], self.ground):
+                self.refresh(asked=False, stay=self.at)
+            return
+        if 'dropdown' not in act or not self.click(act['press'], self.ground):
+            return
+        record, nodes, scales, classes = livewindow.record(self.game, self.window)
+        found = reading.entries(record, act['dropdown'])
+        names = [text for text, _ in found]
+        if act['choice'] not in names:
+            speech.failure('the dropdown', 'its entries could not be read, so nothing was chosen',
+                           'press Enter to open it and choose with the arrows')
+            return
+        at = names.index(act['choice'])
+        goal = min(max(at + step, 0), len(found) - 1)
+        if self.click(found[goal][1], (nodes, scales, classes)):
+            self.refresh(asked=False, stay=self.at, quiet=goal == at)
 
     def explain(self) -> None:
         """The tooltip the gui files predict here, when it is a sentence and not a sum.
@@ -258,6 +343,10 @@ def loop(reader: Reader) -> None:
                 reader.move(1)
             elif code == EXPLAIN:
                 reader.explain()
+            elif code == ENTER:
+                reader.press()
+            elif code in (LEFT, RIGHT):
+                reader.adjust(-1 if code == LEFT else 1)
             else:
                 reader.refresh(asked=True)
         if not reader.on:
