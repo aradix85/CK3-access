@@ -224,7 +224,7 @@
  },
  {
   "name": "files that go into the repo",
-  "claimed": 113,
+  "claimed": 114,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },
@@ -699,7 +699,7 @@
  },
  {
   "name": "shortcuts that resolve to a sentence on disk",
-  "claimed": 100,
+  "claimed": 101,
   "measure": "shortcut_words",
   "arguments": [
    "worded"

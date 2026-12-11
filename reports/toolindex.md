@@ -244,7 +244,7 @@ returns a pair, passed on as one thing, costs a run.
 | `window(name, table=None, local=None, known=None)` | value | A window resolved into a widget tree. A file that does not fit the grammar raises GuiError. |
 | `window_attributes(name, tables)` | list | The attributes of the window itself, inherited and mixed in the way `window` expands it, |
 | `plugin_widget(place, name, table, local)` | value | A widget the engine puts into a window by its name, resolved like a window. `place` is a |
-| `localization()` | value | Key -> sentence, from the localization files of the game and of the active mods. |
+| `localization()` | value | Key -> sentence, from the localization files of every layer the engine loads - `clausewitz`, |
 | `strip_style(text)` | value | The style markup as it is written in the localization files: `#weak ... #!`. |
 
 ## ck3\hand.py

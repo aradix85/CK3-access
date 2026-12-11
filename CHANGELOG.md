@@ -10,6 +10,9 @@ Outcomes, newest day first. No release yet.
 - An advice over a window: the reader reads the advice. Escape closes it only where the step has read_later; else it closes the window under it, then opens the pause menu.
 - The game keeps one object per county with its rite, culture and prosperity, as 1.21 calls development: all 3549 counties equal the save, on two states.
 - The counties are reached without a search, through a manager at a fixed distance from the faith database; a rite names its faith and a faith its religion in their records.
+- The localization reader read only the game's english folder. It now reads every layer the engine loads, by the language in the file name: 990 keys more, none lost.
+- A game concept's tooltip shows what the files hold: its name, its parent and its description. Measured three tooltips deep, read from the tooltip root.
+- The game fills in data functions and builds some descriptions itself, so the product reads the live tooltip; 1199 of 1239 harvested descriptions are the sentence on disk.
 
 ## 2026-12-10
 - A posted click while Ctrl or Shift is really held is a click with that key, on the map and on an army banner: so the player holds the key and the product clicks.

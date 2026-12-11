@@ -730,23 +730,32 @@ LOCALIZATION = re.compile(r'^\s*([^\s:#][^\s:]*):\s*\d*\s*"(.*)"[^"]*$')
 
 
 def localization() -> dict[str, str]:
-    """Key -> sentence, from the localization files of the game and of the active mods.
+    """Key -> sentence, from the localization files of every layer the engine loads - `clausewitz`,
+    `jomini`, the game - and of the active mods.
 
     This is the other half of the meaning: the gui file says which key a widget carries, and this
-    says what that key reads as. A mod that ships a key of the same name replaces it, so the mods
-    come last here as well. The file writes a line break as `\\n`, and it comes out as one.
+    says what that key reads as. A later layer that ships a key of the same name replaces it, so
+    the layers come in the order of `files` and the mods last. The file writes a line break as
+    `\\n`, and it comes out as one.
+
+    **A file belongs to a language by the end of its name, `l_english.yml`, not by its folder**
+    - without the underscore before it, because one event file of the game writes a space there
+    and its 95 keys were in the table before. The game
+    keeps its own under `localization\\english`, but jomini and clausewitz sort theirs by subject,
+    and the game overrides those under `localization\\jomini`. Until 11 December 2026 only the
+    folder `english` of the game was read, which left out the keys of the engine:
+    `EFFECT_LIST_BULLET` among them, the bullet that 406 lines of the concept descriptions quote.
     """
     language: str = 'english'
-    folders = [os.path.join(paths.require('GAME'), 'game', 'localization', language)]
-    for folder in paths.mod_folders():
-        folders.append(os.path.join(folder, 'localization', language))
+    game = paths.require('GAME')
+    folders = [os.path.join(game, layer, 'localization') for layer in ('clausewitz', 'jomini', 'game')]
+    folders += [os.path.join(folder, 'localization') for folder in paths.mod_folders()]
     out: dict[str, str] = {}
     for base in folders:
-        if not os.path.isdir(base):
-            continue
-        for root, _, names in os.walk(base):
+        for root, below, names in os.walk(base):
+            below.sort()
             for name in sorted(names):
-                if not name.endswith('.yml'):
+                if not name.endswith(f'l_{language}.yml'):
                     continue
                 with open(os.path.join(root, name), encoding='utf-8-sig',
                                  errors='replace') as file:
