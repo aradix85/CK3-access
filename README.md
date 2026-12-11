@@ -17,11 +17,12 @@ NVDA. No game files are copied or redistributed.
 - **Events are read aloud live**, with the key that answers them.
 - **303 windows are mapped**, on 1.21.0.3 and the same 303 on 1.21.1, checked against what the running game builds. 271 are
   harvested and joined to the `.gui` files, every one a player opens along the player's route with
-  the keys inside it pressed; 152 of those records are of 1.21, the rest of 1.20.
+  the keys inside it pressed; 179 of those records are of 1.21, the rest of 1.20.
   `python -m tools.ck3.missing` writes which windows have no such record, and why, to
   `reports/missing.json`.
-- **A reader** hands out one unit per keystroke, speech and braille together. Switched-off buttons say
-  so, hidden widgets stay silent, and every failure is spoken.
+- **A reader** hands out one unit per keystroke, speech and braille together, and acts on the line:
+  it says whether a box is checked and which tab is open, turns a box, steps a slider or a
+  dropdown. Switched-off buttons say so, hidden widgets stay silent, and every failure is spoken.
 - **A map layer from the files alone:** neighbours, de jure titles, distance, bearing, travel days.
 - **The game state is readable** without searching, checked against a save.
 
@@ -104,7 +105,7 @@ speech.
 
 No memory layout is hard-coded. Widget vtables come from the RTTI in the executable; ten field
 offsets are derived from the running game and rechecked at each start, and derived again if a check
-fails. An object is read to the size measured for its class; what is still written down, the head
+fails. The four places of a switch are derived apart and rechecked the same way (section 6.3). An object is read to the size measured for its class; what is still written down, the head
 of a database and the slots of a block, is checked at every read.
 
 ### 6.3 Visibility
@@ -132,8 +133,9 @@ whatever lies underneath.
 
 - **Receiving:** the DLL hooks the game's window procedure and swallows the keys the reader owns. A
   key is named with the modifiers held with it, so Ctrl+F1 is claimed without F1.
-- **Acting:** Enter on the line the reader stands on will click that widget, through the same checks
-  a research click passes (`openers.press_toward`); not built yet.
+- **Acting:** Enter on the line the reader stands on clicks that widget, through the checks every
+  click passes (`tools/ck3/click.py`), and the line is read again and said. Left and right step a
+  slider with the game's own buttons and a dropdown by opening it and clicking the next entry.
 - **Sending:** mouse and key messages are posted into the process to map the interface, so the
   player's screen is never taken.
 - **A posted click lands on what is topmost at that point.** A click is therefore a measurement: press,
@@ -179,9 +181,8 @@ among them that every `onclick` of a block fires, in order, on a click and on a 
 ### 6.6 Presentation
 
 Not sorted by screen position; one keystroke gives one unit of speech plus braille.
-`tools/ck3/reader.py` claims up, down, Enter, Ctrl+Right and F12, and left and right only on a line
-with a value to step; it gives every key back on the way out. A click goes through
-`tools/ck3/click.py`, which asks first whether the widget can be reached. An event
+`tools/ck3/reader.py` claims its keys (section 4) and gives every one back on the way out; left and
+right it claims only on a line with a value to step. An event
 is noticed through the child counts of the layers under the root, and a toast through its container.
 Four things grow no layer and are not noticed yet: an event inside an activity, a message shown as a
 window, a request from the AI in the top bar, and a court event.
@@ -219,7 +220,8 @@ tools (`CHANGELOG.md`, 2026-11-21). On 1.21.1 everything held and nothing in the
 change, though the patch rewrote the gui files of 39 windows (`CHANGELOG.md`, 2026-12-04); so it
 did on the hotfix 1.21.1.1, which replaced only the executable (`CHANGELOG.md`, 2026-12-07). **A
 patch asks for the patch round and no more**: a harvested record is a capture to listen to and
-to check against, not upkeep, and is made again when its window is listened to. The window map
+to check against, not upkeep of the product; one older than its gui file is made again, so the
+harvest stays on the newest version. The window map
 is that of 1.21.0.3. The gui and localization files are read from disk as the engine merges them, so they
 follow a patch by themselves. To find what a patch broke, start the game on a played save and run
 `python -m tools.ck3.patchround <pid>`, then once more on a second save: it walks the steps below
@@ -227,7 +229,8 @@ and says per check, in a sentence, what held and what moved. By hand they are, i
 1. `python -m tools.check`, without the game: which numbers in `reports/claims.json` moved.
 2. `python -m tools.ck3.start_game`: the offsets of the last build are rechecked first, a text or
    scale offset that moved is found again alone, and only where another check fails is everything
-   derived again, which takes minutes; the start says so when it cannot.
+   derived again, which takes minutes; the start says so when it cannot. Then
+   `python -m tools.ck3.switches <pid>`: the places of a switch, and whether they moved.
 3. Save from the loaded game, then `python -m tools.ck3.model <pid> <save>` and
    `python -m tools.ck3.calibrate <pid>`, on two saves: the character record, and the field that
    deviates.

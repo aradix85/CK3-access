@@ -13,7 +13,7 @@ Outcomes, newest day first. No release yet.
 - A template's widgets stand before the body's own, and only an item row repeats cheaply: every plain key now shows its sentence, 1118 of 1118, and 35 more names land right.
 - The localization reader read only the game's english folder. It now reads every layer the engine loads, by the language in the file name: 990 keys more, none lost.
 - A concept's tooltip shows name, parent and description, three deep, so the product reads the live one; its place in the text follows from the game's font file, 16 links of 16.
-- The reader loads no measuring tool: the live window record moved to the product side, and a test holds what the reader can import to sixteen modules, none installed.
+- The reader loads no measuring tool: the live window record moved to the product side, and a test holds what the reader can import to a fixed list of modules, none installed.
 - A live button names its shortcut in memory, 2977 of 2977 names bound in the shortcut file; swallowing a key's press is enough, its release does nothing in CK3.
 
 ## 2026-12-10
