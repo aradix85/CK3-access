@@ -10,6 +10,13 @@ from tools.ck3 import channel, reader, reading
 from tools.nvda import speech
 
 
+class Quiet:
+    """A watch over what arrives by itself, on a game where nothing does."""
+
+    def poll(self) -> list[object]:
+        return []
+
+
 def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
     """What the loop did with these keys, on a reader that is on and stands on nothing."""
     done: list[str] = []
@@ -33,6 +40,7 @@ def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
     monkeypatch.setattr(reader.Reader, 'back', lambda _self: done.append('back'))
     found = reader.Reader.__new__(reader.Reader)
     found.on, found.toast_said, found.counted = True, None, {}
+    found.watch = Quiet()   # type: ignore[assignment]
     with pytest.raises(channel.Gone):
         reader.loop(found)
     return done

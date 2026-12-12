@@ -1,0 +1,160 @@
+"""What the watch says came by itself, without the game: each kind once, and a clock that stops
+only when nothing else explains it.
+
+Measured 12 December 2026 on Harold (1.21.1.1): a request is an `action_icon` without text in a row
+whose own count of children goes from 0 to 1, a court event a text box under the court button, a
+message without a kind a title in the feed, and none of them grows a layer.
+"""
+import pytest
+
+from tools.ck3 import channel, hud, notices, reader, reading
+from tools.nvda import speech
+
+
+class Game:
+    """A game that is never asked: every question of the watch is answered here."""
+
+    def tree(self) -> dict[int, tuple[int, float, float, float, float, int, str, str]]:
+        return {}
+
+
+def watch(monkeypatch: pytest.MonkeyPatch, rounds: list[tuple[set[str], bool, bool, int, list[str]]],
+          icons: list[int], inside: set[int]) -> notices.Watch:
+    """A watch whose places hold `rounds`, one tuple a question: (windows drawn, the clock runs,
+    the court counter shows, children of the request row, the feed's text); the first is what
+    stood when it was based."""
+    state = iter(rounds)
+    now = [next(state)]
+    found = notices.Watch.__new__(notices.Watch)
+    found.game = Game()     # type: ignore[assignment]
+    found.requests, found.settling = 0, 0
+    monkeypatch.setattr(notices.Watch, 'drawn_now', lambda _self: now[0][:3])
+    monkeypatch.setattr(notices.Watch, 'row_counts', lambda _self: {1: now[0][3]})
+    monkeypatch.setattr(notices.Watch, 'feed_text', lambda _self: now[0][4])
+    monkeypatch.setattr(notices.Watch, 'look', lambda _self, nodes: setattr(_self, 'nodes', nodes))
+    monkeypatch.setattr(hud, 'icons_in', lambda _nodes, _row: icons)
+    monkeypatch.setattr(hud, 'inside', lambda _nodes, icon: icon in inside)
+    found.rebase()
+    found.step = lambda: now.__setitem__(0, next(state))   # type: ignore[attr-defined]
+    return found
+
+
+def kinds(found: notices.Watch) -> list[tuple[str, str, int]]:
+    found.step()    # type: ignore[attr-defined]
+    return [(notice.kind, notice.text, notice.hidden) for notice in found.poll()]
+
+
+def test_nothing_came_when_nothing_changed(monkeypatch: pytest.MonkeyPatch) -> None:
+    still: tuple[set[str], bool, bool, int, list[str]] = ({'layer_window'}, True, False, 0, [])
+    assert kinds(watch(monkeypatch, [still, still], [], set())) == []
+
+
+def test_a_window_the_game_shows_is_named_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    found = watch(monkeypatch, [({'layer_window'}, True, False, 0, []),
+                                ({'layer_window', notices.MESSAGE}, False, False, 0, []),
+                                ({'layer_window', notices.MESSAGE}, False, False, 0, [])], [], set())
+    # The message stopped the clock as well; the window says it, so the clock adds nothing.
+    assert kinds(found) == [('window', notices.MESSAGE, 0)]
+    assert kinds(found) == []
+
+
+def test_a_clock_that_stops_with_no_window_new_is_an_event_in_what_stood_open(monkeypatch: pytest.MonkeyPatch) -> None:
+    found = watch(monkeypatch, [({'activity_window'}, True, False, 0, []),
+                                ({'activity_window'}, False, False, 0, [])], [], set())
+    assert kinds(found) == [('clock', '', 0)]
+
+
+def test_a_request_is_said_with_how_many_lie_out_of_view(monkeypatch: pytest.MonkeyPatch) -> None:
+    found = watch(monkeypatch, [(set(), True, False, 0, []), (set(), True, False, 2, []),
+                                (set(), True, False, 1, [])], [7, 8], {7})
+    assert kinds(found) == [('request', notices.REQUEST, 1)]
+    assert kinds(found) == []       # one fewer in the row is one handled, not one that came
+
+
+def test_a_court_event_and_a_line_in_the_feed_are_said(monkeypatch: pytest.MonkeyPatch) -> None:
+    found = watch(monkeypatch, [(set(), False, False, 0, ['Old']), (set(), False, True, 0, ['Old', 'Beacon', 'it burns']),
+                                (set(), False, True, 0, ['Old', 'Beacon', 'it burns'])], [], set())
+    assert kinds(found) == [('court', notices.COURT, 0), ('feed', 'Beacon, it burns', 0)]
+    assert kinds(found) == []
+
+
+def test_the_clock_is_left_alone_while_a_message_stands_or_it_already_stands(monkeypatch: pytest.MonkeyPatch,
+                                                                         heard: speech.Recorder) -> None:
+    sent: list[str] = []
+
+    def ask(command: str, **_how: float) -> str:
+        sent.append(command)
+        return ''
+
+    monkeypatch.setattr(channel, 'ask', ask)
+    message = watch(monkeypatch, [({notices.MESSAGE}, True, False, 0, [])], [], set())
+    assert message.stop_clock() is False and sent == []
+    standing = watch(monkeypatch, [(set(), False, False, 0, [])], [], set())
+    assert standing.stop_clock() is True and sent == []
+    assert heard.spoken == []
+
+class Stopping:
+    """A watch that only counts how often it was asked to stop the clock."""
+
+    def __init__(self) -> None:
+        self.stopped = 0
+
+    def stop_clock(self) -> bool:
+        self.stopped += 1
+        return True
+
+    def rebase(self) -> None:
+        pass
+
+
+def standing(window: str | None, *says: str) -> reader.Reader:
+    """A reader standing in `window` on these lines, without a game."""
+    found = reader.Reader.__new__(reader.Reader)
+    found.pid, found.game, found.tables = 0, None, None     # type: ignore[assignment]
+    found.window, found.at = window, 0
+    found.lines = [{'say': say, 'explain': None} for say in says]
+    found.watch = Stopping()    # type: ignore[assignment]
+    return found
+
+
+def test_a_request_stops_the_clock_and_is_said_where_the_reader_stands(heard: speech.Recorder) -> None:
+    found = standing('council_window', 'Council', 'Chancellor')
+    found.at = 1
+    found.notice(notices.Notice('request', notices.REQUEST, 2))
+    assert heard.spoken == [f'{notices.REQUEST}, 2 more items out of view; deal with the first ones to bring them in']
+    assert heard.cancels == 0       # said between the lines: nothing that was being said is cut off
+    assert found.watch.stopped == 1 and found.at == 1     # type: ignore[attr-defined]
+
+
+def test_a_window_the_game_shows_is_read_from_its_top(monkeypatch: pytest.MonkeyPatch, heard: speech.Recorder) -> None:
+    def refresh(self: reader.Reader, **_how: object) -> str | None:
+        self.window, self.at = notices.MESSAGE, 0
+        self.lines = [{'say': 'New Heir', 'explain': None}, {'say': 'Confirm', 'explain': None}]
+        return self.window
+
+    monkeypatch.setattr(reader.Reader, 'refresh', refresh)
+    found = standing(None)
+    found.notice(notices.Notice('window', notices.MESSAGE))
+    assert heard.spoken == ['New Heir']
+
+
+def test_a_window_that_came_behind_the_one_on_top_is_said_as_behind(monkeypatch: pytest.MonkeyPatch,
+                                                                   heard: speech.Recorder) -> None:
+    monkeypatch.setattr(reader.Reader, 'refresh', lambda _self, **_how: _self.window)
+    monkeypatch.setattr(reading, 'live', lambda _pid, _window, **_how: (notices.MESSAGE, [{'say': 'Revelry Inspires Abdallah', 'explain': None}], None, None))
+    found = standing('activity_window', 'A Celebration')
+    found.notice(notices.Notice('window', notices.MESSAGE))
+    assert heard.spoken == ['behind this window: Revelry Inspires Abdallah']
+
+def test_the_place_is_kept_only_under_the_same_first_line(monkeypatch: pytest.MonkeyPatch,
+                                                          heard: speech.Recorder) -> None:
+    shown = [['Enemy Ally Joins War', '22nd of September', 'Confirm']]
+    monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
+    monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
+    monkeypatch.setattr(reading, 'live', lambda *_args, **_how: (
+        notices.MESSAGE, [{'say': say, 'explain': None} for say in shown[0]], None, None))
+    found = standing(notices.MESSAGE, 'New Heir', '16th of September', 'Confirm')
+    found.refresh(asked=False, stay=2)      # Enter on Confirm shut the message, and the next one stands there
+    assert (found.at, heard.spoken) == (0, ['Enemy Ally Joins War'])
+    found.refresh(asked=False, stay=2)      # the same message still: the place is kept
+    assert (found.at, heard.spoken[-1]) == (2, 'Confirm')

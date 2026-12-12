@@ -1,0 +1,166 @@
+"""What arrives while nobody presses a key, and where it shows: the reader asks this every round.
+
+The game announces nothing by sound. An event builds a new window object, which the layer counts of
+the reader notice; everything else arrives in a place that was already there, and none of it grows
+a layer (`brief\\ongevraagd.md`):
+
+  a window the game built beforehand and now shows   a message, a request that opens itself, the
+                                                     result of a war, an activity;
+  an icon in the top bar                             a request of the AI or a result, which waits
+                                                     there and runs out;
+  the counter at the court button                    a court event;
+  a line in the feed at the bottom right             a message without a kind;
+  the clock that stops by itself                     an event inside a window that stood open.
+
+**Each round asks only what is cheap** (measured 12 December 2026 on Harold, 1.21.1.1, 88059
+widgets): whether 316 windows are drawn takes 4 milliseconds, the walk of the whole tree 0.8
+second. So the windows, the clock and the counter are asked by their state bytes, a row of the top
+bar by its own count of children, the feed by its small subtree; the tree is walked again only
+once a row changed, to count the icons a click reaches.
+
+The words below are the reader's own, for what the game shows only as an icon. They stand here in
+one place, so that wording and translation touch one file.
+"""
+import time
+from typing import NamedTuple
+
+from tools.ck3 import channel, hud, livewindow, onscreen, widgettree
+
+REQUEST = 'request in the top bar'
+WARNING = 'warning in the top bar'
+# Her choice of two proposals, 5 November 2026 (`brief\presentatie.md`).
+OUT_OF_VIEW = '{} more items out of view; deal with the first ones to bring them in'
+COURT = 'court event waiting'
+BEHIND = 'behind this window: {}'
+MESSAGE = 'window_message_popup'
+FEED, COURT_BUTTON, PAUSE_ICONS = 'message_feed', 'royal_court_button_tutorial_uses_this', 'pause_play_icons'
+SPACE = 32
+SETTLE = 4          # rounds, each a walk of the tree, that a row is looked at again after its count changed
+
+
+class Notice(NamedTuple):
+    kind: str           # 'window', 'clock', 'request', 'court' or 'feed'
+    text: str           # the window's name, or what to say
+    hidden: int = 0     # for a request: how many icons lie past the edge of the bar
+
+
+class Watch:
+    """The places asked every round, and what they held the last time."""
+
+    def __init__(self, game: livewindow.Game) -> None:
+        self.game = game
+        self.look(game.tree())
+        self.requests = len(hud.icons_in(self.nodes, hud.REQUESTS))
+        self.settling = 0       # rounds left to look for an icon whose row already counts it
+        self.rebase()
+
+    def look(self, nodes: widgettree.Nodes) -> None:
+        """Take the addresses from a walk of the tree. They stay: the game builds these once."""
+        self.nodes = nodes
+        self.windows = {a: k[6] for a, k in nodes.items() if k[0] in self.game.window_classes and k[6]}
+        self.rows = [a for a, k in nodes.items() if k[6] == hud.REQUESTS]
+        self.feeds = [a for a, k in nodes.items() if k[6] == FEED]
+        bar = next(a for a, k in nodes.items() if k[6] == PAUSE_ICONS)
+        self.pause_icon = next(a for a, k in nodes.items() if k[5] == bar)
+        # The counter is a text box inside the court button, drawn only while a court event waits;
+        # the button itself is drawn always (measured 12 December 2026 on Harold).
+        under = {a for a, k in nodes.items() if k[6] == COURT_BUTTON}
+        grown = True
+        while grown:
+            below = {a for a, k in nodes.items() if k[5] in under} - under
+            grown = bool(below)
+            under |= below
+        kinds = widgettree.class_map(self.game.pid, {a: nodes[a][0] for a in under})
+        self.counters = [a for a in under if kinds[a] in widgettree.TEXT_CLASSES]
+
+    def drawn_now(self) -> tuple[set[str], bool, bool]:
+        """(the built windows that are drawn, is the clock running, is the court counter drawn)."""
+        shown = onscreen.shown(self.nodes, [*self.windows, self.pause_icon, *self.counters])
+        return ({self.windows[a] for a in shown if a in self.windows}, self.pause_icon in shown,
+                any(a in shown for a in self.counters))
+
+    def row_counts(self) -> dict[int, int]:
+        return channel.field_for(dict.fromkeys(self.rows, ''), self.game.fields['count'], 4)
+
+    def feed_text(self) -> list[str]:
+        """The titles and texts the feed shows, oldest first; it keeps several messages at once."""
+        texts: list[str] = []
+        for feed in self.feeds:
+            below = widgettree.widgets(feed)
+            kinds = widgettree.class_map(self.game.pid, {a: k[0] for a, k in below.items()})
+            for address, node in below.items():
+                text = widgettree.strip_markup(node[7]).strip()
+                if node[6] in ('title', 'text') and kinds[address] in widgettree.TEXT_CLASSES and text:
+                    texts.append(text)
+        return texts
+
+    def rebase(self) -> None:
+        """Take what stands now as known: after a key, when the player made the change."""
+        self.drawn, self.clock, self.court = self.drawn_now()
+        self.counted = self.row_counts()
+        self.fed = self.feed_text()
+
+    def poll(self) -> list[Notice]:
+        """What came since the last round, in the order a player should hear it."""
+        found: list[Notice] = []
+        drawn, clock, court = self.drawn_now()
+        found += [Notice('window', name) for name in sorted(drawn - self.drawn)]
+        if self.clock and not clock and not found:
+            found.append(Notice('clock', ''))
+        counted = self.row_counts()
+        if counted != self.counted:
+            self.settling = SETTLE
+        if self.settling:
+            # The row counts its child before the icon is drawn: it grows from nothing as it comes in.
+            self.settling -= 1
+            self.look(self.game.tree())
+            icons = hud.icons_in(self.nodes, hud.REQUESTS)
+            if len(icons) != self.requests:
+                self.settling = 0
+                if len(icons) > self.requests:
+                    hidden = sum(1 for icon in icons if not hud.inside(self.nodes, icon))
+                    found.append(Notice('request', REQUEST, hidden))
+                self.requests = len(icons)
+        if court and not self.court:
+            found.append(Notice('court', COURT))
+        fed = self.feed_text()
+        new = [text for text in fed if text not in self.fed]
+        if new:
+            found.append(Notice('feed', ', '.join(new)))
+        self.drawn, self.clock, self.court, self.counted, self.fed = drawn, clock, court, counted, fed
+        return found
+
+    def stop_clock(self) -> bool:
+        """Stop a running clock by hand, as she decided for a request and a result (5 November
+        2026): the game does not pause for them and a request runs out. Not while a message
+        stands, whose own pause a space would let go (`brief\\ongevraagd.md`, de klok). True when
+        the clock stands by hand afterwards."""
+        drawn, running, _ = self.drawn_now()
+        if MESSAGE in drawn or not running:
+            return not running
+        channel.ask(f'sendkey {SPACE}')
+        for _ in range(6):          # a space is given three seconds to show (`clock.set_clock`)
+            time.sleep(0.5)
+            if not self.drawn_now()[1]:
+                return True
+        return False
+
+    def bar(self) -> tuple[list[tuple[str, int]], widgettree.Nodes]:
+        """The top bar as lines for a player with no window open: every warning and request a
+        click reaches, left to right as the game draws them, then how many lie out of view; and
+        the tree they were found in, for the click. The court event goes last."""
+        nodes = self.game.tree()
+        self.look(nodes)
+        lines: list[tuple[str, int]] = []
+        hidden = 0
+        for row, word in ((hud.WARNINGS, WARNING), (hud.REQUESTS, REQUEST)):
+            for icon in hud.icons_in(nodes, row):
+                if hud.inside(nodes, icon):
+                    lines.append((word, icon))
+                else:
+                    hidden += 1
+        if hidden:
+            lines.append((OUT_OF_VIEW.format(hidden), 0))
+        if self.drawn_now()[2]:
+            lines.append((COURT, next(a for a, k in nodes.items() if k[6] == COURT_BUTTON)))
+        return lines, nodes

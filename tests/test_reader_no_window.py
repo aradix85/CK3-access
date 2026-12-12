@@ -22,11 +22,22 @@ def no_window(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
 
 
+class Quiet:
+    """A watch over what arrives by itself, on a game with nothing in its top bar."""
+
+    def rebase(self) -> None:
+        pass
+
+    def bar(self) -> tuple[list[tuple[str, int]], dict[int, object]]:
+        return [], {}
+
+
 def bare() -> reader.Reader:
     """A reader standing on nothing, without a game: only what `refresh` touches."""
     found = reader.Reader.__new__(reader.Reader)
     found.pid, found.game, found.tables = 0, None, None    # type: ignore[assignment]
-    found.window = None
+    found.window, found.lines = None, []
+    found.watch = Quiet()   # type: ignore[assignment]
     return found
 
 

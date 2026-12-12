@@ -185,8 +185,12 @@ Not sorted by screen position; one keystroke gives one unit of speech plus brail
 `tools/ck3/reader.py` claims its keys (section 4) and gives every one back on the way out; left and
 right it claims only on a line with a value to step. An event
 is noticed through the child counts of the layers under the root, and a toast through its container.
-Four things grow no layer and are not noticed yet: an event inside an activity, a message shown as a
-window, a request from the AI in the top bar, and a court event.
+What grows no layer is asked every round by `tools/ck3/notices.py`, in 14 to 18 milliseconds: a
+window the game built beforehand and now shows, such as a message; a request or result in the top
+bar, by the child count of its row; a court event, by the counter in the court button; a line in
+the feed; and a clock that stops by itself. A request also stops the clock. With no window open the
+reader stands in the top bar, one line a warning or request, and Enter opens it. An icon there
+carries no text, so what it is waits for the game's tooltip.
 
 **Screen files** under `screens/` hold exceptions only, in the game's own format; whatever they do not
 name is read in gui-file order, so a stale file costs detail, never the screen. `tools/ck3/screens.py`

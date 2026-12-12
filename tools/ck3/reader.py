@@ -55,14 +55,26 @@ is not a window, so the place you stand on does not move. Decided with the playe
 two toasts called up through the console stood in its log tab afterwards (measured 6 October 2026),
 so a toast missed is not a toast lost.
 
-A request from the AI also arrives without a keystroke, and nothing here notices it yet: it is an
-icon in the top bar, a row of `diplomatic_items`, not a window (read in
-`hud_notification_templates.gui`, 4 November 2026).
+Everything else that arrives without a keystroke grows no layer: a message or a request in a
+window the game built beforehand, a request as an icon in the top bar, a court event, a line in
+the feed, an event inside a window that stood open. `notices.Watch` asks those places every round
+and the reader says what came (`Reader.notice`); a request also stops the clock (her decision,
+5 November 2026). With no window open the reader stands in the top bar, where a request waits.
 """
 import sys
 import time
 
-from tools.ck3 import channel, click, guimap, livewindow, memory, onscreen, reading, widgettree
+from tools.ck3 import (
+    channel,
+    click,
+    guimap,
+    livewindow,
+    memory,
+    notices,
+    onscreen,
+    reading,
+    widgettree,
+)
 from tools.nvda import speech
 
 # A key as the DLL reports and swallows it: its code, plus one of these for each modifier held with
@@ -149,6 +161,7 @@ class Reader:
                 self.above[walk] = tree[walk]
                 walk = tree[walk][5]
         self.toast_said: str | None = None
+        self.watch = notices.Watch(self.game)
 
     def counts(self) -> dict[int, int]:
         """How many children each layer holds. One question, so it may be asked every round.
@@ -207,7 +220,7 @@ class Reader:
         """
         # Counted first: a window the reader cannot read is said once, not again every round.
         self.counted = self.counts()
-        before = self.window
+        before = (self.window, self.lines[0]['say'] if self.lines else None)
         try:
             window, lines, record, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
         except guimap.GuiError as trouble:
@@ -216,11 +229,19 @@ class Reader:
             speech.failure('the reader', f'it does not know this window: {trouble}',
                            'close it and open another screen, and report the name')
             return None
+        self.watch.rebase()
+        if window is None:
+            lines, self.ground = self.top_bar()
         self.lines, self.window = lines, window
-        self.at = stay if stay is not None and window == before and stay < len(lines) else 0
+        # The place is kept only in what is still the same thing: the same window under the same
+        # first line. A message shut with Enter makes room for the next one in the very same
+        # window, and that one is read from its top (measured 12 December 2026 on Harold, where
+        # the reader stood on the date of the next message).
+        same = (window, lines[0]['say'] if lines else None) == before
+        self.at = stay if stay is not None and same and stay < len(lines) else 0
         self.stops = reading.stops(lines, record) if record else []
         self.claim()
-        if window is None:
+        if window is None and not lines:
             if asked:
                 speech.failure('the reader', 'there is no window open for it to read',
                                'open one with F1 and it will speak')
@@ -228,6 +249,53 @@ class Reader:
         if lines and not quiet:
             speech.output(lines[self.at]['say'])
         return window
+
+    def top_bar(self) -> tuple[list[reading.Line], reading.Ground]:
+        """With no window open the reader stands in the top bar: every warning and request a
+        click reaches, one line each, and Enter opens it (`notices.Watch.bar`). That is where a
+        request waits that was announced and left for later."""
+        found, nodes = self.watch.bar()
+        if not found:
+            return [], (nodes, {}, {})
+        needed: list[int] = []
+        for _, icon in found:
+            while icon in nodes:
+                needed.append(icon)
+                icon = nodes[icon][5]
+        ground = (nodes, onscreen.scales_for(needed),
+                  widgettree.class_map(self.pid, {a: nodes[a][0] for a in needed}))
+        lines: list[reading.Line] = []
+        for say, icon in found:
+            line: reading.Line = {'say': say, 'explain': None}
+            if icon:
+                line['address'] = f'{icon:x}'
+            lines.append(line)
+        return lines, ground
+
+    def notice(self, notice: notices.Notice) -> None:
+        """Something came by itself. A window the game shows is read from its top, as on a key;
+        a request stops the clock and is said between the lines, like a toast, so the place you
+        stand on does not move; a court event and a line in the feed are said the same way."""
+        if notice.kind in ('window', 'clock'):
+            before = (self.window, [line['say'] for line in self.lines])
+            self.refresh(asked=False, quiet=True)
+            if (self.window, [line['say'] for line in self.lines]) != before and self.lines:
+                speech.output(self.lines[self.at]['say'])
+            if notice.kind == 'window' and notice.text and self.window not in (None, notice.text):
+                _, behind, _, _ = reading.live(self.pid, notice.text, game=self.game, tables=self.tables)
+                if behind:
+                    speech.output(notices.BEHIND.format(behind[0]['say']), speech.QUEUE)
+            return
+        if notice.kind == 'request':
+            if not self.watch.stop_clock():
+                speech.failure('the clock', 'it could not be stopped for a request that came in',
+                               'press the space bar yourself')
+            said = notice.text if not notice.hidden else f'{notice.text}, {notices.OUT_OF_VIEW.format(notice.hidden)}'
+            speech.output(said, speech.QUEUE)
+            if self.window is None:
+                self.refresh(asked=False, quiet=True)
+            return
+        speech.output(notice.text, speech.QUEUE)
 
     def move(self, step: int) -> None:
         """One unit further, or nothing at all at the ends."""
@@ -398,7 +466,12 @@ def loop(reader: Reader) -> None:
         if now != reader.counted:
             moved = sorted(reader.layers[a] for a in now if now[a] != reader.counted.get(a))
             print('layer changed: {}'.format(', '.join(moved)), flush=True)
-            reader.refresh(asked=False)
+            # Read again, and say it only when it is another window or other lines: with debug
+            # mode a second layer grows for the same event, which was said twice.
+            reader.notice(notices.Notice('window', ''))
+        for notice in reader.watch.poll():
+            print(f'notice: {notice.kind} {notice.text}', flush=True)
+            reader.notice(notice)
 
 
 def give_back() -> None:

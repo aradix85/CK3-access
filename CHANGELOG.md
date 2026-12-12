@@ -3,7 +3,9 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-12
-- A harvested record made before the state of a switch was kept says so when it is read aloud; 210 of the 222 player records and 47 of the 49 console records were made again and carry it.
+- The reader says what arrives by itself: a message the game shows, a request in the top bar, which stops the clock, a court event, a line in the feed; 14 to 18 ms a round.
+- With no window open the reader stands in the top bar: one line a warning or request, Enter opens it, and a sentence says how many lie out of view.
+- A harvested record from before the state of a switch was kept says so when read aloud; 210 of the 222 player records and 47 of the 49 console records were made again.
 
 ## 2026-12-11
 - The key hook names a key with the modifiers held: Ctrl+F1 is claimed without F1 and the other way round, with real keys; a modifier alone no longer makes the reader read again.

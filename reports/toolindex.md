@@ -170,9 +170,7 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `set_clock(game, on, baseline=None)` | nothing | Start the clock, or stop it by hand, and prove it on the bar at the bottom. A space is |
 | `at_war(nodes)` | value | Is the player at war? The button that raises all armies is drawn while they are and have |
-| `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `diplomatic_items` for |
 | `request_icons(game, nodes)` | list | The icons of the requests that a click could reach. Each grows from nothing as it comes in, |
-| `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
 | `map_spot(game, nodes, window)` | NoneType of value | Where a click on the map opens `window` (`ON_MAP`): the middle of the first button below its |
 | `middle(nodes, address)` | 2-tuple | - |
 | `click_request(game, right=False)` | 2-tuple | Click the first request icon, or with `right` take it away with a right click: the tree |
@@ -284,8 +282,6 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `free_memory()` | value | Free physical memory in gigabytes, straight from Windows. |
 | `game_date(nodes)` | value of NoneType | The date the game is showing, from the widget that carries it. |
-| `running(nodes)` | value | Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only |
-| `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it? An event stops it as well, but only until it |
 | `unpaused(game)` | str of NoneType | Why the clock cannot be trusted to stand through a round, or None when it can. Measured, not |
 | `paused(game)` | value | - |
 | `require_pause(game, where='')` | nothing | Stop with a sentence unless the clock stands for a round (`unpaused`); `where` says after |
@@ -314,6 +310,16 @@ returns a pair, passed on as one thing, costs a run.
 | `note_view(window, view)` | nothing | Write `view` into the record of `window`, which a press of it was seen to bring up; the record |
 | `chain_round(game, pid, windows, wanted, baseline, header, player, player_name)` | nothing | Every chain route the files offer from a window this round can open by itself: by a key, a |
 | `main()` | nothing | - |
+
+## ck3\hud.py
+*What the game keeps on the HUD beside its windows: the clock at the bottom, the icons in the top bar.*
+
+| call | returns | does |
+|---|---|---|
+| `running(nodes)` | value | Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only |
+| `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it? An event stops it as well, but only until it |
+| `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `REQUESTS` for the |
+| `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
 
 ## ck3\inject.py
 *Starts a program suspended and loads our DLL into it before it runs its first line of code.*
