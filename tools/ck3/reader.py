@@ -73,6 +73,7 @@ from tools.ck3 import (
     notices,
     onscreen,
     reading,
+    tooltip,
     widgettree,
 )
 from tools.nvda import speech
@@ -91,6 +92,8 @@ OPENS = 0.6         # seconds a dropdown takes to draw its entries after the cli
 # alone (read in its shortcut file, 11 December 2026), and ctrl is what silences NVDA.
 MODIFIER_KEYS = (16, 17, 18)
 POLL = 400          # milliseconds the DLL waits for a key before answering with nothing
+NO_TOOLTIP = 'no tooltip here'
+MAP = 'layer_window'        # the labels on the map: the window that is drawn when no other is
 
 
 def gui_tables() -> guimap.Tables:
@@ -230,8 +233,19 @@ class Reader:
                            'close it and open another screen, and report the name')
             return None
         self.watch.rebase()
-        if window is None:
-            lines, self.ground = self.top_bar()
+        stops = reading.stops(lines, record) if record else []
+        if window in (None, MAP):
+            # The bare screen: the top bar first, then the labels the map shows, which are all
+            # layer_window holds. So a request that waits is always one Escape away. The bar is
+            # one group, in front of the groups of the map.
+            bar, ground = self.top_bar()
+            stops = ([0] if bar else []) + [stop + len(bar) for stop in stops]
+            lines = bar + lines
+            if self.ground is None:
+                self.ground = ground
+            else:
+                self.ground = ({**ground[0], **self.ground[0]}, {**ground[1], **self.ground[1]},
+                               {**ground[2], **self.ground[2]})
         self.lines, self.window = lines, window
         # The place is kept only in what is still the same thing: the same window under the same
         # first line. A message shut with Enter makes room for the next one in the very same
@@ -239,7 +253,7 @@ class Reader:
         # the reader stood on the date of the next message).
         same = (window, lines[0]['say'] if lines else None) == before
         self.at = stay if stay is not None and same and stay < len(lines) else 0
-        self.stops = reading.stops(lines, record) if record else []
+        self.stops = stops
         self.claim()
         if window is None and not lines:
             if asked:
@@ -247,7 +261,7 @@ class Reader:
                                'open one with F1 and it will speak')
             return None
         if lines and not quiet:
-            speech.output(lines[self.at]['say'])
+            speech.output(self.said())
         return window
 
     def top_bar(self) -> tuple[list[reading.Line], reading.Ground]:
@@ -268,7 +282,7 @@ class Reader:
         for say, icon in found:
             line: reading.Line = {'say': say, 'explain': None}
             if icon:
-                line['address'] = f'{icon:x}'
+                line['address'], line['tip'] = f'{icon:x}', True
             lines.append(line)
         return lines, ground
 
@@ -280,7 +294,7 @@ class Reader:
             before = (self.window, [line['say'] for line in self.lines])
             self.refresh(asked=False, quiet=True)
             if (self.window, [line['say'] for line in self.lines]) != before and self.lines:
-                speech.output(self.lines[self.at]['say'])
+                speech.output(self.said())
             if notice.kind == 'window' and notice.text and self.window not in (None, notice.text):
                 _, behind, _, _ = reading.live(self.pid, notice.text, game=self.game, tables=self.tables)
                 if behind:
@@ -290,7 +304,11 @@ class Reader:
             if not self.watch.stop_clock():
                 speech.failure('the clock', 'it could not be stopped for a request that came in',
                                'press the space bar yourself')
-            said = notice.text if not notice.hidden else f'{notice.text}, {notices.OUT_OF_VIEW.format(notice.hidden)}'
+            # The icon carries no text: what the request is, only its tooltip says.
+            found = self.tip_at(notice.address, self.watch.nodes) if notice.address else []
+            said = f"{notice.text}: {', '.join(found)}" if found else notice.text
+            if notice.hidden:
+                said = f'{said}, {notices.OUT_OF_VIEW.format(notice.hidden)}'
             speech.output(said, speech.QUEUE)
             if self.window is None:
                 self.refresh(asked=False, quiet=True)
@@ -304,7 +322,7 @@ class Reader:
             return
         self.at = goal
         self.claim()
-        speech.output(self.lines[goal]['say'])
+        speech.output(self.said())
 
     def jump(self, step: int) -> None:
         """Ctrl+down: the first line of the next group. Ctrl+up: the first line of this group, and
@@ -315,12 +333,12 @@ class Reader:
             return
         self.at = ahead[0] if step > 0 else ahead[-1]
         self.claim()
-        speech.output(self.lines[self.at]['say'])
+        speech.output(self.said())
 
     def back(self) -> None:
         """Ctrl+left: back from the explanation to the line itself, which is said again."""
         if self.lines:
-            speech.output(self.lines[self.at]['say'])
+            speech.output(self.said())
 
     def click(self, address: str, ground: reading.Ground) -> bool:
         """Click a widget of the window that was read, with the questions a click asks first; a
@@ -385,19 +403,61 @@ class Reader:
         if self.click(found[goal][1], (nodes, scales, classes)):
             self.refresh(asked=False, stay=self.at, quiet=goal == at)
 
-    def explain(self) -> None:
-        """The tooltip the gui files predict here, when it is a sentence and not a sum.
+    def tip(self, line: reading.Line) -> list[str]:
+        """The tooltip the game itself shows for the widget of this line, or nothing: the line
+        names no widget, a click would not reach it, so neither does the hover point, or the
+        game is not in front (`tooltip.at`)."""
+        address = line.get('address')
+        if not address or self.ground is None:
+            return []
+        nodes, scales, classes = self.ground
+        if click.on_screen(int(address, 16), nodes, scales, classes):
+            return []
+        return tooltip.at(self.game, *click.middle(int(address, 16), nodes, scales))
 
-        **A tooltip hangs on the button and not on the text inside it**, so this looks up the
-        chain; measured over the harvest on 20 September 2026, one unit in five has one that way
-        and two hundred of those sit one single level up. Where the sentence has gaps in it the
-        game is adding something up, and rebuilding that sum is work still to do - so it says
-        that rather than reading out a skeleton full of holes.
+    def tip_at(self, address: int, nodes: widgettree.Nodes) -> list[str]:
+        """The game's tooltip for a widget of the HUD, found in a tree the watch walked."""
+        chain, walk = [], address
+        while walk in nodes:
+            chain.append(walk)
+            walk = nodes[walk][5]
+        return tooltip.at(self.game, *click.middle(address, nodes, onscreen.scales_for(chain)))
+
+    def said(self) -> str:
+        """What the line the reader stands on says. A line whose widget shows no text, an icon
+        of the top bar, says its tooltip, which is all the game tells about it; while that
+        cannot be read it says what kind of thing it is."""
+        line = self.lines[self.at]
+        if line.get('tip'):
+            found = self.tip(line)
+            if found:
+                return ', '.join(found)
+        return line['say']
+
+    def explain(self) -> None:
+        """Ctrl+right: the tooltip the game itself shows for this line; where it shows none, the
+        one the gui files predict, when that is a sentence and not a sum.
+
+        **The game's own tooltip goes first** (her decision; measured 12 December 2026 on Harold:
+        an icon of the top bar gave its tooltip 0.13 second after the move, nine of nine). It is
+        what a sighted player reads, with the numbers filled in.
+
+        **A tooltip hangs on the button and not on the text inside it**, so the prediction looks
+        up the chain; measured over the harvest on 20 September 2026, one unit in five has one
+        that way and two hundred of those sit one single level up. Where the sentence has gaps
+        in it the game is adding something up, so that is not read out as a skeleton full of
+        holes.
         """
         if not self.lines:
             return
-        found = self.lines[self.at]['explain']
-        speech.output(found if found else 'no explanation here that is not a sum')
+        line = self.lines[self.at]
+        found = self.tip(line)
+        if found:
+            speech.output(', '.join(found))
+        elif line['explain']:
+            speech.output(line['explain'])
+        else:
+            speech.output(NO_TOOLTIP)
 
     def toggle(self) -> None:
         self.on = not self.on

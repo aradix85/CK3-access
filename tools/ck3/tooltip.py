@@ -1,0 +1,72 @@
+"""The tooltip the game itself shows, asked by moving the game's hover point and read from its root.
+
+The game builds a tooltip only for what lies under its hover point, and with the game in front a
+posted move sets that point without a click and without the real pointer (`hover`; measured
+9 December 2026, `brief\\invoer.md`). The text then stands under `_tooltip_root_`, outside the tree,
+and which of the texts there is the tooltip of now is what `onscreen.shown` says: the root keeps
+the text of its last tooltip.
+
+Product side: the explain key and the top bar ask this, so nothing here loads a measuring tool.
+"""
+import time
+
+from tools import gamewindow
+from tools.ck3 import channel, derive, livewindow, onscreen, widgettree
+
+WAIT = 1.0      # seconds a tooltip is given to stand; an icon's stood after 0.13 (12 December 2026)
+STEP = 0.05
+# Afterwards the hover point goes back to where the real pointer stands, which is where the game
+# keeps it by itself. **Not to a corner:** a hover point at an edge of the screen scrolls the map,
+# and after resting at (1, 1) and three other edges the camera stood over the clouds (measured
+# 12 December 2026 on Harold).
+
+
+def root(game: livewindow.Game) -> int:
+    return derive.tooltip_root(game.pid, game.fields, game.root)
+
+
+def texts(game: livewindow.Game, top: int) -> list[str]:
+    """Every text of the tooltip that is drawn now, in the order of its tree; empty when none is."""
+    below = widgettree.widgets(top)
+    kinds = widgettree.class_map(game.pid, {a: k[0] for a, k in below.items()})
+    found = {a: widgettree.strip_markup(k[7]).strip() for a, k in below.items()
+             if kinds[a] in widgettree.TEXT_CLASSES}
+    drawn = onscreen.shown(below, [a for a, text in found.items() if text])
+    said: list[str] = []
+    for address, text in found.items():
+        if address in drawn and text not in said:
+            said.append(text)
+    return said
+
+
+def at(game: livewindow.Game, x: int, y: int) -> list[str]:
+    """Move the hover point to (x, y) of the drawing area and give back the tooltip that comes,
+    then put the hover point back where the real pointer stands, so the tooltip does not stay
+    over what a click or a reading wants next. Nothing when the game is not in front: the move would not land, and what
+    stands under the root is then the tooltip of wherever the real pointer is.
+
+    Done when the texts are other than before the move and the same twice in a row; a tooltip
+    that was already this one never changes, so after `WAIT` what stands is given back. Once the
+    tooltip of the number before stayed for a second and a half (measured 10 December 2026), so a
+    caller that knows what the tooltip should name checks it."""
+    if not gamewindow.in_front(game.pid):
+        return []
+    found = _at(game, x, y)
+    back = gamewindow.pointer(game.pid)
+    channel.ask(f'hover {back[0]} {back[1]}')
+    return found
+
+
+def _at(game: livewindow.Game, x: int, y: int) -> list[str]:
+    top = root(game)
+    before = texts(game, top)
+    channel.ask(f'hover {int(x)} {int(y)}')
+    last: list[str] | None = None
+    deadline = time.time() + WAIT
+    while time.time() < deadline:
+        time.sleep(STEP)
+        now = texts(game, top)
+        if now and now != before and now == last:
+            return now
+        last = now
+    return last or []

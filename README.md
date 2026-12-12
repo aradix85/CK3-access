@@ -59,7 +59,7 @@ The channel answers within seconds; the game needs minutes more to load. `start_
 arguments to the game, so `-loadsave=<save>` loads a save directly, named without `.ck3`. In the
 reader, up and down step through the window and Ctrl+Up and Ctrl+Down jump a group, Enter clicks
 the line, also with Ctrl or Shift held, left and right step a slider or a dropdown, Ctrl+Right
-explains the current line and Ctrl+Left says it again, and F12 turns the reader off and on. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
+says the game's own tooltip for the line and Ctrl+Left says the line again, and F12 turns the reader off and on. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
 `reports/toolindex.md` lists every call. Your antivirus may object to the injector.
 
 ## 5. Reporting a problem
@@ -190,7 +190,9 @@ window the game built beforehand and now shows, such as a message; a request or 
 bar, by the child count of its row; a court event, by the counter in the court button; a line in
 the feed; and a clock that stops by itself. A request also stops the clock. With no window open the
 reader stands in the top bar, one line a warning or request, and Enter opens it. An icon there
-carries no text, so what it is waits for the game's tooltip.
+carries no text, so its line says its tooltip. A tooltip is read by moving the game's hover point
+onto the widget and reading the tooltip root (`tools/ck3/tooltip.py`), 0.13 second for an icon;
+the hover point then goes back to the real pointer, never to an edge, where it scrolls the map.
 
 **Screen files** under `screens/` hold exceptions only, in the game's own format; whatever they do not
 name is read in gui-file order, so a stale file costs detail, never the screen. `tools/ck3/screens.py`

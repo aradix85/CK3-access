@@ -4,7 +4,8 @@ Outcomes, newest day first. No release yet.
 
 ## 2026-12-12
 - The reader says what arrives by itself: a message the game shows, a request in the top bar, which stops the clock, a court event, a line in the feed; 14 to 18 ms a round.
-- With no window open the reader stands in the top bar: one line a warning or request, Enter opens it, and a sentence says how many lie out of view.
+- Ctrl+Right says the game's own tooltip, also the sum behind a number; an icon without text says its tooltip. The hover point goes back to the real pointer, never to an edge.
+- On the bare screen the reader stands in the top bar first: one line a warning or request, Enter opens it, a sentence says how many lie out of view; then the labels of the map.
 - A harvested record from before the state of a switch was kept says so when read aloud; 210 of the 222 player records and 47 of the 49 console records were made again.
 
 ## 2026-12-11

@@ -56,6 +56,8 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `window_of(pid)` | 3-tuple | The largest visible window of that process, with its outer size. |
+| `in_front(pid)` | value | Is a window of that process the foreground window? Only then does the game take a posted |
+| `pointer(pid)` | 2-tuple | Where the real pointer stands, in points of the game's drawing area. That is where the |
 | `client_size(hwnd)` | 2-tuple | The drawing area inside the window, without title bar and border. |
 | `borders(hwnd)` | 2-tuple | Where the drawing area starts inside the window: title bar and border. |
 
@@ -665,6 +667,15 @@ returns a pair, passed on as one thing, costs a run.
 | `switch_place(own, far)` | value | (the byte of a check button that says checked, where a button keeps its frame behind its |
 | `derive_places(game)` | 4-tuple | (picture, icon frame, button frame, checked) of the running game, with the character window |
 | `renew(game)` | value | Derive the four places on the running game, store them, and say whether they moved. |
+
+## ck3\tooltip.py
+*The tooltip the game itself shows, asked by moving the game's hover point and read from its root.*
+
+| call | returns | does |
+|---|---|---|
+| `root(game)` | value | - |
+| `texts(game, top)` | value | Every text of the tooltip that is drawn now, in the order of its tree; empty when none is. |
+| `at(game, x, y)` | list of value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
 
 ## ck3\unsolicited.py
 *Everything the game brings up unasked, per channel, read off disk: an upper bound of what the*

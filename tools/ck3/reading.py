@@ -79,6 +79,7 @@ class Line(TypedDict):
     address: NotRequired[str]
     act: NotRequired[Act | None]
     opens: NotRequired[bool]            # the line that counts a list, before its rows
+    tip: NotRequired[bool]              # its widget shows no text: what it says is its tooltip
 
 
 class ScreenRule(TypedDict):

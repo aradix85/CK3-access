@@ -158,3 +158,20 @@ def test_the_place_is_kept_only_under_the_same_first_line(monkeypatch: pytest.Mo
     assert (found.at, heard.spoken) == (0, ['Enemy Ally Joins War'])
     found.refresh(asked=False, stay=2)      # the same message still: the place is kept
     assert (found.at, heard.spoken[-1]) == (2, 'Confirm')
+
+def test_on_the_bare_screen_the_top_bar_stands_before_the_labels_of_the_map(monkeypatch: pytest.MonkeyPatch,
+                                                                           heard: speech.Recorder) -> None:
+    labels: list[reading.Line] = [{'say': 'Oxford', 'explain': None, 'address': 'b1'},
+                                  {'say': 'Lunden', 'explain': None, 'address': 'b2'}]
+    bar: list[reading.Line] = [{'say': notices.WARNING, 'explain': None, 'address': 'a1', 'tip': True}]
+    monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
+    monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: ['Heir Unmarried'])
+    monkeypatch.setattr(reader.Reader, 'top_bar', lambda _self: (bar, ({}, {}, {})))
+    monkeypatch.setattr(reading, 'live', lambda *_args, **_how: (reader.MAP, labels, {'window': reader.MAP}, ({}, {}, {})))
+    monkeypatch.setattr(reading, 'stops', lambda _lines, _record: [0])
+    found = standing(None)
+    found.refresh(asked=True)
+    assert [line['say'] for line in found.lines] == [notices.WARNING, 'Oxford', 'Lunden']
+    assert found.stops == [0, 1]            # the bar is one group, the labels the next
+    assert heard.spoken == ['Heir Unmarried']       # the icon says its tooltip, not what kind it is

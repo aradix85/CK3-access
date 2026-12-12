@@ -48,6 +48,25 @@ def window_of(pid: int) -> tuple[int, int, int]:
     return hwnd, width, height
 
 
+def in_front(pid: int) -> bool:
+    """Is a window of that process the foreground window? Only then does the game take a posted
+    move as its hover point; behind another window that point stays with the real pointer
+    (measured 9 December 2026)."""
+    owner = w.DWORD()
+    _user32.GetWindowThreadProcessId(_user32.GetForegroundWindow(), ctypes.byref(owner))
+    return owner.value == pid
+
+
+def pointer(pid: int) -> tuple[int, int]:
+    """Where the real pointer stands, in points of the game's drawing area. That is where the
+    game's hover point rests by itself, so it is where a tool puts it back."""
+    hwnd, _, _ = window_of(pid)
+    point = w.POINT()
+    _user32.GetCursorPos(ctypes.byref(point))
+    _user32.ScreenToClient(hwnd, ctypes.byref(point))
+    return point.x, point.y
+
+
 def client_size(hwnd: int) -> tuple[int, int]:
     """The drawing area inside the window, without title bar and border."""
     r = w.RECT()

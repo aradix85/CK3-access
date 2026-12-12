@@ -42,6 +42,7 @@ class Notice(NamedTuple):
     kind: str           # 'window', 'clock', 'request', 'court' or 'feed'
     text: str           # the window's name, or what to say
     hidden: int = 0     # for a request: how many icons lie past the edge of the bar
+    address: int = 0    # for a request: its icon, when a click reaches it, to ask its tooltip
 
 
 class Watch:
@@ -119,7 +120,8 @@ class Watch:
                 self.settling = 0
                 if len(icons) > self.requests:
                     hidden = sum(1 for icon in icons if not hud.inside(self.nodes, icon))
-                    found.append(Notice('request', REQUEST, hidden))
+                    newest = icons[-1] if hud.inside(self.nodes, icons[-1]) else 0
+                    found.append(Notice('request', REQUEST, hidden, newest))
                 self.requests = len(icons)
         if court and not self.court:
             found.append(Notice('court', COURT))
