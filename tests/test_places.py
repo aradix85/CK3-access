@@ -10,7 +10,7 @@ import collections
 
 import pytest
 
-from tools.ck3 import places, reader, reading
+from tools.ck3 import mapdata, places, reader, reading
 from tools.nvda import speech
 
 
@@ -40,8 +40,33 @@ def test_a_key_is_followed_into_its_sentence_and_the_sentences_it_names() -> Non
     assert places.chains(None, words) == []
 
 
+def little_map() -> mapdata.Map:
+    """Three provinces in a row and one beside them: a slow hill in the middle, then the sea."""
+    little = mapdata.Map.__new__(mapdata.Map)
+    little.centres = {1: (0.0, 0.0), 2: (10.0, 0.0), 3: (20.0, 0.0), 4: (10.0, 10.0)}
+    little.kinds = {3: 'sea_zones'}
+    little.pace = {1: 1.0, 2: 0.5, 3: 1.0, 4: 1.0}
+    little.travel = {'TRAVEL_EMBARK_COST': 15.0, 'TRAVEL_DISEMBARK_COST': 5.0}
+    little.adjacent = collections.defaultdict(set, {1: {2, 4}, 2: {1, 3, 4}, 3: {2}, 4: {1, 2}})
+    return little
+
+
+def test_a_step_is_the_distance_over_the_speed_slowed_by_the_terrain_left() -> None:
+    """The rule of the game, measured against its own estimates: 6.5 percent on its routes."""
+    little = little_map()
+    assert little.step_days(1, 2, 5.0, 7.0) == 2.0
+    assert little.step_days(2, 1, 5.0, 7.0) == 4.0                  # off the hill at half speed
+    assert little.step_days(2, 3, 5.0, 7.0) == 4.0 + 15.0           # and onto a ship
+    assert little.step_days(3, 2, 5.0, 7.0) == 10.0 / 7.0 + 5.0     # off it, from the water
+    assert little.fastest(1, 3, 5.0, 7.0) == 2.0 + 19.0
+    assert little.fastest(4, 1, 5.0, 7.0) == pytest.approx(2 ** 0.5 * 2.0)
+    assert little.fastest(1, 9, 5.0, 7.0) is None
+
+
 def test_what_is_said_of_a_place() -> None:
     assert places.position('Oxford', 'west', 118.4, 14.6) == 'Oxford: west of your capital, 120 kilometres, about 15 days'
+    assert places.position('Iceland', 'northwest', 1500.0, None) == (
+        'Iceland: northwest of your capital, 1500 kilometres, and no route leads there')
     assert places.de_jure(['e_britannia', 'k_england', 'd_essex'], ['Britannia', 'England', 'Essex']) == (
         'de jure in the duchy of Essex, the kingdom of England, the empire of Britannia')
     assert places.de_jure([], []) is None

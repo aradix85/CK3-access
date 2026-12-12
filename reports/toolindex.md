@@ -371,6 +371,16 @@ returns a pair, passed on as one thing, costs a run.
 | `menu_shown(nodes, menus, shown, limit)` | bool | Wait until the menu is drawn, or gone. It stands built before the click and was drawn |
 | `main()` | nothing | - |
 
+## ck3\journeys.py
+*The travel time of the map layer against the game's own estimate, in the travel plans of saves.*
+
+| call | returns | does |
+|---|---|---|
+| `day_of(text)` | value | A date of the game as days since the year 0. |
+| `legs(save)` | 2-tuple | The first legs not yet arrived of the plans of one save, and how many plans gave none: not |
+| `spread(ours, theirs)` | value | How far the answers lie from the game's, as a share of the game's. |
+| `main()` | nothing | - |
+
 ## ck3\livewindow.py
 *A window of the running game as a record: the game as a reader holds it, and the widgets of*
 
@@ -391,8 +401,11 @@ returns a pair, passed on as one thing, costs a run.
 | `touching(numbers=None)` | value | Every pair of provinces whose pixels lie next to each other. |
 | `special_links()` | value | The connections the image cannot show: straits and ferries from `adjacencies.csv`. |
 | `province_kinds()` | value | Province number -> what it is, from `default.map`: sea, lake, river, impassable. |
+| `province_terrains()` | value | Province number, as text, -> its terrain, from common/province_terrain; and the defaults the |
+| `terrain_speeds()` | value | Terrain -> how fast one moves over it, `movement_speed` in common/terrain_types, 1 where a |
+| `travel_defines()` | value | The numbers of `NTravel` in common/defines, the last file that sets one winning: the base |
 | `titles()` | value | Title key -> what it is, what land sits under it, which title it calls its capital, the de |
-| `main()` | nothing | - |
+| `main()` | nothing | The counts of the layer, and a few distances, to judge the numbers by. What a player hears |
 
 ## ck3\memory.py
 *What the executable says about the game's classes, and the Windows calls that read its memory.*
@@ -424,21 +437,12 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `to_fixed(text)` | value | A decimal from the save as the whole number the game keeps: the point moved five places. |
 | `forms(text)` | value | Every byte form this value could be kept in, named. Six of them, and naming them is the |
-| `value_of(chunk, offset, form)` | value | - |
-| `stored()` | value | - |
-| `block_table(address)` | 2-tuple | Where each block of a database starts, and how many of its slots are filled. |
-| `records_for(pid, handles)` | 2-tuple | The bytes of each character's record, keyed by handle, with the wrong ones left out. |
 | `answer_key(save_path)` | value | What the save says about every landed character, as the text the save writes. |
-| `string_at(chunk, offset)` | NoneType of value | An MSVC string laid out in place: characters, then length, then capacity. |
-| `long_string_at(chunk, offset)` | NoneType of 2-tuple | (address, length) of a string too long to sit in the record, or None. |
-| `names_of(records, offset)` | value | The name of every record, following the pointer for the long ones, one bulk read per length. |
 | `derive_all(pid, rows)` | 6-tuple | Every offset, found by laying the save beside the memory of the running game. |
 | `build(pid, rows, against)` | value | Derive and fold the result into the model, keeping the offsets relative to the handle |
 | `sample_slots(pid, wanted=200)` | 2-tuple | Slots spread over the whole database, with what their record says about itself. |
 | `check(pid, wanted=400)` | list of value | Does the stored derivation still hold against the game running right now? |
-| `character(pid, handle)` | value | Every field of one character: the scalars from the record, the rest through the pointers. |
 | `derive_player(pid, number)` | value | Where the module keeps the handle of the character being played, derived against a save. |
-| `player(pid)` | 2-tuple | The handle of the character being played, and the name that goes with it. |
 | `compare(pid, save_path, count=400)` | 5-tuple | Every derived field of many characters, laid beside the save. The regression test. |
 | `main()` | nothing | - |
 
@@ -461,6 +465,7 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `on_disk(kind)` | value of set | Every key of this database as the files give it, mods merged in the engine's own order. |
 | `keys(pid, kind)` | dict | Number -> key, from the running game. Disk is used to prove the reading, never to make it. |
+| `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone: a few reads where |
 | `derive_layout(pid, kind)` | value | Where the key sits in a record of this database, kept under the key of this exe. |
 | `main(pid)` | nothing | - |
 
@@ -570,6 +575,20 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `main(pid)` | nothing | Walk the chain and let it fail: the player, the coverage, and what memory holds extra. |
 
+## ck3\places.py
+*Where a place a line names lies on the map, said from the player's capital.*
+
+| call | returns | does |
+|---|---|---|
+| `promotes_from(folder)` | value | Type.Call -> the type it gives, and a global call -> its type, from the dump of the data |
+| `kind_of(chain)` | NoneType of value | The type of the object whose name a chain of data functions gives, or None when the chain |
+| `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
+| `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction, the straight line in kilometres, and the |
+| `de_jure(chain, names)` | NoneType of value | The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy |
+| `neighbours(names)` | value | - |
+| `edges(kinds)` | value | What a county borders besides counties - "borders the sea, a river" - most touched first. |
+| `main()` | nothing | python -m tools.ck3.places promotes: write `promotes.json` from `naslag\data_types`. |
+
 ## ck3\propose.py
 *A first draft of a screen file, from what the gui files alone can already decide.*
 
@@ -621,6 +640,7 @@ returns a pair, passed on as one thing, costs a run.
 | `models(node, chain=(), out=None)` | value | Per widget on disk, the data models of the repeated containers above it, outermost first. |
 | `live_order(by_parent, top)` | value | The live widgets depth first in child order - the order the game draws them in. |
 | `words_of(word)` | value | A name in the game's spelling as words: GetSoldierCount -> soldier count, MAACap -> MAA cap. |
+| `keys_taken(call, head)` | list of value | The keys a call takes itself: the quoted arguments right inside its own brackets, not those |
 | `name_of(model)` | value | A data function as a word for the player: GetOptions -> options, GetGold|0 -> gold. |
 | `fills(source)` | NoneType of value | The data function the gui file puts in this widget, if it puts one there. |
 | `on_screen(node, by_address, area)` | bool of value | Is this widget there for a player, or only present in the tree? |
@@ -657,6 +677,21 @@ returns a pair, passed on as one thing, costs a run.
 | `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it. |
 | `live(pid, window=None, game=None, tables=None)` | 4-tuple | The window that is on top in the running game, as the lines it says; and with them the |
 | `main()` | nothing | - |
+
+## ck3\records.py
+*The game's databases as the product reads them: a record by its handle, a name, a character, the*
+
+| call | returns | does |
+|---|---|---|
+| `value_of(chunk, offset, form)` | value | - |
+| `stored()` | value | - |
+| `block_table(address)` | 2-tuple | Where each block of a database starts, and how many of its slots are filled. |
+| `records_for(pid, handles)` | 2-tuple | The bytes of each character's record, keyed by handle, with the wrong ones left out. |
+| `string_at(chunk, offset)` | NoneType of value | An MSVC string laid out in place: characters, then length, then capacity. |
+| `long_string_at(chunk, offset)` | NoneType of 2-tuple | (address, length) of a string too long to sit in the record, or None. |
+| `names_of(records, offset)` | value | The name of every record, following the pointer for the long ones, one bulk read per length. |
+| `character(pid, handle)` | value | Every field of one character: the scalars from the record, the rest through the pointers. |
+| `player(pid)` | 2-tuple | The handle of the character being played, and the name that goes with it. |
 
 ## ck3\savegame.py
 *Reads the game state from a save file - the answer key for searching in memory.*

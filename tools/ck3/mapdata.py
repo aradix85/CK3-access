@@ -9,6 +9,14 @@ Nothing here is cached. The province centres and the adjacency come out of `prov
 few seconds, and a cached copy would be a file that quietly disagrees with the player's own map
 after a patch or a new mod. Derive rather than write down.
 
+**Days follow the rule of the game** (measured 12 December 2026 against the arrival the game itself
+estimated, in the travel plans of three saves, `journeys.py`): per step of the fastest route over
+neighbouring provinces, the distance between their middles over the traveller's speed from a land
+or a water province, slowed by the terrain left, plus the days to embark and to disembark - the
+speeds and days from NTravel in common/defines, the terrain from common/province_terrain and
+common/terrain_types. On a traveller's own speed that lies a median 6.5 percent from the game; at
+the median traveller, which is what the reader can know, 11.5.
+
 Kilometres follow the map, not the globe: one scale for all of it, so that a distance keeps step
 with the travel days the game counts in pixels and with what a sighted player sees (her decision,
 9 December 2026). The map itself has no single scale - over 134 counties with a known real place it
@@ -19,6 +27,7 @@ Europe and 17 too short in Africa. The anchors sit in `map_anchors.json`: the re
 counties, from Wikipedia, each within 25 km of a second list made apart from it.
 """
 import collections
+import heapq
 import itertools
 import json
 import math
@@ -37,14 +46,10 @@ from tools.ck3 import database, guimap
 
 ANCHORS = pathlib.Path(__file__).with_name('map_anchors.json')
 EARTH_RADIUS_KM = 6371.0
-
-# 4.6 pixels of straight line a day: the median over 120 first legs of travel plans in two saves of
-# 1.21.0.3, against the arrival the game itself estimates (7 December 2026). Per leg it runs from
-# 3.6 to 7.2 (tenth to ninetieth percentile), from the traveller's speed, the detour of the route,
-# terrain and sea crossings. The game itself sums, per step of its route, the distance over the
-# traveller's speed (NTravel in common/defines, times their modifiers), slowed by the movement_speed
-# of the terrain left, plus 15 days to embark and 5 to disembark.
-PIXELS_PER_DAY = 4.6
+# How much faster than the base speeds of the game the traveller goes, whom the days are counted
+# for: the median of the travellers in the saves, since the reader does not know the player's own
+# speed (`travel.json`, with its measurement).
+TRAVEL = pathlib.Path(__file__).with_name('travel.json')
 
 # Eight equal sectors: a bearing counts as an axis while the other axis is less than tan 22.5 degrees
 # of it, so every word covers the bearings nearest to it. Measured against the true angle on the map
@@ -181,6 +186,54 @@ def province_kinds() -> dict[int, str]:
     return out
 
 
+# What a traveller crosses by ship, and what nobody crosses, as `province_kinds` names them.
+WATER = ('sea_zones', 'river_provinces', 'lakes')
+IMPASSABLE = ('impassable_mountains', 'impassable_seas')
+
+
+def _top_values(branch: str) -> dict[str, str]:
+    """Every top-level `key = value` of one folder of common, in load order, the last one winning."""
+    out: dict[str, str] = {}
+    for _, _, full in database.files(branch):
+        for entry in guimap.read(full):
+            if entry['body'] is None and entry['key'] and entry.get('value'):
+                out[entry['key']] = entry['value'] or ''
+    return out
+
+
+def province_terrains() -> dict[str, str]:
+    """Province number, as text, -> its terrain, from common/province_terrain; and the defaults the
+    game gives a province it does not name, under `default_land`, `default_sea` and
+    `default_coastal_sea`."""
+    return _top_values('province_terrain')
+
+
+def terrain_speeds() -> dict[str, float]:
+    """Terrain -> how fast one moves over it, `movement_speed` in common/terrain_types, 1 where a
+    terrain names none (as `_terrains.info` says)."""
+    out: dict[str, float] = {}
+    for _, _, full in database.files('terrain_types'):
+        for entry in guimap.read(full):
+            if entry['key'] and entry['body'] is not None:
+                speed = _value(entry, 'movement_speed')
+                out[entry['key']] = float(speed) if speed else 1.0
+    return out
+
+
+def travel_defines() -> dict[str, float]:
+    """The numbers of `NTravel` in common/defines, the last file that sets one winning: the base
+    speed from a land and from a water province, and the days added to embark and to disembark."""
+    out: dict[str, float] = {}
+    for _, _, full in database.files('defines'):
+        for entry in guimap.read(full):
+            if entry['key'] == 'NTravel':
+                for child in entry['body'] or []:
+                    key, value = child['key'], child.get('value')
+                    if key and child['body'] is None and value and re.fullmatch(r'-?[\d.]+', value):
+                        out[key] = float(value)
+    return out
+
+
 # Hegemony sits above empire: `h_china` holds empires, `h_roman_empire` stands alone. Without it the
 # running game's first titles read as keys no file carries, and every Chinese chain lacked its top
 # (measured 21 October 2026, 1.20.1.1).
@@ -304,6 +357,54 @@ class Map:
                     self.neighbours[own].add(other)
                 elif other is None:
                     self.water[own][self.kinds.get(number, 'unnamed')] += 1
+        # The provinces a traveller steps between, and how fast one leaves each.
+        self.adjacent: collections.defaultdict[int, set[int]] = collections.defaultdict(set)
+        for one, two in pairs:
+            if self.kinds.get(one) not in IMPASSABLE and self.kinds.get(two) not in IMPASSABLE:
+                self.adjacent[one].add(two)
+                self.adjacent[two].add(one)
+        self.travel = travel_defines()
+        factor = json.loads(TRAVEL.read_text(encoding='utf-8'))['traveller_factor']
+        self.land = self.travel['BASE_TRAVEL_SPEED_LAND'] * factor
+        self.water_speed = self.travel['BASE_TRAVEL_SPEED_WATER'] * factor
+        named, speeds = province_terrains(), terrain_speeds()
+        self.pace: dict[int, float] = {}
+        for province in self.centres:
+            terrain = named.get(str(province))
+            if terrain is None and self.kinds.get(province) in WATER:
+                coastal = any(self.kinds.get(other) not in WATER for other in self.adjacent[province])
+                terrain = named['default_coastal_sea' if coastal else 'default_sea']
+            self.pace[province] = speeds.get(terrain or named['default_land'], 1.0)
+
+    def step_days(self, one: int, two: int, land: float, water: float) -> float:
+        """Days from one province to the next, by the rule of the game: the distance between their
+        middles over the speed of the traveller from a land or a water province, slowed by the
+        terrain left, plus the days to embark onto water or to disembark from it."""
+        wet, wet_next = self.kinds.get(one) in WATER, self.kinds.get(two) in WATER
+        days = math.dist(self.centres[one], self.centres[two]) / ((water if wet else land) * self.pace[one])
+        if wet_next and not wet:
+            days += self.travel['TRAVEL_EMBARK_COST']
+        if wet and not wet_next:
+            days += self.travel['TRAVEL_DISEMBARK_COST']
+        return days
+
+    def fastest(self, start: int, goal: int, land: float, water: float) -> float | None:
+        """Days along the fastest route from one province to another, or None when none leads
+        there: the cheapest chain of neighbours by `step_days`."""
+        best = {start: 0.0}
+        waiting = [(0.0, start)]
+        while waiting:
+            days, at = heapq.heappop(waiting)
+            if at == goal:
+                return days
+            if days > best[at]:
+                continue
+            for after in self.adjacent[at]:
+                total = days + self.step_days(at, after, land, water)
+                if total < best.get(after, math.inf):
+                    best[after] = total
+                    heapq.heappush(waiting, (total, after))
+        return None
 
     def name(self, county: str) -> str:
         row = self.counties.get(county)
@@ -337,13 +438,16 @@ class Map:
         x, y = self.centres[provinces[0]]
         return float(x), float(y)          # plain floats: numpy booleans do not subtract
 
-    def apart(self, one: str, two: str) -> tuple[float, float, float] | None:
-        """(pixels, kilometres, days) between two counties, all three approximate."""
+    def apart(self, one: str, two: str) -> tuple[float, float, float | None] | None:
+        """(pixels, kilometres, days) between two counties: the straight line between their capital
+        baronies, and the days of the median traveller along the fastest route between them, or
+        None for the days when no route leads there."""
         here, there = self.where(one), self.where(two)
         if here is None or there is None:
             return None
         pixels = math.dist(here, there)
-        return pixels, pixels * self.km_per_pixel, pixels / PIXELS_PER_DAY
+        start, goal = self.counties[one]['provinces'][0], self.counties[two]['provinces'][0]
+        return pixels, pixels * self.km_per_pixel, self.fastest(start, goal, self.land, self.water_speed)
 
     def bearing(self, one: str, two: str) -> str | None:
         """Eight points. North is up, so y runs the other way round."""
@@ -358,52 +462,9 @@ class Map:
         sign = ((east > 0) - (east < 0), (north > 0) - (north < 0))
         return COMPASS.get(sign)
 
-    def rings(self, county: str) -> list[set[str]]:
-        """Neighbours, neighbours of neighbours, and so on - each ring without the ones before."""
-        depth: int = 3
-        seen, edge = {county}, {county}
-        out: list[set[str]] = []
-        for _ in range(depth):
-            further: set[str] = set()
-            for member in edge:
-                further |= self.neighbours.get(member, set())
-            further -= seen
-            out.append(further)
-            seen |= further
-            edge = further
-        return out
-
-    def describe(self, county: str) -> list[str]:
-        """One county in sentences,: what it is, then
-        where it sits, then what it touches. Not the reading order of the product - that is layer
-        three - but enough for the user to judge the numbers against what she knows."""
-        row = self.counties.get(county)
-        if not row:
-            return [f'{county} is not a county in this installation.']
-        lines = [f"{self.name(county)}, {len(row.get('provinces') or [])} baronies."]
-        if row.get('chain_names'):
-            lines.append('De jure in {}.'.format(', then '.join(reversed(row['chain_names']))))
-        rings = self.rings(county)
-        if rings[0]:
-            lines.append(f"{len(rings[0])} neighbours: {', '.join(sorted(self.name(n) for n in rings[0]))}.")
-            lines.append(f'{len(rings[1])} counties in the second ring, {len(rings[2])} in the third.')
-        else:
-            lines.append('No land neighbours.')
-        if self.water.get(county):
-            lines.append('Borders {}.'.format(', '.join(f"{int(count)} {kind.replace('_', ' ')}"
-                                     for kind, count in self.water[county].most_common())))
-        return lines
-
-    def between(self, one: str, two: str) -> str:
-        """The three numbers a player asked for a place wants: how far, how long, which way."""
-        far = self.apart(one, two)
-        if far is None:
-            return f'{one} or {two} has no place on the map.'
-        _pixels, km, days = far
-        return (f'{self.name(two)} lies {self.bearing(one, two)} of {self.name(one)}, roughly {int(round(km, -1))} kilometres, about {round(days)} days of travel.')
-
-
 def main() -> None:
+    """The counts of the layer, and a few distances, to judge the numbers by. What a player hears
+    of a place is `places.py`."""
     terminal.utf8()
     world = Map()
     print(f'{len(world.centres)} provinces on the map, {len(world.county_of and set(world.county_of.values()))} counties with land, {len(world.neighbours)} with neighbours, {len(world.titles)} titles')
@@ -411,13 +472,14 @@ def main() -> None:
     print(f'{int(placed)} of {len(world.titles)} titles land on a county')
     for title in ('b_praha', 'd_bohemia', 'k_bohemia', 'e_west_slavia', 'k_ottoman'):
         print(f'   {title} sits on {world.county_for(title)}')
-    for county in ('c_praha', 'c_roma'):
-        print()
-        for line in world.describe(county):
-            print(f'   {line}')
-    print()
     for one, two in (('c_praha', 'c_roma'), ('c_praha', 'c_middlesex'), ('c_roma', 'c_toledo')):
-        print(f'   {world.between(one, two)}')
+        far = world.apart(one, two)
+        if far is None:
+            print(f'   {one} or {two} has no place on the map')
+            continue
+        _pixels, km, days = far
+        print(f'   {world.name(two)} lies {world.bearing(one, two)} of {world.name(one)}, {int(round(km, -1))} km, '
+              f'{"no route" if days is None else f"{round(days)} days"}')
 
 
 if __name__ == '__main__':

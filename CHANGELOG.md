@@ -2,6 +2,13 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-13
+- Ctrl+M says where the place on a line lies from your capital: bearing, kilometres, days; again, its de jure titles, neighbours, the sea or a river it borders.
+- Which place a line names comes from a link in the text, or from the gui file and the game's data types plus the name; a name on two counties is said for each.
+- Travel days follow the game's rule over the fastest route, for the median traveller: 11.5% from the game's own estimate, where the straight line was 16%.
+- The names on the map carry their source, an icon per province from map_icon_layer.gui, so Ctrl+M works on them too.
+- A bare number is named after what an object gives: total unmet -30, prowess 9, damage 10, piety 2000, where it said (int32)0, prowess_i, stat and cost.
+
 ## 2026-12-12
 - A button says its own key after its text, read from the button in memory: Ctrl+1 on a tab, Alt+C where Enter is the reader's, Shift and its number on an event option.
 - A key the window on top shares with the main screen presses the window's button: in the activity planner Alt+T opened the culture window, now the travel options.

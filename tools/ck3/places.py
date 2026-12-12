@@ -49,6 +49,7 @@ PLACE_KINDS = ('Title', *BARONY_KINDS)
 # What is said, in the order a press of the key goes through it.
 NO_PLACE = 'no place here'
 POSITION = '{}: {} of your capital, {} kilometres, about {} days'
+NO_ROUTE = '{}: {} of your capital, {} kilometres, and no route leads there'
 AT_HOME = '{}: in the county of your capital'
 CAPITAL = '{}, capital {}'
 SEVERAL = '{}, {}'
@@ -109,7 +110,11 @@ def chains(source: str | None, words: dict[str, str], depth: int = 0) -> list[st
                                       for chain in chains(other, words, depth + 1)]
 
 
-def position(shown: str, bearing: str, kilometres: float, days: float) -> str:
+def position(shown: str, bearing: str, kilometres: float, days: float | None) -> str:
+    """Where a place lies from the capital: the direction, the straight line in kilometres, and the
+    days of the median traveller along the fastest route (`mapdata.Map.apart`)."""
+    if days is None:
+        return NO_ROUTE.format(shown, bearing, int(round(kilometres, -1)))
     return POSITION.format(shown, bearing, int(round(kilometres, -1)), round(days))
 
 

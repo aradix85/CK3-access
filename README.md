@@ -23,7 +23,9 @@ NVDA. No game files are copied or redistributed.
 - **A reader** hands out one unit per keystroke, speech and braille together, and acts on the line:
   it says whether a box is checked and which tab is open, turns a box, steps a slider or a
   dropdown. Switched-off buttons say so, hidden widgets stay silent, and every failure is spoken.
-- **A map layer from the files alone:** neighbours, de jure titles, distance, bearing, travel days.
+- **A map layer from the files alone:** on Ctrl+M the reader says where a place on a line lies from
+  your capital, its bearing, distance and travel days by the game's own rule, its de jure titles
+  and neighbours.
 - **The game state is readable** without searching, checked against a save.
 
 Runs on Crusader Kings III 1.21.1.1 without mods, and NVDA 2026.2.
@@ -89,7 +91,8 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 **Direction:** installing should end up as one DLL with the NVDA controller client and the screen files
 beside it — no Python, no paths to fill in. So logic moves into the DLL when a measurement says it
 pays. Speech and braille stay outside; receiving keys stays inside. What moves is what the reader
-can import: `tests/test_lean_route.py` holds that list, and no measuring tool is on it.
+can import: `tests/test_lean_route.py` holds that list, and no measuring tool is on it. Beyond the
+standard library it needs numpy and PIL alone, to read the province map.
 
 ### 6.1 The channel
 
@@ -160,8 +163,9 @@ whatever lies underneath.
 
 - **The widget tree** — names, rectangles, text: what is on screen now.
 - **The game model** — the same values raw. `tools/ck3/anchor.py` reaches the databases,
-  `tools/ck3/model.py` derives the character record, `tools/ck3/numbering.py` maps numbers to keys,
-  `tools/ck3/calibrate.py` checks four hundred characters against a save.
+  `tools/ck3/model.py` derives the character record and `tools/ck3/records.py` reads it,
+  `tools/ck3/numbering.py` maps numbers to keys, `tools/ck3/calibrate.py` checks four hundred
+  characters against a save.
 - **The `.gui` files** — meaning: which data function fills a widget. `tools/ck3/guimap.py` parses
   them properly, layers and mods merged in load order.
 - **The save** — ground truth, valid only for the state that wrote it.
@@ -249,7 +253,9 @@ and says per check, in a sentence, what held and what moved. By hand they are, i
 5. `windowmap.unmapped`: a window the game builds that the map lacks. Harvest it with
    `python -m tools.ck3.harvest <pid>` and run `python -m tools.ck3.missing`.
 6. With `-debug_mode`, `python -m tools.ck3.windowmap <pid>`, then `--modified-keys`, then
-   `python -m tools.ck3.openers <pid>`: the window map, its keys and its buttons again.
+   `python -m tools.ck3.openers <pid>`: the window map, its keys and its buttons again. In the same
+   start, `dump_data_types` in the console and `python -m tools.ck3.places promotes`: which data
+   function gives a title, a province or a holding, for Ctrl+M.
 7. Only for a window whose record is wanted fresh: `python -m tools.ck3.compare <folder for the
    old records> --again <pid> <window> ...`, then the same without `--again`: each window is
    opened again along the route its old record names, a sentence per window says what the patch
