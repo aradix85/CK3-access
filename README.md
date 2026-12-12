@@ -17,7 +17,7 @@ NVDA. No game files are copied or redistributed.
 - **Events are read aloud live**, with the key that answers them.
 - **303 windows are mapped**, on 1.21.0.3 and the same 303 on 1.21.1, checked against what the running game builds. 271 are
   harvested and joined to the `.gui` files, every one a player opens along the player's route with
-  the keys inside it pressed; 232 of those records are of 1.21, the rest of 1.20.
+  the keys inside it pressed; 266 of those records are of 1.21, the rest of 1.20.
   `python -m tools.ck3.missing` writes which windows have no such record, and why, to
   `reports/missing.json`.
 - **A reader** hands out one unit per keystroke, speech and braille together, and acts on the line:

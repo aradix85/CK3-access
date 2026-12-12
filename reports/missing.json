@@ -1,5 +1,5 @@
 {
- "harvest": "2026-12-12 01:38",
+ "harvest": "2026-12-12 16:51",
  "without a player record": 81,
  "still to do for play": 0,
  "still to do, by reason": {
@@ -372,9 +372,6 @@
    "legends_window",
    "window_situation_list"
   ],
-  "faith_conversion": [
-   "faith_window"
-  ],
   "knights": [
    "accolade_view",
    "create_accolade_view"
@@ -408,12 +405,6 @@
   "select_title_troop_assignment": [
    "admin_vassal_detail_view",
    "military_view"
-  ],
-  "treasury_budget_change": [
-   "activity_locale_window",
-   "government_republic_window",
-   "my_realm_window",
-   "royal_court_window"
   ]
  },
  "views reached": {
@@ -432,6 +423,9 @@
   ],
   "faith": [
    "faith_window"
+  ],
+  "faith_conversion": [
+   "faith_conversion_window"
   ],
   "holy_site": [
    "holy_site_window"
@@ -492,6 +486,9 @@
   ],
   "tax_slot_vassals": [
    "window_tax_slot_vassals"
+  ],
+  "treasury_budget_change": [
+   "window_treasury_budget_change"
   ]
  },
  "windows whose keys no round pressed": 0,

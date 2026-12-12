@@ -214,14 +214,14 @@
  },
  {
   "name": "texts the reading rule says over the harvest",
-  "claimed": 10447,
+  "claimed": 10379,
   "measure": "unseen_texts",
   "arguments": ["texts"],
   "counting_rule": "every widget in a harvested record whose text is not empty once the game's markup is stripped, summed over the records that hold a window; refusal records carry no tree and do not count. Since the comparison round of 24 November 2026 the harvest is mixed: records of 1.21.1 and 1.21.0.3 beside those of 1.20.1.2 that no round has replaced yet, so every number over it moves with each round"
  },
  {
   "name": "harvested texts that are in the tree but not on the screen",
-  "claimed": 482,
+  "claimed": 498,
   "measure": "unseen_texts",
   "arguments": ["all"],
   "counting_rule": "of those texts, the ones the reading rule skips: the rectangle falls outside the drawing area of that record - for a widget in a scroll area, the rectangle of that scroll area, since a player scrolls to what lies in it (her rule of 27 October 2026) - or an ancestor sits at alpha zero, or an ancestor carries 0x08 in its state byte - the game hiding it. The union is smaller than the sum because a text can fail two at once"
@@ -245,7 +245,7 @@
  },
  {
   "name": "text boxes in the harvest round",
-  "claimed": 5546,
+  "claimed": 5461,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -255,7 +255,7 @@
  },
  {
   "name": "text boxes the recogniser confirmed",
-  "claimed": 4855,
+  "claimed": 4761,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -329,7 +329,7 @@
  },
  {
   "name": "harvested widgets that carry text",
-  "claimed": 10473,
+  "claimed": 10405,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -339,7 +339,7 @@
  },
  {
   "name": "harvested texts paired with a place in a gui file",
-  "claimed": 9884,
+  "claimed": 9820,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -389,7 +389,7 @@
  },
  {
   "name": "harvested texts filled by a data function",
-  "claimed": 8290,
+  "claimed": 8225,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -469,7 +469,7 @@
  },
  {
   "name": "harvested texts the gui files do not predict",
-  "claimed": 888,
+  "claimed": 885,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -479,7 +479,7 @@
  },
  {
   "name": "unexplained texts that inherit a data context",
-  "claimed": 713,
+  "claimed": 710,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -499,7 +499,7 @@
  },
  {
   "name": "unexplained texts in windows a player opens",
-  "claimed": 830,
+  "claimed": 827,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -510,7 +510,7 @@
  },
  {
   "name": "unexplained bare numbers in windows a player opens",
-  "claimed": 412,
+  "claimed": 408,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -521,7 +521,7 @@
  },
  {
   "name": "unexplained texts in windows a player opens that the reading rule says",
-  "claimed": 410,
+  "claimed": 406,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -532,7 +532,7 @@
  },
  {
   "name": "unexplained bare numbers in windows a player opens that the reading rule says",
-  "claimed": 4,
+  "claimed": 0,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -543,7 +543,7 @@
  },
  {
   "name": "named live widgets in the harvest",
-  "claimed": 90902,
+  "claimed": 90710,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -554,7 +554,7 @@
  },
  {
   "name": "named live widgets the alignment puts on their own name",
-  "claimed": 88077,
+  "claimed": 88661,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
