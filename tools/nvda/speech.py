@@ -35,9 +35,12 @@ to one because nvdaController_* reaches NVDA over SendMessage and would stall th
 thread. This seam runs in its own process beside the game, and handing over a sentence costs
 0.44 ms (27 July 2026), so there is nothing to absorb.
 """
+import collections
 import ctypes
 import os
 import sys
+import time
+from typing import TextIO
 
 DLL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nvdaControllerClient.dll')
 REPLACE, QUEUE = 'replace', 'queue'
@@ -77,6 +80,24 @@ class Recorder:
         return 0
 
 
+# What the layer said last, each line with its moment: fifty lines, so fleeting text can be read
+# back, and filled before NVDA is called.
+HEARD: collections.deque[tuple[float, str]] = collections.deque(maxlen=50)
+# Where every line is also written as text, the moment it is said, or nowhere. This is the ear of
+# the research side (her idea, 12 December 2026): what goes to NVDA can go to a session too, so
+# the game is tested as a player plays it, with the reader and real keys, rather than against
+# recordings that go out of date. `python -m tools.ck3.reader <pid> --echo` sets it; it is no
+# part of what a player gets.
+ECHO: TextIO | None = None
+
+
+def mute() -> None:
+    """Put a recorder in NVDA's place: the layer says everything as always and nothing sounds,
+    for a session that tests with `ECHO` while the player reads elsewhere."""
+    global _client
+    _client = Recorder()
+
+
 def nvda_running() -> bool:
     return client().nvdaController_testIfRunning() == 0
 
@@ -92,10 +113,14 @@ def output(text: str, mode: str = REPLACE, braille: str | None = None) -> None:
     braille and listens at once, so two forms that can drift apart are two forms that can no
     longer be checked against each other.
     """
+    if mode not in (REPLACE, QUEUE):
+        raise ValueError(f'unknown mode: {mode!r}')
+    # Kept and echoed before NVDA is called: a line NVDA refused was still what the layer said.
+    HEARD.append((time.time(), text))
+    if ECHO is not None:
+        print(f'{time.strftime("%H:%M:%S")} said: {text}', file=ECHO, flush=True)
     if mode == REPLACE:
         silence()
-    elif mode != QUEUE:
-        raise ValueError(f'unknown mode: {mode!r}')
 
     error = client().nvdaController_speakText(ctypes.c_wchar_p(text))
     if error:

@@ -750,6 +750,8 @@ def loop(reader: Reader) -> None:
         for code in pressed:
             if code & 0xFF in MODIFIER_KEYS:
                 continue
+            if speech.ECHO is not None:
+                print(f'{time.strftime("%H:%M:%S")} key: {code}', file=speech.ECHO, flush=True)
             key = BOUND.get(code)
             if key and key.get('help') and not reader.helping:
                 key = None      # Escape is the reader's only while its help is shown
@@ -799,7 +801,17 @@ def give_back() -> None:
 
 
 def main() -> None:
+    """python -m tools.ck3.reader <pid> [--echo] [--mute]
+
+    `--echo` also writes every line the reader says, and every key it is handed, to this
+    process's output, each with its clock: a session reads there what a player hears, while real
+    keys go to the game (`speech.ECHO`). `--mute` keeps NVDA silent meanwhile. Both are the
+    research side's; a player's version has neither."""
     pid = int(sys.argv[1])
+    if '--echo' in sys.argv:
+        speech.ECHO = sys.stdout
+    if '--mute' in sys.argv:
+        speech.mute()
     # The start is inside the watch too: a derivation that stopped ended the reader without a word,
     # while the player waited for its question (measured 21 November 2026 on 1.21.0.3).
     try:

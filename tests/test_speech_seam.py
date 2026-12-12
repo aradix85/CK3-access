@@ -40,6 +40,37 @@ def test_an_unknown_mode_breaks_where_it_happens() -> None:
         speech.output('text', 'sideways')
 
 
+def test_what_is_said_is_kept_and_echoed_before_nvda_is_called(monkeypatch: pytest.MonkeyPatch,
+                                                               capsys: pytest.CaptureFixture[str]) -> None:
+    """The last fifty lines stay to be read back, and a session that listens in gets every line as
+    text: a line NVDA refused was still what the layer said."""
+    class Deaf(speech.Recorder):
+        def nvdaController_speakText(self, _text: ctypes.c_wchar_p) -> int:
+            raise OSError('NVDA is gone')
+
+    import sys
+    monkeypatch.setattr(speech, '_client', Deaf())
+    monkeypatch.setattr(speech, 'ECHO', sys.stdout)
+    speech.HEARD.clear()
+    with pytest.raises(OSError):
+        speech.output('Council')
+    assert [text for _, text in speech.HEARD] == ['Council']
+    assert capsys.readouterr().out.strip().endswith('said: Council')
+    monkeypatch.setattr(speech, '_client', speech.Recorder())
+    for number in range(60):
+        speech.output(f'line {number}', speech.QUEUE)
+    assert len(speech.HEARD) == 50 and speech.HEARD[-1][1] == 'line 59'
+
+
+def test_muted_the_layer_says_everything_and_nothing_sounds(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(speech, '_client', None)
+    speech.mute()
+    speech.HEARD.clear()
+    speech.output('Council')
+    assert isinstance(speech.client(), speech.Recorder) and speech.client().spoken == ['Council']
+    assert [text for _, text in speech.HEARD] == ['Council']
+
+
 def test_a_failure_is_written_out_even_when_it_cannot_be_spoken(monkeypatch: pytest.MonkeyPatch,
                                                                 capsys: pytest.CaptureFixture[str]) -> None:
     """The one place in the seam allowed to swallow, and the reason it is allowed.

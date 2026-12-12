@@ -14,7 +14,7 @@ Outcomes, newest day first. No release yet.
 - The reader says what arrives by itself: a message the game shows, a request in the top bar, which stops the clock, a court event, a line in the feed; 14 to 18 ms a round.
 - Ctrl+Right says the game's own tooltip, also the sum behind a number; an icon without text says its tooltip. The hover point goes back to the real pointer, never to an edge.
 - On the bare screen the reader stands in the top bar first: one line a warning or request, Enter opens it, a sentence says how many lie out of view; then the labels of the map.
-- A harvested record from before the state of a switch was kept says so when read aloud; 210 of the 222 player records and 47 of the 49 console records were made again.
+- The reader's speech also goes to a session as text, --echo, with NVDA muted or not: it is tested in the real game with real keys. Recordings are a net and say what they lack.
 
 ## 2026-12-11
 - The key hook names a key with the modifiers held: Ctrl+F1 is claimed without F1 and the other way round, with real keys; a modifier alone no longer makes the reader read again.

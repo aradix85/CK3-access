@@ -611,7 +611,7 @@ returns a pair, passed on as one thing, costs a run.
 | `keys_waiting(answer)` | list | - |
 | `loop(reader)` | nothing | Every key the game receives comes past here, swallowed or not, because the hook sits in the |
 | `give_back()` | nothing | The game gets every key back. This runs before anything is said about why. |
-| `main()` | nothing | - |
+| `main()` | nothing | python -m tools.ck3.reader <pid> [--echo] [--mute] |
 
 ## ck3\reading.py
 *The generic reading rule: a window as the sentences that come out of it.*
@@ -816,6 +816,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `client()` | value | - |
+| `mute()` | nothing | Put a recorder in NVDA's place: the layer says everything as always and nothing sounds, |
 | `nvda_running()` | value | - |
 | `silence()` | nothing | - |
 | `output(text, mode=REPLACE, braille=None)` | nothing | Speak, and write to the braille display in the same breath. |
