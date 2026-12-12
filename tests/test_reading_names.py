@@ -28,6 +28,26 @@ def test_a_number_is_named_after_what_it_is_and_not_after_how_it_is_chosen(call:
     assert reading.name_of(call) == name
 
 
+@pytest.mark.parametrize(('call', 'name'), [
+    # A call on an object goes before a bare call around it; a number written with its type
+    # names nothing. It said "(int32)0" in the holding view (12 December 2026, Harold).
+    (("[GetColoredValueString( Multiply_CFixedPoint( TradeMarketRealmNeed.GetTotalUnmet, '(CFixedPoint)-1' ), "
+      "'trade', '(int32)0' )]"), 'total unmet'),
+    # An icon in front of the value is no value, and the key a call takes says which.
+    ("[prowess_i][Character.GetSkill( 'prowess' )]", 'prowess'),
+    ("[MenAtArmsType.GetStat( GetPlayer, Province.Self, Title.Self, 'damage' )]", 'damage'),
+    # A count keeps the name of what it counts, an object handed in is no value, and neither is a
+    # name that builds a key.
+    ("[GetNumberOfValidInteractionsWithFilter(Character.Self, 'accolade')]",
+     'number of valid interactions with filter'),
+    (("[FaithWindow.GetNumberOfValidInteractionsWithFilter( Character.Self, ConcatIfNeitherEmpty( "
+      "'interaction_category_', PdxGuiWidget.AccessParent.GetName ) )]"), 'number of valid interactions with filter'),
+    ("[GetTabItemsCount('family')]", 'family'),
+])
+def test_the_value_is_what_an_object_gives_and_its_own_key_says_which(call: str, name: str) -> None:
+    assert reading.name_of(call) == name
+
+
 def unit(text: str, lists: tuple[str, ...], rows: tuple[str, ...], fills: str | None = None) -> reading.Unit:
     return {'text': text, 'model': lists[-1], 'models': lists, 'rows': rows, 'fills': fills, 'name': '',
             'state': None, 'explain': None, 'address': 'unit ' + text, 'parent': rows[-1]}

@@ -135,7 +135,15 @@ def live_order(by_parent: dict[str, list[pairing.Harvested]],
 
 
 CHAIN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
-QUOTED = re.compile(r"'([^']+)'")
+# A quoted argument is the game's own key for something, unless it starts with a type in brackets:
+# then it is a number written with its type, '(int32)0', and names nothing.
+QUOTED = re.compile(r"'([^'(][^']*)'")
+ANY_QUOTED = re.compile(r"'[^']*'")
+# The words of a call that counts: `GetNumberOfValidInteractionsWithFilter`, `GetTabItemsCount`.
+COUNTS = re.compile(r'^(number|num)\b|\bcount\b')
+# A call on an object that hands something to another call rather than giving the value: the
+# object itself, `Character.Self`, or a name that builds a key, `PdxGuiWidget.AccessParent.GetName`.
+ARGUMENT = re.compile(r'^(Self|GetName\w*)$')
 # Engine helpers that wrap a value without saying anything about it. Skipping them is what turns
 # `GetDataModelSize(LedgerWindow.GetWars)` into wars instead of into data model size.
 PLUMBING = ('GetDataModelSize', 'Add_int32', 'Subtract_int32', 'Multiply_int32', 'Divide_int32',
@@ -171,6 +179,27 @@ def words_of(word: str) -> str:
                     for part in out if part).strip()
 
 
+def keys_taken(call: str, head: str) -> list[str]:
+    """The keys a call takes itself: the quoted arguments right inside its own brackets, not those
+    of a call nested in them, and not a number written with its type."""
+    at = call.find(head + '(')
+    if at < 0:
+        return []
+    inside = re.sub(r"'\([^']*'", '', call[at + len(head) + 1:])
+    depth, kept = 0, []
+    for letter in inside:
+        if letter == '(':
+            depth += 1
+        elif letter == ')':
+            if depth == 0:
+                break
+            depth -= 1
+        elif depth == 0:
+            kept.append(letter)
+    found: list[str] = QUOTED.findall(''.join(kept))
+    return found
+
+
 def name_of(model: str) -> str:
     """A data function as a word for the player: GetOptions -> options, GetGold|0 -> gold.
 
@@ -182,12 +211,23 @@ def name_of(model: str) -> str:
     Where the name that remains is generic, something else says it: a quoted argument is the
     game's own key for the thing - `GetTabItemsCount('family')` is the family - and failing that
     the type takes over, so `SkillItem.GetValue` reads as skill.
+
+    **A call on an object goes before a bare call around it**: the value is what an object gives,
+    and a call with no object in front of it that holds one in its arguments formats or counts
+    it. `GetColoredValueString( Multiply_CFixedPoint( TradeMarketRealmNeed.GetTotalUnmet, ... ),
+    'trade', '(int32)0' )` is the total unmet need; it said "(int32)0", its last quoted argument
+    (measured 12 December 2026 on Harold, in the holding view). An object handed in, `Character.Self`,
+    is no value, and neither is a name that builds a key (`ARGUMENT`). **And a key the call takes itself says which**: `Character.GetSkill( 'prowess' )`
+    is the prowess, `MenAtArmsType.GetStat( ..., 'damage' )` the damage - but a count keeps the
+    name of what it counts, and its key only filters it: the number of valid interactions with the
+    filter 'accolade' is no accolade.
     """
     call = model.strip('[]').split('|')[0].strip()
-    found: list[str] = CHAIN.findall(call)      # no groups in the pattern, so whole matches
+    found: list[str] = CHAIN.findall(ANY_QUOTED.sub('', call))      # no groups, so whole matches
     chains = [one for one in found
               if one.split('.')[-1] not in PLUMBING and not CONDITION.match(one.split('.')[-1])]
-    head = chains[0] if chains else call
+    on_object = [one for one in chains if '.' in one and not ARGUMENT.match(one.split('.')[-1])]
+    head = (on_object or chains or [call])[0]
     kind = head.split('.')[0]
     word = head.split('.')[-1]
     for prefix in VERBS:
@@ -197,6 +237,9 @@ def name_of(model: str) -> str:
             word = word[:-len(suffix)]
 
     spelled = words_of(word)
+    taken = keys_taken(call, head)
+    if taken and not COUNTS.search(spelled):
+        return taken[0].replace('_', ' ').strip()
     parts = spelled.lower().split()
     if any(part in GENERIC for part in parts):
         quoted: list[str] = QUOTED.findall(call)    # one group, so its text per match
