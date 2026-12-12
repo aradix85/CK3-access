@@ -5,8 +5,6 @@ Measured 12 December 2026 on Harold (1.21.1.1): a request is an `action_icon` wi
 whose own count of children goes from 0 to 1, a court event a text box under the court button, a
 message without a kind a title in the feed, and none of them grows a layer.
 """
-import time
-
 import pytest
 
 from tools.ck3 import channel, hud, notices, reader, reading, tooltip
@@ -182,9 +180,9 @@ def test_a_window_the_watch_just_said_is_not_said_again_for_its_own_key(monkeypa
                                                                        heard: speech.Recorder) -> None:
     monkeypatch.setattr(reader.Reader, 'refresh', lambda _self, **_how: _self.window)
     found = standing('council_window', 'Council')
-    found.told = time.time()        # the watch saw the window drawn before its key was reported
+    found.told = True               # the watch saw the window drawn before its key was reported
     found.game_key()
     assert heard.spoken == []
-    found.told = 0.0
+    found.told = False
     found.game_key()                # any other key of the game: where the reader stands is said
     assert heard.spoken == ['Council']

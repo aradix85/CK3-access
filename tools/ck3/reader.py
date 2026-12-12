@@ -88,7 +88,7 @@ from tools.nvda import speech
 # it. So a claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
 CTRL, SHIFT, ALT = 0x100, 0x200, 0x400
 SPELLED = {'ctrl': CTRL, 'shift': SHIFT, 'alt': ALT, 'up': 38, 'down': 40, 'left': 37, 'right': 39,
-           'enter': 13, 'f1': 112, 'f12': 123}
+           'enter': 13, 'escape': 27, 'f1': 112, 'f12': 123}
 
 
 class Key(TypedDict, total=False):
@@ -99,6 +99,7 @@ class Key(TypedDict, total=False):
     does: str           # what it does, in a sentence the help says
     always: bool        # claimed while the reader is off
     value: bool         # claimed only on a line that carries a value to step
+    help: bool          # claimed only while the help is shown
 
 
 # **Every key of the reader stands in `keys.json`**, with what it does in a sentence: the reader
@@ -119,7 +120,7 @@ BOUND: dict[int, Key] = {sum(SPELLED[part.lower()] for part in key['key'].split(
 def codes_of(action: str, step: int | None = None) -> tuple[int, ...]:
     """The key codes bound to one action of the reader, in the order of the file."""
     return tuple(code for code, key in BOUND.items()
-                 if key['action'] == action and key.get('step') == step)
+                 if key['action'] == action and key.get('step') == step and not key.get('help'))
 
 
 UP, DOWN = codes_of('move', -1)[0], codes_of('move', 1)[0]
@@ -135,7 +136,6 @@ OPENS = 0.6         # seconds a dropdown takes to draw its entries after the cli
 # alone (read in its shortcut file, 11 December 2026), and ctrl is what silences NVDA.
 MODIFIER_KEYS = (16, 17, 18)
 POLL = 400          # milliseconds the DLL waits for a key before answering with nothing
-JUST_SAID = 1.5     # seconds within which a window the watch said is not said again for its own key
 NO_TOOLTIP = 'no tooltip here'
 ONLY_IN_GAME = 'its explanation is only in the game'
 MAP = 'layer_window'        # the labels on the map: the window that is drawn when no other is
@@ -220,7 +220,7 @@ class Reader:
     terms: tuple[str, ...] = ()
     heard = 0
     helping = False     # the lines are the help of Ctrl+F1 and not a window
-    told = 0.0          # when the watch last said a window by itself
+    told = False        # the watch said a window by itself, and the keys pressed until then are still to come
 
     def __init__(self, pid: int) -> None:
         self.pid = pid
@@ -278,7 +278,8 @@ class Reader:
             act = self.lines[self.at].get('act') if self.lines else None
             stepping = bool(act and ('lower' in act or 'dropdown' in act))
             codes += [code for code, key in BOUND.items()
-                      if not key.get('always') and (stepping or not key.get('value'))]
+                      if not key.get('always') and (stepping or not key.get('value'))
+                      and (self.helping or not key.get('help'))]
         if codes != self.claimed:
             channel.ask('swallow ' + ' '.join(str(code) for code in codes))
             self.claimed = codes
@@ -348,16 +349,20 @@ class Reader:
         return window
 
     def game_key(self) -> None:
-        """A key of the game went by: what the reader holds may be stale, so it reads again and
-        says where it stands. Unless the watch said this very window a moment ago: a window can
-        be drawn before its key is reported, and then F4 said Council twice (measured
-        12 December 2026 on Harold)."""
+        """Keys of the game went by: what the reader holds may be stale, so it reads again and
+        says where it stands. One read for all the keys of a round, since only the last state is
+        there to read.
+
+        **Unless the watch has said this very window since those keys were pressed.** A window is
+        drawn before its key is reported, so the watch says it first, and the key that opened it
+        comes with the next round of keys: it finds nothing changed and stays silent. By the
+        order of things and not by a clock: one read took 2.5 seconds on the council window, and
+        after F4 Council was said twice (measured 12 December 2026 on Harold)."""
         before, told = (self.window, [line['say'] for line in self.lines]), self.told
         self.refresh(asked=True, quiet=True)
         same = (self.window, [line['say'] for line in self.lines]) == before
-        if self.lines and not (same and time.time() - told < JUST_SAID):
+        if self.lines and not (same and told):
             speech.output(self.said())
-
     def top_bar(self) -> tuple[list[reading.Line], reading.Ground]:
         """With no window open the reader stands in the top bar: every warning and request a
         click reaches, one line each, and Enter opens it (`notices.Watch.bar`). That is where a
@@ -389,7 +394,7 @@ class Reader:
             self.refresh(asked=False, quiet=True)
             if (self.window, [line['say'] for line in self.lines]) != before and self.lines:
                 speech.output(self.said())
-                self.told = time.time()
+                self.told = True
             if notice.kind == 'window' and notice.text and self.window not in (None, notice.text):
                 _, behind, _, _ = reading.live(self.pid, notice.text, game=self.game, tables=self.tables)
                 if behind:
@@ -582,10 +587,11 @@ class Reader:
     def help(self) -> None:
         """Ctrl+F1: help for the window on top, as lines to step through like any window - what
         it is, the keys of the game that work in it, and the keys of the reader (her decisions of
-        8 November and 11 December 2026). Ctrl+F1 again leaves it, and so does any key of the game,
-        which acts on the window underneath as always. **Escape is such a key:** claimed for the
-        help, it still shut the council window underneath (measured 12 December 2026 on Harold),
-        so the hook does not keep it from the game and the help does not claim it.
+        8 November and 11 December 2026). Ctrl+F1 again leaves it, and so does Escape, which is the
+        reader's only while the help is shown: the help is what stands on top, and Escape closes
+        what stands on top. Any other key of the game leaves it too, and acts on the window
+        underneath as always. The hook keeps a claimed Escape from the game (measured 12 December
+        2026 on Harold: claimed, the council window stayed; not claimed, it shut).
 
         **The keys of the game are the measured ones** (`reports\\window_keys.json`, the key
         rounds: 584 keys over 203 windows), not every binding of the game, which are 927. **The
@@ -642,20 +648,31 @@ def loop(reader: Reader) -> None:
     """
     while True:
         pressed = keys_waiting(channel.ask(f'waitkey {int(POLL)}', timeout=POLL / 1000.0 + 30))
+        stale = False       # a key of the game went by and the window is not read again yet
         for code in pressed:
             if code & 0xFF in MODIFIER_KEYS:
                 continue
             key = BOUND.get(code)
+            if key and key.get('help') and not reader.helping:
+                key = None      # Escape is the reader's only while its help is shown
             if key and key['action'] == 'toggle':
                 reader.toggle()
+                stale = False
             elif not reader.on:
                 continue
             elif key is None:
-                reader.game_key()
-            elif 'step' in key:
-                getattr(reader, key['action'])(key['step'])
+                stale = True
             else:
-                getattr(reader, key['action'])()
+                if stale:
+                    reader.game_key()
+                    stale = False
+                if 'step' in key:
+                    getattr(reader, key['action'])(key['step'])
+                else:
+                    getattr(reader, key['action'])()
+        if stale:
+            reader.game_key()
+        reader.told = False
         if not reader.on:
             continue
         said = reader.toast()

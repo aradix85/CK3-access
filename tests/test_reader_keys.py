@@ -17,7 +17,7 @@ class Quiet:
         return []
 
 
-def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
+def after(monkeypatch: pytest.MonkeyPatch, *keys: int, helping: bool = False) -> list[str]:
     """What the loop did with these keys, on a reader that is on and stands on nothing."""
     done: list[str] = []
     answers = iter(['\n'.join(f'key\t{key}' for key in keys)])
@@ -38,8 +38,9 @@ def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
     monkeypatch.setattr(reader.Reader, 'explain', lambda _self: done.append('explain'))
     monkeypatch.setattr(reader.Reader, 'jump', lambda _self, step: done.append(f'jump {step}'))
     monkeypatch.setattr(reader.Reader, 'back', lambda _self: done.append('back'))
+    monkeypatch.setattr(reader.Reader, 'help', lambda _self: done.append('help'))
     found = reader.Reader.__new__(reader.Reader)
-    found.on, found.toast_said, found.counted = True, None, {}
+    found.on, found.toast_said, found.counted, found.helping = True, None, {}, helping
     found.watch = Quiet()   # type: ignore[assignment]
     with pytest.raises(channel.Gone):
         reader.loop(found)
@@ -62,6 +63,31 @@ def test_ctrl_with_an_arrow_jumps_explains_and_goes_back(monkeypatch: pytest.Mon
 def test_enter_presses_also_with_ctrl_or_shift_and_left_and_right_step(monkeypatch: pytest.MonkeyPatch) -> None:
     assert after(monkeypatch, reader.ENTER, reader.CTRL | reader.ENTER, reader.SHIFT | reader.ENTER,
                  reader.LEFT, reader.RIGHT) == ['press', 'press', 'press', 'adjust -1', 'adjust 1']
+
+def test_the_keys_of_the_game_in_one_round_are_read_once_and_before_a_key_of_the_reader(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Only the last state is there to read: two keys of the game that came while the reader was
+    busy are one read, and it comes before the arrow that followed them."""
+    f4 = 115
+    assert after(monkeypatch, f4, reader.ALT | reader.UP, reader.DOWN, f4) == ['read again', 'move 1', 'read again']
+
+
+def test_escape_is_the_readers_only_while_its_help_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:
+    escape = 27
+    assert after(monkeypatch, escape) == ['read again']             # the game's: it shut a window
+    assert after(monkeypatch, escape, helping=True) == ['help']     # leaves the help
+    asked: list[str] = []
+
+    def ask(command: str, **_how: float) -> str:
+        asked.append(command)
+        return ''
+
+    monkeypatch.setattr(channel, 'ask', ask)
+    found = reader.Reader.__new__(reader.Reader)
+    found.on, found.lines, found.at, found.claimed = True, [{'say': 'Council', 'explain': None}], 0, []
+    found.claim()
+    found.helping = True
+    found.claim()
+    assert [str(escape) in command.split() for command in asked] == [False, True]
 
 
 def test_a_jump_lands_on_the_start_of_a_group_and_stops_at_the_ends(monkeypatch: pytest.MonkeyPatch,

@@ -56,13 +56,16 @@ def inside(nodes: widgettree.Nodes, address: int) -> bool:
     """Does the middle of this widget lie within the frame of every ancestor that cuts off its
     children (`onscreen.CLIPS`)? Past that frame the game may still draw a little - one warning past
     the edge of the top bar looked whole on the screen - so this errs on the side of out of reach."""
-    scales = onscreen.scales_for(list(nodes))
-    x, y = click.middle(address, nodes, scales)
     chain = []
     above = nodes[address][5]
     while above in nodes:
         chain.append(above)
         above = nodes[above][5]
+    # The scales of the widget and its ancestors, which is all a place on screen is worked out
+    # from. Asked for the whole tree, each icon of the top bar cost 0.87 second and the bare
+    # screen took seven to read (measured 12 December 2026 on Harold, 88000 widgets).
+    scales = onscreen.scales_for([address, *chain])
+    x, y = click.middle(address, nodes, scales)
     flags = onscreen.flags_for(chain)
     for clipping in chain:
         if flags[clipping] & onscreen.CLIPS:

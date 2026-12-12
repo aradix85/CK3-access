@@ -1,7 +1,7 @@
 {
- "about": "Every key of the reader, in the order the help says them. The reader claims its keys from this file and Ctrl+F1 reads it out, so a key and what it does stand in one place. action is the reader's method, step its argument; always: claimed while the reader is off; value: claimed only on a line that carries a value to step.",
+ "about": "Every key of the reader, in the order the help says them. The reader claims its keys from this file and Ctrl+F1 reads it out, so a key and what it does stand in one place. action is the reader's method, step its argument; always: claimed while the reader is off; value: claimed only on a line that carries a value to step; help: claimed only while the help is shown, and everywhere else the game's.",
  "keys": [
-  {"key": "Ctrl+F1", "action": "help", "does": "shows this help, and leaves it again; a key of the game leaves it too, and acts on the window"},
+  {"key": "Ctrl+F1", "action": "help", "does": "shows this help, and leaves it again"},
   {"key": "Down", "action": "move", "step": 1, "does": "goes to the next line"},
   {"key": "Up", "action": "move", "step": -1, "does": "goes to the line before"},
   {"key": "Ctrl+Down", "action": "jump", "step": 1, "does": "jumps to the next group"},
@@ -13,7 +13,8 @@
   {"key": "Right", "action": "adjust", "step": 1, "value": true, "does": "on a slider or a dropdown, one step up or on"},
   {"key": "Ctrl+Right", "action": "explain", "does": "says the game's tooltip for the line; pressed again, the concepts it names"},
   {"key": "Ctrl+Left", "action": "back", "does": "says the line again"},
-  {"key": "F12", "action": "toggle", "always": true, "does": "turns the reader off and on"}
+  {"key": "F12", "action": "toggle", "always": true, "does": "turns the reader off and on"},
+  {"key": "Escape", "action": "help", "help": true, "does": "leaves this help; everywhere else it is the game's"}
  ],
  "game": {
   "about": "What a shortcut of the game does, by the name the game gives it; a number at its end goes where the braces stand. A name that is not here is said as it is, with spaces for its underscores.",
