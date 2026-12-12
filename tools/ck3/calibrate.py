@@ -21,7 +21,7 @@ import os
 import sys
 
 from tools import terminal
-from tools.ck3 import derive, model, onscreen, savegame, widgettree
+from tools.ck3 import derive, model, onscreen, records, savegame, widgettree
 
 
 def text_boxes(nodes: widgettree.Nodes) -> list[int]:
@@ -111,7 +111,7 @@ def main(pid: int, count: int = 400, *, save: str | None = None) -> None:
         print(f'   {line}')
 
     counters, read, wrong, misses, places = model.compare(pid, path, count)
-    blocks = places // model.BLOCK
+    blocks = places // records.BLOCK
     print(f'game model: {int(read)} characters read across {int(blocks)} blocks, {int(wrong)} slots reused or unreadable')
     for field, (g, t) in sorted(counters.items()):
         why = ('   recomputed on load' if field in model.RECOMPUTED_ON_LOAD

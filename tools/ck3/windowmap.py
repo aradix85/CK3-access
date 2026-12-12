@@ -40,8 +40,8 @@ from tools.ck3 import (
     hotkeys,
     livewindow,
     memory,
-    model,
     onscreen,
+    records,
     vtablemap,
     widgettree,
 )
@@ -950,7 +950,7 @@ def store_window_keys(pid: int, found: dict[str, str | list[tuple[str, str, str]
     The entry of a window the files no longer declare goes: the succession law window, gone since
     1.21, kept one until 4 December 2026, and after a patch it read as a window whose keys moved.
     """
-    _, player = model.player(pid)
+    _, player = records.player(pid)
     stand = {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': derive.build_key(), 'player': player}
     report = json.loads(pathlib.Path(WINDOW_KEYS).read_text(encoding='utf-8')) if os.path.exists(WINDOW_KEYS) else {}
     declared = guimap.windows()

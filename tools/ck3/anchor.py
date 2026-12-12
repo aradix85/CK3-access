@@ -11,9 +11,9 @@ because they are the same template with another type in it, and it reaches `CTra
 is a different shape. `object_of` therefore takes the class name and a test for what makes an
 address believable; `numbering.py` supplies both. Nothing here knows what sits inside a record.
 
-This module stops at the database. **Walking the block table and reading a record is `model.py`**,
-which also derives what sits where inside one; keeping both here would mean two places knowing the
-same layout. The numbers are slot numbers without any shift: low numbers are filled with the dead
+This module stops at the database. **Walking the block table and reading a record is `records.py`**,
+and deriving what sits where inside one is `model.py`; keeping either here would mean two places
+knowing the same layout. The numbers are slot numbers without any shift: low numbers are filled with the dead
 and with historical characters, the living sit above 32768.
 
 Why this still works after a patch. None of it is written down. The vtable comes from the exe, the
@@ -40,7 +40,7 @@ CLASS = '.?AV?$TPdxRefDatabase@VCCharacter@@$07@@'
 # The head of a TPdxRefDatabase, the shape of the character database and of most others: the table
 # of block starts at +8, how many blocks at +16 and how many the table has room for at +20, how many
 # slots are filled at +60. These are not derived, so every read proves them again:
-# `model.block_table` stops with a sentence when a head does not read as one, the records that come
+# `records.block_table` stops with a sentence when a head does not read as one, the records that come
 # out have to carry their own number, and their keys have to be keys the files on disk carry.
 HEAD = {'table': 8, 'blocks': 16, 'room': 20, 'count': 60}
 
@@ -64,7 +64,7 @@ class Model(TypedDict, total=False):
     globals: dict[str, int]
     number_field_in_record: int
     number_mask: int
-    record_length: int         # measured at every start by `model`, never stored
+    record_length: int         # measured at every start by `records`, never stored
     name: Name
     fields: dict[str, int]
     indirect: dict[str, Place]
@@ -209,10 +209,10 @@ if __name__ == '__main__':
     terminal.utf8()
     pid = int(sys.argv[1])
     db = database(pid)
-    # Reading the database and a character is `model.py`: this module's job ends at the database.
-    # Imported here rather than at the top, because model imports this one.
-    from tools.ck3 import model
-    starts, filled = model.block_table(db)
-    print(f'database at {db:x}, {len(starts)} blocks, {int(filled)} of {len(starts) * model.BLOCK} slots filled')
-    for number in [int(a) for a in sys.argv[2:]] or [model.player(pid)[0]]:
-        print(f'{int(number)} -> {model.character(pid, number)}')
+    # Reading the database and a character is `records.py`: this module's job ends at the database.
+    # Imported here rather than at the top, because records imports this one.
+    from tools.ck3 import records
+    starts, filled = records.block_table(db)
+    print(f'database at {db:x}, {len(starts)} blocks, {int(filled)} of {len(starts) * records.BLOCK} slots filled')
+    for number in [int(a) for a in sys.argv[2:]] or [records.player(pid)[0]]:
+        print(f'{int(number)} -> {records.character(pid, number)}')

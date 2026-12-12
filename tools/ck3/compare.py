@@ -44,7 +44,7 @@ import sys
 from collections.abc import Callable, Mapping
 
 from tools import paths, terminal
-from tools.ck3 import click, derive, guimap, hand, harvest, model, windowmap
+from tools.ck3 import click, derive, guimap, hand, harvest, records, windowmap
 
 REPORT = os.path.join(paths.REPORTS, 'compare.json')
 SHOWN = 6           # names a sentence spells out before it only counts
@@ -172,7 +172,7 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
     because one whose source this state cannot open costs minutes. Started once per window the
     round spent a minute of every eighty seconds loading (24 November 2026)."""
     mapped = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
-    player = model.player(pid)[1]
+    player = records.player(pid)[1]
     build = derive.build_key()
     left = []
     for window, old in sorted(harvest.records_on_disk().items()):

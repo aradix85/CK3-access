@@ -51,9 +51,9 @@ from tools.ck3 import (
     guimap,
     harvest,
     hud,
-    model,
     onscreen,
     openers,
+    records,
     widgettree,
     windowmap,
 )
@@ -264,7 +264,7 @@ def main() -> None:
     drawn = game.bare()
     baseline = {window for window in drawn if option(game, window, tables) is None}
     answer(game, baseline, tables)
-    player = model.player(pid)[0]
+    player = records.player(pid)[0]
     recorded: set[str] = set()
 
     def record(window: str, nodes: widgettree.Nodes, route: str, started: float) -> None:

@@ -12,7 +12,7 @@ import struct
 import numpy
 import pytest
 
-from tools.ck3 import anchor, channel, derive, mapdata, model, widgettree
+from tools.ck3 import anchor, channel, derive, mapdata, records, widgettree
 
 VTABLE, F_PARENT = 0x7FF700001000, 0xE8
 DB, TABLE, FIRST, SECOND = 0x20100000000, 0x20100001000, 0x20100100000, 0x20100300000
@@ -111,7 +111,7 @@ def head(blocks: int, filled: int) -> bytes:
     return bytes(data)
 
 
-def records(stride: int, first: int) -> bytes:
+def block_start(stride: int, first: int) -> bytes:
     """The start of a block: records that carry their own number, a generation in the top byte."""
     data = bytearray(channel.READ_MOST)
     for slot in range(len(data) // stride):
@@ -122,34 +122,34 @@ def records(stride: int, first: int) -> bytes:
 def test_a_head_that_does_not_read_as_one_stops_and_names_what_it_assumed(monkeypatch: pytest.MonkeyPatch) -> None:
     table = struct.pack('<2Q', FIRST, SECOND)
     use(monkeypatch, {DB: head(2, 1500), TABLE: table})
-    assert model.block_table(DB) == ((FIRST, SECOND), 1500)
+    assert records.block_table(DB) == ((FIRST, SECOND), 1500)
     for broken in ({DB: head(2, 5000), TABLE: table},                           # more than two blocks hold
                    {DB: head(2, 1500), TABLE: struct.pack('<2Q', FIRST, 7)},    # a block that is no pointer
                    {DB: head(0, 0), TABLE: table},
                    {DB: head(2, 1500)}):                                        # a table that cannot be read
         use(monkeypatch, broken)
         with pytest.raises(SystemExit, match='anchor.HEAD.*1024 slots.*heap pointer'):
-            model.block_table(DB)
+            records.block_table(DB)
 
 
 def test_a_record_longer_than_any_seen_is_still_measured(monkeypatch: pytest.MonkeyPatch) -> None:
-    use(monkeypatch, {FIRST: records(1400, 0)})                 # 472 bytes on 1.21; 1200 was the most tried
-    assert model._record_length(FIRST, SHAPE) == 1400
+    use(monkeypatch, {FIRST: block_start(1400, 0)})             # 472 bytes on 1.21; 1200 was the most tried
+    assert records._record_length(FIRST, SHAPE) == 1400
     use(monkeypatch, {FIRST: bytes(channel.READ_MOST)})
     with pytest.raises(SystemExit, match=r'no record length up to 4094 bytes.*\+24'):
-        model._record_length(FIRST, SHAPE)
+        records._record_length(FIRST, SHAPE)
 
 
 def test_the_second_block_proves_the_slots_of_a_block(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(anchor, 'load_model', lambda: dict(SHAPE))
     monkeypatch.setattr(anchor, 'database', lambda _pid: DB)
     laid_out = {DB: head(2, 1500), TABLE: struct.pack('<2Q', FIRST, SECOND),
-                FIRST: records(472, 0), SECOND: records(472, model.BLOCK)}
+                FIRST: block_start(472, 0), SECOND: block_start(472, records.BLOCK)}
     use(monkeypatch, laid_out)
-    assert model._layout(1)[0]['record_length'] == 472
-    use(monkeypatch, laid_out | {SECOND: records(472, 512)})
+    assert records._layout(1)[0]['record_length'] == 472
+    use(monkeypatch, laid_out | {SECOND: block_start(472, 512)})
     with pytest.raises(SystemExit, match='no longer holds 1024 slots'):
-        model._layout(1)
+        records._layout(1)
 
 
 def test_two_provinces_touch_whatever_their_numbers() -> None:
@@ -168,7 +168,7 @@ def test_a_long_name_is_read_at_its_own_length_because_the_page_after_it_may_be_
         return {a: held[a][:count] for a in addresses if not a < page_end < a + count}
 
     monkeypatch.setattr(channel, 'readmany', readmany)
-    records = {n: struct.pack('<QQQQ', address, 0, len(text), 31 if len(text) < 32 else 47)
-               for n, (address, text) in enumerate(held.items())}
-    records[2] = b'short'.ljust(16, b'\0') + struct.pack('<QQ', 5, 15)
-    assert model.names_of(records, 0) == {0: 'c_nf_lin_6797_10', 1: 'c_nf_liang_6881_12_and_a_longer_key', 2: 'short'}
+    chunks = {n: struct.pack('<QQQQ', address, 0, len(text), 31 if len(text) < 32 else 47)
+              for n, (address, text) in enumerate(held.items())}
+    chunks[2] = b'short'.ljust(16, b'\0') + struct.pack('<QQ', 5, 15)
+    assert records.names_of(chunks, 0) == {0: 'c_nf_lin_6797_10', 1: 'c_nf_liang_6881_12_and_a_longer_key', 2: 'short'}

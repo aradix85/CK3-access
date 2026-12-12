@@ -18,7 +18,7 @@ Five play states were made this way on 1.20.0.3, on 1 October 2026, and these ar
   recogniser finds them, saves once to read the running number of the title's holder from that save,
   and switches with the console command play.
 - **play takes the number in the running game, not the historical one** from the history files;
-  with the historical number nothing happens. The switch is checked with `model.player` before the
+  with the historical number nothing happens. The switch is checked with `records.player` before the
   state is saved.
 - **The console is not a window class**, so a check on drawn windows never sees it open; whether it
   is open is its own state byte.
@@ -31,7 +31,7 @@ import sys
 import time
 
 from tools import ocr, paths, terminal, windowgrab
-from tools.ck3 import channel, model, savegame, widgettree, windowmap
+from tools.ck3 import channel, records, savegame, widgettree, windowmap
 from tools.ck3.quit_game import PAUSE_MENU, escape_to, look, press, ready
 
 IN_GAME = re.compile(r'\bPaused\b|Domain Holdings|Pinned Characters')
@@ -176,7 +176,7 @@ def new(pid: int, title: str, suffix: str = '') -> tuple[str, str]:
     number = holder(first, title)
     console(pid, f'play {int(number)}')
     time.sleep(4.0)
-    now = model.player(pid)
+    now = records.player(pid)
     if now[0] != number:
         raise SystemExit(f'play {int(number)} did not take: the player is {now}')
     return first, save(pid, suffix)

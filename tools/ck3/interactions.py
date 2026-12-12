@@ -35,10 +35,10 @@ from tools.ck3 import (
     guimap,
     harvest,
     livewindow,
-    model,
     onscreen,
     openers,
     pairing,
+    records,
     widgettree,
     windowmap,
 )
@@ -165,7 +165,7 @@ def main() -> None:
     game = windowmap.Game(pid)
     click.game_classes = game.window_classes
     harvest.require_pause(game)
-    _, player_name = model.player(pid)
+    _, player_name = records.player(pid)
     baseline = game.bare()
     tables = guimap.tables()
     seen: dict[str, Character] = {}

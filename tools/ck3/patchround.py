@@ -36,6 +36,7 @@ from tools.ck3 import (
     numbering,
     pairing,
     place,
+    records,
     savegame,
     screens,
     states,
@@ -107,7 +108,7 @@ def record(pid: int, save: str) -> str:
     strength and current strength)."""
     path = savegame.named(save)
     how = 'the derivation of this build was kept'
-    if model.stored() is None or model.check(pid):
+    if records.stored() is None or model.check(pid):
         rows = model.answer_key(path)
         built = model.build(pid, {h: rows[h] for h in sorted(rows)[::max(1, len(rows) // 80)][:80]},
                             against=os.path.basename(path))
@@ -130,7 +131,7 @@ def record(pid: int, save: str) -> str:
 def who(pid: int, save: str) -> str:
     number = savegame.player(savegame.unpack(savegame.named(save)))
     spots = model.derive_player(pid, int(number))
-    handle, name = model.player(pid)
+    handle, name = records.player(pid)
     return f'the save says the player is {number}, {len(spots)} places in the module hold that, and reading them back gives {handle}, {name}'
 
 
@@ -148,7 +149,7 @@ def numbers(pid: int) -> str:
 
 
 def seat(pid: int) -> str:
-    handle, name = model.player(pid)
+    handle, name = records.player(pid)
     return f'{name} sits on {place.Seats(pid).where(handle)}'
 
 

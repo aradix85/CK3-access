@@ -14,7 +14,7 @@ one `Seats` and asks it many times rather than calling a function per question. 
 import sys
 
 from tools import terminal
-from tools.ck3 import mapdata, model, numbering
+from tools.ck3 import mapdata, numbering, records
 
 
 class Seats:
@@ -40,7 +40,7 @@ class Seats:
         landless and carry no `realm_capital`, and a titular title names no capital, so it stands
         on no county.
         """
-        capital = model.character(self.pid, handle).get('realm_capital')
+        capital = records.character(self.pid, handle).get('realm_capital')
         return None if capital is None else self.county_of(int(capital))
 
     def county_of(self, number: int) -> str | None:
@@ -59,8 +59,8 @@ class Seats:
 def main(pid: int) -> None:
     """Walk the chain and let it fail: the player, the coverage, and what memory holds extra."""
     seats = Seats(pid)
-    handle, name = model.player(pid)
-    capital = model.character(pid, handle).get('realm_capital')
+    handle, name = records.player(pid)
+    capital = records.character(pid, handle).get('realm_capital')
     number = None if capital is None else int(capital)
     print(f'player            : {name}, handle {int(handle)}')
     print(f'realm_capital     : {number} -> {None if number is None else seats.title_of(number)}')

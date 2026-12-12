@@ -55,9 +55,9 @@ from tools.ck3 import (
     guimap,
     hotkeys,
     hud,
-    model,
     onscreen,
     pairing,
+    records,
     widgettree,
     windowmap,
 )
@@ -201,7 +201,7 @@ def require_pause(game: windowmap.Game, where: str = '') -> None:
 def header(game: windowmap.Game, baseline: set[str]) -> Header:
     """What every record of one round shares, read now: when, the build, the date, the bare
     screen, the player and the derivation."""
-    player, player_name = model.player(game.pid)
+    player, player_name = records.player(game.pid)
     return {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': derive.build_key(),
             'game_date': game_date(game.tree()), 'baseline': sorted(baseline),
             'player': player, 'player_name': player_name,
@@ -536,7 +536,7 @@ def stop_checks(pid: int, player: int, player_name: str | None, before: str) -> 
     # question - and it is the only thing that catches a state that has been moved to another
     # character. Measured 29 August 2026: a mod event did exactly that in the middle of a round
     # and nothing said so.
-    now, now_name = model.player(pid)
+    now, now_name = records.player(pid)
     if now != player:
         raise SystemExit(f'stopping before {before}: the player is no longer {player_name} ({int(player)}) but {now_name} ({int(now)}). '
                          'Everything after this would be measured on somebody else\'s game; '

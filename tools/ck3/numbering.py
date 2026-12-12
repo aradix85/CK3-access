@@ -27,7 +27,7 @@ import sys
 from typing import TypeVar
 
 from tools import terminal
-from tools.ck3 import anchor, channel, database, derive, mapdata, model
+from tools.ck3 import anchor, channel, database, derive, mapdata, records
 
 # Where the key sits in a record of one database: `record`, `key`, and `array` or `pointer`.
 Layout = dict[str, int]
@@ -105,7 +105,7 @@ def _is_array_database(address: int) -> bool:
 def _array_at(head: bytes, at: int) -> tuple[int, int] | None:
     """(address, count) of the pointer array sitting at this offset, or None."""
     where, count = struct.unpack_from('<QI', head, at)
-    if not model.POINTER[0] <= where < model.POINTER[1] or not 0 < count < 10000:
+    if not records.POINTER[0] <= where < records.POINTER[1] or not 0 < count < 10000:
         return None
     return where, count
 
@@ -117,7 +117,7 @@ def _members(found: tuple[int, int], how_many: int = 8) -> list[int] | None:
     if not raw:
         return None
     entries = [struct.unpack_from('<Q', raw, i * 8)[0] for i in range(len(raw) // 8)]
-    return entries if all(model.POINTER[0] <= one < model.POINTER[1] for one in entries) else None
+    return entries if all(records.POINTER[0] <= one < records.POINTER[1] for one in entries) else None
 
 
 def _object(pid: int, kind: str) -> tuple[int, str]:
@@ -143,18 +143,18 @@ def _places(pid: int, kind: str, layout: Layout) -> dict[int, int]:
         where, count = found
         raw = channel.read_known(where, count * 8)
         return {n: struct.unpack_from('<Q', raw, n * 8)[0] + layout['key'] for n in range(count)}
-    starts, count = model.block_table(address)
-    records = {n: starts[n // model.BLOCK] + (n % model.BLOCK) * layout['record'] for n in range(count)}
+    starts, count = records.block_table(address)
+    rows = {n: starts[n // records.BLOCK] + (n % records.BLOCK) * layout['record'] for n in range(count)}
     if shape == 'blocks':
-        return {n: at + layout['key'] for n, at in records.items()}
-    spots = {n: at + layout['pointer'] for n, at in records.items()}
+        return {n: at + layout['key'] for n, at in rows.items()}
+    spots = {n: at + layout['pointer'] for n, at in rows.items()}
     held = channel.readmany(sorted(spots.values()), 8)
     out: dict[int, int] = {}
     for number, at in spots.items():
         chunk = held.get(at)
         if chunk and len(chunk) == 8:
             target = struct.unpack('<Q', chunk)[0]
-            if model.POINTER[0] <= target < model.POINTER[1]:
+            if records.POINTER[0] <= target < records.POINTER[1]:
                 out[number] = target + layout['key']
     return out
 
@@ -162,7 +162,7 @@ def _places(pid: int, kind: str, layout: Layout) -> dict[int, int]:
 def _read(pid: int, kind: str, layout: Layout) -> tuple[int, dict[int, str]]:
     places = _places(pid, kind, layout)
     chunks = channel.readmany(sorted(places.values()), STRING)
-    found = model.names_of({n: chunks[a] for n, a in places.items() if a in chunks}, 0)
+    found = records.names_of({n: chunks[a] for n, a in places.items() if a in chunks}, 0)
     return len(places), found
 
 
@@ -198,17 +198,17 @@ def keys(pid: int, kind: str) -> dict[int, str]:
         count, found = _read(pid, kind, layout)
         if not _holds(kind, count, found):
             raise SystemExit(f'the layout just derived for {kind} does not read {int(count)} keys; what is not '
-                             f'derived is the head of the database (`anchor.HEAD`) and the {model.BLOCK} slots '
+                             f'derived is the head of the database (`anchor.HEAD`) and the {records.BLOCK} slots '
                              'of a block, so look there')
     return {number: key for number, key in found.items() if key}
 
 
 def _key_at(chunk: bytes, at: int, shaped: re.Pattern[str]) -> bool:
     """Is there a key here at all - short enough to sit in place, or behind a pointer?"""
-    text = model.string_at(chunk, at)
+    text = records.string_at(chunk, at)
     if text is not None:
         return bool(shaped.match(text))
-    return model.long_string_at(chunk, at) is not None
+    return records.long_string_at(chunk, at) is not None
 
 
 def _strides(spots: list[int], how_many: int) -> list[int]:
@@ -231,7 +231,7 @@ def _own_number_strides(block: bytes, rows: int) -> list[int]:
     """Record lengths at which a record's own slot number comes back, shortest first.
 
     A record of a ref database carries its own number - a character at +24 with a generation in the
-    high byte (`model.py`), a culture at +16. Spacing between pointers is no measure when a record
+    high byte (`records.py`), a culture at +16. Spacing between pointers is no measure when a record
     holds repeating inner structures: in a culture record the commonest pointer distance is 104,
     and its 1848 bytes were not among the twenty commonest (measured 21 October 2026, 1.20.1.1).
     Each length found here still has to read keys the files carry before it counts.
@@ -270,7 +270,7 @@ def _agrees(chunks: dict[int, bytes], at: int, known: set[str]) -> int | None:
     Following the pointer matters here: most religion keys are longer than fifteen characters, so
     counting only what fits inside a record scored the right field 16 out of 49 and threw it away.
     """
-    texts = model.names_of(chunks, at)
+    texts = records.names_of(chunks, at)
     if not texts:
         return None
     hits = sum(1 for text in texts.values() if text in known)
@@ -284,12 +284,12 @@ def _derive_blocks(address: int, known: set[str]) -> Layout:
     272 bytes before its own, and on being well formed the two are indistinguishable. What tells
     them apart is the set of keys the files carry - one field matches it whole, the other partly.
     """
-    starts, filled = model.block_table(address)
+    starts, filled = records.block_table(address)
     block = channel.read_known(starts[0], CHUNK)
     # The spacing of keys the files carry, not of anything shaped like a key: on 1.20 a religion,
     # faith or rite record also holds strings that only look like one, and the commonest distance
     # between all of them was not the record (measured 2 October 2026 on a state begun in 1.20).
-    texts = model.names_of({at: block[at:at + STRING] for at in range(0, len(block) - STRING, 8)}, 0)
+    texts = records.names_of({at: block[at:at + STRING] for at in range(0, len(block) - STRING, 8)}, 0)
     spots = sorted(at for at, text in texts.items() if text in known)
     record = _step(spots)
     # A block holds a thousand slots and a state fills far fewer, so only the filled ones count.
@@ -344,7 +344,7 @@ def _pointers_at(block: bytes, at: int, rows: int, record: int) -> dict[int, int
     out: dict[int, int] = {}
     for n in range(rows):
         value = struct.unpack_from('<Q', block, n * record + at)[0]
-        if not model.POINTER[0] <= value < model.POINTER[1]:
+        if not records.POINTER[0] <= value < records.POINTER[1]:
             return None
         out[n] = value
     return out
@@ -362,10 +362,10 @@ def _derive_indirect(address: int, known: set[str]) -> Layout:
     and the key sits at +0x20 in that object, so the number stored here is 24. Folding the eight
     in means nothing has to remember it, and nothing here has to know what the object is.
     """
-    starts, filled = model.block_table(address)
+    starts, filled = records.block_table(address)
     block = channel.read_known(starts[0], CHUNK)
     spots = [at for at in range(0, len(block) - 8, 8)
-             if model.POINTER[0] <= struct.unpack_from('<Q', block, at)[0] < model.POINTER[1]]
+             if records.POINTER[0] <= struct.unpack_from('<Q', block, at)[0] < records.POINTER[1]]
     shaped = _key_test(known)
     readings: dict[tuple[int, int, int], dict[int, str]] = {}
     for record in _own_number_strides(block, min(filled, SAMPLE)):
@@ -380,7 +380,7 @@ def _derive_indirect(address: int, known: set[str]) -> Layout:
                 continue
             for inside in sorted({spot for one in by_slot.values()
                                   for spot in range(0, BEHIND - STRING, 8) if _key_at(one, spot, shaped)}):
-                texts = model.names_of(by_slot, inside)
+                texts = records.names_of(by_slot, inside)
                 if texts and _agrees(by_slot, inside, known):
                     readings[(record, at, inside)] = texts
     if not readings:
