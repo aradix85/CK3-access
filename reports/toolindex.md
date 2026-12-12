@@ -267,6 +267,7 @@ returns a pair, passed on as one thing, costs a run.
 | `contexts(node)` | value | Every data context this widget sets, in file order, the last one last. |
 | `written(node)` | value | What the file puts in this widget as its text: `text`, a localization key, or else |
 | `windows(rows=None, table=None)` | value | Every window on disk, as name -> (virtual path, its entry). |
+| `parts(known)` | value | Every named block at the top of a gui file that is no window, as name -> (virtual path, |
 | `root_finder(table)` | value | Type name -> the end of its inheritance chain, remembered, because the walk repeats itself |
 | `tables()` | 4-tuple | Everything a window is expanded with, built once. |
 | `window(name, table=None, local=None, known=None)` | value | A window resolved into a widget tree. A file that does not fit the grammar raises GuiError. |
@@ -603,7 +604,7 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `codes_of(action, step=None)` | value | The key codes bound to one action of the reader, in the order of the file. |
 | `screen_buttons(game, nodes)` | value | Button -> its shortcut, for the buttons of the main screen: those that hang in no named |
-| `main_screen_keys(game)` | value | The keys of the game on the bare screen: every drawn button of the main screen that carries |
+| `main_screen_keys(game, tables)` | 2-tuple | The keys of the game on the bare screen: every drawn button of the main screen that carries |
 | `shared_keys(mine, screen)` | value | The keys a button of the window on top shares with a drawn button of the main screen, as |
 | `gui_tables()` | value | The templates of every gui file, once. Three seconds, and they do not change while it runs. |
 | `toast_text(pid, containers, above)` | value | The text of the toast that is showing now, or None when none is. |
@@ -629,14 +630,16 @@ returns a pair, passed on as one thing, costs a run.
 | `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
 | `rows_of(node, by_address, source_of)` | value | The row this unit stands in, per list around it, outermost first, as live addresses. |
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
+| `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words. |
 | `sources(window, tables, record)` | 2-tuple | (per widget on disk the lists around it, per live widget of the record its source on disk): |
 | `button_of(node, by_address)` | value of NoneType | The button a widget stands on: itself, or the nearest button at most `BUTTON_ABOVE` layouts |
 | `around(button, by_address)` | value | Where a widget that belongs to a button hangs: under the button itself, under its parent, |
 | `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |
+| `switched(source)` | value | What a click on this widget switches, in the game's own name for it, when the interface is |
 | `lender(button, by_address, by_parent, source_of)` | NoneType of value | The button whose shortcut this one answers to while it holds none itself: a drawn button |
 | `shortcuts(button, by_address, by_parent, source_of)` | list of value | The shortcuts of a button by name: the one the game holds in the button itself, or in a |
 | `own_keys(record, area)` | value | Shortcut -> the button that holds it, for the buttons of this window that are drawn and |
-| `keyed_buttons(window, tables, record, area)` | value | Every key of the game that a drawn button of this window answers to, one line a key with |
+| `keyed_buttons(window, tables, record, area)` | value | Every shortcut of the game that a drawn button of this window answers to, with what it is, |
 | `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of - the choice a dropdown shows, the number beside a |
 | `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom. |
 | `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |

@@ -119,8 +119,13 @@ def test_a_button_answers_to_the_shortcut_of_a_button_beside_it_that_does_the_sa
     source_of: dict[int, guimap.Node | None] = {
                  id(option): node('button', '[EventOption.Select]'),
                  id(select): node('button', '[EventOption.Select]', "[GetVariableSystem.Clear('event_tooltip')]"),
-                 id(preview): node('button', "[GetVariableSystem.Set('event_tooltip', EventOption.GetText)]")}
+                 id(preview): node('button', "[GetVariableSystem.Set('event_tooltip', EventOption.GetText)]",
+                                   '[PdxGuiFoldOut.Unfold]')}
     assert reading.lender(option, by_address, by_parent, source_of) is select
+    # what the button on Alt+1 does is what it switches, not the name of its shortcut
+    assert reading.switched(source_of[id(preview)]) == 'event tooltip'
+    assert reading.switched(source_of[id(select)]) is None      # it also selects: not only a switch
+    assert reading.switched(source_of[id(option)]) is None
     assert reading.shortcuts(option, by_address, by_parent, source_of) == ['event_option_1']
     select['state'] = onscreen.HIDDEN
     assert reading.shortcuts(option, by_address, by_parent, source_of) == []

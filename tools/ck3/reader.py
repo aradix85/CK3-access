@@ -149,23 +149,61 @@ def screen_buttons(game: livewindow.Game, nodes: widgettree.Nodes) -> dict[int, 
     return found
 
 
-def main_screen_keys(game: livewindow.Game) -> list[str]:
-    """The keys of the game on the bare screen: every drawn button of the main screen that carries
-    a shortcut, one line a key, in the order of the tree: `F4: council window`, `Space: pause`.
+# The keys of the main screen as they were last worked out, with the buttons that were drawn then.
+_SCREEN_KEYS: list[tuple[frozenset[int], list[reading.Keyed], reading.Ground]] = []
 
-    Nothing on disk is laid beside these buttons (`screen_buttons`), so what a key is, is the
-    words for the name the game gives its shortcut (`hotkeys.words`), and a button with more than
-    one shortcut says its first (`tools\\ck3\\hotkeys.py`)."""
+
+def main_screen_keys(game: livewindow.Game, tables: guimap.Tables) -> tuple[list[reading.Keyed], reading.Ground]:
+    """The keys of the game on the bare screen: every drawn button of the main screen that carries
+    a shortcut, in the order of the tree, and the tree a hover or a click on one of them asks.
+
+    **The parts of the main screen are read as a window is**: each is laid beside the block of
+    the gui files that describes it (`guimap.parts`), so a button says every key its file
+    declares and is named by its text or its tooltip (`reading.keyed_buttons`). A button that
+    hangs in no such part says the key the game holds for it, by the words for the name of its
+    shortcut (`hotkeys.words`)."""
     nodes = game.tree()
     named = screen_buttons(game, nodes)
-    drawn = onscreen.shown(nodes, list(named))
-    said: list[str] = []
-    for address, name in named.items():
-        key = hotkeys.said([name])
-        line = f'{key}: {hotkeys.words(name)}'
-        if address in drawn and key and line not in said:
-            said.append(line)
-    return said
+    drawn = [address for address in named if address in onscreen.shown(nodes, list(named))]
+    # Laying the parts beside their files took 4.4 seconds on Harold, the first time 11.7
+    # (12 December 2026), so the answer is kept for as long as the same buttons are drawn.
+    if _SCREEN_KEYS and _SCREEN_KEYS[0][0] == frozenset(drawn):
+        return _SCREEN_KEYS[0][1], _SCREEN_KEYS[0][2]
+    table, local, known, root = tables
+    described = guimap.parts(known)
+    within: dict[int, list[int]] = {}       # a part of the main screen -> its drawn buttons with a key
+    for address in drawn:
+        part, above = None, nodes[address][5]
+        while above in nodes:
+            if nodes[above][6] in described:
+                part = above        # the highest one: a name further down may be another block's by chance
+            above = nodes[above][5]
+        if part is not None:
+            within.setdefault(part, []).append(address)
+    said: dict[str, reading.Keyed] = {}
+    for part in within:
+        record, nodes, _, _ = livewindow.record(game, nodes[part][6], part, nodes)
+        for entry in reading.keyed_buttons(nodes[part][6], (table, local, described, root), record,
+                                           onscreen.drawing_area()):
+            held = named.get(int(entry['address'], 16), entry['address'])
+            before = said.get(held)
+            if before is None or (entry['keys'].count(' or '), entry['named']) > (before['keys'].count(' or '), before['named']):
+                said[held] = entry
+    loose = set(drawn) - {address for found in within.values() for address in found}
+    for address in drawn:
+        key = hotkeys.said([named[address]])
+        if address in loose and key:
+            said.setdefault(named[address], {'keys': key, 'what': hotkeys.words(named[address]),
+                                             'address': f'{address:x}', 'named': False})
+    needed: set[int] = set()
+    for entry in said.values():
+        above = int(entry['address'], 16)
+        while above in nodes:
+            needed.add(above)
+            above = nodes[above][5]
+    ground = (nodes, onscreen.scales_for(needed), widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed}))
+    _SCREEN_KEYS[:] = [(frozenset(drawn), list(said.values()), ground)]
+    return list(said.values()), ground
 
 
 def shared_keys(mine: dict[str, str], screen: set[str]) -> dict[int, str]:
@@ -575,7 +613,8 @@ class Reader:
         if line.get('tip'):
             found = self.tip(line)
             if found.lines:
-                return found.lines[0]       # its title; the rest waits for the explain key
+                # its title; the rest waits for the explain key
+                return line.get('lead', '') + found.lines[0]
         return line['say']
 
     def links(self, line: reading.Line) -> list[str]:
@@ -646,19 +685,30 @@ class Reader:
             self.refresh(asked=True)
             return
         if self.window is None or self.window == MAP or self.record is None:
-            title, game = BARE_SCREEN, main_screen_keys(self.game)
+            title = BARE_SCREEN
+            game, self.ground = main_screen_keys(self.game, self.tables)
         else:
             title = self.lines[0]['say'] if self.lines else self.window
             game = reading.keyed_buttons(self.window, self.tables, self.record, onscreen.drawing_area())
-        said = [HELP_FOR.format(title)]
+        lines: list[reading.Line] = [{'say': HELP_FOR.format(title), 'explain': None}]
         stops = [0]
         if game:
-            stops.append(len(said))
-            said += [GAME_KEYS, *game]
-        stops.append(len(said))
-        said += [READER_KEYS, *(f"{key['key']}: {key['does']}" for key in KEYS)]
+            stops.append(len(lines))
+            lines.append({'say': GAME_KEYS, 'explain': None})
+            for entry in game:
+                # A key of the game is a line on its button: Enter presses it. Where only the
+                # words for its shortcut name it, the line says the title of the game's own
+                # tooltip instead, asked when the reader stands on it.
+                lead = f"{entry['keys']}: "
+                line: reading.Line = {'say': lead + entry['what'], 'explain': None, 'address': entry['address']}
+                if not entry['named']:
+                    line['tip'], line['lead'] = True, lead
+                lines.append(line)
+        stops.append(len(lines))
+        lines.append({'say': READER_KEYS, 'explain': None})
+        lines += [{'say': f"{key['key']}: {key['does']}", 'explain': None} for key in KEYS]
         self.helping = True
-        self.lines, self.at, self.stops, self.ground = [{'say': line, 'explain': None} for line in said], 0, stops, None
+        self.lines, self.at, self.stops = lines, 0, stops
         self.claim()
         speech.output(self.said())
 

@@ -71,6 +71,7 @@ class Unit(TypedDict):
     chosen: NotRequired[bool]           # a text on a button that is down: the tab that is open
     act: NotRequired[Act | None]        # the control this unit is the value of
     keys: NotRequired[str]              # the keys of the button it stands on, as they are said
+    marks: NotRequired[list[str]]       # what the game draws over the whole button, in words (`marks`)
 
 
 class Line(TypedDict):
@@ -82,6 +83,7 @@ class Line(TypedDict):
     act: NotRequired[Act | None]
     opens: NotRequired[bool]            # the line that counts a list, before its rows
     tip: NotRequired[bool]              # its widget shows no text: what it says is its tooltip
+    lead: NotRequired[str]              # said in front of that tooltip: the key of a line of the help
 
 
 class Harvest(pairing.Record):
@@ -359,6 +361,7 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
     by_parent, top = pairing.live_tree(record)
     out: list[Unit] = []
     keyed: set[str] = set()
+    marked = marks(record, by_address, source_of, area)
     for node in live_order(by_parent, top):
         text = widgettree.strip_markup(node['text'] or '').strip()
         checked = node.get('checked')
@@ -374,9 +377,11 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
             act['choice'] = text
         button = button_of(node, by_address)
         said = ''
+        drawn_over: list[str] = []
         if button is not None and button['address'] not in keyed:
             keyed.add(button['address'])
             said = hotkeys.said(shortcuts(button, by_address, by_parent, source_of))
+            drawn_over = marked.get(button['address'], [])
         out.append({'text': text, 'model': chain[-1] if chain else None, 'models': chain,
                     'rows': rows_of(node, by_address, source_of),
                     'fills': fills(source),
@@ -387,8 +392,63 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                     'rect': node['screen_rect'],
                     'label_side': EITHER if checked is not None else LEFT if act else None,
                     'chosen': checked is None and is_down(node, by_address, by_parent, source_of),
-                    'act': act, 'keys': said})
+                    'act': act, 'keys': said, 'marks': drawn_over})
     return out
+
+
+MARK_COVERS = 0.9       # a mark lies over at least this share of its button
+# The last word of a mark's name when it only says how the mark is drawn.
+DRAWN_AS = ('glow', 'highlight', 'icon')
+
+
+def marks(record: pairing.Record, by_address: dict[str, pairing.Harvested],
+          source_of: dict[int, guimap.Node | None], area: tuple[int, int]) -> dict[str, list[str]]:
+    """Button -> what the game draws over the whole of it while a condition holds, in words.
+
+    **A state only a glow says.** An event option the game flags dangerous is drawn with a red
+    glow over the button and nothing else: `dangerous_option`, a widget without text whose
+    `visible` is the flag, and `special_option` beside it (her list of what done means puts the
+    event first, and Agami says the word before the option). The rule is the shape and not the
+    name: a named widget without text, with a `visible` condition, drawn, hanging in a button and
+    covering it, says its name. Counted over the harvest on 12 December 2026, over the buttons
+    that carry text: 54 kinds of such widget are drawn 717 times, and covering the button are the
+    two marks of an option, the glow of a core tenet and of a prohibited one, and the highlight
+    of the tutorial; decoration and state icons cover a corner of it, half at most. A widget
+    that holds text is no mark but a part of the button, and one whose condition is the button's
+    own `down` is the open tab, which says selected already (`button_down`).
+    """
+    holds_text: set[str] = set()
+    for node in record['tree']:
+        if widgettree.strip_markup(node['text'] or '').strip():
+            above = node['parent']
+            while above in by_address and above not in holds_text:
+                holds_text.add(above)
+                above = by_address[above]['parent']
+    found: dict[str, list[str]] = {}
+    for node in record['tree']:
+        source = source_of.get(id(node))
+        if (source is None or not node['name'] or node['class'] in hotkeys.BUTTONS
+                or node['address'] in holds_text or node['state'] is None):
+            continue
+        shown_while = [' '.join(str(value).split()) for key, value in source['attrs'] if key == 'visible' and value]
+        hangs_in = by_address.get(node['parent'])
+        button = button_of(hangs_in, by_address) if hangs_in is not None else None
+        if not shown_while or not shown_while[-1].startswith('[') or button is None:
+            continue
+        x, y, width, height = node['screen_rect']
+        left, top, wide, high = button['screen_rect']
+        shared = (max(0.0, min(left + wide, x + width) - max(left, x))
+                  * max(0.0, min(top + high, y + height) - max(top, y)))
+        behind = source_of.get(id(button))
+        down = {' '.join(str(value).split()) for key, value in behind['attrs'] if key == 'down'} if behind else set()
+        if (wide * high <= 0 or shared < MARK_COVERS * wide * high or shown_while[-1] in down
+                or not on_screen(node, by_address, area)):
+            continue
+        said = node['name'].replace('_', ' ').split()
+        if len(said) > 1 and said[-1] in DRAWN_AS:
+            said = said[:-1]
+        found.setdefault(button['address'], []).append(' '.join(said))
+    return found
 
 
 def sources(window: str, tables: guimap.Tables,
@@ -422,6 +482,22 @@ def around(button: pairing.Harvested, by_address: dict[str, pairing.Harvested]) 
 def onclicks(source: guimap.Node | None) -> set[str]:
     """What the gui file has a click on this widget call, each call with its spaces evened out."""
     return {' '.join(str(value).split()) for key, value in source['attrs'] if key == 'onclick' and value} if source else set()
+
+
+SWITCHES = re.compile(r"\[\s*GetVariableSystem\.(?:Set|Toggle|SetOrToggle|Clear)\(\s*'([^']+)'")
+INTERFACE = re.compile(r'\[\s*(?:GetVariableSystem\.|PdxGui)')
+
+
+def switched(source: guimap.Node | None) -> str | None:
+    """What a click on this widget switches, in the game's own name for it, when the interface is
+    all it touches: every `onclick` sets, toggles or clears a variable of the interface or calls
+    the interface itself (`PdxGui...`), and the first variable named is the word. The button
+    that holds Alt+1 beside an event option is one: it sets `event_tooltip` and unfolds the
+    panel that shows it, under the shortcut name of a sub tab, `sub_tab_1`, which says nothing
+    true there."""
+    clicks = [str(value) for key, value in source['attrs'] if key == 'onclick' and value] if source else []
+    named = [found.group(1) for found in map(SWITCHES.match, clicks) if found]
+    return named[0].replace('_', ' ') if named and all(INTERFACE.match(click) for click in clicks) else None
 
 
 def lender(button: pairing.Harvested, by_address: dict[str, pairing.Harvested],
@@ -466,9 +542,14 @@ def shortcuts(button: pairing.Harvested, by_address: dict[str, pairing.Harvested
     holder = button if button.get('shortcut') else lender(button, by_address, by_parent, source_of)
     if holder is None:
         return []
+    held = holder['shortcut'] or ''
     source = source_of.get(id(holder))
     declared = [value for key, value in source['attrs'] if key == 'shortcut' and value] if source else []
-    return list(dict.fromkeys([holder['shortcut'] or '', *declared]))
+    # The file counts only where it names what the game holds, or computes a name: laid beside
+    # the wrong widget it would lend this button another's keys.
+    if held not in declared and not any(name.startswith('[') for name in declared):
+        declared = []
+    return list(dict.fromkeys([held, *declared]))
 
 
 def own_keys(record: pairing.Record, area: tuple[int, int]) -> dict[str, str]:
@@ -484,14 +565,28 @@ def own_keys(record: pairing.Record, area: tuple[int, int]) -> dict[str, str]:
     return found
 
 
-def keyed_buttons(window: str, tables: guimap.Tables, record: pairing.Record, area: tuple[int, int]) -> list[str]:
-    """Every key of the game that a drawn button of this window answers to, one line a key with
-    what it is, in the order of the window: `Ctrl+2: Succession`, `Escape: closes the window`.
+class Keyed(TypedDict):
+    """One shortcut of the game on a drawn button: its keys as they are said, what the button
+    is, the button, and whether the game itself named it - by its text or its tooltip - or only
+    the words for its shortcut were left."""
+    keys: str
+    what: str
+    address: str
+    named: bool
 
-    What it is, is the text on the button; without text, the tooltip its gui file hangs on it,
-    when that is a whole sentence; without either, the words for the name of its shortcut
-    (`hotkeys.words`). A key works only where its widget is drawn (`brief\\invoer.md`, de
+
+def keyed_buttons(window: str, tables: guimap.Tables, record: pairing.Record, area: tuple[int, int]) -> list[Keyed]:
+    """Every shortcut of the game that a drawn button of this window answers to, with what it is,
+    in the order of the window: Ctrl+2 is Succession, Escape closes the window.
+
+    What it is, is the text on the button, unless that is a bare number, which names nothing;
+    without text, the first line of the tooltip its gui file hangs on it, when that is a whole
+    sentence; then what it switches, when that is all it does (`switched`); and last the words
+    for the name of its shortcut (`hotkeys.words`), which the caller may better with the game's
+    own tooltip. A key works only where its widget is drawn (`brief\\invoer.md`, de
     toetsenrondes), so this follows what is drawn now; a button the game switched off says so.
+    **One line a shortcut:** where two buttons hold the same one, the one with the most keys
+    stays, and of two alike the one the game named.
     """
     _, source_of = sources(window, tables, record)
     words = words_table()
@@ -508,18 +603,22 @@ def keyed_buttons(window: str, tables: guimap.Tables, record: pairing.Record, ar
                 lends = None if button.get('shortcut') else lender(button, by_address, by_parent, source_of)
                 if lends is not None:
                     text_on.setdefault(lends['address'], text)
-    out: list[str] = []
+    out: dict[str, Keyed] = {}
     for node in order:
-        state = node['state']
-        if not node.get('shortcut') or state is None or not on_screen(node, by_address, area):
+        state, held = node['state'], node.get('shortcut')
+        if not held or state is None or not on_screen(node, by_address, area):
             continue
         said = hotkeys.said(shortcuts(node, by_address, by_parent, source_of))
-        what = (text_on.get(node['address']) or tooltip_of(node, source_of, words)[1]
-                or hotkeys.words(node['shortcut'] or ''))
-        line = '{}: {}'.format(said, ', '.join(part for part in (state_word(state), what) if part))
-        if said and line not in out:
-            out.append(line)
-    return out
+        text = text_on.get(node['address'], '')
+        tip = re.split(r'\\n|\n', tooltip_of(node, source_of, words)[1] or '')[0].strip()
+        name = ('' if NUMBER.match(text) else text) or tip
+        what = name or switched(source_of.get(id(node))) or hotkeys.words(held)
+        entry: Keyed = {'keys': said, 'what': ', '.join(part for part in (state_word(state), what) if part),
+                        'address': node['address'], 'named': bool(name)}
+        before = out.get(held)
+        if said and (before is None or (said.count(' or '), entry['named']) > (before['keys'].count(' or '), before['named'])):
+            out[held] = entry
+    return list(out.values())
 
 
 EITHER, LEFT = 'either', 'left'
@@ -754,7 +853,7 @@ def spoken(unit: Unit) -> str:
         said = f'{said}, {CHOSEN}'
     if unit.get('keys'):
         said = f"{said}, {unit['keys']}"
-    return '{}, {}'.format(unit['state'], said) if unit['state'] else said
+    return ', '.join(part for part in (unit['state'], *unit.get('marks', []), said) if part)
 
 
 def labelled(found: list[Unit]) -> list[Unit]:

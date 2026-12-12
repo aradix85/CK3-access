@@ -600,6 +600,29 @@ def windows(rows: list[Row] | None = None, table: Table | None = None) -> Known:
     return out
 
 
+_PARTS: Known | None = None
+
+
+def parts(known: Known) -> Known:
+    """Every named block at the top of a gui file that is no window, as name -> (virtual path,
+    its entry), read once. The parts of the main screen are among them: the game builds the top
+    bar, the bottom bar and the clock under the root as plain widgets (`ingame_topbar`,
+    `bottom_bar` and `timeline_widget` in hud.gui), so no window describes them, and this is what
+    lays the gui files beside them all the same. 468 of them on 1.21.1.1, most of them tools of
+    the developers. A later file wins, as the engine has it."""
+    global _PARTS
+    if _PARTS is None:
+        _PARTS = {}
+        for _, virtual, full in files():
+            for entry in read(full):
+                if not entry['body'] or entry['key'] in DEFINITIONS:
+                    continue
+                name = _own_name(entry['body'], 'blockoverride')
+                if name and name not in known:
+                    _PARTS[name] = (virtual, entry)
+    return _PARTS
+
+
 def _own_name(body: list[Entry], block: str) -> str | None:
     """The name a window gives itself: written in its body, or else in a block of it.
 
