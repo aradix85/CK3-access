@@ -392,12 +392,15 @@ def is_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: d
 def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int, scales: Scales,
                   classes: dict[int, str | None], flags: dict[int, int],
                   alphas: dict[int, float],
-                  switches: tuple[dict[int, int], dict[int, int]]) -> pairing.Harvested:
+                  switches: tuple[dict[int, int], dict[int, int]],
+                  shortcuts: dict[int, str]) -> pairing.Harvested:
     """One widget, with every field this project can read - also the ones nothing uses yet.
 
     `switches` is what `switches_for` gave for these widgets: `checked` is 0 or 1 on a check button
     and `frame` the frame a button draws, both None on any other widget and while the places are
-    not known. A record from before 11 December 2026 has neither key.
+    not known. A record from before 11 December 2026 has neither key. `shortcuts` is what
+    `hotkeys.names_for` gave: `shortcut` is the name of the shortcut a button carries, None on any
+    other widget; a record from before 12 December 2026 has no such key.
 
     **Text from a text box or an input field.** The offset that holds the shown string belongs to
     `Textbox`; on most other classes it lands on something else and comes back as unreadable bytes
@@ -427,7 +430,8 @@ def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int,
             'scale': [own, above], 'alpha': alphas.get(address),
             'state': flags.get(address),
             'clipped': is_clipped(nodes, address, scales, classes),
-            'checked': switches[0].get(address), 'frame': switches[1].get(address)}
+            'checked': switches[0].get(address), 'frame': switches[1].get(address),
+            'shortcut': shortcuts.get(address)}
 
 
 def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: dict[int, str | None]) -> bool:

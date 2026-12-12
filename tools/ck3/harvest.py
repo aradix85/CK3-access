@@ -53,6 +53,7 @@ from tools.ck3 import (
     click,
     derive,
     guimap,
+    hotkeys,
     hud,
     model,
     onscreen,
@@ -482,7 +483,9 @@ def record_window(game: windowmap.Game, name: str, nodes: widgettree.Nodes, head
     alphas = onscreen.alphas_for(addresses)
     seconds = round(time.time() - started, 1)
     switches = onscreen.switches_for(addresses, classes)
-    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches) for a, d, i in family]
+    shortcuts = hotkeys.names_for(addresses, classes)
+    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches, shortcuts)
+            for a, d, i in family]
     # The console is how most of these windows were opened, and it is drawn over the left third
     # of the screen while it stands open. Leaving it there costs nothing in the tree and everything
     # in the capture, so it goes away for the length of the picture and comes back exactly as it

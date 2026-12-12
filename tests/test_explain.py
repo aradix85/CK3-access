@@ -100,4 +100,4 @@ def test_a_text_is_read_from_memory_with_its_line_ends(monkeypatch: pytest.Monke
     headers = {0x1000 + 0x40: string(b'Heir\nUnmarried'), 0x2000 + 0x40: string(long, 0x9000)}
     monkeypatch.setattr(channel, 'readmany', lambda addresses, _count: {a: headers[a] for a in addresses})
     monkeypatch.setattr(channel, 'read', lambda address, count: long[:count] if address == 0x9000 else None)
-    assert widgettree.raw_texts([0x1000, 0x2000], 0x40) == {0x1000: 'Heir\nUnmarried', 0x2000: long.decode()}
+    assert widgettree.strings([0x1000, 0x2000], 0x40) == {0x1000: 'Heir\nUnmarried', 0x2000: long.decode()}

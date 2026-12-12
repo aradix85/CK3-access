@@ -10,9 +10,10 @@
 # The format is the game's own: key = value, blocks, # for a comment.
 # Check it with: python -m tools.ck3.screens
 #
-# **What of this file the reader actually applies, as of 20 September 2026.** `order` decides
-# which lines come first. `key` is said once, against the line that counts the options, because
-# it is the same key for every row. The rest is written and not yet wired, and that is on
+# **What of this file the reader actually applies.** `order` decides which lines come first.
+# The key of an option is not written here: every button says the key the game holds for it,
+# Shift and its number on an option, and none on an option flagged dangerous (12 December
+# 2026). The rest is written and not wired, and that is on
 # purpose: `list` is what the generic rule already does for every repeated container - its count
 # of rows once, a list inside a row folded into it, no announcement for a list of one row;
 # `state = unavailable` is a field now and holds for every button in the game; `dangerous` and
@@ -45,7 +46,7 @@ screen = {
 	# message, and this one is waiting for an answer.
 	#
 	# Inside a block the order of the lines is the order of the reading. A `state` goes in front
-	# of the line it belongs to; `key` and `explain` are not read along with it.
+	# of the line it belongs to; `explain` is not read along with it.
 	list = {
 		of = "[EventWindowData.GetOptions]"
 		count = before                        # "four options"
@@ -78,10 +79,6 @@ screen = {
 					read = "[OptionEffectItem.GetTrait]"
 				}
 			}
-
-			# Measured 2 October 2026 with the channel's `combo`: an event stayed on ctrl+1 and was
-			# answered on shift+1. The binding is event_option_<n>, which no widget declares.
-			key = "shift and the number of the option"
 
 			# What the explain key reads out while standing on this option: what the game
 			# itself puts in the tooltip, which is the whole of what it will do to you.

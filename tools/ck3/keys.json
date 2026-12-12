@@ -26,5 +26,17 @@
   "ledger_tab": "ledger tab {}",
   "event_tooltips": "shows the tooltips of the event",
   "close_tooltips": "closes the tooltips"
- }
+ },
+ "spelled": {
+  "about": "A key as the shortcut file of the game writes it, in capitals, and how it is said. One that is not here is said as written: a letter and F4 in capitals, a word like HOME as Home.",
+  "RETURN": "Enter",
+  "PAGE_UP": "Page Up",
+  "PAGE_DOWN": "Page Down",
+  "KP_PLUS": "Numpad Plus",
+  "KP_MINUS": "Numpad Minus",
+  "+": "Plus",
+  "-": "Minus",
+  "=": "Equals"
+ },
+ "no key": ["mb4", "mb5"]
 }

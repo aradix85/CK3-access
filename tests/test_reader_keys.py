@@ -6,7 +6,7 @@ every ctrl, the reader started the window anew each time NVDA was silenced.
 """
 import pytest
 
-from tools.ck3 import channel, reader, reading
+from tools.ck3 import channel, hotkeys, onscreen, reader, reading
 from tools.nvda import speech
 
 
@@ -17,8 +17,10 @@ class Quiet:
         return []
 
 
-def after(monkeypatch: pytest.MonkeyPatch, *keys: int, helping: bool = False) -> list[str]:
-    """What the loop did with these keys, on a reader that is on and stands on nothing."""
+def after(monkeypatch: pytest.MonkeyPatch, *keys: int, helping: bool = False,
+          own: dict[int, str] | None = None) -> list[str]:
+    """What the loop did with these keys, on a reader that is on and stands on nothing; `own` are
+    the keys the window on top shares with the main screen."""
     done: list[str] = []
     answers = iter(['\n'.join(f'key\t{key}' for key in keys)])
 
@@ -39,8 +41,9 @@ def after(monkeypatch: pytest.MonkeyPatch, *keys: int, helping: bool = False) ->
     monkeypatch.setattr(reader.Reader, 'jump', lambda _self, step: done.append(f'jump {step}'))
     monkeypatch.setattr(reader.Reader, 'back', lambda _self: done.append('back'))
     monkeypatch.setattr(reader.Reader, 'help', lambda _self: done.append('help'))
+    monkeypatch.setattr(reader.Reader, 'own_key', lambda _self, code: done.append(f'own {code}'))
     found = reader.Reader.__new__(reader.Reader)
-    found.on, found.toast_said, found.counted, found.helping = True, None, {}, helping
+    found.on, found.toast_said, found.counted, found.helping, found.own = True, None, {}, helping, own or {}
     found.watch = Quiet()   # type: ignore[assignment]
     with pytest.raises(channel.Gone):
         reader.loop(found)
@@ -52,23 +55,23 @@ def test_the_arrows_move(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_an_arrow_with_alt_is_a_key_of_the_game(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.ALT | reader.UP) == ['read again']
+    assert after(monkeypatch, hotkeys.ALT | reader.UP) == ['read again']
 
 
 def test_ctrl_with_an_arrow_jumps_explains_and_goes_back(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.CTRL | reader.DOWN, reader.CTRL | reader.UP, reader.CTRL | reader.RIGHT,
-                 reader.CTRL | reader.LEFT) == ['jump 1', 'jump -1', 'explain', 'back']
+    assert after(monkeypatch, hotkeys.CTRL | reader.DOWN, hotkeys.CTRL | reader.UP, hotkeys.CTRL | reader.RIGHT,
+                 hotkeys.CTRL | reader.LEFT) == ['jump 1', 'jump -1', 'explain', 'back']
 
 
 def test_enter_presses_also_with_ctrl_or_shift_and_left_and_right_step(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.ENTER, reader.CTRL | reader.ENTER, reader.SHIFT | reader.ENTER,
+    assert after(monkeypatch, reader.ENTER, hotkeys.CTRL | reader.ENTER, hotkeys.SHIFT | reader.ENTER,
                  reader.LEFT, reader.RIGHT) == ['press', 'press', 'press', 'adjust -1', 'adjust 1']
 
 def test_the_keys_of_the_game_in_one_round_are_read_once_and_before_a_key_of_the_reader(monkeypatch: pytest.MonkeyPatch) -> None:
     """Only the last state is there to read: two keys of the game that came while the reader was
     busy are one read, and it comes before the arrow that followed them."""
     f4 = 115
-    assert after(monkeypatch, f4, reader.ALT | reader.UP, reader.DOWN, f4) == ['read again', 'move 1', 'read again']
+    assert after(monkeypatch, f4, hotkeys.ALT | reader.UP, reader.DOWN, f4) == ['read again', 'move 1', 'read again']
 
 
 def test_escape_is_the_readers_only_while_its_help_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -83,11 +86,39 @@ def test_escape_is_the_readers_only_while_its_help_is_shown(monkeypatch: pytest.
 
     monkeypatch.setattr(channel, 'ask', ask)
     found = reader.Reader.__new__(reader.Reader)
-    found.on, found.lines, found.at, found.claimed = True, [{'say': 'Council', 'explain': None}], 0, []
+    found.on, found.lines, found.at, found.claimed, found.own = True, [{'say': 'Council', 'explain': None}], 0, [], {}
     found.claim()
     found.helping = True
     found.claim()
     assert [str(escape) in command.split() for command in asked] == [False, True]
+
+
+def test_a_key_the_window_shares_with_the_main_screen_presses_the_button_of_the_window(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """In the activity planner Alt+T is the travel option and on the main screen the culture
+    window, and the game opens the culture window. The window on top goes first: the reader
+    keeps the key and presses the button of the window; while its help is shown the key is the
+    game's again, and leaves the help."""
+    monkeypatch.setattr(hotkeys, '_BOUND', {'travel_option': 'alt+t', 'hud_culture': 'alt+T', 'close_window': 'ESCAPE',
+                                            'pause': 'SPACE', 'confirm': 'RETURN', 'go_back_3': 'mb4'})
+    alt_t = hotkeys.ALT | ord('T')
+    mine = {'travel_option': 'a1', 'close_window': 'a2', 'confirm': 'a3', 'go_back_3': 'a4'}
+    assert reader.shared_keys(mine, {'hud_culture', 'pause', 'confirm', 'go_back_3'}) == {alt_t: 'a1'}
+    assert reader.shared_keys(mine, {'pause'}) == {}
+    assert after(monkeypatch, alt_t, own={alt_t: 'a1'}) == [f'own {alt_t}']
+    assert after(monkeypatch, alt_t) == ['read again']
+    assert after(monkeypatch, alt_t, own={alt_t: 'a1'}, helping=True) == ['read again']
+    asked: list[str] = []
+
+    def ask(command: str, **_how: float) -> str:
+        asked.append(command)
+        return ''
+
+    monkeypatch.setattr(channel, 'ask', ask)
+    found = reader.Reader.__new__(reader.Reader)
+    found.on, found.lines, found.at, found.claimed, found.own = True, [], 0, [], {alt_t: 'a1'}
+    found.claim()
+    assert str(alt_t) in asked[0].split()
 
 
 def test_a_jump_lands_on_the_start_of_a_group_and_stops_at_the_ends(monkeypatch: pytest.MonkeyPatch,
@@ -115,7 +146,7 @@ def claims(monkeypatch: pytest.MonkeyPatch, line: reading.Line) -> list[str]:
 
     monkeypatch.setattr(channel, 'ask', ask)
     found = reader.Reader.__new__(reader.Reader)
-    found.on, found.lines, found.at, found.claimed = True, [line], 0, []
+    found.on, found.lines, found.at, found.claimed, found.own = True, [line], 0, [], {}
     found.claim()
     found.claim()       # the same list is not sent twice
     return asked
@@ -138,27 +169,30 @@ def test_every_key_of_the_file_is_one_the_reader_can_spell_and_call() -> None:
         assert callable(getattr(reader.Reader, key['action'])) and key['does']
 
 
-def test_the_help_says_the_window_the_keys_of_the_game_in_it_and_the_keys_of_the_reader(monkeypatch: pytest.MonkeyPatch,
-                                                                                    heard: speech.Recorder) -> None:
+def test_the_help_says_the_window_the_keys_of_its_buttons_and_the_keys_of_the_reader(monkeypatch: pytest.MonkeyPatch,
+                                                                                 heard: speech.Recorder) -> None:
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
-    monkeypatch.setattr(reader, 'WINDOW_KEYS', {'council_window': {'keys': [
-        ['close_window', 'ESCAPE', 'shut the window'], ['tab_2', 'ctrl+2', 'changed the text: 30 lines, was 22'],
-        ['tab_2 again', 'ctrl+2', 'nothing'], ['go_back_2', 'BACKSPACE', 'not pressed: the window was gone']]}})
+    monkeypatch.setattr(reading, 'keyed_buttons', lambda *_what: ['Escape: closes the window', 'Ctrl+2: Succession'])
+    monkeypatch.setattr(onscreen, 'drawing_area', lambda: (1920, 1200))
     found = reader.Reader.__new__(reader.Reader)
     found.window, found.at, found.lines = 'council_window', 3, [{'say': 'Council', 'explain': None}] * 5
+    found.record, found.tables = {'tree': []}, None     # type: ignore[assignment]
     found.help()
     said = [line['say'] for line in found.lines]
-    assert said[:4] == ['Help for Council', reader.GAME_KEYS, 'Escape: closes the window', 'Ctrl+2: tab 2']
+    assert said[:4] == ['Help for Council', reader.GAME_KEYS, 'Escape: closes the window', 'Ctrl+2: Succession']
     assert said[4] == reader.READER_KEYS and 'Down: goes to the next line' in said
     assert found.stops == [0, 1, 4] and found.at == 0 and found.helping
     assert heard.spoken == ['Help for Council']
 
 
-def test_the_help_of_the_bare_screen_names_no_keys_of_a_window(monkeypatch: pytest.MonkeyPatch,
-                                                              heard: speech.Recorder) -> None:
+def test_the_help_of_the_bare_screen_says_the_keys_of_the_main_screen(monkeypatch: pytest.MonkeyPatch,
+                                                                     heard: speech.Recorder) -> None:
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
+    monkeypatch.setattr(reader, 'main_screen_keys', lambda _game: ['F4: council window'])
     found = reader.Reader.__new__(reader.Reader)
     found.window, found.at, found.lines = reader.MAP, 0, [{'say': 'Oxford', 'explain': None}]
+    found.game = None       # type: ignore[assignment]
     found.help()
-    assert [line['say'] for line in found.lines][:2] == [f'Help for {reader.BARE_SCREEN}', reader.READER_KEYS]
+    assert [line['say'] for line in found.lines][:4] == [f'Help for {reader.BARE_SCREEN}', reader.GAME_KEYS,
+                                                        'F4: council window', reader.READER_KEYS]
     assert heard.spoken == [f'Help for {reader.BARE_SCREEN}']

@@ -157,8 +157,10 @@ def test_a_button_is_down_by_its_frame_or_by_the_widget_beside_it_with_the_same_
 def test_a_record_from_before_the_state_was_kept_says_so() -> None:
     old: pairing.Harvested = {'address': 'a', 'parent': 'top', 'class': 'PushButton'}  # type: ignore[typeddict-item]
     new: pairing.Harvested = {**old, 'frame': None, 'checked': None}
-    assert not reading.keeps_state({'tree': [old]})  # type: ignore[typeddict-item]
-    assert reading.keeps_state({'tree': [new]})  # type: ignore[typeddict-item]
+    newest: pairing.Harvested = {**new, 'shortcut': None}
+    assert reading.not_kept({'tree': [old]}) == [reading.NO_STATE, reading.NO_KEYS]  # type: ignore[typeddict-item]
+    assert reading.not_kept({'tree': [new]}) == [reading.NO_KEYS]  # type: ignore[typeddict-item]
+    assert reading.not_kept({'tree': [newest]}) == []  # type: ignore[typeddict-item]
 
 
 def test_a_text_on_a_button_that_is_down_says_selected() -> None:

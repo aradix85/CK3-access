@@ -61,34 +61,26 @@ the feed, an event inside a window that stood open. `notices.Watch` asks those p
 and the reader says what came (`Reader.notice`); a request also stops the clock (her decision,
 5 November 2026). With no window open the reader stands in the top bar, where a request waits.
 """
-import json
-import os
-import re
 import sys
 import time
-from typing import Any, TypedDict
+from typing import TypedDict
 
-from tools import paths
 from tools.ck3 import (
     channel,
     click,
     concepts,
     guimap,
+    hotkeys,
     livewindow,
     memory,
     notices,
     onscreen,
+    pairing,
     reading,
     tooltip,
     widgettree,
 )
 from tools.nvda import speech
-
-# A key as the DLL reports and swallows it: its code, plus one of these for each modifier held with
-# it. So a claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
-CTRL, SHIFT, ALT = 0x100, 0x200, 0x400
-SPELLED = {'ctrl': CTRL, 'shift': SHIFT, 'alt': ALT, 'up': 38, 'down': 40, 'left': 37, 'right': 39,
-           'enter': 13, 'escape': 27, 'f1': 112, 'f12': 123}
 
 
 class Key(TypedDict, total=False):
@@ -105,16 +97,10 @@ class Key(TypedDict, total=False):
 # **Every key of the reader stands in `keys.json`**, with what it does in a sentence: the reader
 # claims from it and Ctrl+F1 reads it out, so no key is written down twice (her demand of
 # 11 December 2026). Why each of them is free: `brief\invoer.md`, wat er gebonden is.
-def written() -> dict[str, Any]:
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'keys.json'), encoding='utf-8') as handle:
-        found: dict[str, Any] = json.load(handle)
-    return found
-
-
-_WRITTEN = written()
-KEYS: list[Key] = _WRITTEN['keys']
-GAME_WORDS: dict[str, str] = _WRITTEN['game']
-BOUND: dict[int, Key] = {sum(SPELLED[part.lower()] for part in key['key'].split('+')): key for key in KEYS}
+KEYS: list[Key] = hotkeys.WRITTEN['keys']
+# A key as the DLL reports and swallows it is its code plus what is held (`hotkeys.code`), so a
+# claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
+BOUND: dict[int, Key] = {hotkeys.code(key['key']): key for key in KEYS}
 
 
 def codes_of(action: str, step: int | None = None) -> tuple[int, ...]:
@@ -143,32 +129,62 @@ MAP = 'layer_window'        # the labels on the map: the window that is drawn wh
 
 HELP_FOR = 'Help for {}'
 BARE_SCREEN = 'the map and the top bar'
-GAME_KEYS = 'Keys of the game in this window:'
+GAME_KEYS = 'Keys of the game here:'
 READER_KEYS = 'Keys of the reader:'
-WINDOW_KEYS: dict[str, dict[str, list[list[str]]]] | None = None
 
 
-def game_keys(window: str) -> list[str]:
-    """The keys of the game that the key round pressed in this window, each with what it is, one
-    line a key: `Ctrl+2: tab 2`, `Escape: closes the window`.
+def screen_buttons(game: livewindow.Game, nodes: widgettree.Nodes) -> dict[int, str]:
+    """Button -> its shortcut, for the buttons of the main screen: those that hang in no named
+    window. The top bar, the map modes and the clock are plain widgets under the root, and no
+    window of the gui files describes them (measured 12 December 2026 on Harold: 79 of them
+    drawn on the bare screen, of the 2977 buttons with a shortcut in the tree)."""
+    named = hotkeys.names_for(nodes, widgettree.class_map(game.pid, {a: n[0] for a, n in nodes.items()}))
+    found: dict[int, str] = {}
+    for address, name in named.items():
+        above = nodes[address][5]
+        while above in nodes and not (nodes[above][0] in game.window_classes and nodes[above][6]):
+            above = nodes[above][5]
+        if above not in nodes:
+            found[address] = name
+    return found
 
-    What a key is comes from the name the game gives its shortcut (`GAME_WORDS`); the game names
-    its shortcuts nowhere in words (`brief\\invoer.md`, waar de betekenis vandaan komt). A key
-    the round could not press is left out."""
-    global WINDOW_KEYS
-    if WINDOW_KEYS is None:
-        with open(os.path.join(paths.REPORTS, 'window_keys.json'), encoding='utf-8') as handle:
-            WINDOW_KEYS = json.load(handle)
+
+def main_screen_keys(game: livewindow.Game) -> list[str]:
+    """The keys of the game on the bare screen: every drawn button of the main screen that carries
+    a shortcut, one line a key, in the order of the tree: `F4: council window`, `Space: pause`.
+
+    Nothing on disk is laid beside these buttons (`screen_buttons`), so what a key is, is the
+    words for the name the game gives its shortcut (`hotkeys.words`), and a button with more than
+    one shortcut says its first (`tools\\ck3\\hotkeys.py`)."""
+    nodes = game.tree()
+    named = screen_buttons(game, nodes)
+    drawn = onscreen.shown(nodes, list(named))
     said: list[str] = []
-    for name, key, effect in WINDOW_KEYS.get(window, {}).get('keys', []):
-        if effect.startswith(('not pressed', 'no key code')):
-            continue
-        base, number = re.fullmatch(r'(.*?)(?:_(\d+))?', name.split(' ')[0]).groups()  # type: ignore[union-attr]
-        what = GAME_WORDS.get(base, base.replace('_', ' ')).format(number or '').strip()
-        line = f"{'+'.join(part.capitalize() for part in key.split('+'))}: {what}"
-        if line not in said:
+    for address, name in named.items():
+        key = hotkeys.said([name])
+        line = f'{key}: {hotkeys.words(name)}'
+        if address in drawn and key and line not in said:
             said.append(line)
     return said
+
+
+def shared_keys(mine: dict[str, str], screen: set[str]) -> dict[int, str]:
+    """The keys a button of the window on top shares with a drawn button of the main screen, as
+    the hook reports them, each with the button of the window.
+
+    **The game gives such a key to the main screen**: in the activity planner Alt+T, the travel
+    option, opened the culture window, and in the realm window of a nomad Alt+D, the mass
+    directives, opened the domicile (measured 9 and 11 November 2026, `brief\\invoer.md`). The
+    window on top goes first here, so the reader keeps the key from the game and presses the
+    button of the window. `mine` is shortcut -> button (`reading.own_keys`), `screen` the
+    shortcuts of the main screen that are drawn. A key of the reader's own stays the reader's."""
+    theirs = {hotkeys.pressed(name) for name in screen}
+    found: dict[int, str] = {}
+    for name, address in mine.items():
+        key = hotkeys.pressed(name)
+        if key is not None and key in theirs and key not in BOUND:
+            found.setdefault(key, address)
+    return found
 
 
 def gui_tables() -> guimap.Tables:
@@ -220,6 +236,7 @@ class Reader:
     terms: tuple[str, ...] = ()
     heard = 0
     helping = False     # the lines are the help of Ctrl+F1 and not a window
+    record: pairing.Record | None = None    # the window the lines were read from, for the keys in it
     told = False        # the watch said a window by itself, and the keys pressed until then are still to come
 
     def __init__(self, pid: int) -> None:
@@ -233,6 +250,8 @@ class Reader:
         self.ground: reading.Ground | None = None       # the tree the lines were read from, for a click
         self.stops: list[int] = []                      # the lines a jump lands on
         self.claimed: list[int] = []
+        self.own: dict[int, str] = {}       # a key the window on top shares with the main screen -> its button there
+        self.screen: dict[int, str] = {}    # the buttons of the main screen with their shortcut, found once
         click.game_classes = self.game.window_classes
         tree = widgettree.widgets(self.game.root)
         self.layers = {a: (n[6] or '-') for a, n in tree.items() if n[5] == self.game.root}
@@ -280,6 +299,8 @@ class Reader:
             codes += [code for code, key in BOUND.items()
                       if not key.get('always') and (stepping or not key.get('value'))
                       and (self.helping or not key.get('help'))]
+            if not self.helping:
+                codes += list(self.own)
         if codes != self.claimed:
             channel.ask('swallow ' + ' '.join(str(code) for code in codes))
             self.claimed = codes
@@ -309,15 +330,16 @@ class Reader:
         self.helping = False
         before = (self.window, self.lines[0]['say'] if self.lines else None)
         try:
-            window, lines, record, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
+            window, lines, self.record, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
         except guimap.GuiError as trouble:
-            self.lines, self.at, self.window, self.ground, self.stops = [], 0, None, None, []
+            self.lines, self.at, self.window, self.ground, self.stops, self.record = [], 0, None, None, [], None
+            self.own = {}
             self.claim()
             speech.failure('the reader', f'it does not know this window: {trouble}',
                            'close it and open another screen, and report the name')
             return None
         self.watch.rebase()
-        stops = reading.stops(lines, record) if record else []
+        stops = reading.stops(lines, self.record) if self.record else []
         if window in (None, MAP):
             # The bare screen: the top bar first, then the labels the map shows, which are all
             # layer_window holds. So a request that waits is always one Escape away. The bar is
@@ -331,6 +353,7 @@ class Reader:
                 self.ground = ({**ground[0], **self.ground[0]}, {**ground[1], **self.ground[1]},
                                {**ground[2], **self.ground[2]})
         self.lines, self.window = lines, window
+        self.own = self.shared() if window not in (None, MAP) else {}
         # The place is kept only in what is still the same thing: the same window under the same
         # first line. A message shut with Enter makes room for the next one in the very same
         # window, and that one is read from its top (measured 12 December 2026 on Harold, where
@@ -347,6 +370,26 @@ class Reader:
         if lines and not quiet:
             speech.output(self.said())
         return window
+
+    def shared(self) -> dict[int, str]:
+        """The keys the window that was just read shares with the main screen (`shared_keys`).
+        The buttons of the main screen are looked up once and again when one of them is gone,
+        as after another save was loaded; which of them are drawn is asked every time."""
+        if self.record is None or self.ground is None:
+            return {}
+        mine = reading.own_keys(self.record, onscreen.drawing_area())
+        nodes = self.ground[0]
+        if not mine:
+            return {}
+        if not self.screen or any(address not in nodes for address in self.screen):
+            self.screen = screen_buttons(self.game, nodes)
+        return shared_keys(mine, {self.screen[address] for address in onscreen.shown(nodes, list(self.screen))})
+
+    def own_key(self, code: int) -> None:
+        """A key the window on top shares with the main screen was pressed: the button of the
+        window is clicked, and the window read again, as after Enter on its line."""
+        if self.ground is not None and self.click(self.own[code], self.ground):
+            self.refresh(asked=False, stay=self.at)
 
     def game_key(self) -> None:
         """Keys of the game went by: what the reader holds may be stale, so it reads again and
@@ -542,7 +585,7 @@ class Reader:
             return []
         if self.ground[2].get(int(address, 16)) not in widgettree.TEXT_CLASSES:
             return []       # on any other widget the text field is the neighbour's
-        raw = widgettree.raw_texts([int(address, 16)], self.game.fields['text'])
+        raw = widgettree.strings([int(address, 16)], self.game.fields['text'])
         return concepts.named(raw.get(int(address, 16), ''))
 
     def explain(self) -> None:
@@ -593,16 +636,21 @@ class Reader:
         underneath as always. The hook keeps a claimed Escape from the game (measured 12 December
         2026 on Harold: claimed, the council window stayed; not claimed, it shut).
 
-        **The keys of the game are the measured ones** (`reports\\window_keys.json`, the key
-        rounds: 584 keys over 203 windows), not every binding of the game, which are 927. **The
-        keys of the reader come from `keys.json`**, the file it claims them from."""
+        **The keys of the game are those of the buttons that are drawn now**, each by the name
+        of its button (`reading.keyed_buttons`): the game holds the shortcut in the button, and a
+        key works only where its widget is drawn. So a window a patch brings has its help too,
+        and nothing is looked up in a report of a key round. On the bare screen they are the keys
+        of the main screen (`main_screen_keys`). **The keys of the reader come from
+        `keys.json`**, the file it claims them from."""
         if self.helping:
             self.refresh(asked=True)
             return
-        bare = self.window in (None, MAP)
-        title = BARE_SCREEN if bare or not self.lines else self.lines[0]['say']
+        if self.window is None or self.window == MAP or self.record is None:
+            title, game = BARE_SCREEN, main_screen_keys(self.game)
+        else:
+            title = self.lines[0]['say'] if self.lines else self.window
+            game = reading.keyed_buttons(self.window, self.tables, self.record, onscreen.drawing_area())
         said = [HELP_FOR.format(title)]
-        game = [] if bare or self.window is None else game_keys(self.window)
         stops = [0]
         if game:
             stops.append(len(said))
@@ -660,6 +708,9 @@ def loop(reader: Reader) -> None:
                 stale = False
             elif not reader.on:
                 continue
+            elif key is None and code in reader.own and not reader.helping:
+                reader.own_key(code)
+                stale = False
             elif key is None:
                 stale = True
             else:

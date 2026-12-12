@@ -213,13 +213,14 @@ def strip_markup(text: str) -> str:
     return re.sub(' {2,}', ' ', _MARKUP.sub('', text)).strip()
 
 
-def raw_texts(addresses: Iterable[int], field: int) -> dict[int, str]:
-    """The text of each text box as memory holds it, line ends included; a box whose text cannot
-    be read is missing from the answer.
+def strings(addresses: Iterable[int], field: int) -> dict[int, str]:
+    """The string each widget holds at `field`, as memory holds it, line ends included; a widget
+    whose string cannot be read is missing from the answer. The text of a text box is one, and so
+    is the name of the shortcut of a button (`tools\\ck3\\hotkeys.py`).
 
     The walk of the tree makes a space of every line end, because its answer is one line a widget
     (`read_cstring` in dll\\channel.cpp). So a paragraph, a bullet and the title of a tooltip run
-    into what follows them. The text is an MSVC string at `field` in the widget: sixteen bytes
+    into what follows them. The string is an MSVC string at `field` in the widget: sixteen bytes
     that are the text itself or a pointer to it, then its length, then its capacity, and a
     capacity of fifteen means the text sits in those sixteen bytes."""
     found: dict[int, str] = {}

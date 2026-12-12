@@ -12,7 +12,8 @@ The rules it applies, and every one of them is generic:
   - a repeated container is a list: it says once how many rows it has, then the rows, then that it
     ended; a list inside a row is folded into that row, and a list of one row is just the row
     (`sentences`);
-  - the game's markup codes come off, because they are bytes and not words.
+  - the game's markup codes come off, because they are bytes and not words;
+  - a button says its own key after its text, the key the game itself holds for it (`shortcuts`).
 
 It runs on a harvested window, so it needs no running game: that is the point of doing this half
 first. `live` is the other half, on the tree of this moment, and `reader.py` is what turns either
@@ -35,7 +36,7 @@ import time
 from typing import NotRequired, TypedDict
 
 from tools import paths
-from tools.ck3 import guimap, livewindow, onscreen, pairing, widgettree
+from tools.ck3 import guimap, hotkeys, livewindow, onscreen, pairing, widgettree
 from tools.nvda import speech
 
 
@@ -69,6 +70,7 @@ class Unit(TypedDict):
     label_side: NotRequired[str | None]     # the value of a control: where its label may stand (`labelled`)
     chosen: NotRequired[bool]           # a text on a button that is down: the tab that is open
     act: NotRequired[Act | None]        # the control this unit is the value of
+    keys: NotRequired[str]              # the keys of the button it stands on, as they are said
 
 
 class Line(TypedDict):
@@ -80,12 +82,6 @@ class Line(TypedDict):
     act: NotRequired[Act | None]
     opens: NotRequired[bool]            # the line that counts a list, before its rows
     tip: NotRequired[bool]              # its widget shows no text: what it says is its tooltip
-
-
-class ScreenRule(TypedDict):
-    """What a screen file adds to one window: which lines come first, and which key a list takes."""
-    order: list[str]
-    keys: dict[str, str]
 
 
 class Harvest(pairing.Record):
@@ -308,16 +304,23 @@ def explanation(address: str, by_address: dict[str, pairing.Harvested],
     either way.
     """
     while address in by_address:
-        source = source_of.get(id(by_address[address]))
-        attrs: dict[str | None, str | None] = dict(source['attrs']) if source else {}
-        key = attrs.get('tooltip') or attrs.get('tooltip_text')
-        if key:
-            sentence = localization.get(key)
-            if sentence and not GAP.search(sentence):
-                return guimap.strip_style(sentence).strip()
-            return None
+        hangs, sentence = tooltip_of(by_address[address], source_of, localization)
+        if hangs:
+            return sentence
         address = by_address[address]['parent']
     return None
+
+
+def tooltip_of(node: pairing.Harvested, source_of: dict[int, guimap.Node | None],
+               localization: dict[str, str]) -> tuple[bool, str | None]:
+    """(does the gui file hang a tooltip on this very widget, its sentence when that is whole)."""
+    source = source_of.get(id(node))
+    attrs: dict[str | None, str | None] = dict(source['attrs']) if source else {}
+    key = attrs.get('tooltip') or attrs.get('tooltip_text')
+    if not key:
+        return False, None
+    sentence = localization.get(key)
+    return True, guimap.strip_style(sentence).strip() if sentence and not GAP.search(sentence) else None
 
 
 def rows_of(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
@@ -346,18 +349,16 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
 
     `area` is the drawing area the record was taken on: stored with a harvested window, asked of
     Windows for a live one.
-    """
-    table, local, known, root = tables
-    tree = expansion(window, table, local, known)
-    model_of = models(tree)
-    source_of = {id(built): source
-                 for source, built, _ in pairing.pairs(window, table, local, known, root, record,
-                                                       tree)}
 
+    **A button says its key once**, on the first text that stands on it: a row that is one button
+    holds several texts, and the key is the button's.
+    """
+    model_of, source_of = sources(window, tables, record)
     words = words_table()
     by_address = {node['address']: node for node in record['tree']}
     by_parent, top = pairing.live_tree(record)
     out: list[Unit] = []
+    keyed: set[str] = set()
     for node in live_order(by_parent, top):
         text = widgettree.strip_markup(node['text'] or '').strip()
         checked = node.get('checked')
@@ -371,6 +372,11 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
         act: Act | None = {'press': node['address']} if checked is not None else control(node, by_address, by_parent)
         if act and 'dropdown' in act:
             act['choice'] = text
+        button = button_of(node, by_address)
+        said = ''
+        if button is not None and button['address'] not in keyed:
+            keyed.add(button['address'])
+            said = hotkeys.said(shortcuts(button, by_address, by_parent, source_of))
         out.append({'text': text, 'model': chain[-1] if chain else None, 'models': chain,
                     'rows': rows_of(node, by_address, source_of),
                     'fills': fills(source),
@@ -381,7 +387,138 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                     'rect': node['screen_rect'],
                     'label_side': EITHER if checked is not None else LEFT if act else None,
                     'chosen': checked is None and is_down(node, by_address, by_parent, source_of),
-                    'act': act})
+                    'act': act, 'keys': said})
+    return out
+
+
+def sources(window: str, tables: guimap.Tables,
+            record: pairing.Record) -> tuple[dict[int, tuple[str, ...]], dict[int, guimap.Node | None]]:
+    """(per widget on disk the lists around it, per live widget of the record its source on disk):
+    the window as the gui files describe it, laid beside the widgets the game built."""
+    table, local, known, root = tables
+    tree = expansion(window, table, local, known)
+    return models(tree), {id(built): source
+                          for source, built, _ in pairing.pairs(window, table, local, known, root, record, tree)}
+
+
+def button_of(node: pairing.Harvested, by_address: dict[str, pairing.Harvested]) -> pairing.Harvested | None:
+    """The button a widget stands on: itself, or the nearest button at most `BUTTON_ABOVE` layouts
+    above its parent."""
+    walk: pairing.Harvested | None = node
+    for _ in range(BUTTON_ABOVE + 2):
+        if walk is None or walk['class'] in hotkeys.BUTTONS:
+            return walk
+        walk = by_address.get(walk['parent'])
+    return None
+
+
+def around(button: pairing.Harvested, by_address: dict[str, pairing.Harvested]) -> list[str]:
+    """Where a widget that belongs to a button hangs: under the button itself, under its parent,
+    or under the parent's parent."""
+    above = by_address.get(button['parent'])
+    return [button['address'], button['parent']] + ([above['parent']] if above is not None else [])
+
+
+def onclicks(source: guimap.Node | None) -> set[str]:
+    """What the gui file has a click on this widget call, each call with its spaces evened out."""
+    return {' '.join(str(value).split()) for key, value in source['attrs'] if key == 'onclick' and value} if source else set()
+
+
+def lender(button: pairing.Harvested, by_address: dict[str, pairing.Harvested],
+           by_parent: dict[str, list[pairing.Harvested]],
+           source_of: dict[int, guimap.Node | None]) -> pairing.Harvested | None:
+    """The button whose shortcut this one answers to while it holds none itself: a drawn button
+    beside it that holds one, and that the gui file has call something this one calls too.
+
+    **The option of an event is built so.** The button with the text selects the option on a
+    click; beside it stands a button without a size that holds `event_option_1`, Shift+1, and
+    selects it too (`button_event_shortcut` in event_windows.gui). The game hides that one on an
+    option flagged dangerous, which so has no key and says none. The button beside it that holds
+    Alt+1 calls something else, the preview of the tooltip, and lends nothing. Measured
+    12 December 2026 on an event the clock brought in a feast, without debug mode: three options
+    said with Shift+1 to Shift+3; and on one called up through the console: five options,
+    Shift+1, 2, 3 and 5 drawn, and none on the fourth, the dangerous one.
+    """
+    clicks = onclicks(source_of.get(id(button)))
+    if not clicks:
+        return None
+    for address in around(button, by_address):
+        for other in by_parent.get(address, []):
+            if (other is not button and other.get('shortcut') and onscreen.shown_in_record(other, by_address)
+                    and clicks & onclicks(source_of.get(id(other)))):
+                return other
+    return None
+
+
+def shortcuts(button: pairing.Harvested, by_address: dict[str, pairing.Harvested],
+              by_parent: dict[str, list[pairing.Harvested]],
+              source_of: dict[int, guimap.Node | None]) -> list[str]:
+    """The shortcuts of a button by name: the one the game holds in the button itself, or in a
+    button beside it that does the same (`lender`), then the others the gui file declares there.
+
+    **The game is the source and the file adds to it.** A button holds the name of its shortcut,
+    computed names included - `tab_2`, which the file writes as a sum - but only the first
+    (`tools\\ck3\\hotkeys.py`); the template of the primary button declares `confirm` and
+    `confirm_2`, Enter and Alt+C, and the second is the one that reaches the game, since Enter is
+    the reader's. Where the game holds none, none is said, whatever the file declares: a record
+    from before 12 December 2026 does not keep it, and the lines read from it are silent about keys.
+    """
+    holder = button if button.get('shortcut') else lender(button, by_address, by_parent, source_of)
+    if holder is None:
+        return []
+    source = source_of.get(id(holder))
+    declared = [value for key, value in source['attrs'] if key == 'shortcut' and value] if source else []
+    return list(dict.fromkeys([holder['shortcut'] or '', *declared]))
+
+
+def own_keys(record: pairing.Record, area: tuple[int, int]) -> dict[str, str]:
+    """Shortcut -> the button that holds it, for the buttons of this window that are drawn and
+    that the game has not switched off: the keys that act in it now. Where a row repeats a
+    shortcut, the first button that holds it."""
+    by_address = {node['address']: node for node in record['tree']}
+    found: dict[str, str] = {}
+    for node in record['tree']:
+        name, state = node.get('shortcut'), node['state']
+        if name and state is not None and not state & onscreen.SWITCHED_OFF and on_screen(node, by_address, area):
+            found.setdefault(name, node['address'])
+    return found
+
+
+def keyed_buttons(window: str, tables: guimap.Tables, record: pairing.Record, area: tuple[int, int]) -> list[str]:
+    """Every key of the game that a drawn button of this window answers to, one line a key with
+    what it is, in the order of the window: `Ctrl+2: Succession`, `Escape: closes the window`.
+
+    What it is, is the text on the button; without text, the tooltip its gui file hangs on it,
+    when that is a whole sentence; without either, the words for the name of its shortcut
+    (`hotkeys.words`). A key works only where its widget is drawn (`brief\\invoer.md`, de
+    toetsenrondes), so this follows what is drawn now; a button the game switched off says so.
+    """
+    _, source_of = sources(window, tables, record)
+    words = words_table()
+    by_address = {node['address']: node for node in record['tree']}
+    by_parent, top = pairing.live_tree(record)
+    order = live_order(by_parent, top)
+    text_on: dict[str, str] = {}
+    for node in order:
+        text = widgettree.strip_markup(node['text'] or '').strip()
+        if text and node['state'] is not None and on_screen(node, by_address, area):
+            button = button_of(node, by_address)
+            if button is not None and button['address'] not in text_on:
+                text_on[button['address']] = text
+                lends = None if button.get('shortcut') else lender(button, by_address, by_parent, source_of)
+                if lends is not None:
+                    text_on.setdefault(lends['address'], text)
+    out: list[str] = []
+    for node in order:
+        state = node['state']
+        if not node.get('shortcut') or state is None or not on_screen(node, by_address, area):
+            continue
+        said = hotkeys.said(shortcuts(node, by_address, by_parent, source_of))
+        what = (text_on.get(node['address']) or tooltip_of(node, source_of, words)[1]
+                or hotkeys.words(node['shortcut'] or ''))
+        line = '{}: {}'.format(said, ', '.join(part for part in (state_word(state), what) if part))
+        if said and line not in out:
+            out.append(line)
     return out
 
 
@@ -459,11 +596,7 @@ def is_down(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
             by_parent: dict[str, list[pairing.Harvested]],
             source_of: dict[int, guimap.Node | None]) -> bool:
     """Does this text stand on a button that is down: the tab that is open, a part that is unfolded?"""
-    button = by_address.get(node['parent'])
-    for _ in range(BUTTON_ABOVE):
-        if button is None or button['class'] == 'PushButton':
-            break
-        button = by_address.get(button['parent'])
+    button = button_of(node, by_address)
     return (button is not None and button['class'] == 'PushButton'
             and button_down(button, by_address, by_parent, source_of))
 
@@ -496,9 +629,7 @@ def button_down(button: pairing.Harvested, by_address: dict[str, pairing.Harvest
     down = {attrs[key] for key in DOWN_FRAMES if key in attrs}
     if button.get('frame') is not None and str(button['frame']) in down and attrs.get('upframe') not in down:
         return True
-    above = by_address.get(button['parent'])
-    near = [button['address'], button['parent']] + ([above['parent']] if above is not None else [])
-    for address in near:
+    for address in around(button, by_address):
         for other in by_parent.get(address, []):
             beside = source_of.get(id(other))
             if (other is not button and beside is not None and onscreen.shown_in_record(other, by_address)
@@ -508,21 +639,21 @@ def button_down(button: pairing.Harvested, by_address: dict[str, pairing.Harvest
     return False
 
 
-SCREENS: dict[str, ScreenRule] | None = None
+SCREENS: dict[str, list[str]] | None = None
 
 
-def screen_rules() -> dict[str, ScreenRule]:
+def screen_rules() -> dict[str, list[str]]:
     """Per window, what a screen file adds on top of the reading rule.
 
     **A screen file is an exception on top of the reading rule, and this is where it is applied.**
     The format and its check have existed since 19 September 2026; nothing read them, so a file
     could be written, pass the check and change nothing at all.
 
-    Two of the five blocks are read here. `order` says which lines come first, and everything it
-    does not name keeps following in the order the gui files give. `key` says which key does
-    something on a row, and it is hung on the line that counts the list rather than on every row:
-    it is the same key for all of them, and a sentence repeated per option is the noise this
-    project keeps deciding against.
+    One block is read here. `order` says which lines come first, and everything it does not
+    name keeps following in the order the gui files give. Until 12 December 2026 a `key` block
+    hung a sentence about the key of a row on the line that counts the list; since that day a
+    button says the key the game holds for it (`shortcuts`), in every window, and the block is
+    gone.
 
     **The other three are deliberately not wired, and that is a finding rather than a gap.**
     `list` is what the generic rule already does for every repeated container - its count of rows
@@ -543,20 +674,12 @@ def screen_rules() -> dict[str, ScreenRule]:
         for path in glob.glob(os.path.join(screens.SCREENS, '*.screen')):
             nodes = screens.read(path)
             order: list[str] = []
-            keys: dict[str, str] = {}
             for entry in guimap.walk(nodes):
                 if entry['key'] == 'order' and entry['body']:
                     order = [_function(line['value']) for line in entry['body']
                              if line['key'] == 'read' and line['value']]
-                elif entry['key'] == 'list' and entry['body']:
-                    model = next((_function(line['value']) for line in entry['body']
-                                  if line['key'] == 'of' and line['value']), None)
-                    said = next((line['value'] for line in guimap.walk(entry['body'])
-                                 if line['key'] == 'key' and line['value']), None)
-                    if model and said:
-                        keys[model] = said.strip('"')
             for window in screens.references(nodes)[0]:
-                SCREENS[window] = {'order': order, 'keys': keys}
+                SCREENS[window] = order
     return SCREENS
 
 
@@ -577,8 +700,7 @@ def in_order(window: str, found: list[Unit]) -> list[Unit]:
     reports it as fine, because that function does exist elsewhere in the gui set. That check
     proves a name is not gone; it does not prove it points at the widget you meant.
     """
-    rule = screen_rules().get(window)
-    wanted = rule['order'] if rule else []
+    wanted = screen_rules().get(window, [])
     if not wanted:
         return found
     rank = {name: place for place, name in enumerate(wanted)}
@@ -630,6 +752,8 @@ def spoken(unit: Unit) -> str:
             said = f'{label} {said}'
     if unit.get('chosen'):
         said = f'{said}, {CHOSEN}'
+    if unit.get('keys'):
+        said = f"{said}, {unit['keys']}"
     return '{}, {}'.format(unit['state'], said) if unit['state'] else said
 
 
@@ -663,6 +787,7 @@ def labelled(found: list[Unit]) -> list[Unit]:
         # A label that ends in a colon already says a value follows: "Sort by: Rank".
         merged['text'] = '{}{} {}'.format(merged['text'], '' if merged['text'].endswith(':') else ',', unit['text'])
         merged['act'] = unit.get('act')
+        merged['keys'] = merged.get('keys') or unit.get('keys', '')
         out[nearest] = merged
         del out[next(index for index, other in enumerate(out) if other is unit)]
     return out
@@ -717,6 +842,7 @@ def joined(found: list[Unit]) -> list[Unit]:
             out.pop()
         merged = label.copy()
         merged['text'] = '{} {}'.format(label['text'], unit['text'])
+        merged['keys'] = label.get('keys') or unit.get('keys', '')
         out.append(merged)
     return out
 
@@ -742,11 +868,9 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
     of a dropdown, "New Heir, Toast" - and how many when there are more, the items themselves waiting
     for a way to step into a row. The rows are the units at the shallowest depth of the group. A unit of an inner list belongs to the row before it, which is how the
     tree orders them; one that comes before any row becomes a row itself. A list of one row is that
-    row, unless the screen file puts a key on the list - then the announcement carries the key.
+    row.
     """
     found = in_order(window, joined(labelled(found)))
-    rule = screen_rules().get(window)
-    keys = rule['keys'] if rule else {}
 
     def row_at(unit: Unit, depth: int) -> str:
         """The live widget the unit stands in at this depth of lists, or the unit itself."""
@@ -802,12 +926,10 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
                 lines.append(_line(say, owner) if owner else {'say': say, 'explain': None})
         model = firsts[0]['models'][-1]
         word = name_of(model)
-        said = keys.get(_function(model))
-        if len(firsts) == 1 and not said:
+        if len(firsts) == 1:
             out += lines
             continue
-        out.append({'say': f"{len(firsts)} {word}:{', ' + said if said else ''}",
-                    'explain': None, 'opens': True})
+        out.append({'say': f'{len(firsts)} {word}:', 'explain': None, 'opens': True})
         out += lines
         out.append({'say': f'end of the {word}', 'explain': None})
     return out
@@ -860,18 +982,23 @@ def stops(lines: list[Line], record: pairing.Record) -> list[int]:
 
 NO_STATE = ('This recording keeps no state of a switch: '
             'in the game checked, not checked and selected are said here as well.')
+NO_KEYS = ('This recording keeps no shortcuts: '
+           'in the game a button says its key here as well.')
+# What a record made before a day does not carry, by the field it lacks: the state of a switch
+# since 11 December 2026, the shortcut of a button since 12 December 2026.
+NOT_KEPT = {'frame': NO_STATE, 'shortcut': NO_KEYS}
 
 
-def keeps_state(record: Harvest) -> bool:
-    """Does this record carry the state of a switch? A record made before 11 December 2026 does
-    not, and the lines read from it are silent about it where the game is not; whoever listens to
-    it is told so (`NO_STATE`), since the lines are judged as what a player hears."""
-    return any('frame' in node for node in record['tree'])
+def not_kept(record: Harvest) -> list[str]:
+    """What this record does not carry that the game says, as sentences. The lines read from an
+    older record are silent where the game is not, and whoever listens to it is told so, since
+    the lines are judged as what a player hears."""
+    return [sentence for field, sentence in NOT_KEPT.items() if not any(field in node for node in record['tree'])]
 
 
-def read(window: str, tables: guimap.Tables | None = None) -> tuple[list[Line], bool]:
-    """One harvested window as the lines it says, and whether its record keeps the state of a
-    switch (`keeps_state`).
+def read(window: str, tables: guimap.Tables | None = None) -> tuple[list[Line], list[str]]:
+    """One harvested window as the lines it says, and what its record does not keep
+    (`not_kept`).
 
     A window the harvest could not open has a record without widgets, and that is said rather than
     read as an empty window.
@@ -883,7 +1010,7 @@ def read(window: str, tables: guimap.Tables | None = None) -> tuple[list[Line], 
     record: Harvest = loaded
     width, height = record['size']
     lines = sentences(units(window, tables or guimap.tables(), record, (width, height)), window)
-    return lines, keeps_state(record)
+    return lines, not_kept(record)
 
 
 def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> int:
@@ -991,14 +1118,14 @@ def main() -> None:
 
     for window in windows:
         start = time.time()
-        lines, stated = read(window, tables)
+        lines, missing = read(window, tables)
         print(f'\n{window}, {len(lines)} lines, {time.time() - start:.2f} s')
-        if not stated:
-            print(f'    {NO_STATE}')
+        for sentence in missing:
+            print(f'    {sentence}')
         for line in lines:
             print(f"    {line['say']!s:<60} {line['explain'] or ''}")
         if aloud:
-            for say in ([] if stated else [NO_STATE]) + [line['say'] for line in lines]:
+            for say in missing + [line['say'] for line in lines]:
                 speech.output(say, speech.QUEUE)
 
 

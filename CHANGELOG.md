@@ -3,9 +3,11 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-12
+- A button says its own key after its text, read from the button in memory: Ctrl+1 on a tab, Alt+C where Enter is the reader's, Shift and its number on an event option.
+- A key the window on top shares with the main screen presses the window's button: in the activity planner Alt+T opened the culture window, now the travel options.
 - Escape leaves the help and is the game's everywhere else: the hook does keep a claimed Escape from the game. The opposite finding came from a reader seconds behind its keys.
 - The bare screen is read in 2 seconds, was 7: the top bar asked the scales of the whole tree for every icon. The keys of the game that came in one round are one read.
-- Ctrl+F1 is the help for the window on top: the game's keys measured in it, then the reader's keys, which now stand in one file, tools/ck3/keys.json, that it claims them from.
+- Ctrl+F1 is the help for what is on top: the keys of the buttons drawn there, each by the name of its button, then the reader's keys, which stand in one file, tools/ck3/keys.json.
 - Ctrl+Right pressed again goes through the concepts a line and its tooltip name, each with its explanation from the game files; 844 of 921 match the harvested encyclopedia.
 - A tooltip is read from memory with its line ends: an icon says its title, Ctrl+Right the whole tooltip line by line. A request with the clock running stops it, measured.
 - The reader says what arrives by itself: a message the game shows, a request in the top bar, which stops the clock, a court event, a line in the feed; 14 to 18 ms a round.

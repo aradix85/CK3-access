@@ -28,7 +28,7 @@ from collections.abc import Iterable, Iterator
 from typing import NotRequired, TypedDict
 
 from tools import paths
-from tools.ck3 import channel, guimap, memory, onscreen, vtablemap, widgettree
+from tools.ck3 import channel, guimap, hotkeys, memory, onscreen, vtablemap, widgettree
 from tools.nvda import speech
 
 STORED = os.path.join(paths.REPORTS, 'fields.json')
@@ -60,6 +60,7 @@ class Fields(TypedDict):
     icon_frame: NotRequired[int]     # behind that pointer: the frame of an icon
     button_frame: NotRequired[int]   # behind that pointer: the frame a button draws now
     checked: NotRequired[int]        # in a check button: 0 or 1
+    shortcut: NotRequired[int]       # in a button: the name of its shortcut (`tools\ck3\hotkeys.py`)
 
 
 # What a search in the DLL left out, per kind: kind -> (regions, bytes).
@@ -1005,6 +1006,57 @@ def _publish(fields: Fields) -> None:
     """Hand `onscreen` the offsets it reads by."""
     onscreen.use_fields(fields.get('alpha'), fields.get('flag'), fields.get('scale'))
     onscreen.use_switches(fields.get('picture'), fields.get('button_frame'), fields.get('checked'))
+    hotkeys.use_place(fields.get('shortcut'))
+
+
+SHORTCUT_SAMPLE = 1500      # so many buttons the place of a shortcut is looked for on
+SHORTCUT_NAMES = 10         # and so many different bindings they have to name there
+
+
+def _shortcut_field(buttons: list[int], bindings: set[str]) -> int | None:
+    """Where a button holds the name of its shortcut, or None when no single place shows it.
+
+    Prediction: at one place every string a button holds is a binding of the shortcut file, and
+    over the sample they name at least `SHORTCUT_NAMES` different ones. The widget's own name
+    fails it, `button_back` is no binding, and so does any other text. Measured 12 December 2026
+    on Harold, 1.21.1.1: +824 and no other place, on push buttons, check buttons and button
+    groups alike; 2977 of the 20983 buttons of the tree hold a name there, 160 different ones,
+    every one a binding. No click and no window, so a start finds it alone.
+    """
+    size, _ = object_size(buttons)
+    chunks, _ = chunks_of(buttons[::max(1, len(buttons) // SHORTCUT_SAMPLE)], size)
+    found: list[int] = []
+    for offset in range(0, size - 32, 8):
+        names = {text for text in (_cstring(chunk, offset) for chunk in chunks.values()) if text}
+        if len(names) >= SHORTCUT_NAMES and names <= bindings:
+            found.append(offset)
+    return found[0] if len(found) == 1 else None
+
+
+def _shortcut_place(fields: Fields, nodes: dict[int, int], pid: int) -> str:
+    """Check where a button keeps its shortcut, find it again alone when the stored place does not
+    hold, and publish it; what happened, as a clause, empty when the stored place holds.
+
+    The check is the prediction of the derivation over every button of the tree, read at the
+    stored place only: there are names, and each is a binding. A fifth of a second on Harold.
+    Where the place cannot be found no button says a key: silence, where a wrong place would say
+    nothing either, since a name that is no binding is never said (`hotkeys.names_for`).
+    """
+    buttons = [a for a, kind in widgettree.class_map(pid, nodes).items() if kind in hotkeys.BUTTONS]
+    bindings = set(hotkeys.bound())
+    if 'shortcut' in fields:
+        names = set(hotkeys.names_at(buttons, fields['shortcut']).values())
+        if names and names <= bindings:
+            hotkeys.use_place(fields['shortcut'])
+            return ''
+    place = _shortcut_field(buttons, bindings)
+    hotkeys.use_place(place)
+    if place is None:
+        return ('; no button says its key: no single place in a button holds names the shortcut file binds, '
+                f'among {len(buttons)} buttons')
+    fields['shortcut'] = place
+    store(fields)
+    return f'; a button keeps the name of its shortcut at +0x{place:03X}'
 
 
 def switch_defect(fields: Fields, nodes: dict[int, int], pid: int) -> str | None:
@@ -1199,6 +1251,7 @@ def fields_for(pid: int, recheck: bool = True, player: bool = False) -> tuple[Fi
             if switch:
                 onscreen.use_switches(None, None, None)
                 moved += f'; no switch says its state: {switch}'
+            moved += _shortcut_place(fields, nodes, pid)
             return fields, root, ('stored derivation holds' if same else
                                   'the derivation of the last build holds on this one') + moved
         reason = 'stored derivation fails: ' + '; '.join(defects)
@@ -1222,6 +1275,7 @@ def fields_for(pid: int, recheck: bool = True, player: bool = False) -> tuple[Fi
     store(fields)
     configure_channel(fields)
     _publish(fields)
+    note += _shortcut_place(fields, nodes, pid)
     left_out = f"; the scan {fields['skipped']}" if fields.get('skipped') else ''
     return fields, root, reason + ' - derived again' + note + left_out
 

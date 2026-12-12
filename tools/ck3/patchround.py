@@ -30,6 +30,7 @@ from tools import paths, restore_launcher, terminal
 from tools.ck3 import (
     derive,
     harvest,
+    hotkeys,
     livewindow,
     model,
     numbering,
@@ -73,7 +74,7 @@ def to_open_again() -> str:
             for window, score in sorted(now.items()) if window in before and score != before[window]]
     rounds = json.loads(pathlib.Path(windowmap.WINDOW_KEYS).read_text(encoding='utf-8'))
     keys = [f"{window} lost {', '.join(gone) or 'none'} and gained {', '.join(new) or 'none'}" for window, (gone, new)
-            in sorted(windowmap.keys_moved(rounds, windowmap.window_bindings(), windowmap.shortcut_file()).items())]
+            in sorted(windowmap.keys_moved(rounds, windowmap.window_bindings(), hotkeys.shortcut_file()).items())]
     mapped = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
     new_windows = sorted(set(windowmap.windows_on_disk()) - set(mapped))
     return '; '.join(f'{len(found)} {what}{": " if found else ""}{", ".join(found)}' for what, found in (

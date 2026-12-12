@@ -59,7 +59,7 @@ from collections.abc import Mapping
 from typing import TypedDict
 
 from tools import paths, terminal
-from tools.ck3 import guimap, harvest, openers, pairing, windowmap
+from tools.ck3 import guimap, harvest, hotkeys, openers, pairing, windowmap
 
 REPORT = os.path.join(paths.REPORTS, 'missing.json')
 GROUPS = ('developer', 'multiplayer', 'decided', 'event', 'interaction', 'chain', 'no window route on disk')
@@ -170,7 +170,7 @@ def keys_not_pressed(played: set[str]) -> dict[str, list[str]]:
     and no row in `reports\\window_keys.json`. `window_bindings` files a key under the innermost
     window it sits in, so a nested window without a record comes back too, and is left out."""
     left = played - set(json.loads(pathlib.Path(windowmap.WINDOW_KEYS).read_text(encoding='utf-8')))
-    bound = windowmap.shortcut_file()
+    bound = hotkeys.shortcut_file()
     out = {}
     for window, rows in sorted(windowmap.window_bindings(left).items()):
         keys = windowmap.presses_for(rows, bound)

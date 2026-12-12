@@ -38,7 +38,7 @@ def texts(game: livewindow.Game, top: int) -> Tip:
     """The tooltip that is drawn now, line by line in the order of its tree; empty when none is.
 
     **A line is a line of the game's own text**, read from memory with its line ends
-    (`widgettree.raw_texts`): the first is the title, the rest the body, a bullet or the hint at
+    (`widgettree.strings`): the first is the title, the rest the body, a bullet or the hint at
     the bottom. The walk of the tree gives the whole text as one run, and so an icon said its
     title and three sentences in one breath (measured 12 December 2026)."""
     below = widgettree.widgets(top)
@@ -46,7 +46,7 @@ def texts(game: livewindow.Game, top: int) -> Tip:
     boxes = [a for a, k in below.items()
              if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(k[7])]
     drawn = onscreen.shown(below, boxes)
-    raw = widgettree.raw_texts([a for a in boxes if a in drawn], game.fields['text'])
+    raw = widgettree.strings([a for a in boxes if a in drawn], game.fields['text'])
     said: list[str] = []
     named: list[str] = []
     for address in boxes:

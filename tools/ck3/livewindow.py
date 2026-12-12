@@ -5,7 +5,7 @@ This is the product side of the live tree. The reader stands on it, and so does 
 looks into an open window; the actions on the game - the console, the bare screen - are
 `windowmap.Game`, which builds on the `Game` here.
 """
-from tools.ck3 import derive, onscreen, pairing, widgettree
+from tools.ck3 import derive, hotkeys, onscreen, pairing, widgettree
 
 # A live window is read once two walks of it this many seconds apart are the same, and after this
 # many walks as it stands (`record`).
@@ -82,6 +82,7 @@ def record(game: Game, window: str, address: int | None = None,
     flags = onscreen.flags_for(addresses)      # every widget: it says drawn and it says usable
     alphas = onscreen.alphas_for(addresses)
     switches = onscreen.switches_for(addresses, classes)
-    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches)
+    shortcuts = hotkeys.names_for(addresses, classes)
+    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches, shortcuts)
             for a, d, i in family]
     return {'tree': tree}, nodes, scales, classes

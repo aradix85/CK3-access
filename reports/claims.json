@@ -145,9 +145,10 @@
    "picture",
    "icon_frame",
    "button_frame",
-   "checked"
+   "checked",
+   "shortcut"
   ],
-  "counting_rule": "fields in fields.json besides the bookkeeping keys, the route to the tooltip root, which is not a widget offset, and the four places of a switch, derived apart by tools/ck3/switches.py since 11 December 2026; the seven layout offsets, the scale, derived since 23 November 2026, plus alpha and the window flag, which have been derived by toggling a window since 24 August 2026"
+  "counting_rule": "fields in fields.json besides the bookkeeping keys, the route to the tooltip root, which is not a widget offset, the four places of a switch, derived apart by tools/ck3/switches.py since 11 December 2026, and the place of a button's shortcut, which the start finds alone since 12 December 2026; the seven layout offsets, the scale, derived since 23 November 2026, plus alpha and the window flag, which have been derived by toggling a window since 24 August 2026"
  },
  {
   "name": "model field culture",
@@ -228,7 +229,7 @@
  },
  {
   "name": "files that go into the repo",
-  "claimed": 128,
+  "claimed": 130,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },

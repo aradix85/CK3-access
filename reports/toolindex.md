@@ -323,6 +323,24 @@ returns a pair, passed on as one thing, costs a run.
 | `chain_round(game, pid, windows, wanted, baseline, header, player, player_name)` | nothing | Every chain route the files offer from a window this round can open by itself: by a key, a |
 | `main()` | nothing | - |
 
+## ck3\hotkeys.py
+*The keys: which key the game binds a shortcut to, which shortcut a button carries, and how a*
+
+| call | returns | does |
+|---|---|---|
+| `written()` | value | `keys.json`: every key of the reader with what it does, the words for a shortcut of the |
+| `shortcut_file()` | value | Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding |
+| `bound()` | value | The shortcut file, read once: it does not change while the game runs. |
+| `use_place(place)` | nothing | Publish where a button keeps the name of its shortcut, as the derivation holds it. None on |
+| `names_at(buttons, place)` | dict | Button -> the string it holds at `place`, for those that hold one. |
+| `names_for(addresses, classes)` | dict | Button -> the name of its shortcut, for the buttons among `addresses` that carry one the |
+| `key_of(key)` | value | The virtual key for one key as the shortcut file or the map spells it: F1, c, 0, BACKSPACE. |
+| `code(written_as)` | value | A key with what is held, as the hook reports it: `Ctrl+Down`, `alt+t`. KeyError for a |
+| `pressed(name)` | value of NoneType | What the hook reports when the key of this shortcut is pressed, or None for a shortcut |
+| `spelled(written_as)` | NoneType of value | A key as the shortcut file writes it, as a player reads it: `ctrl+2` is Ctrl+2, `RETURN` |
+| `said(names)` | value | The keys a player presses for these shortcuts, as they are said: `Ctrl+2`, `B or |
+| `words(name)` | value | What a shortcut of the game does, by the name the game gives it: `tab_2` is tab 2, |
+
 ## ck3\hud.py
 *What the game keeps on the HUD beside its windows: the clock at the bottom, the icons in the top bar.*
 
@@ -468,7 +486,7 @@ returns a pair, passed on as one thing, costs a run.
 | `screen_size(nodes, address, scales)` | 2-tuple | The size as it is drawn: the own size times the own scale times the scale from above. |
 | `is_visible(nodes, address)` | bool | Alpha is a property of the whole parent chain: if one ancestor sits at 0 you see nothing, |
 | `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list? |
-| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |
+| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches, shortcuts)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |
 | `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
 | `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll area above a widget, or None outside any list. A scroll area |
 
@@ -583,9 +601,10 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `written()` | value | - |
 | `codes_of(action, step=None)` | value | The key codes bound to one action of the reader, in the order of the file. |
-| `game_keys(window)` | value | The keys of the game that the key round pressed in this window, each with what it is, one |
+| `screen_buttons(game, nodes)` | value | Button -> its shortcut, for the buttons of the main screen: those that hang in no named |
+| `main_screen_keys(game)` | value | The keys of the game on the bare screen: every drawn button of the main screen that carries |
+| `shared_keys(mine, screen)` | value | The keys a button of the window on top shares with a drawn button of the main screen, as |
 | `gui_tables()` | value | The templates of every gui file, once. Three seconds, and they do not change while it runs. |
 | `toast_text(pid, containers, above)` | value | The text of the toast that is showing now, or None when none is. |
 | `keys_waiting(answer)` | list | - |
@@ -607,8 +626,17 @@ returns a pair, passed on as one thing, costs a run.
 | `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept. |
 | `words_table()` | value | The localisation, read once. Over a thousand files, so not per keystroke. |
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict here: the nearest one up the chain. |
+| `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
 | `rows_of(node, by_address, source_of)` | value | The row this unit stands in, per list around it, outermost first, as live addresses. |
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
+| `sources(window, tables, record)` | 2-tuple | (per widget on disk the lists around it, per live widget of the record its source on disk): |
+| `button_of(node, by_address)` | value of NoneType | The button a widget stands on: itself, or the nearest button at most `BUTTON_ABOVE` layouts |
+| `around(button, by_address)` | value | Where a widget that belongs to a button hangs: under the button itself, under its parent, |
+| `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |
+| `lender(button, by_address, by_parent, source_of)` | NoneType of value | The button whose shortcut this one answers to while it holds none itself: a drawn button |
+| `shortcuts(button, by_address, by_parent, source_of)` | list of value | The shortcuts of a button by name: the one the game holds in the button itself, or in a |
+| `own_keys(record, area)` | value | Shortcut -> the button that holds it, for the buttons of this window that are drawn and |
+| `keyed_buttons(window, tables, record, area)` | value | Every key of the game that a drawn button of this window answers to, one line a key with |
 | `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of - the choice a dropdown shows, the number beside a |
 | `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom. |
 | `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
@@ -621,8 +649,8 @@ returns a pair, passed on as one thing, costs a run.
 | `joined(found)` | value | A bare number and the label beside it under the same parent are one unit, label first. |
 | `sentences(found, window)` | value | The units as the lines a player hears: each one what it says, and what explains it. |
 | `stops(lines, record)` | value | Where each group of lines starts: the lines a jump lands on, in order. |
-| `keeps_state(record)` | value | Does this record carry the state of a switch? A record made before 11 December 2026 does |
-| `read(window, tables=None)` | 2-tuple | One harvested window as the lines it says, and whether its record keeps the state of a |
+| `not_kept(record)` | list | What this record does not carry that the game says, as sentences. The lines read from an |
+| `read(window, tables=None)` | 2-tuple | One harvested window as the lines it says, and what its record does not keep |
 | `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it. |
 | `live(pid, window=None, game=None, tables=None)` | 4-tuple | The window that is on top in the running game, as the lines it says; and with them the |
 | `main()` | nothing | - |
@@ -725,7 +753,7 @@ returns a pair, passed on as one thing, costs a run.
 | `grafted(nodes, root, below)` | value | `nodes` with everything from `root` down replaced by `below`, a later walk from `root`. |
 | `subtree(nodes, root)` | value | Every widget below this window, breadth first, with the depth and the sibling index kept. |
 | `strip_markup(text)` | value | Strips the game's markup codes; those do not appear in the localization files. |
-| `raw_texts(addresses, field)` | value | The text of each text box as memory holds it, line ends included; a box whose text cannot |
+| `strings(addresses, field)` | value | The string each widget holds at `field`, as memory holds it, line ends included; a widget |
 | `class_map(pid, addresses)` | dict | Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list. |
 
 ## ck3\windowmap.py
@@ -734,7 +762,6 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `pressed(how)` | dict | A route given by hand: a key, `button:<name>` for a button on the bare screen, or |
-| `shortcut_file()` | value | Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding |
 | `window_bindings(only=None)` | value | Window -> every shortcut its widgets declare, with what pressing it calls. Disk only; |
 | `window_keys_plan()` | nothing | Print what a key round inside the windows would press, and what it leaves to a person. |
 | `binding_names(binding, bound, numbers=None)` | list of value | The shortcut names one declared binding stands for. |
@@ -748,7 +775,6 @@ returns a pair, passed on as one thing, costs a run.
 | `keys_in_place(game, name)` | value | Press every key of `name`, standing open, where it stands, and say per key what happened, as |
 | `window_keys_round(game, names, by_hand)` | value | Open each window along its route, press every key in it that only changes the view, and say |
 | `modified_keys()` | value | Binding -> (spelling, modifier keys, key) for every name in `MODIFIED`, as the file binds it. |
-| `key_of(key)` | value | The virtual key for one key as the shortcut file or the map spells it: F1, c, 0, BACKSPACE. |
 | `press(spelling)` | nothing | Press a key as the map spells it - `F1`, or a combination such as `shift+F1` - from inside. |
 | `windows_on_disk()` | value | Every window the gui files declare, with the path the console wants and how it is declared. |
 | `console_drawn(nodes)` | value | Is the console on screen? From the flag byte of `console_window`. |

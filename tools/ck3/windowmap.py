@@ -37,6 +37,7 @@ from tools.ck3 import (
     click,
     derive,
     guimap,
+    hotkeys,
     livewindow,
     memory,
     model,
@@ -164,12 +165,6 @@ def pressed(how: str) -> Route:
     return {'shortcut': how}
 
 
-def shortcut_file() -> dict[str, str]:
-    """Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding
-    without keys. Read at every call, so a patch that rebinds a key is followed."""
-    text = pathlib.Path(os.path.join(paths.require('GAME'), 'game', 'gui', 'shortcuts.shortcuts')).read_text(encoding='utf-8-sig')
-    return dict(re.findall(r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"([^"]*)"', text, re.MULTILINE))
-
 
 def window_bindings(only: set[str] | None = None) -> dict[str, list[Binding]]:
     """Window -> every shortcut its widgets declare, with what pressing it calls. Disk only;
@@ -185,7 +180,7 @@ def window_bindings(only: set[str] | None = None) -> dict[str, list[Binding]]:
     Every row says `view_only`: True when every onclick of the widget is a call `VIEW_ONLY` lets
     through, so a round can press it without changing the game.
     """
-    bound = shortcut_file()
+    bound = hotkeys.shortcut_file()
     table, local, known, _root = guimap.tables()
     out: collections.defaultdict[str, list[Binding]] = collections.defaultdict(list)
 
@@ -395,7 +390,7 @@ def keys_in_place(game: 'Game', name: str) -> str | list[tuple[str, str, str]]:
     or a click on the map brought up (decided 7 November 2026; `clock.main` calls it). A window a
     key opens is shut with Escape; a key after one that shut `name` is not pressed, and its row
     says so. A sentence instead of rows when `name` is not drawn."""
-    bound = {n: k for n, k in shortcut_file().items() if k.strip()}
+    bound = {n: k for n, k in hotkeys.shortcut_file().items() if k.strip()}
     text_classes = text_classes_of(game.pid)
     _, _, standing = game.state()
     before = shown_texts(game, name, text_classes)
@@ -483,7 +478,7 @@ def window_keys_round(game: 'Game', names: list[str],
                 windows[name] = pressed(walked[1])
     chains = harvest.player_chains([n for n in names if n not in windows and n not in hands], set(windows), tables)
     back: Route = {'click': True}       # shut on Escape until the bare screen is back
-    bound = {n: k for n, k in shortcut_file().items() if k.strip()}
+    bound = {n: k for n, k in hotkeys.shortcut_file().items() if k.strip()}
     plan = window_bindings()
     text_classes = text_classes_of(game.pid)
     baseline = game.bare()
@@ -578,32 +573,16 @@ def window_keys_round(game: 'Game', names: list[str],
 
 def modified_keys() -> dict[str, tuple[str, list[int], int]]:
     """Binding -> (spelling, modifier keys, key) for every name in `MODIFIED`, as the file binds it."""
-    bound = shortcut_file()
+    bound = hotkeys.shortcut_file()
     out = {}
     for name in MODIFIED:
         *held, key = bound[name].lower().split('+')
-        out[name] = ('+'.join(held + [key.upper()]), [MODIFIERS[m] for m in held], key_of(key))
+        out[name] = ('+'.join(held + [key.upper()]), [MODIFIERS[m] for m in held], hotkeys.key_of(key))
     return out
 
 
 # The modifiers `combo` holds, by the name the shortcut file gives them: the left-hand keys.
 MODIFIERS = {'shift': 0xA0, 'ctrl': 0xA2, 'alt': 0xA4}
-# Keys the shortcut file spells by name, as virtual keys. A letter, a digit and F1 to F24 follow
-# from their spelling; these do not.
-NAMED_KEYS = {'TAB': 9, 'BACKSPACE': 8, 'RETURN': 13, 'ESCAPE': 27, 'SPACE': 32, 'HOME': 36,
-              'END': 35, 'PAGE_UP': 33, 'PAGE_DOWN': 34, 'LEFT': 37, 'UP': 38, 'RIGHT': 39,
-              'DOWN': 40, '-': 0xBD, '=': 0xBB, 'COMMA': 0xBC}
-
-
-def key_of(key: str) -> int:
-    """The virtual key for one key as the shortcut file or the map spells it: F1, c, 0, BACKSPACE.
-    A spelling it does not know raises KeyError, and the caller says which."""
-    key = key.upper()
-    if re.fullmatch(r'F\d{1,2}', key):
-        return 0x6F + int(key[1:])
-    if re.fullmatch(r'[A-Z0-9]', key):
-        return ord(key)
-    return NAMED_KEYS[key]
 
 
 def press(spelling: str) -> None:
@@ -614,7 +593,7 @@ def press(spelling: str) -> None:
     whose only key is a combination, and pressing those as a plain key was a lookup that failed.
     """
     *held, key = spelling.lower().split('+')
-    code = key_of(key)
+    code = hotkeys.key_of(key)
     if held:
         channel.ask(f"combo {int(COMBO_PAUSE)} {' '.join(str(c) for c in [MODIFIERS[m] for m in held] + [code])}")
     else:
