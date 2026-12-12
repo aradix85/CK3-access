@@ -3,6 +3,7 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-12
+- Ctrl+F1 is the help for the window on top: the game's keys measured in it, then the reader's keys, which now stand in one file, tools/ck3/keys.json, that it claims them from.
 - Ctrl+Right pressed again goes through the concepts a line and its tooltip name, each with its explanation from the game files; 844 of 921 match the harvested encyclopedia.
 - A tooltip is read from memory with its line ends: an icon says its title, Ctrl+Right the whole tooltip line by line. A request with the clock running stops it, measured.
 - The reader says what arrives by itself: a message the game shows, a request in the top bar, which stops the clock, a court event, a line in the feed; 14 to 18 ms a round.

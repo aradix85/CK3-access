@@ -57,9 +57,8 @@ From the project folder; the tools are a package and start as modules.
 
 The channel answers within seconds; the game needs minutes more to load. `start_game` passes its
 arguments to the game, so `-loadsave=<save>` loads a save directly, named without `.ck3`. In the
-reader, up and down step through the window and Ctrl+Up and Ctrl+Down jump a group, Enter clicks
-the line, also with Ctrl or Shift held, left and right step a slider or a dropdown, Ctrl+Right
-says the game's own tooltip for the line and Ctrl+Left says the line again, and F12 turns the reader off and on. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
+reader, F12 turns it on and Ctrl+F1 says its keys, with the keys of the game that work in the
+window on top; the keys stand in `tools/ck3/keys.json`, which the reader claims them from. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
 `reports/toolindex.md` lists every call. Your antivirus may object to the injector.
 
 ## 5. Reporting a problem

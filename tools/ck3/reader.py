@@ -61,9 +61,14 @@ the feed, an event inside a window that stood open. `notices.Watch` asks those p
 and the reader says what came (`Reader.notice`); a request also stops the clock (her decision,
 5 November 2026). With no window open the reader stands in the top bar, where a request waits.
 """
+import json
+import os
+import re
 import sys
 import time
+from typing import Any, TypedDict
 
+from tools import paths
 from tools.ck3 import (
     channel,
     click,
@@ -82,20 +87,88 @@ from tools.nvda import speech
 # A key as the DLL reports and swallows it: its code, plus one of these for each modifier held with
 # it. So a claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
 CTRL, SHIFT, ALT = 0x100, 0x200, 0x400
-UP, DOWN, TOGGLE, ENTER, LEFT, RIGHT = 38, 40, 123, 13, 37, 39
-EXPLAIN, BACK = CTRL | RIGHT, CTRL | LEFT
-JUMP_UP, JUMP_DOWN = CTRL | UP, CTRL | DOWN
+SPELLED = {'ctrl': CTRL, 'shift': SHIFT, 'alt': ALT, 'up': 38, 'down': 40, 'left': 37, 'right': 39,
+           'enter': 13, 'f1': 112, 'f12': 123}
+
+
+class Key(TypedDict, total=False):
+    """One key of the reader as `keys.json` writes it."""
+    key: str            # as a player reads it: Ctrl+Down
+    action: str         # the method of the reader it calls
+    step: int           # the argument of that method, where it takes one
+    does: str           # what it does, in a sentence the help says
+    always: bool        # claimed while the reader is off
+    value: bool         # claimed only on a line that carries a value to step
+
+
+# **Every key of the reader stands in `keys.json`**, with what it does in a sentence: the reader
+# claims from it and Ctrl+F1 reads it out, so no key is written down twice (her demand of
+# 11 December 2026). Why each of them is free: `brief\invoer.md`, wat er gebonden is.
+def written() -> dict[str, Any]:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'keys.json'), encoding='utf-8') as handle:
+        found: dict[str, Any] = json.load(handle)
+    return found
+
+
+_WRITTEN = written()
+KEYS: list[Key] = _WRITTEN['keys']
+GAME_WORDS: dict[str, str] = _WRITTEN['game']
+BOUND: dict[int, Key] = {sum(SPELLED[part.lower()] for part in key['key'].split('+')): key for key in KEYS}
+
+
+def codes_of(action: str, step: int | None = None) -> tuple[int, ...]:
+    """The key codes bound to one action of the reader, in the order of the file."""
+    return tuple(code for code, key in BOUND.items()
+                 if key['action'] == action and key.get('step') == step)
+
+
+UP, DOWN = codes_of('move', -1)[0], codes_of('move', 1)[0]
+JUMP_UP, JUMP_DOWN = codes_of('jump', -1)[0], codes_of('jump', 1)[0]
+LEFT, RIGHT = codes_of('adjust', -1)[0], codes_of('adjust', 1)[0]
+EXPLAIN, BACK, TOGGLE, HELP = (codes_of(action)[0] for action in ('explain', 'back', 'toggle', 'help'))
 # Enter with a modifier is a click with that modifier: the player holds the key for real, and a
 # click posted meanwhile counts as one with it (measured 10 December 2026, `brief\invoer.md`).
-PRESS = (ENTER, CTRL | ENTER, SHIFT | ENTER)
+PRESS = codes_of('press')
+ENTER = PRESS[0]
 OPENS = 0.6         # seconds a dropdown takes to draw its entries after the click on its button
 # Shift, ctrl and alt themselves, either side. None of the 927 bindings of the game is a modifier
 # alone (read in its shortcut file, 11 December 2026), and ctrl is what silences NVDA.
 MODIFIER_KEYS = (16, 17, 18)
 POLL = 400          # milliseconds the DLL waits for a key before answering with nothing
+JUST_SAID = 1.5     # seconds within which a window the watch said is not said again for its own key
 NO_TOOLTIP = 'no tooltip here'
 ONLY_IN_GAME = 'its explanation is only in the game'
 MAP = 'layer_window'        # the labels on the map: the window that is drawn when no other is
+
+
+HELP_FOR = 'Help for {}'
+BARE_SCREEN = 'the map and the top bar'
+GAME_KEYS = 'Keys of the game in this window:'
+READER_KEYS = 'Keys of the reader:'
+WINDOW_KEYS: dict[str, dict[str, list[list[str]]]] | None = None
+
+
+def game_keys(window: str) -> list[str]:
+    """The keys of the game that the key round pressed in this window, each with what it is, one
+    line a key: `Ctrl+2: tab 2`, `Escape: closes the window`.
+
+    What a key is comes from the name the game gives its shortcut (`GAME_WORDS`); the game names
+    its shortcuts nowhere in words (`brief\\invoer.md`, waar de betekenis vandaan komt). A key
+    the round could not press is left out."""
+    global WINDOW_KEYS
+    if WINDOW_KEYS is None:
+        with open(os.path.join(paths.REPORTS, 'window_keys.json'), encoding='utf-8') as handle:
+            WINDOW_KEYS = json.load(handle)
+    said: list[str] = []
+    for name, key, effect in WINDOW_KEYS.get(window, {}).get('keys', []):
+        if effect.startswith(('not pressed', 'no key code')):
+            continue
+        base, number = re.fullmatch(r'(.*?)(?:_(\d+))?', name.split(' ')[0]).groups()  # type: ignore[union-attr]
+        what = GAME_WORDS.get(base, base.replace('_', ' ')).format(number or '').strip()
+        line = f"{'+'.join(part.capitalize() for part in key.split('+'))}: {what}"
+        if line not in said:
+            said.append(line)
+    return said
 
 
 def gui_tables() -> guimap.Tables:
@@ -146,6 +219,8 @@ class Reader:
     explaining: tuple[str | None, int] | None = None
     terms: tuple[str, ...] = ()
     heard = 0
+    helping = False     # the lines are the help of Ctrl+F1 and not a window
+    told = 0.0          # when the watch last said a window by itself
 
     def __init__(self, pid: int) -> None:
         self.pid = pid
@@ -198,12 +273,12 @@ class Reader:
         moves the map with them and the cursor in a text field. So this is asked again whenever
         the line changes, and sent only when the list did.
         """
-        codes = [TOGGLE]
+        codes = [code for code, key in BOUND.items() if key.get('always')]
         if self.on:
-            codes += [UP, DOWN, *PRESS, EXPLAIN, BACK, JUMP_UP, JUMP_DOWN]
             act = self.lines[self.at].get('act') if self.lines else None
-            if act and ('lower' in act or 'dropdown' in act):
-                codes += [LEFT, RIGHT]
+            stepping = bool(act and ('lower' in act or 'dropdown' in act))
+            codes += [code for code, key in BOUND.items()
+                      if not key.get('always') and (stepping or not key.get('value'))]
         if codes != self.claimed:
             channel.ask('swallow ' + ' '.join(str(code) for code in codes))
             self.claimed = codes
@@ -230,6 +305,7 @@ class Reader:
         """
         # Counted first: a window the reader cannot read is said once, not again every round.
         self.counted = self.counts()
+        self.helping = False
         before = (self.window, self.lines[0]['say'] if self.lines else None)
         try:
             window, lines, record, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
@@ -271,6 +347,17 @@ class Reader:
             speech.output(self.said())
         return window
 
+    def game_key(self) -> None:
+        """A key of the game went by: what the reader holds may be stale, so it reads again and
+        says where it stands. Unless the watch said this very window a moment ago: a window can
+        be drawn before its key is reported, and then F4 said Council twice (measured
+        12 December 2026 on Harold)."""
+        before, told = (self.window, [line['say'] for line in self.lines]), self.told
+        self.refresh(asked=True, quiet=True)
+        same = (self.window, [line['say'] for line in self.lines]) == before
+        if self.lines and not (same and time.time() - told < JUST_SAID):
+            speech.output(self.said())
+
     def top_bar(self) -> tuple[list[reading.Line], reading.Ground]:
         """With no window open the reader stands in the top bar: every warning and request a
         click reaches, one line each, and Enter opens it (`notices.Watch.bar`). That is where a
@@ -302,6 +389,7 @@ class Reader:
             self.refresh(asked=False, quiet=True)
             if (self.window, [line['say'] for line in self.lines]) != before and self.lines:
                 speech.output(self.said())
+                self.told = time.time()
             if notice.kind == 'window' and notice.text and self.window not in (None, notice.text):
                 _, behind, _, _ = reading.live(self.pid, notice.text, game=self.game, tables=self.tables)
                 if behind:
@@ -491,6 +579,35 @@ class Reader:
             speech.output(line['explain'])
         else:
             speech.output(NO_TOOLTIP)
+    def help(self) -> None:
+        """Ctrl+F1: help for the window on top, as lines to step through like any window - what
+        it is, the keys of the game that work in it, and the keys of the reader (her decisions of
+        8 November and 11 December 2026). Ctrl+F1 again leaves it, and so does any key of the game,
+        which acts on the window underneath as always. **Escape is such a key:** claimed for the
+        help, it still shut the council window underneath (measured 12 December 2026 on Harold),
+        so the hook does not keep it from the game and the help does not claim it.
+
+        **The keys of the game are the measured ones** (`reports\\window_keys.json`, the key
+        rounds: 584 keys over 203 windows), not every binding of the game, which are 927. **The
+        keys of the reader come from `keys.json`**, the file it claims them from."""
+        if self.helping:
+            self.refresh(asked=True)
+            return
+        bare = self.window in (None, MAP)
+        title = BARE_SCREEN if bare or not self.lines else self.lines[0]['say']
+        said = [HELP_FOR.format(title)]
+        game = [] if bare or self.window is None else game_keys(self.window)
+        stops = [0]
+        if game:
+            stops.append(len(said))
+            said += [GAME_KEYS, *game]
+        stops.append(len(said))
+        said += [READER_KEYS, *(f"{key['key']}: {key['does']}" for key in KEYS)]
+        self.helping = True
+        self.lines, self.at, self.stops, self.ground = [{'say': line, 'explain': None} for line in said], 0, stops, None
+        self.claim()
+        speech.output(self.said())
+
     def toggle(self) -> None:
         self.on = not self.on
         self.claim()
@@ -528,26 +645,17 @@ def loop(reader: Reader) -> None:
         for code in pressed:
             if code & 0xFF in MODIFIER_KEYS:
                 continue
-            if code == TOGGLE:
+            key = BOUND.get(code)
+            if key and key['action'] == 'toggle':
                 reader.toggle()
             elif not reader.on:
                 continue
-            elif code == UP:
-                reader.move(-1)
-            elif code == DOWN:
-                reader.move(1)
-            elif code == EXPLAIN:
-                reader.explain()
-            elif code == BACK:
-                reader.back()
-            elif code in (JUMP_UP, JUMP_DOWN):
-                reader.jump(-1 if code == JUMP_UP else 1)
-            elif code in PRESS:
-                reader.press()
-            elif code in (LEFT, RIGHT):
-                reader.adjust(-1 if code == LEFT else 1)
+            elif key is None:
+                reader.game_key()
+            elif 'step' in key:
+                getattr(reader, key['action'])(key['step'])
             else:
-                reader.refresh(asked=True)
+                getattr(reader, key['action'])()
         if not reader.on:
             continue
         said = reader.toast()

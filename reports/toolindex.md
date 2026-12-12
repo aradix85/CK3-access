@@ -583,6 +583,9 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
+| `written()` | value | - |
+| `codes_of(action, step=None)` | value | The key codes bound to one action of the reader, in the order of the file. |
+| `game_keys(window)` | value | The keys of the game that the key round pressed in this window, each with what it is, one |
 | `gui_tables()` | value | The templates of every gui file, once. Three seconds, and they do not change while it runs. |
 | `toast_text(pid, containers, above)` | value | The text of the toast that is showing now, or None when none is. |
 | `keys_waiting(answer)` | list | - |

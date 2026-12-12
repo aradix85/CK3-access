@@ -1,0 +1,29 @@
+{
+ "about": "Every key of the reader, in the order the help says them. The reader claims its keys from this file and Ctrl+F1 reads it out, so a key and what it does stand in one place. action is the reader's method, step its argument; always: claimed while the reader is off; value: claimed only on a line that carries a value to step.",
+ "keys": [
+  {"key": "Ctrl+F1", "action": "help", "does": "shows this help, and leaves it again; a key of the game leaves it too, and acts on the window"},
+  {"key": "Down", "action": "move", "step": 1, "does": "goes to the next line"},
+  {"key": "Up", "action": "move", "step": -1, "does": "goes to the line before"},
+  {"key": "Ctrl+Down", "action": "jump", "step": 1, "does": "jumps to the next group"},
+  {"key": "Ctrl+Up", "action": "jump", "step": -1, "does": "jumps to the start of this group, then to the group before"},
+  {"key": "Enter", "action": "press", "does": "clicks the line: presses a button, turns a check box, opens a dropdown"},
+  {"key": "Ctrl+Enter", "action": "press", "does": "clicks the line with Ctrl held"},
+  {"key": "Shift+Enter", "action": "press", "does": "clicks the line with Shift held"},
+  {"key": "Left", "action": "adjust", "step": -1, "value": true, "does": "on a slider or a dropdown, one step down or back"},
+  {"key": "Right", "action": "adjust", "step": 1, "value": true, "does": "on a slider or a dropdown, one step up or on"},
+  {"key": "Ctrl+Right", "action": "explain", "does": "says the game's tooltip for the line; pressed again, the concepts it names"},
+  {"key": "Ctrl+Left", "action": "back", "does": "says the line again"},
+  {"key": "F12", "action": "toggle", "always": true, "does": "turns the reader off and on"}
+ ],
+ "game": {
+  "about": "What a shortcut of the game does, by the name the game gives it; a number at its end goes where the braces stand. A name that is not here is said as it is, with spaces for its underscores.",
+  "close_window": "closes the window",
+  "go_back": "goes back",
+  "confirm": "confirms",
+  "tab": "tab {}",
+  "sub_tab": "sub tab {}",
+  "ledger_tab": "ledger tab {}",
+  "event_tooltips": "shows the tooltips of the event",
+  "close_tooltips": "closes the tooltips"
+ }
+}

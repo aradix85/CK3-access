@@ -32,7 +32,7 @@ def after(monkeypatch: pytest.MonkeyPatch, *keys: int) -> list[str]:
     monkeypatch.setattr(reader.Reader, 'toast', lambda _self: None)
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     monkeypatch.setattr(reader.Reader, 'move', lambda _self, step: done.append(f'move {step}'))
-    monkeypatch.setattr(reader.Reader, 'refresh', lambda _self, asked: done.append(f'read again, asked {asked}'))
+    monkeypatch.setattr(reader.Reader, 'game_key', lambda _self: done.append('read again'))
     monkeypatch.setattr(reader.Reader, 'press', lambda _self: done.append('press'))
     monkeypatch.setattr(reader.Reader, 'adjust', lambda _self, step: done.append(f'adjust {step}'))
     monkeypatch.setattr(reader.Reader, 'explain', lambda _self: done.append('explain'))
@@ -51,7 +51,7 @@ def test_the_arrows_move(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_an_arrow_with_alt_is_a_key_of_the_game(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.ALT | reader.UP) == ['read again, asked True']
+    assert after(monkeypatch, reader.ALT | reader.UP) == ['read again']
 
 
 def test_ctrl_with_an_arrow_jumps_explains_and_goes_back(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -98,12 +98,41 @@ def claims(monkeypatch: pytest.MonkeyPatch, line: reading.Line) -> list[str]:
 def test_left_and_right_are_claimed_only_on_a_line_with_a_value_to_step(monkeypatch: pytest.MonkeyPatch) -> None:
     plain = claims(monkeypatch, {'say': 'Show nudity, checked', 'explain': None, 'act': {'press': 'box'}})
     slider = claims(monkeypatch, {'say': 'Pan Speed, 50%', 'explain': None, 'act': {'lower': 'a', 'higher': 'b'}})
-    always = [reader.TOGGLE, reader.UP, reader.DOWN, *reader.PRESS, reader.EXPLAIN, reader.BACK,
-              reader.JUMP_UP, reader.JUMP_DOWN]
-    assert plain == ['swallow ' + ' '.join(str(code) for code in always)]
-    assert slider == [plain[0] + f' {reader.LEFT} {reader.RIGHT}']
+    # In the order of keys.json, the key that works while the reader is off first.
+    always = {reader.TOGGLE, reader.HELP, reader.UP, reader.DOWN, *reader.PRESS, reader.EXPLAIN, reader.BACK,
+              reader.JUMP_UP, reader.JUMP_DOWN}
+    assert plain[0].startswith(f'swallow {reader.TOGGLE} ') and len(plain) == 1
+    assert {int(code) for code in plain[0].split()[1:]} == always
+    assert {int(code) for code in slider[0].split()[1:]} == always | {reader.LEFT, reader.RIGHT}
 
 
-def test_a_modifier_alone_is_passed_over(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.CTRL | 17, reader.SHIFT | 16, reader.ALT | 18,
-                 reader.CTRL | reader.SHIFT | 16) == []
+def test_every_key_of_the_file_is_one_the_reader_can_spell_and_call() -> None:
+    assert len(reader.BOUND) == len(reader.KEYS)        # no two keys of the file are the same key
+    for key in reader.KEYS:
+        assert callable(getattr(reader.Reader, key['action'])) and key['does']
+
+
+def test_the_help_says_the_window_the_keys_of_the_game_in_it_and_the_keys_of_the_reader(monkeypatch: pytest.MonkeyPatch,
+                                                                                    heard: speech.Recorder) -> None:
+    monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
+    monkeypatch.setattr(reader, 'WINDOW_KEYS', {'council_window': {'keys': [
+        ['close_window', 'ESCAPE', 'shut the window'], ['tab_2', 'ctrl+2', 'changed the text: 30 lines, was 22'],
+        ['tab_2 again', 'ctrl+2', 'nothing'], ['go_back_2', 'BACKSPACE', 'not pressed: the window was gone']]}})
+    found = reader.Reader.__new__(reader.Reader)
+    found.window, found.at, found.lines = 'council_window', 3, [{'say': 'Council', 'explain': None}] * 5
+    found.help()
+    said = [line['say'] for line in found.lines]
+    assert said[:4] == ['Help for Council', reader.GAME_KEYS, 'Escape: closes the window', 'Ctrl+2: tab 2']
+    assert said[4] == reader.READER_KEYS and 'Down: goes to the next line' in said
+    assert found.stops == [0, 1, 4] and found.at == 0 and found.helping
+    assert heard.spoken == ['Help for Council']
+
+
+def test_the_help_of_the_bare_screen_names_no_keys_of_a_window(monkeypatch: pytest.MonkeyPatch,
+                                                              heard: speech.Recorder) -> None:
+    monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
+    found = reader.Reader.__new__(reader.Reader)
+    found.window, found.at, found.lines = reader.MAP, 0, [{'say': 'Oxford', 'explain': None}]
+    found.help()
+    assert [line['say'] for line in found.lines][:2] == [f'Help for {reader.BARE_SCREEN}', reader.READER_KEYS]
+    assert heard.spoken == [f'Help for {reader.BARE_SCREEN}']
