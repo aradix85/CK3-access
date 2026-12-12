@@ -53,6 +53,7 @@ from tools.ck3 import (
     click,
     derive,
     guimap,
+    hud,
     model,
     onscreen,
     pairing,
@@ -158,36 +159,13 @@ def game_date(nodes: widgettree.Nodes) -> str | None:
     return None
 
 
-def running(nodes: widgettree.Nodes) -> bool:
-    """Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only
-    while it runs."""
-    bar = next(a for a, k in nodes.items() if k[6] == 'pause_play_icons')
-    return bool(onscreen.shown(nodes, [next(a for a, k in nodes.items() if k[5] == bar)]))
-
-
-def stopped_by_hand(nodes: widgettree.Nodes) -> bool:
-    """Is the clock stopped the way a space stops it? An event stops it as well, but only until it
-    is answered: with this tool gone and an event standing, answering it let the clock run eight
-    months (measured 5 November 2026 on Harold). The icon drawn while it stands by hand is the second
-    child of the widget two levels above `tutorial_highlight_bottom_right_bar`: a space turned it on
-    and off, also with an event standing, which kept the clock stopped (measured the same day).
-
-    **A message that pauses shows the same icon**, with nothing pressed, and that pause is not by
-    hand: shutting the message starts the clock, and so does a space while it stands. A message that
-    comes while the clock already stands by hand leaves it standing when it shuts (measured
-    7 November 2026 on Harold)."""
-    named = next(a for a, k in nodes.items() if k[6] == 'tutorial_highlight_bottom_right_bar')
-    bar = nodes[nodes[named][5]][5]
-    return bool(onscreen.shown(nodes, [[a for a, k in nodes.items() if k[5] == bar][1]]))
-
-
 def unpaused(game: windowmap.Game) -> str | None:
     """Why the clock cannot be trusted to stand through a round, or None when it can. Measured, not
     assumed - a running clock makes the round unrepeatable and can kill the character halfway through.
 
     A date that stands is not enough: a message that pauses holds it with the icon of a stop by
     hand, and the Escape that brings a round to its bare screen shuts the message and starts the
-    clock; an event holds it until it is answered (`stopped_by_hand`). So no message may stand, the
+    clock; an event holds it until it is answered (`hud.stopped_by_hand`). So no message may stand, the
     clock has to be stopped by hand, and then the date has to stand. Five hand routes on Vitale
     Faliero each began on a date a message held, and ran through two and a half game years between
     them (measured 3 December 2026)."""
@@ -199,7 +177,7 @@ def unpaused(game: windowmap.Game) -> str | None:
                          'there is no way to tell whether the clock is running')
     if MESSAGE in drawn:
         return 'a message stands, which holds the clock only until it is shut: shut it, then pause the game'
-    if not stopped_by_hand(nodes):
+    if not hud.stopped_by_hand(nodes):
         return 'the clock is not stopped by hand: pause the game first'
     time.sleep(seconds)
     if first != game_date(game.tree()):

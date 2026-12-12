@@ -23,7 +23,7 @@ running until it is answered, so answering is what keeps the date moving.
 holds the pause icon, drawn while the clock runs, and the play icon, drawn while it stands
 (`[Or(IsPausedByEvent, IsManuallyPaused)]` in hud.gui); one space turned each round and the date
 moved with it (measured 5 November 2026 on Harold). **When this ends, however it ends, the clock
-is stopped by hand** (`harvest.stopped_by_hand`), so that answering what stands does not start it.
+is stopped by hand** (`hud.stopped_by_hand`), so that answering what stands does not start it.
 
 **A window it records into the harvest gets its keys pressed where it stands** (`windowmap.
 keys_in_place`), Escape last, and the answer goes into `reports\window_keys.json`: such a window
@@ -50,6 +50,7 @@ from tools.ck3 import (
     click,
     guimap,
     harvest,
+    hud,
     model,
     onscreen,
     openers,
@@ -96,7 +97,7 @@ def set_clock(game: windowmap.Game, on: bool, baseline: set[str] | None = None) 
         nodes, _, drawn = game.state()
         if on and baseline is not None and drawn - baseline:
             return True
-        return harvest.running(nodes) if on else harvest.stopped_by_hand(nodes)
+        return hud.running(nodes) if on else hud.stopped_by_hand(nodes)
 
     for _ in range(3):
         if done():
@@ -121,53 +122,15 @@ def at_war(nodes: widgettree.Nodes) -> bool:
     return bool(onscreen.shown(nodes, button))
 
 
-def icons_in(nodes: widgettree.Nodes, row: str) -> list[int]:
-    """Every `action_icon` drawn in one row of the top bar, left to right: `diplomatic_items` for
-    the requests, `alert_items` for the warnings in front of them, which name their icons the same."""
-    rows = {a for a, k in nodes.items() if k[6] == row}
-    icons = []
-    for address, node in nodes.items():
-        if node[6] != 'action_icon':
-            continue
-        above = node[5]
-        while above in nodes and above not in rows:
-            above = nodes[above][5]
-        if above in rows:
-            icons.append(address)
-    drawn = onscreen.shown(nodes, icons)
-    return [a for a in icons if a in drawn]
-
-
 def request_icons(game: windowmap.Game, nodes: widgettree.Nodes) -> list[int]:
     """The icons of the requests that a click could reach. Each grows from nothing as it comes in,
     so one still growing is left for the next round."""
-    icons = icons_in(nodes, 'diplomatic_items')
+    icons = hud.icons_in(nodes, hud.REQUESTS)
     if not icons:
         return []
     scales = onscreen.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
     return [a for a in icons if click.on_screen(a, nodes, scales, classes) is None]
-
-
-def inside(nodes: widgettree.Nodes, address: int) -> bool:
-    """Does the middle of this widget lie within the frame of every ancestor that cuts off its
-    children (`onscreen.CLIPS`)? Past that frame the game may still draw a little - one warning past
-    the edge of the top bar looked whole on the screen - so this errs on the side of out of reach."""
-    scales = onscreen.scales_for(list(nodes))
-    x, y = middle(nodes, address)
-    chain = []
-    above = nodes[address][5]
-    while above in nodes:
-        chain.append(above)
-        above = nodes[above][5]
-    flags = onscreen.flags_for(chain)
-    for clipping in chain:
-        if flags[clipping] & onscreen.CLIPS:
-            cx, cy = onscreen.screen_pos(nodes, clipping, scales)
-            cw, ch = onscreen.screen_size(nodes, clipping, scales)
-            if not (cx <= x < cx + cw and cy <= y < cy + ch):
-                return False
-    return True
 
 
 def map_spot(game: windowmap.Game, nodes: widgettree.Nodes, window: str) -> tuple[int, int] | None:
@@ -224,14 +187,14 @@ def click_request(game: windowmap.Game, right: bool = False) -> tuple[widgettree
         icons = request_icons(game, nodes)
         if not icons:
             return nodes, set()
-        if not inside(nodes, icons[0]):
-            warnings = icons_in(nodes, 'alert_items')
+        if not hud.inside(nodes, icons[0]):
+            warnings = hud.icons_in(nodes, hud.WARNINGS)
             if not warnings:
                 raise SystemExit('a request icon lies past the edge of the top bar, and no warning stands in front of it')
             wx, wy = middle(nodes, warnings[0])
             channel.ask(f'rmouse {wx} {wy}')
             time.sleep(1.5)
-            if len(icons_in(game.tree(), 'alert_items')) != len(warnings) - 1:
+            if len(hud.icons_in(game.tree(), hud.WARNINGS)) != len(warnings) - 1:
                 raise SystemExit(f'a right click on the first warning, at {wx},{wy}, did not take it away')
             print('   a request lay past the edge of the top bar; took the first warning away')
             continue
@@ -293,7 +256,7 @@ def main() -> None:
     goals = [a for a in sys.argv[4:] if not a.startswith('--')]
     game = windowmap.Game(pid)
     click.game_classes = game.window_classes
-    if harvest.running(game.tree()):
+    if hud.running(game.tree()):
         raise SystemExit('the clock is running: pause the game first')
     tables = guimap.tables()
     windows: dict[str, windowmap.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
@@ -354,7 +317,7 @@ def main() -> None:
             if not war and at_war(nodes):
                 raise SystemExit(f'{harvest.game_date(nodes)}: the player is at war; end it, or run with --war')
             icons = request_icons(game, nodes)
-            standing = len(icons_in(nodes, 'diplomatic_items'))
+            standing = len(hud.icons_in(nodes, hud.REQUESTS))
             fresh = drawn - baseline
             on_map = next(((g, s) for g in goals if g in ON_MAP and wanted(g)
                            for s in [map_spot(game, nodes, g)] if s), None)
@@ -377,7 +340,7 @@ def main() -> None:
                 stood = None
                 continue
             if not icons and not fresh:
-                if harvest.running(nodes):
+                if hud.running(nodes):
                     stood = None
                 elif stood is None:
                     stood = time.time()
@@ -386,7 +349,7 @@ def main() -> None:
                     set_clock(game, True, baseline)
                     stood = None
                 continue
-            date, ran = harvest.game_date(nodes), harvest.running(nodes)
+            date, ran = harvest.game_date(nodes), hud.running(nodes)
             came = (f"the clock {'running' if ran else 'stopped'} as it came" if not (icons and earlier)
                     else 'standing before the clock ran')
             waited = f', {time.time() - stood:.1f} seconds after it stopped' if stood else ''
@@ -406,13 +369,13 @@ def main() -> None:
                                started)
                 earlier = max(0, earlier - 1)
             answer(game, baseline, tables)
-            if icons and len(icons_in(game.tree(), 'diplomatic_items')) == standing:
+            if icons and len(hud.icons_in(game.tree(), hud.REQUESTS)) == standing:
                 click_request(game, right=True)
             if not done():
                 set_clock(game, True, baseline)
     finally:
         # A message standing now would hold the clock with the icon of a stop by hand, and the next
-        # thing to shut it would start the clock (`harvest.stopped_by_hand`): shut what stands, then
+        # thing to shut it would start the clock (`hud.stopped_by_hand`): shut what stands, then
         # stop, and again while something stands, for a message can come between the two. One came
         # so on Vitale Faliero, and the Enter that shut it later let the clock run (3 December 2026).
         for _ in range(5):

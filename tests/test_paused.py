@@ -10,7 +10,7 @@ from typing import cast
 
 import pytest
 
-from tools.ck3 import harvest, widgettree, windowmap
+from tools.ck3 import harvest, hud, widgettree, windowmap
 
 DATE = '12th of May, 1067 AD'
 
@@ -31,7 +31,7 @@ class Standing:
 
 def unpaused(dates: list[str], drawn: set[str], by_hand: bool, monkeypatch: pytest.MonkeyPatch) -> str | None:
     monkeypatch.setattr(time, 'sleep', lambda _: None)
-    monkeypatch.setattr(harvest, 'stopped_by_hand', lambda _: by_hand)
+    monkeypatch.setattr(hud, 'stopped_by_hand', lambda _: by_hand)
     return harvest.unpaused(cast(windowmap.Game, Standing(dates, drawn)))
 
 
@@ -56,6 +56,6 @@ def test_a_date_that_moves_is_no_pause(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_a_round_stops_with_the_reason_and_where(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(time, 'sleep', lambda _: None)
-    monkeypatch.setattr(harvest, 'stopped_by_hand', lambda _: False)
+    monkeypatch.setattr(hud, 'stopped_by_hand', lambda _: False)
     with pytest.raises(SystemExit, match='after trade_window: the clock is not stopped by hand'):
         harvest.require_pause(cast(windowmap.Game, Standing([DATE], set())), 'after trade_window')
