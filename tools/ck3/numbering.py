@@ -203,6 +203,27 @@ def keys(pid: int, kind: str) -> dict[int, str]:
     return {number: key for number, key in found.items() if key}
 
 
+def key(pid: int, kind: str, number: int) -> str | None:
+    """The key of one number of a block or an indirect database, read alone: a few reads where
+    `keys` reads every record. A layout not stored for this exe yet is derived by `keys` once.
+    None for a number the database does not hold or whose key is empty, as `keys` leaves out."""
+    layout = _stored(kind)
+    if layout is None:
+        keys(pid, kind)
+        layout = _stored(kind)
+    if layout is None:
+        raise SystemExit(f'the layout of the {kind} database was derived but not stored')
+    address, shape = _object(pid, kind)
+    starts, count = records.block_table(address)
+    if not 0 <= number < count:
+        return None
+    at = starts[number // records.BLOCK] + (number % records.BLOCK) * layout['record']
+    if shape == 'indirect':
+        at = struct.unpack('<Q', channel.read_known(at + layout['pointer'], 8))[0]
+    found = records.names_of({number: channel.read_known(at + layout['key'], STRING)}, 0)
+    return found.get(number) or None
+
+
 def _key_at(chunk: bytes, at: int, shaped: re.Pattern[str]) -> bool:
     """Is there a key here at all - short enough to sit in place, or behind a pointer?"""
     text = records.string_at(chunk, at)

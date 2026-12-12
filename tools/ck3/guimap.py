@@ -721,6 +721,7 @@ def window_attributes(name: str, tables: Tables) -> list[tuple[str | None, str |
 DECISION_WIDGETS = 'gui/decision_view_widgets/'
 ACTIVITY_WIDGETS = 'gui/activity_window_widgets/'
 SETTING_WIDGETS = 'gui/settings/settings.gui'
+MAP_ICONS = 'gui/map_icon_layer.gui'
 DEFINITIONS = ('types', 'template', 'local_template')
 
 

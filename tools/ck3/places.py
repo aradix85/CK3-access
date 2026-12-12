@@ -1,0 +1,256 @@
+"""Where a place a line names lies on the map, said from the player's capital.
+
+**Which place a line names comes from the game and its files, never from a guess** (measured
+12 December 2026 over the harvest, 1.21.1.1, and on Harold):
+- **A link in the text names its object exactly.** The game writes `TOOLTIP:LANDED_TITLE,<number>`,
+  `TOOLTIP:PROVINCE,<number>` or `TOOLTIP:CHARACTER,<number>` in front of the word it shows; 176 of
+  the 10405 harvested texts carry one.
+- **Otherwise the gui file says what fills the text**, and only the name of a title, a province or
+  a holding is a place: a chain of data functions that ends in a name call, whose object before
+  that call the game's data types name (`promotes.json`, from `naslag\\data_types`). The name of the
+  call alone is no rule: `GetLeasedProvince` gives a title and `GetLocation` a province, 3 of the
+  36 place chains in the gui files. The name in the text then says which place, by every name the
+  files give a title, its cultural names included. Searching the text for any title name instead
+  also hit "Save", "Liege" and "Roman".
+- **The widget does not hold the place.** Searching the memory of the text widgets of the holding
+  view of London, and of every widget above them up to the window, two pointers far, found no
+  title object, no title record and no title number outside the code of the game: the game works
+  the name out when it draws.
+
+**A name can stand on more than one county**, 509 of the 14954 real names on disk (3.4 percent),
+such as Aba, Alba and Moldavia; then each is said with its tier, and nothing is chosen. Over the
+harvest 163 of the 213 title names stood on one county, 21 on more, and 26 on none: a realm the
+game names after its dynasty, "the Fatimid Sultanate", carries a name no file has.
+
+Product side: nothing here loads a measuring tool. `python -m tools.ck3.places promotes` writes
+`promotes.json` again from the dump of the data types.
+"""
+import collections
+import glob
+import json
+import os
+import pathlib
+import re
+import sys
+
+from tools import paths
+from tools.ck3 import mapdata, numbering, records
+
+PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.json')
+# A call that gives the name of its object: GetName, GetNameNoTooltip, GetNameNoTierNoTooltip,
+# GetBaseName.
+NAME_CALL = re.compile(r'^Get(Base)?Name\w*$')
+CHAIN = re.compile(r'\[([A-Za-z_][\w.]*)')
+SENTENCE = re.compile(r'\$(\w+)\$')
+LINK = re.compile('\x15TOOLTIP:(LANDED_TITLE|PROVINCE|CHARACTER),(\\d+) ([^\x15]*)')
+BARONY_KINDS = ('Province', 'Holding')
+PLACE_KINDS = ('Title', *BARONY_KINDS)
+
+# What is said, in the order a press of the key goes through it.
+NO_PLACE = 'no place here'
+POSITION = '{}: {} of your capital, {} kilometres, about {} days'
+AT_HOME = '{}: in the county of your capital'
+CAPITAL = '{}, capital {}'
+SEVERAL = '{}, {}'
+NO_LAND = '{}: no land, so no place on the map'
+NO_HOME = '{}: you hold no capital to count from'
+NO_NAME = '{}: no title in the files of the game has this name, so its place is not known'
+DE_JURE = 'de jure in {}'
+DE_JURE_TIER = 'the {} of {}'
+NEIGHBOURS = '{} neighbouring counties: {}'
+NO_NEIGHBOURS = 'no land neighbours'
+EDGE = 'borders {}'
+# What else than a county a county can border, as `mapdata.province_kinds` names it and as it is
+# said: how many provinces of a river it touches is nothing to a player, that it lies on one is.
+EDGE_WORDS = {'sea_zones': 'the sea', 'river_provinces': 'a river', 'lakes': 'a lake',
+              'impassable_seas': 'impassable sea', 'impassable_mountains': 'impassable mountains',
+              'wasteland': 'wasteland'}
+
+
+def promotes_from(folder: str) -> dict[str, str]:
+    """Type.Call -> the type it gives, and a global call -> its type, from the dump of the data
+    types: every promote, the calls that give an object rather than a value."""
+    out: dict[str, str] = {}
+    for path in sorted(glob.glob(os.path.join(folder, '*.txt'))):
+        text = pathlib.Path(path).read_text(encoding='utf-8', errors='replace')
+        for found in re.finditer(r'^(\S+)\nDefinition type: (Promote|Global promote)\nReturn type: (\w+)$', text, re.MULTILINE):
+            out[found.group(1)] = found.group(3)
+    return out
+
+
+PROMOTES: dict[str, str] = json.loads(PROMOTES_FILE.read_text(encoding='utf-8'))['promotes']
+
+
+def kind_of(chain: str) -> str | None:
+    """The type of the object whose name a chain of data functions gives, or None when the chain
+    gives no name or passes a call the data types do not know."""
+    parts = chain.split('.')
+    if len(parts) < 2 or not NAME_CALL.match(parts[-1]):
+        return None
+    kind: str | None = PROMOTES.get(parts[0], parts[0])
+    for part in parts[1:-1]:
+        kind = PROMOTES.get(f'{kind}.{part}')
+        if kind is None:
+            return None
+    return kind
+
+
+def chains(source: str | None, words: dict[str, str], depth: int = 0) -> list[str]:
+    """The chains of data functions in what a gui file writes into a text: its own, or those of
+    the sentence behind its key, and of the sentences that one names."""
+    if not source or depth > 3:
+        return []
+    if '[' in source:
+        return CHAIN.findall(source)
+    sentence = words.get(source)
+    if sentence is None:
+        return []
+    return CHAIN.findall(sentence) + [chain for other in SENTENCE.findall(sentence)
+                                      for chain in chains(other, words, depth + 1)]
+
+
+def position(shown: str, bearing: str, kilometres: float, days: float) -> str:
+    return POSITION.format(shown, bearing, int(round(kilometres, -1)), round(days))
+
+
+def de_jure(chain: list[str], names: list[str]) -> str | None:
+    """The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy
+    of Essex, the kingdom of England, the empire of Britannia"."""
+    if not chain:
+        return None
+    return DE_JURE.format(', '.join(DE_JURE_TIER.format(mapdata.TIERS[key[0]], name)
+                                    for key, name in reversed(list(zip(chain, names, strict=True)))))
+
+
+def neighbours(names: list[str]) -> str:
+    return NEIGHBOURS.format(len(names), ', '.join(sorted(names))) if names else NO_NEIGHBOURS
+
+
+def edges(kinds: collections.Counter[str]) -> str | None:
+    """What a county borders besides counties - "borders the sea, a river" - most touched first."""
+    said = [EDGE_WORDS[kind] for kind, _ in kinds.most_common() if kind in EDGE_WORDS]
+    return EDGE.format(', '.join(said)) if said else None
+
+
+class Places:
+    """The map and every name on it, built once, asked per press."""
+
+    def __init__(self, pid: int) -> None:
+        self.pid = pid
+        self.world = mapdata.Map()
+        self.by_name: dict[str, set[str]] = collections.defaultdict(set)
+        for key, row in self.world.titles.items():
+            for name in row['names']:
+                self.by_name[name].add(key)
+        self.longest = sorted(self.by_name, key=len, reverse=True)
+
+    def titles_named(self, text: str, kind: str) -> set[str]:
+        """The titles whose name ends the text, by the longest name that does: "Earldom of Middle
+        Seaxe" is c_middlesex by its English name. A province and a holding are baronies."""
+        for name in self.longest:
+            if text == name or text.endswith(' ' + name):
+                found = self.by_name[name]
+                if kind in BARONY_KINDS:
+                    found = {key for key in found if key.startswith('b_')}
+                if found:
+                    return found
+        return set()
+
+    def home(self) -> str | None:
+        """The county of the player's capital, as the game holds it now."""
+        handle, _ = records.player(self.pid)
+        return self.seat(handle)
+
+    def seat(self, handle: int) -> str | None:
+        capital = records.character(self.pid, handle).get('realm_capital')
+        key = None if capital is None else numbering.key(self.pid, 'title', int(capital))
+        return self.world.county_for(key) if key else None
+
+    def named(self, raw: str, source: str | None, words: dict[str, str]) -> list[tuple[str, dict[str, str]]]:
+        """Every place the line names, in order: (the words it is shown as, county -> the title
+        that stands on it, or '' for a character's seat or a province). A title without land, or
+        a name no file carries, comes with no county."""
+        out: list[tuple[str, dict[str, str]]] = []
+        for kind, number, shown in LINK.findall(raw):
+            shown = ' '.join(shown.split())
+            if kind == 'LANDED_TITLE':
+                key = numbering.key(self.pid, 'title', int(number))
+                county = self.world.county_for(key) if key else None
+                out.append((shown, {county: key} if county and key else {}))
+            elif kind == 'PROVINCE':
+                county = self.world.county_of.get(int(number))
+                out.append((shown, {county: ''} if county else {}))
+            else:
+                county = self.seat(int(number))
+                out.append((shown, {county: ''} if county else {}))
+        plain = ' '.join(re.sub('\x15[^ ]* |\x15!|\x16[^ ]* ', '', raw).split())
+        if out or not plain:
+            return out
+        for chain in chains(source, words):
+            kind = kind_of(chain)
+            if kind in PLACE_KINDS:
+                titles = self.titles_named(plain, kind)
+                counties: dict[str, str] = {}
+                for key in sorted(titles, key=lambda one: 'hekdcb'.index(one[0])):
+                    county = self.world.county_for(key)
+                    if county and county not in counties:
+                        counties[county] = key
+                out.append((plain, counties if titles else {'': ''}))
+                break
+        return out
+
+    def told(self, raw: str, source: str | None, words: dict[str, str]) -> list[str]:
+        """What the key says of the places a line names, one sentence a press: per place where it
+        lies from the capital, its de jure titles, its land neighbours and the water it borders."""
+        found = self.named(raw, source, words)
+        if not found:
+            return []
+        home = self.home()
+        out: list[str] = []
+        for shown, counties in found:
+            if not counties:
+                out.append(NO_LAND.format(shown))
+                continue
+            if '' in counties:
+                out.append(NO_NAME.format(shown))
+                continue
+            for county, key in counties.items():
+                head = shown
+                if len(counties) > 1:
+                    head = SEVERAL.format(head, mapdata.TIERS[key[0]])
+                if key and key != county and not key.startswith('b_'):
+                    head = CAPITAL.format(head, self.world.name(county))
+                far = self.world.apart(home, county) if home else None
+                if home is None:
+                    out.append(NO_HOME.format(head))
+                elif county == home or far is None:
+                    out.append(AT_HOME.format(head))
+                else:
+                    out.append(position(head, self.world.bearing(home, county) or '', far[1], far[2]))
+                row = self.world.titles[key or county]
+                said = de_jure(row.get('chain', []), row.get('chain_names', []))
+                if said:
+                    out.append(said)
+                out.append(neighbours([self.world.name(one) for one in self.world.neighbours.get(county, set())]))
+                border = edges(self.world.water.get(county, collections.Counter()))
+                if border:
+                    out.append(border)
+        return out
+
+
+def main() -> None:
+    """python -m tools.ck3.places promotes: write `promotes.json` from `naslag\\data_types`."""
+    if sys.argv[1:] != ['promotes']:
+        raise SystemExit('usage: python -m tools.ck3.places promotes')
+    found = promotes_from(os.path.join(paths.PROJECT, 'naslag', 'data_types'))
+    written = {'about': 'Type.Call -> the type of object it gives, and a global call -> its type: every promote '
+                        'in the dump of the data types of the game (naslag\\data_types), which `places` walks '
+                        'to know whether a text is the name of a title, a province or a holding. Written by '
+                        'python -m tools.ck3.places promotes.',
+               'promotes': dict(sorted(found.items()))}
+    PROMOTES_FILE.write_text(json.dumps(written, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+    print(f'{len(found)} promotes written')
+
+
+if __name__ == '__main__':
+    main()

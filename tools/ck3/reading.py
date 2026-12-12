@@ -61,6 +61,7 @@ class Unit(TypedDict):
     models: tuple[str, ...]     # every list around it, outermost first
     rows: tuple[str, ...]       # per list around it, the row it stands in, as a live address
     fills: str | None           # the data function its gui file puts in it
+    source: NotRequired[str | None]     # what its gui file writes into it: data functions or a key
     name: str
     state: str | None           # `unavailable`, or nothing
     explain: str | None         # the tooltip up the chain, when it is a whole sentence
@@ -84,6 +85,7 @@ class Line(TypedDict):
     opens: NotRequired[bool]            # the line that counts a list, before its rows
     tip: NotRequired[bool]              # its widget shows no text: what it says is its tooltip
     lead: NotRequired[str]              # said in front of that tooltip: the key of a line of the help
+    source: NotRequired[str | None]     # what the gui file writes into its text: where a place comes from
 
 
 class Harvest(pairing.Record):
@@ -385,6 +387,7 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
         out.append({'text': text, 'model': chain[-1] if chain else None, 'models': chain,
                     'rows': rows_of(node, by_address, source_of),
                     'fills': fills(source),
+                    'source': guimap.written(source) if source else None,
                     'name': node['name'],
                     'state': state_word(state),
                     'explain': explanation(node['address'], by_address, source_of, words),
@@ -947,8 +950,10 @@ def joined(found: list[Unit]) -> list[Unit]:
 
 
 def _line(say: str, unit: Unit) -> Line:
-    """A line that stands for one unit: what explains it, where a click on it goes, what it carries."""
-    return {'say': say, 'explain': unit['explain'], 'address': unit['address'], 'act': unit.get('act')}
+    """A line that stands for one unit: what explains it, where a click on it goes, what it carries,
+    and what its gui file writes into it."""
+    return {'say': say, 'explain': unit['explain'], 'address': unit['address'], 'act': unit.get('act'),
+            'source': unit.get('source')}
 
 
 def sentences(found: list[Unit], window: str) -> list[Line]:

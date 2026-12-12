@@ -157,7 +157,7 @@ def test_left_and_right_are_claimed_only_on_a_line_with_a_value_to_step(monkeypa
     slider = claims(monkeypatch, {'say': 'Pan Speed, 50%', 'explain': None, 'act': {'lower': 'a', 'higher': 'b'}})
     # In the order of keys.json, the key that works while the reader is off first.
     always = {reader.TOGGLE, reader.HELP, reader.UP, reader.DOWN, *reader.PRESS, reader.EXPLAIN, reader.BACK,
-              reader.JUMP_UP, reader.JUMP_DOWN}
+              reader.WHERE, reader.JUMP_UP, reader.JUMP_DOWN}
     assert plain[0].startswith(f'swallow {reader.TOGGLE} ') and len(plain) == 1
     assert {int(code) for code in plain[0].split()[1:]} == always
     assert {int(code) for code in slider[0].split()[1:]} == always | {reader.LEFT, reader.RIGHT}

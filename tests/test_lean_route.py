@@ -5,6 +5,12 @@ Until 11 December 2026 the reader imported the click round inside the function t
 window, and with it the harvest, the recogniser, the window map and the character model. So every
 import statement counts here, also one inside a function, and the route is the whole chain of
 them from `reader.py` down.
+
+**The place key brought the map and the records of the game in** (12 December 2026): where the
+player sits is read with the places `model.py` stored (`records`, `anchor`, `numbering`), and the
+map from the files of the game (`mapdata`, `places`). Reading the province map takes numpy and PIL,
+the one thing installed on this route; the C++ version needs its own way to read `provinces.png`
+(`BRIEF.md`, TE DOEN, de spelersversie).
 """
 import ast
 import pathlib
@@ -12,14 +18,17 @@ import sys
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 READER = 'tools.ck3.reader'
-# What the reader may load. A module that joins this list joins what is rebuilt in C++.
-LEAN = {'tools.gamewindow', 'tools.paths', 'tools.nvda.speech',
-        'tools.ck3.channel', 'tools.ck3.click', 'tools.ck3.concepts', 'tools.ck3.database', 'tools.ck3.derive',
-        'tools.ck3.guimap',
-        'tools.ck3.hud', 'tools.ck3.hotkeys', 'tools.ck3.livewindow', 'tools.ck3.memory', 'tools.ck3.notices',
-        'tools.ck3.onscreen', 'tools.ck3.pairing',
-        'tools.ck3.reader', 'tools.ck3.reading', 'tools.ck3.screens', 'tools.ck3.tooltip', 'tools.ck3.vtablemap',
-        'tools.ck3.widgettree'}
+# What the reader may load. A module that joins this list joins what is rebuilt in C++, except
+# `tools.terminal`, the output of a module run by hand.
+LEAN = {'tools.gamewindow', 'tools.paths', 'tools.terminal', 'tools.nvda.speech',
+        'tools.ck3.anchor', 'tools.ck3.channel', 'tools.ck3.click', 'tools.ck3.concepts', 'tools.ck3.database',
+        'tools.ck3.derive', 'tools.ck3.guimap',
+        'tools.ck3.hud', 'tools.ck3.hotkeys', 'tools.ck3.livewindow', 'tools.ck3.mapdata', 'tools.ck3.memory',
+        'tools.ck3.notices', 'tools.ck3.numbering', 'tools.ck3.onscreen', 'tools.ck3.pairing', 'tools.ck3.places',
+        'tools.ck3.reader', 'tools.ck3.reading', 'tools.ck3.records', 'tools.ck3.screens', 'tools.ck3.tooltip',
+        'tools.ck3.vtablemap', 'tools.ck3.widgettree'}
+# What the route may name from outside the standard library: the province map, read by `mapdata`.
+INSTALLED = {'numpy', 'PIL'}
 
 
 def _file(root: pathlib.Path, module: str) -> pathlib.Path:
@@ -72,6 +81,6 @@ def test_the_reader_loads_the_lean_route_and_nothing_else() -> None:
     assert own == LEAN
 
 
-def test_the_lean_route_needs_nothing_installed() -> None:
+def test_the_lean_route_needs_nothing_installed_but_what_reads_the_map() -> None:
     _, outside = route(PROJECT, READER)
-    assert outside <= sys.stdlib_module_names
+    assert outside <= sys.stdlib_module_names | INSTALLED

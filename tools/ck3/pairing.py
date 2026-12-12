@@ -304,6 +304,10 @@ def insertion_folders() -> dict[str, str]:
         # The settings window: a widget per setting into the grid, and per setting of a group into
         # the grid of that group, all written in one file (`guimap.plugin_widget`).
         _insertions['settings'] = _insertions['grouping_gridbox'] = guimap.SETTING_WIDGETS
+        # The map: an icon per province into the middle layer of `layer_window`, its name banner
+        # with the barony's name among them, all written in one file (measured 12 December 2026
+        # on Harold: the six names on the bare screen each in a `province_map_icon` there).
+        _insertions['middle_layer'] = guimap.MAP_ICONS
         for _, _, full in database.files('activities/activity_types'):
             # Script, not gui: lists without `=` that the gui grammar refuses, so a plain match on
             # the two flat blocks, `widget = "container"` per line.

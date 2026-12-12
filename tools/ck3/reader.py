@@ -76,6 +76,7 @@ from tools.ck3 import (
     notices,
     onscreen,
     pairing,
+    places,
     reading,
     tooltip,
     widgettree,
@@ -112,7 +113,7 @@ def codes_of(action: str, step: int | None = None) -> tuple[int, ...]:
 UP, DOWN = codes_of('move', -1)[0], codes_of('move', 1)[0]
 JUMP_UP, JUMP_DOWN = codes_of('jump', -1)[0], codes_of('jump', 1)[0]
 LEFT, RIGHT = codes_of('adjust', -1)[0], codes_of('adjust', 1)[0]
-EXPLAIN, BACK, TOGGLE, HELP = (codes_of(action)[0] for action in ('explain', 'back', 'toggle', 'help'))
+EXPLAIN, BACK, TOGGLE, HELP, WHERE = (codes_of(action)[0] for action in ('explain', 'back', 'toggle', 'help', 'where'))
 # Enter with a modifier is a click with that modifier: the player holds the key for real, and a
 # click posted meanwhile counts as one with it (measured 10 December 2026, `brief\invoer.md`).
 PRESS = codes_of('press')
@@ -275,6 +276,11 @@ class Reader:
     explaining: tuple[str | None, int] | None = None
     terms: tuple[str, ...] = ()
     heard = 0
+    # Where the place key was pressed last, what it says there and how much of it was said.
+    locating: tuple[str | None, int] | None = None
+    located: tuple[str, ...] = ()
+    heard_where = 0
+    atlas: places.Places | None = None      # the map, built at the first press of the place key
     helping = False     # the lines are the help of Ctrl+F1 and not a window
     record: pairing.Record | None = None    # the window the lines were read from, for the keys in it
     told = False        # the watch said a window by itself, and the keys pressed until then are still to come
@@ -611,6 +617,7 @@ class Reader:
         of the top bar, says its tooltip, which is all the game tells about it; while that
         cannot be read it says what kind of thing it is."""
         self.explaining = None      # the line is said again: the explain key starts over on it
+        self.locating = None        # and so does the place key
         line = self.lines[self.at]
         if line.get('tip'):
             found = self.tip(line)
@@ -619,15 +626,42 @@ class Reader:
                 return line.get('lead', '') + found.lines[0]
         return line['say']
 
-    def links(self, line: reading.Line) -> list[str]:
-        """The concepts the text of this line links to, read from memory, where the links are."""
+    def raw(self, line: reading.Line) -> str:
+        """The text of this line as memory holds it, with its links, or '' where its widget shows
+        no text of its own."""
         address = line.get('address')
         if not address or self.ground is None:
-            return []
+            return ''
         if self.ground[2].get(int(address, 16)) not in widgettree.TEXT_CLASSES:
-            return []       # on any other widget the text field is the neighbour's
-        raw = widgettree.strings([int(address, 16)], self.game.fields['text'])
-        return concepts.named(raw.get(int(address, 16), ''))
+            return ''       # on any other widget the text field is the neighbour's
+        return widgettree.strings([int(address, 16)], self.game.fields['text']).get(int(address, 16), '')
+
+    def links(self, line: reading.Line) -> list[str]:
+        """The concepts the text of this line links to, read from memory, where the links are."""
+        return concepts.named(self.raw(line))
+
+    def where(self) -> None:
+        """Ctrl+M: where the place the line names lies, from the player's capital (`places`):
+        its direction, how far and how many days. **Ctrl+M again, on the same line, goes on
+        through what else the map says of it**, one sentence a press - its de jure titles, its
+        land neighbours, the water it borders - and through the next place the line names.
+        Nothing after the last, as with the concepts of the explain key. The map is built at the
+        first press, which takes seconds."""
+        if not self.lines:
+            return
+        spot = (self.window, self.at)
+        if self.locating != spot:
+            if self.atlas is None:
+                self.atlas = places.Places(self.pid)
+            line = self.lines[self.at]
+            self.located = tuple(self.atlas.told(self.raw(line), line.get('source'), reading.words_table()))
+            self.locating, self.heard_where = spot, 0
+            if not self.located:
+                speech.output(places.NO_PLACE)
+                return
+        if self.heard_where < len(self.located):
+            speech.output(self.located[self.heard_where])
+            self.heard_where += 1
 
     def explain(self) -> None:
         """Ctrl+right: the tooltip the game itself shows for this line; where it shows none, the

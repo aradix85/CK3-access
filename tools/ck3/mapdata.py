@@ -188,15 +188,17 @@ TIERS = {'h': 'hegemony', 'e': 'empire', 'k': 'kingdom', 'd': 'duchy', 'c': 'cou
 
 
 class Title(TypedDict, total=False):
-    """One landed title. `tier`, `chain`, `name` and `chain_names` are on every title `titles`
-    returns; `capital` only where the files name one, `province` only on a barony that has one,
-    and `provinces` only on a county."""
+    """One landed title. `tier`, `chain`, `name`, `names` and `chain_names` are on every title
+    `titles` returns; `capital` only where the files name one, `province` only on a barony that
+    has one, and `provinces` only on a county."""
     tier: Required[str]
     chain: list[str]
     capital: str
     province: int
     provinces: list[int]
+    cultural: list[str]         # the keys of its cultural names, as `landed_titles` gives them
     name: str
+    names: list[str]            # every name the game can show for it: its own, then the cultural ones
     chain_names: list[str]
 
 
@@ -235,6 +237,10 @@ def titles() -> dict[str, Title]:
                 capital = _value(block, 'capital')
                 if capital:
                     row['capital'] = capital
+                for child in body:
+                    if child['key'] == 'cultural_names':
+                        row.setdefault('cultural', []).extend(
+                            value for entry in child.get('body') or [] if (value := entry.get('value')))
                 if tier == 'barony':
                     number = _value(block, 'province')
                     if number and number.isdigit():
@@ -256,6 +262,8 @@ def titles() -> dict[str, Title]:
     names = guimap.localization()
     for key, row in out.items():
         row['name'] = names.get(key, key)
+        row['names'] = list(dict.fromkeys([row['name'], *(names[other] for other in row.get('cultural', [])
+                                                           if other in names)]))
         row['chain_names'] = [names.get(title, title) for title in row.get('chain', [])]
     return out
 

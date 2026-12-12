@@ -13,6 +13,7 @@
   {"key": "Right", "action": "adjust", "step": 1, "value": true, "does": "on a slider or a dropdown, one step up or on"},
   {"key": "Ctrl+Right", "action": "explain", "does": "says the game's tooltip for the line; pressed again, the concepts it names"},
   {"key": "Ctrl+Left", "action": "back", "does": "says the line again"},
+  {"key": "Ctrl+M", "action": "where", "does": "says where the place on the line lies from your capital; pressed again, its de jure titles, its neighbours and what else it borders"},
   {"key": "F12", "action": "toggle", "always": true, "does": "turns the reader off and on"},
   {"key": "Escape", "action": "help", "help": true, "does": "leaves this help; everywhere else it is the game's"}
  ],
