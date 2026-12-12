@@ -7,7 +7,7 @@ message without a kind a title in the feed, and none of them grows a layer.
 """
 import pytest
 
-from tools.ck3 import channel, hud, notices, reader, reading
+from tools.ck3 import channel, hud, notices, reader, reading, tooltip
 from tools.nvda import speech
 
 
@@ -166,7 +166,7 @@ def test_on_the_bare_screen_the_top_bar_stands_before_the_labels_of_the_map(monk
     bar: list[reading.Line] = [{'say': notices.WARNING, 'explain': None, 'address': 'a1', 'tip': True}]
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: ['Heir Unmarried'])
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(['Heir Unmarried'], []))
     monkeypatch.setattr(reader.Reader, 'top_bar', lambda _self: (bar, ({}, {}, {})))
     monkeypatch.setattr(reading, 'live', lambda *_args, **_how: (reader.MAP, labels, {'window': reader.MAP}, ({}, {}, {})))
     monkeypatch.setattr(reading, 'stops', lambda _lines, _record: [0])

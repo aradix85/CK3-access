@@ -67,6 +67,7 @@ import time
 from tools.ck3 import (
     channel,
     click,
+    concepts,
     guimap,
     livewindow,
     memory,
@@ -93,6 +94,7 @@ OPENS = 0.6         # seconds a dropdown takes to draw its entries after the cli
 MODIFIER_KEYS = (16, 17, 18)
 POLL = 400          # milliseconds the DLL waits for a key before answering with nothing
 NO_TOOLTIP = 'no tooltip here'
+ONLY_IN_GAME = 'its explanation is only in the game'
 MAP = 'layer_window'        # the labels on the map: the window that is drawn when no other is
 
 
@@ -139,6 +141,11 @@ def toast_text(pid: int, containers: list[int], above: widgettree.Nodes) -> str 
 
 class Reader:
     """Where the reader stands: which window, which line, and whether it is listening at all."""
+
+    # Where the explain key was pressed last, the concepts named there and how many were said.
+    explaining: tuple[str | None, int] | None = None
+    terms: tuple[str, ...] = ()
+    heard = 0
 
     def __init__(self, pid: int) -> None:
         self.pid = pid
@@ -305,7 +312,7 @@ class Reader:
                 speech.failure('the clock', 'it could not be stopped for a request that came in',
                                'press the space bar yourself')
             # The icon carries no text: what the request is, only its tooltip says.
-            found = self.tip_at(notice.address, self.watch.nodes) if notice.address else []
+            found = self.tip_at(notice.address, self.watch.nodes).lines if notice.address else []
             said = f'{notice.text}: {found[0]}' if found else notice.text
             if notice.hidden:
                 said = f'{said}, {notices.OUT_OF_VIEW.format(notice.hidden)}'
@@ -403,19 +410,19 @@ class Reader:
         if self.click(found[goal][1], (nodes, scales, classes)):
             self.refresh(asked=False, stay=self.at, quiet=goal == at)
 
-    def tip(self, line: reading.Line) -> list[str]:
+    def tip(self, line: reading.Line) -> tooltip.Tip:
         """The tooltip the game itself shows for the widget of this line, or nothing: the line
         names no widget, a click would not reach it, so neither does the hover point, or the
         game is not in front (`tooltip.at`)."""
         address = line.get('address')
         if not address or self.ground is None:
-            return []
+            return tooltip.NONE
         nodes, scales, classes = self.ground
         if click.on_screen(int(address, 16), nodes, scales, classes):
-            return []
+            return tooltip.NONE
         return tooltip.at(self.game, *click.middle(int(address, 16), nodes, scales))
 
-    def tip_at(self, address: int, nodes: widgettree.Nodes) -> list[str]:
+    def tip_at(self, address: int, nodes: widgettree.Nodes) -> tooltip.Tip:
         """The game's tooltip for a widget of the HUD, found in a tree the watch walked."""
         chain, walk = [], address
         while walk in nodes:
@@ -427,20 +434,35 @@ class Reader:
         """What the line the reader stands on says. A line whose widget shows no text, an icon
         of the top bar, says its tooltip, which is all the game tells about it; while that
         cannot be read it says what kind of thing it is."""
+        self.explaining = None      # the line is said again: the explain key starts over on it
         line = self.lines[self.at]
         if line.get('tip'):
             found = self.tip(line)
-            if found:
-                return found[0]         # its title; the rest waits for the explain key
+            if found.lines:
+                return found.lines[0]       # its title; the rest waits for the explain key
         return line['say']
+
+    def links(self, line: reading.Line) -> list[str]:
+        """The concepts the text of this line links to, read from memory, where the links are."""
+        address = line.get('address')
+        if not address or self.ground is None:
+            return []
+        if self.ground[2].get(int(address, 16)) not in widgettree.TEXT_CLASSES:
+            return []       # on any other widget the text field is the neighbour's
+        raw = widgettree.raw_texts([int(address, 16)], self.game.fields['text'])
+        return concepts.named(raw.get(int(address, 16), ''))
 
     def explain(self) -> None:
         """Ctrl+right: the tooltip the game itself shows for this line; where it shows none, the
-        one the gui files predict, when that is a sentence and not a sum.
+        one the gui files predict, when that is a sentence and not a sum. **Ctrl+right again, on
+        the same line, goes on through the concepts** that the line and its tooltip link to,
+        one a press, each with its name and what the files say it means - the tooltip a sighted
+        player gets by resting the pointer on the word (her demand of 17 November 2026). Nothing
+        after the last one.
 
-        **The game's own tooltip goes first** (her decision; measured 12 December 2026 on Harold:
-        an icon of the top bar gave its tooltip 0.13 second after the move, nine of nine). It is
-        what a sighted player reads, with the numbers filled in.
+        **The game's own tooltip goes first** (measured 12 December 2026 on Harold: an icon of
+        the top bar gave its tooltip 0.13 second after the move, nine of nine). It is what a
+        sighted player reads, with the numbers filled in.
 
         **A tooltip hangs on the button and not on the text inside it**, so the prediction looks
         up the chain; measured over the harvest on 20 September 2026, one unit in five has one
@@ -450,15 +472,25 @@ class Reader:
         """
         if not self.lines:
             return
+        place = (self.window, self.at)
+        if self.explaining == place:
+            while self.heard < len(self.terms):
+                found = concepts.explained(self.terms[self.heard], reading.words_table())
+                self.heard += 1
+                if found:
+                    speech.output(f'{found[0]}: {found[1] or ONLY_IN_GAME}')
+                    return
+            return
         line = self.lines[self.at]
-        found = self.tip(line)
-        if found:
-            speech.output(', '.join(found))
+        shown = self.tip(line)
+        self.explaining, self.heard = place, 0
+        self.terms = tuple(dict.fromkeys([*self.links(line), *shown.named]))
+        if shown.lines:
+            speech.output(', '.join(shown.lines))
         elif line['explain']:
             speech.output(line['explain'])
         else:
             speech.output(NO_TOOLTIP)
-
     def toggle(self) -> None:
         self.on = not self.on
         self.claim()

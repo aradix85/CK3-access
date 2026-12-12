@@ -196,6 +196,16 @@ returns a pair, passed on as one thing, costs a run.
 | `chain_rounds(chains, one_round)` | value | Every line the chain rounds said: what a round did not mention is asked again, while that |
 | `main()` | nothing | - |
 
+## ck3\concepts.py
+*The concepts a text names, and what the game says each of them means.*
+
+| call | returns | does |
+|---|---|---|
+| `named(text)` | value | The keys of the concepts a text links to, in the order it names them, each once. |
+| `aliases()` | value | Alias -> the concept it stands for, from common\game_concepts; a concept stands for itself. |
+| `plain(sentence, words, depth=0)` | NoneType of value | A sentence of the files as a player reads it, or None when the game has to fill it in. |
+| `explained(key, words)` | NoneType of 2-tuple | (the name of the concept, its explanation or None when only the game can give it) for a |
+
 ## ck3\database.py
 *Reads the game's own databases off disk: which key sits at which place, and what it is called.*
 
@@ -675,7 +685,7 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `root(game)` | value | - |
 | `texts(game, top)` | value | The tooltip that is drawn now, line by line in the order of its tree; empty when none is. |
-| `at(game, x, y)` | list of value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
+| `at(game, x, y)` | value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
 
 ## ck3\unsolicited.py
 *Everything the game brings up unasked, per channel, read off disk: an upper bound of what the*

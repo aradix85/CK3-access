@@ -1,22 +1,37 @@
-"""The explain key says the game's own tooltip, and a line without text says its tooltip.
+"""The explain key says the game's own tooltip, a line without text says its tooltip, and the key
+pressed again goes on through the concepts the text names.
 
 Measured 12 December 2026 on Harold (1.21.1.1) with the game in front: each of nine icons of the
-top bar gave its tooltip 0.13 second after the hover point moved onto it, as one text - "Empty
-Council Position One of your Council positions is missing" - and behind another window a posted
-move does not land, so what stands under the tooltip root is then the tooltip of somewhere else.
+top bar gave its tooltip 0.13 second after the hover point moved onto it, and behind another
+window a posted move does not land, so what stands under the tooltip root is then the tooltip of
+somewhere else. A text is read from memory with its line ends, so the first line of a tooltip is
+its title. A concept is a link in that text, and its name and explanation stand on disk: 844 of
+the 921 explanations the files give whole stood word for word in the harvested encyclopedia.
 """
 import pytest
 
 from tools import gamewindow
-from tools.ck3 import channel, reader, reading, tooltip, widgettree
+from tools.ck3 import channel, concepts, reader, reading, tooltip, widgettree
 from tools.nvda import speech
 
+WORDS = {'game_concept_vassal': 'Vassal', 'game_concept_liege': 'Liege', 'game_concept_ruler': 'Ruler',
+         'game_concept_obligations': 'Obligations',
+         'game_concept_vassal_desc': 'A $game_concept_vassal$ is a [ruler|E] sworn to a #bold [liege|E]#!.\\n\\nSo it is.',
+         'game_concept_liege_desc': 'The one a [vassal|E] is sworn to.',
+         'game_concept_subject_obligations_desc': 'They pay [GetPlayer.GetTaxes] a month.'}
+ALIASES = {'vassal': 'vassal', 'liege': 'liege', 'ruler': 'ruler', 'subject_obligations': 'subject_obligations',
+           'obligations': 'subject_obligations'}
 
-def standing(monkeypatch: pytest.MonkeyPatch, line: reading.Line, shown: list[str]) -> reader.Reader:
-    """A reader on one line whose widget shows this tooltip in the game."""
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: shown)
+
+def standing(monkeypatch: pytest.MonkeyPatch, line: reading.Line, shown: list[str],
+             named: tuple[str, ...] = ()) -> reader.Reader:
+    """A reader on one line whose widget shows this tooltip in the game, naming these concepts."""
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(shown, list(named)))
+    monkeypatch.setattr(reader.Reader, 'links', lambda _self, _line: [])
+    monkeypatch.setattr(reading, 'words_table', lambda: WORDS)
+    monkeypatch.setattr(concepts, 'ALIASES', ALIASES)
     found = reader.Reader.__new__(reader.Reader)
-    found.lines, found.at = [line], 0
+    found.lines, found.at, found.window = [line], 0, 'council_window'
     return found
 
 
@@ -29,6 +44,19 @@ def test_the_tooltip_of_the_game_goes_before_the_one_the_files_predict(monkeypat
     assert heard.spoken == ['Gold: 92, +7.5 a month', 'Your [gold|E] and what it grows by', reader.NO_TOOLTIP]
 
 
+def test_the_key_pressed_again_goes_through_the_concepts_and_stops_after_the_last(monkeypatch: pytest.MonkeyPatch,
+                                                                                 heard: speech.Recorder) -> None:
+    found = standing(monkeypatch, {'say': 'Taxes', 'explain': None}, ['Vassal Taxes'],
+                     ('vassal', 'no_such_concept', 'obligations'))
+    for _ in range(4):
+        found.explain()
+    assert heard.spoken == ['Vassal Taxes', 'Vassal: A Vassal is a Ruler sworn to a Liege. So it is.',
+                            f'Obligations: {reader.ONLY_IN_GAME}']     # a data function only the game fills in
+    found.said()        # the line said again, as after a step or Ctrl+Left
+    found.explain()
+    assert heard.spoken[-1] == 'Vassal Taxes'
+
+
 def test_a_line_without_text_says_its_tooltip_or_else_what_kind_it_is(monkeypatch: pytest.MonkeyPatch) -> None:
     icon: reading.Line = {'say': 'warning in the top bar', 'explain': None, 'address': 'a1', 'tip': True}
     # The first line of a tooltip is its title, and that is what the line says.
@@ -36,6 +64,12 @@ def test_a_line_without_text_says_its_tooltip_or_else_what_kind_it_is(monkeypatc
     assert standing(monkeypatch, icon, []).said() == 'warning in the top bar'
     # A line with text of its own is not hovered at all: its tooltip waits for the explain key.
     assert standing(monkeypatch, {'say': 'Council', 'explain': None}, ['Opens the council']).said() == 'Council'
+
+
+def test_a_text_names_its_concepts_in_order_and_once() -> None:
+    text = ('\x15E; \x15TOOLTIP:GAME_CONCEPT,vassal Vassals\x15!\x15! pay their '
+            '\x15TOOLTIP:GAME_CONCEPT,liege Liege\x15!, and a \x15TOOLTIP:GAME_CONCEPT,vassal Vassal\x15! may not')
+    assert concepts.named(text) == ['vassal', 'liege']
 
 
 def test_behind_another_window_no_tooltip_is_asked(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -51,7 +85,7 @@ def test_behind_another_window_no_tooltip_is_asked(monkeypatch: pytest.MonkeyPat
     class Game:
         pid = 1
 
-    assert tooltip.at(Game(), 600, 30) == []     # type: ignore[arg-type]
+    assert tooltip.at(Game(), 600, 30) == tooltip.NONE     # type: ignore[arg-type]
     assert asked == []
 
 
