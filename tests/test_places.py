@@ -83,14 +83,20 @@ def test_a_name_is_found_at_the_end_of_the_text_by_every_name_the_files_give(atl
     assert atlas.titles_named('the Fatimid Sultanate', 'Title') == set()
 
 
-def test_a_name_on_more_than_one_county_is_said_for_each(atlas: places.Places, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_name_on_more_than_one_county_is_said_for_each_unless_its_tier_says_which(
+        atlas: places.Places, monkeypatch: pytest.MonkeyPatch) -> None:
+    """On Harold the reader said "Duchy of Moldavia, kingdom, capital Suceava" (13 December 2026)."""
     monkeypatch.setattr(places.Places, 'home', lambda _self: 'c_middlesex')
     source = '[ChangeGHWTargetWindowTitleItem.GetTitle.GetNameNoTooltip]'
-    told = atlas.told('Kingdom of Moldavia', source, {})
-    heads = [line for line in told if 'of your capital' in line]
+    heads = [line for line in atlas.told('Moldavia', source, {}) if 'of your capital' in line]
     assert len(heads) == 2
-    assert heads[0].startswith('Kingdom of Moldavia, kingdom, capital Suceava: east of your capital')
-    assert heads[1].startswith('Kingdom of Moldavia, duchy, capital ')
+    assert heads[0].startswith('Moldavia, kingdom, capital Suceava: east of your capital')
+    assert heads[1].startswith('Moldavia, duchy, capital ')
+    assert [line for line in atlas.told('Kingdom of Moldavia', source, {}) if 'of your capital' in line] == [
+        line.replace('Moldavia, kingdom,', 'Kingdom of Moldavia,') for line in heads[:1]]
+    duchy = atlas.told('Duchy of Moldavia', source, {})[0]
+    assert duchy.startswith('Duchy of Moldavia, capital ') and 'kingdom' not in duchy
+    assert atlas.tiers['Earldom'] == {'c'} and atlas.tiers['Duchy'] == {'d'}
     assert atlas.told('the Fatimid Sultanate', source, {}) == [places.NO_NAME.format('the Fatimid Sultanate')]
     assert atlas.told('Earldom of Middle Seaxe', '[HoldingView.GetCountyTitle.GetNameNoTooltip|U]', {})[0] == (
         places.AT_HOME.format('Earldom of Middle Seaxe'))

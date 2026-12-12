@@ -34,7 +34,7 @@ import re
 import sys
 
 from tools import paths
-from tools.ck3 import mapdata, numbering, records
+from tools.ck3 import guimap, mapdata, numbering, records
 
 PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.json')
 # A call that gives the name of its object: GetName, GetNameNoTooltip, GetNameNoTierNoTooltip,
@@ -110,6 +110,25 @@ def chains(source: str | None, words: dict[str, str], depth: int = 0) -> list[st
                                       for chain in chains(other, words, depth + 1)]
 
 
+# A key of the localisation that names a tier, plain or for one government and culture
+# (`county_feudal_english` is Earldom), and a value that is one or two words; and what stands
+# between the tier and the name.
+TIER_KEY = re.compile(r'^(barony|county|duchy|kingdom|empire|hegemony)(_\w+)?$')
+TIER_NAME = re.compile(r'^[^\W\d_]+( [^\W\d_]+)?$')
+OF_THE = re.compile(r'\s+of(\s+the)?$')
+
+
+def tier_words(words: dict[str, str]) -> dict[str, set[str]]:
+    """A word for a tier as the game shows it -> the first letters of the title keys of that tier:
+    Duchy and Banate are d, Earldom is c, Despotate both d and k; 282 words on 1.21.1.1."""
+    found: dict[str, set[str]] = collections.defaultdict(set)
+    for key, value in words.items():
+        tier = TIER_KEY.match(key)
+        if tier and TIER_NAME.match(value):
+            found[value].add(tier.group(1)[0])
+    return found
+
+
 def position(shown: str, bearing: str, kilometres: float, days: float | None) -> str:
     """Where a place lies from the capital: the direction, the straight line in kilometres, and the
     days of the median traveller along the fastest route (`mapdata.Map.apart`)."""
@@ -148,17 +167,24 @@ class Places:
             for name in row['names']:
                 self.by_name[name].add(key)
         self.longest = sorted(self.by_name, key=len, reverse=True)
+        self.tiers = tier_words(guimap.localization())
 
     def titles_named(self, text: str, kind: str) -> set[str]:
         """The titles whose name ends the text, by the longest name that does: "Earldom of Middle
-        Seaxe" is c_middlesex by its English name. A province and a holding are baronies."""
+        Seaxe" is c_middlesex by its English name. A province and a holding are baronies. **The
+        word for the tier in front of the name says which tier**, where the localisation knows
+        it (`tier_words`, read when the map is built): "Duchy of Moldavia" is the duchy and not
+        the kingdom of that name,
+        which the reader said first until 13 December 2026, heard on Harold."""
         for name in self.longest:
             if text == name or text.endswith(' ' + name):
                 found = self.by_name[name]
                 if kind in BARONY_KINDS:
                     found = {key for key in found if key.startswith('b_')}
                 if found:
-                    return found
+                    said = OF_THE.sub('', text[:len(text) - len(name)].strip())
+                    tiers = self.tiers.get(said, set())
+                    return {key for key in found if key[0] in tiers} or found
         return set()
 
     def home(self) -> str | None:

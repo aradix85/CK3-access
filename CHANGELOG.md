@@ -8,6 +8,8 @@ Outcomes, newest day first. No release yet.
 - Travel days follow the game's rule over the fastest route, for the median traveller: 11.5% from the game's own estimate, where the straight line was 16%.
 - The names on the map carry their source, an icon per province from map_icon_layer.gui, so Ctrl+M works on them too.
 - A bare number is named after what an object gives: total unmet -30, prowess 9, damage 10, piety 2000, where it said (int32)0, prowess_i, stat and cost.
+- The word for the tier in front of a name picks the title: Duchy of Moldavia is the duchy, where Ctrl+M said the kingdom of that name first. Heard in the game.
+- Escape is always the game's, also in the help, which any key of the game leaves: the pause menu needs it. The help calls Ctrl+M quick info on the place a line names.
 
 ## 2026-12-12
 - A button says its own key after its text, read from the button in memory: Ctrl+1 on a tab, Alt+C where Enter is the reader's, Shift and its number on an event option.

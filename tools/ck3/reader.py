@@ -92,7 +92,6 @@ class Key(TypedDict, total=False):
     does: str           # what it does, in a sentence the help says
     always: bool        # claimed while the reader is off
     value: bool         # claimed only on a line that carries a value to step
-    help: bool          # claimed only while the help is shown
 
 
 # **Every key of the reader stands in `keys.json`**, with what it does in a sentence: the reader
@@ -107,7 +106,7 @@ BOUND: dict[int, Key] = {hotkeys.code(key['key']): key for key in KEYS}
 def codes_of(action: str, step: int | None = None) -> tuple[int, ...]:
     """The key codes bound to one action of the reader, in the order of the file."""
     return tuple(code for code, key in BOUND.items()
-                 if key['action'] == action and key.get('step') == step and not key.get('help'))
+                 if key['action'] == action and key.get('step') == step)
 
 
 UP, DOWN = codes_of('move', -1)[0], codes_of('move', 1)[0]
@@ -343,8 +342,7 @@ class Reader:
             act = self.lines[self.at].get('act') if self.lines else None
             stepping = bool(act and ('lower' in act or 'dropdown' in act))
             codes += [code for code, key in BOUND.items()
-                      if not key.get('always') and (stepping or not key.get('value'))
-                      and (self.helping or not key.get('help'))]
+                      if not key.get('always') and (stepping or not key.get('value'))]
             if not self.helping:
                 codes += list(self.own)
         if codes != self.claimed:
@@ -705,11 +703,10 @@ class Reader:
     def help(self) -> None:
         """Ctrl+F1: help for the window on top, as lines to step through like any window - what
         it is, the keys of the game that work in it, and the keys of the reader (her decisions of
-        8 November and 11 December 2026). Ctrl+F1 again leaves it, and so does Escape, which is the
-        reader's only while the help is shown: the help is what stands on top, and Escape closes
-        what stands on top. Any other key of the game leaves it too, and acts on the window
-        underneath as always. The hook keeps a claimed Escape from the game (measured 12 December
-        2026 on Harold: claimed, the council window stayed; not claimed, it shut).
+        8 November and 11 December 2026). Ctrl+F1 again leaves it, and so does any key of the
+        game, which acts on the window underneath as always. **Escape among them:** it stays the
+        game's everywhere, also in the help, because the game needs it for its pause menu (her
+        decision, 13 December 2026); from 12 December it was the reader's while the help stood.
 
         **The keys of the game are those of the buttons that are drawn now**, each by the name
         of its button (`reading.keyed_buttons`): the game holds the shortcut in the button, and a
@@ -789,8 +786,6 @@ def loop(reader: Reader) -> None:
             if speech.ECHO is not None:
                 print(f'{time.strftime("%H:%M:%S")} key: {code}', file=speech.ECHO, flush=True)
             key = BOUND.get(code)
-            if key and key.get('help') and not reader.helping:
-                key = None      # Escape is the reader's only while its help is shown
             if key and key['action'] == 'toggle':
                 reader.toggle()
                 stale = False

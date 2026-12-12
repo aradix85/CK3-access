@@ -74,10 +74,12 @@ def test_the_keys_of_the_game_in_one_round_are_read_once_and_before_a_key_of_the
     assert after(monkeypatch, f4, hotkeys.ALT | reader.UP, reader.DOWN, f4) == ['read again', 'move 1', 'read again']
 
 
-def test_escape_is_the_readers_only_while_its_help_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_escape_is_always_the_games(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The game needs Escape for its pause menu, so the reader never keeps it, also not in its
+    help, which any key of the game leaves (her decision, 13 December 2026)."""
     escape = 27
-    assert after(monkeypatch, escape) == ['read again']             # the game's: it shut a window
-    assert after(monkeypatch, escape, helping=True) == ['help']     # leaves the help
+    assert after(monkeypatch, escape) == ['read again']
+    assert after(monkeypatch, escape, helping=True) == ['read again']
     asked: list[str] = []
 
     def ask(command: str, **_how: float) -> str:
@@ -90,7 +92,7 @@ def test_escape_is_the_readers_only_while_its_help_is_shown(monkeypatch: pytest.
     found.claim()
     found.helping = True
     found.claim()
-    assert [str(escape) in command.split() for command in asked] == [False, True]
+    assert not any(str(escape) in command.split() for command in asked)
 
 
 def test_a_key_the_window_shares_with_the_main_screen_presses_the_button_of_the_window(

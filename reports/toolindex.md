@@ -583,6 +583,7 @@ returns a pair, passed on as one thing, costs a run.
 | `promotes_from(folder)` | value | Type.Call -> the type it gives, and a global call -> its type, from the dump of the data |
 | `kind_of(chain)` | NoneType of value | The type of the object whose name a chain of data functions gives, or None when the chain |
 | `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
+| `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction, the straight line in kilometres, and the |
 | `de_jure(chain, names)` | NoneType of value | The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy |
 | `neighbours(names)` | value | - |
