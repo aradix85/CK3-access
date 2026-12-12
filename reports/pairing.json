@@ -1,14 +1,14 @@
 {
  "caption of the widget above": 506,
- "data function": 6122,
- "data function through key": 2114,
- "data functions together": 8236,
- "harvest": "2026-12-12 00:47",
+ "data function": 6146,
+ "data function through key": 2144,
+ "data functions together": 8290,
+ "harvest": "2026-12-12 01:38",
  "key quoting another key": 35,
- "named live widgets": 90373,
- "named live widgets on their own name": 87415,
- "no key on disk": 297,
- "no source on disk": 588,
+ "named live widgets": 90902,
+ "named live widgets on their own name": 88077,
+ "no key on disk": 298,
+ "no source on disk": 589,
  "no source on disk, per window": {
   "activity_list": 3,
   "activity_locale_window": 10,
@@ -27,7 +27,7 @@
   "legend_creation": 1,
   "legends_window": 2,
   "mainline_rite_tenets_window": 6,
-  "map_debug_menu": 42,
+  "map_debug_menu": 43,
   "rename_popup": 8,
   "rite_creation_window": 8,
   "ruler_designer": 96,
@@ -70,8 +70,8 @@
    31
   ],
   "activity_list_detail_invite": [
-   96,
-   103
+   109,
+   109
   ],
   "activity_locale_window": [
    808,
@@ -290,8 +290,8 @@
    352
   ],
   "component_library_window": [
-   710,
-   748
+   781,
+   781
   ],
   "compound_node_window": [
    7,
@@ -334,8 +334,8 @@
    1414
   ],
   "create_ceremonial_claimant_faction_against_interaction_window": [
-   183,
-   203
+   220,
+   220
   ],
   "create_claimant_faction_against_interaction_window": [
    2503,
@@ -474,8 +474,8 @@
    1127
   ],
   "flag_preview_window": [
-   46,
-   50
+   54,
+   54
   ],
   "fullscreen_event": [
    41,
@@ -570,8 +570,8 @@
    22
   ],
   "interfere_in_war_interaction_notification_window": [
-   341,
-   378
+   409,
+   409
   ],
   "interfere_in_war_interaction_window": [
    359,
@@ -750,8 +750,8 @@
    47
   ],
   "reforge_artifact_window": [
-   74,
-   80
+   85,
+   85
   ],
   "rename_popup": [
    27,
@@ -774,8 +774,8 @@
    564
   ],
   "ruler_designer": [
-   502,
-   868
+   504,
+   869
   ],
   "save_game_window": [
    75,
@@ -870,8 +870,8 @@
    58
   ],
   "test_window": [
-   14,
-   14
+   15,
+   15
   ],
   "texture_node_window": [
    8,
@@ -998,8 +998,8 @@
    853
   ],
   "window_barbershop": [
-   109,
-   139
+   113,
+   141
   ],
   "window_court_visuals": [
    16,
@@ -1062,8 +1062,8 @@
    287
   ],
   "window_puppet_selection": [
-   143,
-   151
+   568,
+   570
   ],
   "window_silk_road": [
    222,
@@ -1082,12 +1082,12 @@
    108
   ],
   "window_situation_participation": [
-   179,
-   186
+   190,
+   191
   ],
   "window_situation_participation_debug": [
-   179,
-   186
+   190,
+   191
   ],
   "window_tax_slot_assign_vassal": [
    141,
@@ -1126,20 +1126,20 @@
    81
   ]
  },
- "paired": 9829,
+ "paired": 9884,
  "placeholder, code fills it": 1,
  "plain key": 1117,
  "plain key agrees": 1117,
  "sentence in the file": 143,
  "sentence in the file agrees": 143,
- "texts": 10417,
+ "texts": 10473,
  "top functions": {
   "Add_int32": 36,
   "ArmyComposition": 47,
   "ChangeGHWTargetWindowTitleItem": 172,
-  "Character": 899,
+  "Character": 917,
   "CharacterListFilter": 82,
-  "CharacterListItem": 115,
+  "CharacterListItem": 121,
   "Decision": 38,
   "DoctrineType": 115,
   "DynastyHouse": 43,
@@ -1155,14 +1155,14 @@
   "TravelOption": 40,
   "War": 51
  },
- "unexplained": 886,
+ "unexplained": 888,
  "unexplained bare number in player windows": 412,
  "unexplained bare number in player windows, drawn": 4,
- "unexplained in developer windows": 56,
+ "unexplained in developer windows": 58,
  "unexplained in player windows": 830,
  "unexplained in player windows, drawn": 410,
  "unexplained with data context": 713,
- "widgets in harvest": 186011,
+ "widgets in harvest": 186754,
  "windows": 271,
- "with data context": 8686
+ "with data context": 8740
 }

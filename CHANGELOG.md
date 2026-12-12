@@ -3,7 +3,7 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-12
-- A harvested record made before the state of a switch was kept says so when it is read aloud; 145 of the 222 player records were made again along their own routes and carry it.
+- A harvested record made before the state of a switch was kept says so when it is read aloud; 154 of the 222 player records and 47 of the 49 console records were made again and carry it.
 
 ## 2026-12-11
 - The key hook names a key with the modifiers held: Ctrl+F1 is claimed without F1 and the other way round, with real keys; a modifier alone no longer makes the reader read again.
