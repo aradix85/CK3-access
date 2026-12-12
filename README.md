@@ -58,7 +58,9 @@ From the project folder; the tools are a package and start as modules.
 The channel answers within seconds; the game needs minutes more to load. `start_game` passes its
 arguments to the game, so `-loadsave=<save>` loads a save directly, named without `.ck3`. In the
 reader, F12 turns it on and Ctrl+F1 says its keys, with the keys of the game that work in the
-window on top; the keys stand in `tools/ck3/keys.json`, which the reader claims them from. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
+window on top; the keys stand in `tools/ck3/keys.json`, which the reader claims them from. With
+`--echo` the reader also prints every line it says and every key it is handed, and `--mute` keeps
+NVDA silent meanwhile: that is how it is tested, in the real game with real keys. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
 `reports/toolindex.md` lists every call. Your antivirus may object to the injector.
 
 ## 5. Reporting a problem
@@ -147,7 +149,7 @@ whatever lies underneath.
   behind another window the real pointer rules. A click on the map takes what lies under the hover
   point, so: hover, read the tooltip, then click. The text stands in `_tooltip_root_`, a root
   outside the widget tree (`derive.tooltip_root`) that keeps its last text, so `onscreen.shown`
-  decides which text is current. For now the explain key reads the tooltip the gui files predict.
+  decides which text is current. The explain key reads that text (6.6).
 - **Dragging:** where the game offers only a drag, as for the order of the build queue, a posted
   button down, one move and button up, with a pause between each, move the item, with the game in
   front or behind; the half of the target the button goes up on decides the place.
@@ -195,7 +197,8 @@ the hover point then goes back to the real pointer, never to an edge, where it s
 
 **Screen files** under `screens/` hold exceptions only, in the game's own format; whatever they do not
 name is read in gui-file order, so a stale file costs detail, never the screen. `tools/ck3/screens.py`
-checks every reference against the expanded gui tree. Two blocks are applied: `order` and `key`.
+checks every reference against the expanded gui tree. One block is applied, `order`: a button says
+its own key, so none is written there.
 
 ### 6.7 Speech
 
@@ -211,8 +214,9 @@ Two functions: `output(text, mode, braille)` and `failure(where, what, remedy)`.
 ### 6.8 Deliberately not done
 
 - No decompiling or rebuilding the engine; no redistribution of game files.
-- The product sends no keys. It clicks only on the player's own Enter, on the widget the reader
-  stands on, after checking that the widget is still drawn, on top and switched on; it may move the
+- The product sends no keys. It clicks only on the player's own key: Enter on the widget the
+  reader stands on, left and right on a value, and a shortcut the window on top shares with the
+  main screen, which presses the window's button; each after checking that the widget is still drawn, on top and switched on; it may move the
   pointer, to read a tooltip or to point at a place on the map. `tools/ck3/modifiers.py` presses real
   keys, as a measurement only.
 - No hard-coded addresses, offsets or click positions.
@@ -225,9 +229,10 @@ text of a text box moved, and two fixed read sizes and two rules read off one ve
 tools (`CHANGELOG.md`, 2026-11-21). On 1.21.1 everything held and nothing in the reader had to
 change, though the patch rewrote the gui files of 39 windows (`CHANGELOG.md`, 2026-12-04); so it
 did on the hotfix 1.21.1.1, which replaced only the executable (`CHANGELOG.md`, 2026-12-07). **A
-patch asks for the patch round and no more**: a harvested record is a capture to listen to and
-to check against, not upkeep of the product; one older than its gui file is made again, so the
-harvest stays on the newest version. The window map
+patch asks for the patch round and no more**: a harvested record is a net that counts over every
+window in a minute, not the test and not upkeep of the product. The reader is tested in the real
+game (section 4), and records are harvested again only when the net has grown too stale to count
+with. The window map
 is that of 1.21.0.3. The gui and localization files are read from disk as the engine merges them, so they
 follow a patch by themselves. To find what a patch broke, start the game on a played save and run
 `python -m tools.ck3.patchround <pid>`, then once more on a second save: it walks the steps below
@@ -276,7 +281,8 @@ The same for Python and C++:
 ### 7.3 Before you open a pull request
 
 - **Test small first, on hard cases.** A run without errors is not a result; a prediction that came
-  true is.
+  true is. Test the reader in the real game, with `--echo` and real keys, without `-debug_mode`;
+  debug mode only to bring about a situation, saved once.
 - **State the build:** game version, DLC, mods, debug mode on or off.
 - **English only**, in names, comments, messages and the channel protocol.
 - **Derive, don't hard-code** memory addresses, field offsets or click positions.
@@ -307,7 +313,7 @@ its console route needs `-debug_mode`).
     dll/        the injected channel (C++ source and build script)
     tools/      derivation, memory reading, gui parsing, input, speech, measurement
     reports/    generated, machine-checked facts about this build
-    screens/    screen files: what the reader says first, and which key acts on a row
+    screens/    screen files: what the reader says first
     tests/      pytest, including the DLL driven through its real pipe without the game
 
 ## 8. Credits

@@ -210,10 +210,12 @@ def shared_keys(mine: dict[str, str], screen: set[str]) -> dict[int, str]:
     """The keys a button of the window on top shares with a drawn button of the main screen, as
     the hook reports them, each with the button of the window.
 
-    **The game gives such a key to the main screen**: in the activity planner Alt+T, the travel
-    option, opened the culture window, and in the realm window of a nomad Alt+D, the mass
-    directives, opened the domicile (measured 9 and 11 November 2026, `brief\\invoer.md`). The
-    window on top goes first here, so the reader keeps the key from the game and presses the
+    **The game can give such a key to the main screen**: in the activity planner Alt+T, the
+    travel option, opened the culture window with both buttons drawn and switched on (measured
+    12 December 2026 on Saru). It does not always: in the realm window Alt+D went to the mass
+    directives, the window's own button, and opened the domicile only on the tab where that
+    button is not drawn (`brief\\invoer.md`). Which of two drawn buttons the game picks does not
+    follow from what lies on top, so the window on top goes first here, so the reader keeps the key from the game and presses the
     button of the window. `mine` is shortcut -> button (`reading.own_keys`), `screen` the
     shortcuts of the main screen that are drawn. A key of the reader's own stays the reader's."""
     theirs = {hotkeys.pressed(name) for name in screen}

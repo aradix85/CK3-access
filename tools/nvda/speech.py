@@ -35,7 +35,6 @@ to one because nvdaController_* reaches NVDA over SendMessage and would stall th
 thread. This seam runs in its own process beside the game, and handing over a sentence costs
 0.44 ms (27 July 2026), so there is nothing to absorb.
 """
-import collections
 import ctypes
 import os
 import sys
@@ -80,9 +79,6 @@ class Recorder:
         return 0
 
 
-# What the layer said last, each line with its moment: fifty lines, so fleeting text can be read
-# back, and filled before NVDA is called.
-HEARD: collections.deque[tuple[float, str]] = collections.deque(maxlen=50)
 # Where every line is also written as text, the moment it is said, or nowhere. This is the ear of
 # the research side (her idea, 12 December 2026): what goes to NVDA can go to a session too, so
 # the game is tested as a player plays it, with the reader and real keys, rather than against
@@ -115,8 +111,7 @@ def output(text: str, mode: str = REPLACE, braille: str | None = None) -> None:
     """
     if mode not in (REPLACE, QUEUE):
         raise ValueError(f'unknown mode: {mode!r}')
-    # Kept and echoed before NVDA is called: a line NVDA refused was still what the layer said.
-    HEARD.append((time.time(), text))
+    # Echoed before NVDA is called: a line NVDA refused was still what the layer said.
     if ECHO is not None:
         print(f'{time.strftime("%H:%M:%S")} said: {text}', file=ECHO, flush=True)
     if mode == REPLACE:
