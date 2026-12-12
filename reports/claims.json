@@ -214,7 +214,7 @@
  },
  {
   "name": "texts the reading rule says over the harvest",
-  "claimed": 10451,
+  "claimed": 10391,
   "measure": "unseen_texts",
   "arguments": ["texts"],
   "counting_rule": "every widget in a harvested record whose text is not empty once the game's markup is stripped, summed over the records that hold a window; refusal records carry no tree and do not count. Since the comparison round of 24 November 2026 the harvest is mixed: records of 1.21.1 and 1.21.0.3 beside those of 1.20.1.2 that no round has replaced yet, so every number over it moves with each round"
@@ -245,7 +245,7 @@
  },
  {
   "name": "text boxes in the harvest round",
-  "claimed": 5524,
+  "claimed": 5499,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -255,7 +255,7 @@
  },
  {
   "name": "text boxes the recogniser confirmed",
-  "claimed": 4882,
+  "claimed": 4808,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -329,7 +329,7 @@
  },
  {
   "name": "harvested widgets that carry text",
-  "claimed": 10477,
+  "claimed": 10417,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -339,7 +339,7 @@
  },
  {
   "name": "harvested texts paired with a place in a gui file",
-  "claimed": 9888,
+  "claimed": 9829,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -349,7 +349,7 @@
  },
  {
   "name": "harvested texts whose gui file names a plain localization key",
-  "claimed": 1118,
+  "claimed": 1117,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -359,7 +359,7 @@
  },
  {
   "name": "plain keys whose localization matches what was on screen",
-  "claimed": 1118,
+  "claimed": 1117,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -369,7 +369,7 @@
  },
  {
   "name": "harvested texts whose gui file writes the sentence out itself",
-  "claimed": 145,
+  "claimed": 143,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -379,7 +379,7 @@
  },
  {
   "name": "sentences written in the gui file that match what was on screen",
-  "claimed": 145,
+  "claimed": 143,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -389,7 +389,7 @@
  },
  {
   "name": "harvested texts filled by a data function",
-  "claimed": 8288,
+  "claimed": 8236,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -469,7 +469,7 @@
  },
  {
   "name": "harvested texts the gui files do not predict",
-  "claimed": 891,
+  "claimed": 886,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -479,7 +479,7 @@
  },
  {
   "name": "unexplained texts that inherit a data context",
-  "claimed": 718,
+  "claimed": 713,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -499,7 +499,7 @@
  },
  {
   "name": "unexplained texts in windows a player opens",
-  "claimed": 835,
+  "claimed": 830,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -521,7 +521,7 @@
  },
  {
   "name": "unexplained texts in windows a player opens that the reading rule says",
-  "claimed": 415,
+  "claimed": 410,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -543,7 +543,7 @@
  },
  {
   "name": "named live widgets in the harvest",
-  "claimed": 90666,
+  "claimed": 90373,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",
@@ -554,7 +554,7 @@
  },
  {
   "name": "named live widgets the alignment puts on their own name",
-  "claimed": 87677,
+  "claimed": 87415,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\pairing.json",

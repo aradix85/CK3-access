@@ -154,6 +154,13 @@ def test_a_button_is_down_by_its_frame_or_by_the_widget_beside_it_with_the_same_
     assert task(None, 0, clear)                         # a record from before the frame was read
 
 
+def test_a_record_from_before_the_state_was_kept_says_so() -> None:
+    old: pairing.Harvested = {'address': 'a', 'parent': 'top', 'class': 'PushButton'}  # type: ignore[typeddict-item]
+    new: pairing.Harvested = {**old, 'frame': None, 'checked': None}
+    assert not reading.keeps_state({'tree': [old]})  # type: ignore[typeddict-item]
+    assert reading.keeps_state({'tree': [new]})  # type: ignore[typeddict-item]
+
+
 def test_a_text_on_a_button_that_is_down_says_selected() -> None:
     assert reading.spoken(unit('Game', [600, 150, 240, 48], chosen=True)) == 'Game, selected'
     assert reading.spoken(unit('Graphics', [840, 150, 240, 48])) == 'Graphics'

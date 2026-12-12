@@ -857,8 +857,20 @@ def stops(lines: list[Line], record: pairing.Record) -> list[int]:
     return found
 
 
-def read(window: str, tables: guimap.Tables | None = None) -> list[Line]:
-    """One harvested window as the lines it says.
+NO_STATE = ('This recording keeps no state of a switch: '
+            'in the game checked, not checked and selected are said here as well.')
+
+
+def keeps_state(record: Harvest) -> bool:
+    """Does this record carry the state of a switch? A record made before 11 December 2026 does
+    not, and the lines read from it are silent about it where the game is not; whoever listens to
+    it is told so (`NO_STATE`), since the lines are judged as what a player hears."""
+    return any('frame' in node for node in record['tree'])
+
+
+def read(window: str, tables: guimap.Tables | None = None) -> tuple[list[Line], bool]:
+    """One harvested window as the lines it says, and whether its record keeps the state of a
+    switch (`keeps_state`).
 
     A window the harvest could not open has a record without widgets, and that is said rather than
     read as an empty window.
@@ -869,7 +881,8 @@ def read(window: str, tables: guimap.Tables | None = None) -> list[Line]:
         raise SystemExit(f'{window} was not opened in the harvest, so there is nothing to read')
     record: Harvest = loaded
     width, height = record['size']
-    return sentences(units(window, tables or guimap.tables(), record, (width, height)), window)
+    lines = sentences(units(window, tables or guimap.tables(), record, (width, height)), window)
+    return lines, keeps_state(record)
 
 
 def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> int:
@@ -977,13 +990,15 @@ def main() -> None:
 
     for window in windows:
         start = time.time()
-        lines = read(window, tables)
+        lines, stated = read(window, tables)
         print(f'\n{window}, {len(lines)} lines, {time.time() - start:.2f} s')
+        if not stated:
+            print(f'    {NO_STATE}')
         for line in lines:
             print(f"    {line['say']!s:<60} {line['explain'] or ''}")
         if aloud:
-            for line in lines:
-                speech.output(line['say'], speech.QUEUE)
+            for say in ([] if stated else [NO_STATE]) + [line['say'] for line in lines]:
+                speech.output(say, speech.QUEUE)
 
 
 if __name__ == '__main__':

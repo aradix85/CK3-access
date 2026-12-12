@@ -34,7 +34,7 @@ naslag/
 # Not published: the sweep's raw material - widget trees and window captures taken from game
 # states on one machine. It is measurement, not source, and it is Paradox's interface.
 # Produce it yourself with tools/ck3/harvest.py; what was learned from it is in README.md.
-# The pattern also covers a parked round kept for comparison, such as harvest-2026-10-21-1.19.0.6.
+# The pattern also covers the folder a round sets records aside in, which goes once the round is done.
 harvest*/
 
 # Not published: it only reads the maintainer's working notes, which are not in this repository.

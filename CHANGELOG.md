@@ -2,6 +2,9 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-12
+- A harvested record made before the state of a switch was kept says so when it is read aloud; 145 of the 222 player records were made again along their own routes and carry it.
+
 ## 2026-12-11
 - The key hook names a key with the modifiers held: Ctrl+F1 is claimed without F1 and the other way round, with real keys; a modifier alone no longer makes the reader read again.
 - A control is one line with its label: checked or not checked, a dropdown's choice, a slider's value, and selected after the open tab; the places are derived without a click.

@@ -600,7 +600,8 @@ returns a pair, passed on as one thing, costs a run.
 | `joined(found)` | value | A bare number and the label beside it under the same parent are one unit, label first. |
 | `sentences(found, window)` | value | The units as the lines a player hears: each one what it says, and what explains it. |
 | `stops(lines, record)` | value | Where each group of lines starts: the lines a jump lands on, in order. |
-| `read(window, tables=None)` | value | One harvested window as the lines it says. |
+| `keeps_state(record)` | value | Does this record carry the state of a switch? A record made before 11 December 2026 does |
+| `read(window, tables=None)` | 2-tuple | One harvested window as the lines it says, and whether its record keeps the state of a |
 | `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it. |
 | `live(pid, window=None, game=None, tables=None)` | 4-tuple | The window that is on top in the running game, as the lines it says; and with them the |
 | `main()` | nothing | - |
