@@ -26,16 +26,26 @@ def root(game: livewindow.Game) -> int:
 
 
 def texts(game: livewindow.Game, top: int) -> list[str]:
-    """Every text of the tooltip that is drawn now, in the order of its tree; empty when none is."""
+    """The tooltip that is drawn now, line by line in the order of its tree; empty when none is.
+
+    **A line is a line of the game's own text**, read from memory with its line ends
+    (`widgettree.raw_texts`): the first is the title, the rest the body, a bullet or the hint at
+    the bottom. The walk of the tree gives the whole text as one run, and so an icon said its
+    title and three sentences in one breath (measured 12 December 2026)."""
     below = widgettree.widgets(top)
     kinds = widgettree.class_map(game.pid, {a: k[0] for a, k in below.items()})
-    found = {a: widgettree.strip_markup(k[7]).strip() for a, k in below.items()
-             if kinds[a] in widgettree.TEXT_CLASSES}
-    drawn = onscreen.shown(below, [a for a, text in found.items() if text])
+    boxes = [a for a, k in below.items()
+             if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(k[7])]
+    drawn = onscreen.shown(below, boxes)
+    raw = widgettree.raw_texts([a for a in boxes if a in drawn], game.fields['text'])
     said: list[str] = []
-    for address, text in found.items():
-        if address in drawn and text not in said:
-            said.append(text)
+    for address in boxes:
+        if address not in drawn:
+            continue
+        for line in raw.get(address, below[address][7]).split('\n'):
+            line = widgettree.strip_markup(line)
+            if line and line not in said:
+                said.append(line)
     return said
 
 

@@ -306,7 +306,7 @@ class Reader:
                                'press the space bar yourself')
             # The icon carries no text: what the request is, only its tooltip says.
             found = self.tip_at(notice.address, self.watch.nodes) if notice.address else []
-            said = f"{notice.text}: {', '.join(found)}" if found else notice.text
+            said = f'{notice.text}: {found[0]}' if found else notice.text
             if notice.hidden:
                 said = f'{said}, {notices.OUT_OF_VIEW.format(notice.hidden)}'
             speech.output(said, speech.QUEUE)
@@ -431,7 +431,7 @@ class Reader:
         if line.get('tip'):
             found = self.tip(line)
             if found:
-                return ', '.join(found)
+                return found[0]         # its title; the rest waits for the explain key
         return line['say']
 
     def explain(self) -> None:

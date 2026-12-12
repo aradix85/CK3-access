@@ -7,6 +7,7 @@ and where.
 import re
 import sys
 import time
+from collections.abc import Iterable
 
 from tools.ck3 import channel, memory, vtablemap
 from tools.nvda import speech
@@ -210,6 +211,27 @@ def strip_markup(text: str) -> str:
     markup like any other. The raw text keeps it for the presentation layer to turn into a word.
     """
     return re.sub(' {2,}', ' ', _MARKUP.sub('', text)).strip()
+
+
+def raw_texts(addresses: Iterable[int], field: int) -> dict[int, str]:
+    """The text of each text box as memory holds it, line ends included; a box whose text cannot
+    be read is missing from the answer.
+
+    The walk of the tree makes a space of every line end, because its answer is one line a widget
+    (`read_cstring` in dll\\channel.cpp). So a paragraph, a bullet and the title of a tooltip run
+    into what follows them. The text is an MSVC string at `field` in the widget: sixteen bytes
+    that are the text itself or a pointer to it, then its length, then its capacity, and a
+    capacity of fifteen means the text sits in those sixteen bytes."""
+    found: dict[int, str] = {}
+    for at, header in channel.readmany([address + field for address in addresses], 32).items():
+        length = int.from_bytes(header[16:24], 'little')
+        capacity = int.from_bytes(header[24:32], 'little')
+        if length > 65536 or capacity < length:
+            continue
+        data = header[:length] if capacity == 15 else channel.read(int.from_bytes(header[:8], 'little'), length)
+        if data is not None:
+            found[at - field] = data.decode('utf-8', 'replace')
+    return found
 
 
 def class_map(pid: int, addresses: dict[int, int]) -> dict[int, str | None]:
