@@ -674,7 +674,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `root(game)` | value | - |
-| `texts(game, top)` | value | Every text of the tooltip that is drawn now, in the order of its tree; empty when none is. |
+| `texts(game, top)` | value | The tooltip that is drawn now, line by line in the order of its tree; empty when none is. |
 | `at(game, x, y)` | list of value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
 
 ## ck3\unsolicited.py
@@ -712,6 +712,7 @@ returns a pair, passed on as one thing, costs a run.
 | `grafted(nodes, root, below)` | value | `nodes` with everything from `root` down replaced by `below`, a later walk from `root`. |
 | `subtree(nodes, root)` | value | Every widget below this window, breadth first, with the depth and the sibling index kept. |
 | `strip_markup(text)` | value | Strips the game's markup codes; those do not appear in the localization files. |
+| `raw_texts(addresses, field)` | value | The text of each text box as memory holds it, line ends included; a box whose text cannot |
 | `class_map(pid, addresses)` | dict | Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list. |
 
 ## ck3\windowmap.py
