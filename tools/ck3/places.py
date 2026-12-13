@@ -9,7 +9,7 @@
   A character is placed by the capital of its realm; one without land says so.
 - **Otherwise the gui file says what fills the text**, and only the name of a title, a province or
   a holding is a place: a chain of data functions that ends in a name call, whose object before
-  that call the game's data types name (`promotes.json`, from `naslag\\data_types`). The name of the
+  that call the game's data types name (`datatypes.kind_of`). The name of the
   call alone is no rule: `GetLeasedProvince` gives a title and `GetLocation` a province, 3 of the
   36 place chains in the gui files. The name in the text then says which place, by every name the
   files give a title, its cultural names included. Searching the text for any title name instead
@@ -24,27 +24,14 @@ such as Aba, Alba and Moldavia; then each is said with its tier, and nothing is 
 harvest 163 of the 213 title names stood on one county, 21 on more, and 26 on none: a realm the
 game names after its dynasty, "the Fatimid Sultanate", carries a name no file has.
 
-Product side: nothing here loads a measuring tool. `python -m tools.ck3.places promotes` writes
-`promotes.json` again from the dump of the data types.
+Product side: nothing here loads a measuring tool.
 """
 import collections
-import glob
-import json
-import os
-import pathlib
 import re
-import sys
 from typing import NamedTuple
 
-from tools import paths
-from tools.ck3 import guimap, mapdata, numbering, records, widgettree
+from tools.ck3 import datatypes, guimap, mapdata, numbering, records, widgettree
 
-PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.json')
-# A call that gives the name of its object: GetName, GetNameNoTooltip, GetNameNoTierNoTooltip,
-# GetBaseName.
-NAME_CALL = re.compile(r'^Get(Base)?Name\w*$')
-CHAIN = re.compile(r'\[([A-Za-z_][\w.]*)')
-SENTENCE = re.compile(r'\$(\w+)\$')
 LINK = re.compile('\x15TOOLTIP:(LANDED_TITLE|PROVINCE|CHARACTER),(\\d+) ')
 # A code of the game's markup: one that opens runs to a space, and \x15! closes the last one open.
 CODE = re.compile('\x15(!|[^ !]* )')
@@ -72,48 +59,6 @@ EDGE = 'borders {}'
 EDGE_WORDS = {'sea_zones': 'the sea', 'river_provinces': 'a river', 'lakes': 'a lake',
               'impassable_seas': 'impassable sea', 'impassable_mountains': 'impassable mountains',
               'wasteland': 'wasteland'}
-
-
-def promotes_from(folder: str) -> dict[str, str]:
-    """Type.Call -> the type it gives, and a global call -> its type, from the dump of the data
-    types: every promote, the calls that give an object rather than a value."""
-    out: dict[str, str] = {}
-    for path in sorted(glob.glob(os.path.join(folder, '*.txt'))):
-        text = pathlib.Path(path).read_text(encoding='utf-8', errors='replace')
-        for found in re.finditer(r'^(\S+)\nDefinition type: (Promote|Global promote)\nReturn type: (\w+)$', text, re.MULTILINE):
-            out[found.group(1)] = found.group(3)
-    return out
-
-
-PROMOTES: dict[str, str] = json.loads(PROMOTES_FILE.read_text(encoding='utf-8'))['promotes']
-
-
-def kind_of(chain: str) -> str | None:
-    """The type of the object whose name a chain of data functions gives, or None when the chain
-    gives no name or passes a call the data types do not know."""
-    parts = chain.split('.')
-    if len(parts) < 2 or not NAME_CALL.match(parts[-1]):
-        return None
-    kind: str | None = PROMOTES.get(parts[0], parts[0])
-    for part in parts[1:-1]:
-        kind = PROMOTES.get(f'{kind}.{part}')
-        if kind is None:
-            return None
-    return kind
-
-
-def chains(source: str | None, words: dict[str, str], depth: int = 0) -> list[str]:
-    """The chains of data functions in what a gui file writes into a text: its own, or those of
-    the sentence behind its key, and of the sentences that one names."""
-    if not source or depth > 3:
-        return []
-    if '[' in source:
-        return CHAIN.findall(source)
-    sentence = words.get(source)
-    if sentence is None:
-        return []
-    return CHAIN.findall(sentence) + [chain for other in SENTENCE.findall(sentence)
-                                      for chain in chains(other, words, depth + 1)]
 
 
 # A key of the localisation that names a tier, plain or for one government and culture
@@ -251,8 +196,8 @@ class Places:
         plain = ' '.join(widgettree.strip_markup(raw).split())
         if out or not plain:
             return out
-        for called in chains(source, words):
-            filled = kind_of(called)
+        for called in datatypes.chains(source, words):
+            filled = datatypes.kind_of(called)
             if filled in PLACE_KINDS:
                 titles = self.titles_named(plain, filled)
                 counties: dict[str, str] = {}
@@ -332,21 +277,3 @@ class Places:
                 if border:
                     out.append(border)
         return out
-
-
-def main() -> None:
-    """python -m tools.ck3.places promotes: write `promotes.json` from `naslag\\data_types`."""
-    if sys.argv[1:] != ['promotes']:
-        raise SystemExit('usage: python -m tools.ck3.places promotes')
-    found = promotes_from(os.path.join(paths.PROJECT, 'naslag', 'data_types'))
-    written = {'about': 'Type.Call -> the type of object it gives, and a global call -> its type: every promote '
-                        'in the dump of the data types of the game (naslag\\data_types), which `places` walks '
-                        'to know whether a text is the name of a title, a province or a holding. Written by '
-                        'python -m tools.ck3.places promotes.',
-               'promotes': dict(sorted(found.items()))}
-    PROMOTES_FILE.write_text(json.dumps(written, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(f'{len(found)} promotes written')
-
-
-if __name__ == '__main__':
-    main()

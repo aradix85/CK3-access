@@ -21,25 +21,6 @@ def atlas() -> places.Places:
     return places.Places(0)
 
 
-def test_the_data_types_say_what_a_name_is_of_and_the_name_of_the_call_does_not() -> None:
-    assert places.kind_of('HoldingView.GetCountyTitle.GetNameNoTooltip') == 'Title'
-    assert places.kind_of('ProvinceIcon.GetTitle.GetNameNoTierNoTooltip') == 'Title'
-    assert places.kind_of('Title.GetName') == 'Title'
-    # The call says province and gives a title; the call says location and gives a province.
-    assert places.kind_of('HolyOrderCoAIcon.GetLeasedProvince.GetNameNoTierNoTooltip') == 'Title'
-    assert places.kind_of('SAIActivityLocationInfo.GetLocation.GetNameNoTooltip') == 'Province'
-    assert places.kind_of('HoldingView.GetCountyTitle.GetHolder') is None       # no name call
-    assert places.kind_of('HoldingView.GetNoSuchCall.GetName') is None
-
-
-def test_a_key_is_followed_into_its_sentence_and_the_sentences_it_names() -> None:
-    words = {'HEADER': 'The $INNER$ of all', 'INNER': '[TitleViewWindow.GetTitle.GetName]', 'PLAIN': 'Save'}
-    assert places.chains('HEADER', words) == ['TitleViewWindow.GetTitle.GetName']
-    assert places.chains('[Title.GetName|U] and [Province.GetName]', words) == ['Title.GetName', 'Province.GetName']
-    assert places.chains('PLAIN', words) == []
-    assert places.chains(None, words) == []
-
-
 def little_map() -> mapdata.Map:
     """Three provinces in a row and one beside them: a slow hill in the middle, then the sea."""
     little = mapdata.Map.__new__(mapdata.Map)

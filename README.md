@@ -254,8 +254,8 @@ and says per check, in a sentence, what held and what moved. By hand they are, i
    `python -m tools.ck3.harvest <pid>` and run `python -m tools.ck3.missing`.
 6. With `-debug_mode`, `python -m tools.ck3.windowmap <pid>`, then `--modified-keys`, then
    `python -m tools.ck3.openers <pid>`: the window map, its keys and its buttons again. In the same
-   start, `dump_data_types` in the console and `python -m tools.ck3.places promotes`: which data
-   function gives a title, a province or a holding, for Ctrl+M.
+   start, `dump_data_types` in the console and `python -m tools.ck3.datatypes promotes`: which
+   object each data function gives, for Ctrl+M and the right click.
 7. Only for a window whose record is wanted fresh: `python -m tools.ck3.compare <folder for the
    old records> --again <pid> <window> ...`, then the same without `--again`: each window is
    opened again along the route its old record names, a sentence per window says what the patch

@@ -1,5 +1,5 @@
 {
- "about": "Type.Call -> the type of object it gives, and a global call -> its type: every promote in the dump of the data types of the game (naslag\\data_types), which `places` walks to know whether a text is the name of a title, a province or a holding. Written by python -m tools.ck3.places promotes.",
+ "about": "Type.Call -> the type of object it gives, and a global call -> its type: every promote in the dump of the data types of the game (naslag\\data_types), which `datatypes` walks to know what a chain of data functions in a gui file gives. Written by python -m tools.ck3.datatypes promotes.",
  "promotes": {
   "ACCOLADE": "Accolade",
   "ACTIVE_COUNCIL_TASK": "ActiveCouncilTask",
