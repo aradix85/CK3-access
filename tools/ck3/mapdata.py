@@ -134,6 +134,15 @@ def holy_site_counties() -> dict[str, str]:
     return out
 
 
+def holy_war_casus_belli() -> dict[str, bool]:
+    """Casus belli key -> whether it is a great holy war, for every casus belli the game flags as a
+    holy war in `common/casus_belli_types`: `is_holy_war = yes` or `is_great_holy_war = yes`."""
+    return {entry['key']: _value(entry, 'is_great_holy_war') == 'yes'
+            for _, _, full in database.files('casus_belli_types') for entry in guimap.read(full)
+            if entry['key'] and entry['body'] is not None
+            and 'yes' in (_value(entry, 'is_holy_war'), _value(entry, 'is_great_holy_war'))}
+
+
 def province_image() -> NDArray[numpy.int32]:
     """The map as province numbers, one per pixel.
 

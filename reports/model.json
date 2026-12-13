@@ -117,7 +117,9 @@
   ".?AV?$TPdxRefDatabase@VCCharacter@@$07@@": 110186312,
   ".?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@": 112012704,
   ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 112015920,
-  ".?AV?$TPdxRefDatabase@VCHolySite@@$07@@": 112013688
+  ".?AV?$TPdxRefDatabase@VCHolySite@@$07@@": 112013688,
+  ".?AV?$TPdxRefDatabase@VCActiveCouncilTask@@$07@@": 112013632,
+  ".?AV?$TPdxRefDatabase@VCWar@@$07@@": 112013648
  },
  "databases": {
   "culture": {
@@ -173,6 +175,19 @@
   "holder": 360,
   "rite_faith": 1240,
   "holy_faiths": 152,
-  "holy_count": 164
+  "holy_count": 164,
+  "task_stride": 128,
+  "task_id": 16,
+  "task_court": 68,
+  "task_target": 80,
+  "task_type": 24,
+  "task_type_key": 24,
+  "war_stride": 872,
+  "war_id": 8,
+  "war_attacker": 656,
+  "war_defender": 660,
+  "war_name": 832,
+  "war_type": 256,
+  "war_type_key": 24
  }
 }

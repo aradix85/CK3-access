@@ -3,7 +3,7 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-13
-- Ctrl+M on a faith, a rite or a culture says how many counties it holds, the nearest, its four furthest and a culture's prosperity: Catholic, 673 counties. Heard in the game.
+- Ctrl+M on a faith, rite or culture: its counties, nearest and furthest, those others hold, conversions both ways, holy sites and wars, a culture's prosperity. Heard in the game.
 - Ctrl+M goes on with the lands a player thinks in and the game's regions, crossings over water apart from land neighbours, the water by its name, and rings 2 and 3.
 - Ctrl+M says where the place a line names lies from your capital, by a link or by the gui file, the data types and the name: bearing, kilometres, days, then its de jure titles.
 - Travel days follow the game's rule over the fastest route, for the median traveller: 11.5% from the game's own estimate, where the straight line was 16%.

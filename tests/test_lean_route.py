@@ -21,14 +21,15 @@ READER = 'tools.ck3.reader'
 # What the reader may load. A module that joins this list joins what is rebuilt in C++, except
 # `tools.terminal`, the output of a module run by hand.
 LEAN = {'tools.gamewindow', 'tools.paths', 'tools.terminal', 'tools.nvda.speech',
-        'tools.ck3.anchor', 'tools.ck3.channel', 'tools.ck3.click', 'tools.ck3.concepts', 'tools.ck3.counties',
+        'tools.ck3.anchor', 'tools.ck3.channel', 'tools.ck3.click', 'tools.ck3.concepts', 'tools.ck3.conversion',
+        'tools.ck3.counties',
         'tools.ck3.database',
         'tools.ck3.datatypes', 'tools.ck3.derive', 'tools.ck3.guimap',
         'tools.ck3.hud', 'tools.ck3.hotkeys', 'tools.ck3.livewindow', 'tools.ck3.mapdata', 'tools.ck3.memory',
         'tools.ck3.notices', 'tools.ck3.numbering', 'tools.ck3.onscreen', 'tools.ck3.pairing', 'tools.ck3.places',
         'tools.ck3.reader', 'tools.ck3.reading', 'tools.ck3.records', 'tools.ck3.screens', 'tools.ck3.tallies',
         'tools.ck3.tooltip',
-        'tools.ck3.vtablemap', 'tools.ck3.widgettree'}
+        'tools.ck3.vtablemap', 'tools.ck3.wars', 'tools.ck3.widgettree'}
 # What the route may name from outside the standard library: the province map, read by `mapdata`.
 INSTALLED = {'numpy', 'PIL'}
 

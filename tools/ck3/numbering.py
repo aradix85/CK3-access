@@ -191,6 +191,29 @@ def records_and_objects(pid: int, kind: str) -> dict[int, tuple[int, int]]:
             if row + layout['pointer'] in held}
 
 
+def live(pid: int, cls: str, stride: int, own: int) -> dict[int, bytes]:
+    """Slot -> its record, for every record that carries its own slot number, in a database of
+    game state that also keeps empty slots: the council tasks and the wars (`conversion`, `wars`).
+    **Every slot of every block**, for the head counts the filled slots, and a war that ended
+    leaves a gap: on Ghur 871 nine of the 47 wars stood beyond slot 47 (13 December 2026)."""
+    starts, _ = records.block_table(anchor.object_of(pid, cls))
+    mask = anchor.load_model()['number_mask']
+    at = {slot: starts[slot // records.BLOCK] + (slot % records.BLOCK) * stride for slot in range(len(starts) * records.BLOCK)}
+    held = channel.readmany(list(at.values()), stride)
+    return {slot: held[row] for slot, row in at.items()
+            if row in held and struct.unpack_from('<I', held[row], own)[0] & mask == slot}
+
+
+def keys_behind(chunks: dict[int, bytes], at: int, key: int) -> dict[int, str]:
+    """Number -> the key of the object the pointer at `at` of its record leads to, read at `key`
+    in that object: the type of a council task or of a war's casus belli."""
+    pointers = {n: struct.unpack_from('<Q', chunk, at)[0] for n, chunk in chunks.items()}
+    valid = {p for p in pointers.values() if records.POINTER[0] <= p < records.POINTER[1]}
+    texts = channel.readmany([p + key for p in valid], STRING)
+    found = records.names_of({p: texts[p + key] for p in valid if p + key in texts}, 0)
+    return {n: found[p] for n, p in pointers.items() if p in found}
+
+
 def _read(pid: int, kind: str, layout: Layout) -> tuple[int, dict[int, str]]:
     places = _places(pid, kind, layout)
     chunks = channel.readmany(sorted(places.values()), STRING)

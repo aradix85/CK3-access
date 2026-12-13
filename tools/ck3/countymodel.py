@@ -4,10 +4,13 @@ The measuring side of `counties.py`. Every place is found by laying the save bes
 written down: the county manager near the faith database by its class, its table by the class of
 what it points at, the title and its key by the county keys of the save, and each field by the
 offset where every county reads what the save says. Then the faith of a rite, against the rite
-database of the save. A place that reads less than all of them stops with what it did read.
+database of the save; the holder of a county in the record of its title; the faiths of a holy
+site; and the council tasks and the wars, a record each, by the ids the save gives them. A place
+that reads less than all of them stops with what it did read.
 
 Usage: python -m tools.ck3.countymodel <pid> <save the game loaded>
 """
+import bisect
 import collections
 import os
 import re
@@ -15,7 +18,17 @@ import struct
 import sys
 
 from tools import terminal
-from tools.ck3 import anchor, channel, counties, derive, numbering, records, savegame
+from tools.ck3 import (
+    anchor,
+    channel,
+    conversion,
+    counties,
+    derive,
+    numbering,
+    records,
+    savegame,
+    wars,
+)
 
 WINDOW = 1 << 16        # how far around the faith database the manager is looked for, either way
 HEAD = 512              # how far into the manager its table is looked for
@@ -23,6 +36,7 @@ TITLE = 256             # how far into a county its title pointer, and into a ti
 SPAN = 1104             # the size of a county object on 1.21.1.1, measured 11 December 2026
 RITE = 2048             # how far into a rite record its faith is looked for
 SAMPLE = 64
+OWN = 512               # how far into a record of game state its own id is looked for
 
 
 def save_counties(text: str) -> dict[str, dict[str, int]]:
@@ -155,6 +169,97 @@ def find_holy_faiths(pid: int, wanted: dict[int, list[int]]) -> tuple[int, int]:
     raise SystemExit(f'no list in a holy site record reads its faiths for every holy site: {best} at {hits} of {len(wanted)}')
 
 
+# What the save says of the records of one database: id -> the key of its type, and per field
+# id -> a number (a character under the mask of its database) or a text, which the save writes
+# as memory holds it, links and their codes included.
+Saved = tuple[dict[int, str], dict[str, dict[int, int]], dict[str, dict[int, str]]]
+
+
+def save_tasks(text: str) -> Saved:
+    """The active council tasks of the save: their type, the ruler whose council works them and the
+    province a task that has one targets."""
+    active = savegame.block(savegame.block(text, 'council_task_manager') or '', '\tactive') or ''
+    types: dict[int, str] = {}
+    court: dict[int, int] = {}
+    target: dict[int, int] = {}
+    for entry in re.split(r'\n\t\t(?=\d+=\{)', active):
+        head = re.match(r'(\d+)=\{\s*type=(\w+)\s+owner=\d+\s+court_owner=(\d+)', entry)
+        if head:
+            n = int(head.group(1))
+            types[n], court[n] = head.group(2), int(head.group(3))
+            province = re.search(r'target=\{\s*type=prov\s+identity=(\d+)', entry)
+            if province:
+                target[n] = int(province.group(1))
+    return types, {'court': court, 'target': target}, {}
+
+
+def save_wars(text: str) -> Saved:
+    """The active wars of the save: the type of their casus belli, its main attacker and main
+    defender, and the name the game gives the war."""
+    active = savegame.block(savegame.block(text, 'wars') or '', '\tactive_wars') or ''
+    types: dict[int, str] = {}
+    attacker: dict[int, int] = {}
+    defender: dict[int, int] = {}
+    name: dict[int, str] = {}
+    for entry in re.split(r'\n\t\t(?=\d+=\{)', active):
+        head = re.match(r'(\d+)=\{', entry)
+        belli = re.search(r'casus_belli=\{\s*type=(\w+).*?\n\t\t\t\tattacker=(\d+)\s+defender=(\d+)', entry, re.DOTALL)
+        called = re.search(r'\n\t\t\tname="([^"]*)"', entry)
+        if head and belli and called:
+            n = int(head.group(1))
+            types[n], attacker[n], defender[n] = belli.group(1), int(belli.group(2)), int(belli.group(3))
+            name[n] = called.group(1)
+    return types, {'attacker': attacker, 'defender': defender}, {'name': name}
+
+
+def find_records(pid: int, cls: str, prefix: str, saved: Saved) -> dict[str, int]:
+    """Where a record of a database of game state keeps its own id, a pointer to its type and the
+    key in that, and each field of the save, every one read at every record of the save; the
+    names come back with `prefix`, `task` or `war`."""
+    types, numbers, texts = saved
+    starts, _ = records.block_table(anchor.object_of(pid, cls))
+    mask = anchor.load_model()['number_mask']
+    block = channel.read_known(starts[0], channel.READ_MOST)
+    first = sorted((n & mask, n) for n in types if (n & mask) < records.BLOCK)
+
+    def carries(step: int, at: int) -> bool:
+        """Do the ids of the save that fit in the block read stand at this record length?"""
+        tried = first[:bisect.bisect(first, ((len(block) - at - 4) // step, 1 << 32))]
+        return len(tried) >= 4 and all(struct.unpack_from('<I', block, slot * step + at)[0] == n for slot, n in tried)
+    stride, own = next(((step, at) for step in range(16, 4096, 8) for at in range(0, min(step, OWN), 4)
+                        if carries(step, at)), (0, 0))
+    if not stride:
+        raise SystemExit(f'no record length at which the {prefix} records carry the ids of the save')
+    where = {n: starts[(n & mask) // records.BLOCK] + ((n & mask) % records.BLOCK) * stride for n in types}
+    held = channel.readmany(list(where.values()), stride)
+    chunks = {n: held[at] for n, at in where.items() if at in held}
+    if len(chunks) < len(types) or any(struct.unpack_from('<I', chunks[n], own)[0] != n for n in types):
+        raise SystemExit(f'a {prefix} record of the save is not at its slot with its own id')
+    found = {f'{prefix}_stride': stride, f'{prefix}_id': own}
+    for field, wanted in numbers.items():
+        at = next((at for at in range(0, stride - 3, 4)
+                   if all(struct.unpack_from('<I', chunks[n], at)[0] & mask == value for n, value in wanted.items())), None)
+        if at is None:
+            raise SystemExit(f'no offset in a {prefix} record reads its {field} of the save at every record')
+        found[f'{prefix}_{field}'] = at
+    for field, said in texts.items():
+        at = next((at for at in range(0, stride - numbering.STRING + 1, 8)
+                   if records.names_of({n: chunks[n] for n in said}, at) == said),
+                  None)
+        if at is None:
+            raise SystemExit(f'no offset in a {prefix} record reads its {field} of the save at every record')
+        found[f'{prefix}_{field}'] = at
+    # The type: a pointer to an object carrying the key the save writes.
+    sample = {n: chunks[n] for n in list(types)[:SAMPLE]}
+    for at in range(0, stride - 7, 8):
+        for spot in range(0, TITLE - numbering.STRING, 8):
+            keys = numbering.keys_behind(sample, at, spot)
+            if len(keys) == len(sample) and all(keys[n] == types[n] for n in sample):
+                found[f'{prefix}_type'], found[f'{prefix}_type_key'] = at, spot
+                return found
+    raise SystemExit(f'no pointer in a {prefix} record leads to the key of its type')
+
+
 def derive_layout(pid: int, save: str) -> dict[str, int]:
     text = savegame.unpack(savegame.named(save))
     held, rites = save_counties(text), save_rites(text)
@@ -201,14 +306,17 @@ def derive_layout(pid: int, save: str) -> dict[str, int]:
         raise SystemExit(f'no offset in a rite record reads its faith for every rite: +{best} at {hits} of {len(rites)}')
     places['rite_faith'] = best
     places['holy_faiths'], places['holy_count'] = find_holy_faiths(pid, save_holy_sites(text))
-    model = anchor.load_model()
-    if model.get('key') != derive.build_key():
+    tasks, fought = save_tasks(text), save_wars(text)
+    places.update(find_records(pid, conversion.CLASS, 'task', tasks))
+    places.update(find_records(pid, wars.CLASS, 'war', fought))
+    stored = anchor.load_model()
+    if stored.get('key') != derive.build_key():
         raise SystemExit('the stored model is of another build: derive the character record first, '
                          'python -m tools.ck3.model <pid> <save>')
-    model['counties'] = places
-    anchor.store_model(model)
-    print(f'read the save at all {len(chunks)} counties, {len(of_key)} holders and {len(rites)} rites of '
-          f'{os.path.basename(savegame.named(save))}')
+    stored['counties'] = places
+    anchor.store_model(stored)
+    print(f'read the save at all {len(chunks)} counties, {len(of_key)} holders, {len(rites)} rites and '
+          f'{len(tasks[0])} council tasks and {len(fought[0])} wars of {os.path.basename(savegame.named(save))}')
     return places
 
 

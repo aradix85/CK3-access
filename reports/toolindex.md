@@ -206,6 +206,13 @@ returns a pair, passed on as one thing, costs a run.
 | `plain(sentence, words, depth=0)` | NoneType of value | A sentence of the files as a player reads it, or None when the game has to fill it in. |
 | `explained(key, words)` | NoneType of 2-tuple | (the name of the concept, its explanation or None when only the game can give it) for a |
 
+## ck3\conversion.py
+*Which counties councils are converting now: the court chaplain's conversion of a county to his*
+
+| call | returns | does |
+|---|---|---|
+| `active(pid)` | list | Every conversion of faith or culture a council works now. |
+
 ## ck3\counties.py
 *What the game holds per county now: its culture, its rite and so its faith, and its prosperity.*
 
@@ -225,7 +232,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `save_counties(text)` | dict | County key -> its numbers in the save: culture, rite, prosperity and the rest. |
+| `save_counties(text)` | value | County key -> its numbers in the save: culture, rite, prosperity and the rest. |
 | `save_holders(text)` | value | County key -> the number of the character holding it, from the titles of the save. |
 | `save_holy_sites(text)` | value | Holy site number -> the numbers of the faiths that hold it holy, from the save. |
 | `save_rites(text)` | dict | Rite number -> the number of its faith, from the rite database of the save. |
@@ -234,6 +241,9 @@ returns a pair, passed on as one thing, costs a run.
 | `find_title(found, keys)` | value | (offset of the title pointer in a county, offset of the key in the title object): the pair |
 | `find_field(chunks, wanted)` | value | The offset where every county reads the number the save gives it. |
 | `find_holy_faiths(pid, wanted)` | value | (offset of the pointer, offset of the count) in a holy site record where the numbers of the |
+| `save_tasks(text)` | 3-tuple | The active council tasks of the save: their type, the ruler whose council works them and the |
+| `save_wars(text)` | 3-tuple | The active wars of the save: the type of their casus belli, its main attacker and main |
+| `find_records(pid, cls, prefix, saved)` | value | Where a record of a database of game state keeps its own id, a pointer to its type and the |
 | `derive_layout(pid, save)` | value | - |
 | `main()` | nothing | - |
 
@@ -441,6 +451,7 @@ returns a pair, passed on as one thing, costs a run.
 | `province_keys()` | value | Province number -> its key in `definition.csv`, which the localisation names: a river or a |
 | `regions()` | value | Region key -> what `map_data/geographical_regions` puts in it, by kind: titles per tier, |
 | `holy_site_counties()` | value | Holy site key -> the county it lies in, from `common/religion/holy_site_types`; the game |
+| `holy_war_casus_belli()` | dict | Casus belli key -> whether it is a great holy war, for every casus belli the game flags as a |
 | `province_image()` | value | The map as province numbers, one per pixel. |
 | `centres(numbers=None)` | dict | Province number -> (x, y), the mean of its pixels. |
 | `touching(numbers=None)` | value | Every pair of provinces whose pixels lie next to each other. |
@@ -512,6 +523,8 @@ returns a pair, passed on as one thing, costs a run.
 | `layout_of(pid, kind)` | value | The layout of a database for this build, derived first where it is not stored yet. |
 | `rows(pid, kind)` | dict | Number -> the address of its record, in a block database whose layout is known: the record |
 | `records_and_objects(pid, kind)` | dict | Number -> (its record, the object the record points at), in a database of the indirect |
+| `live(pid, cls, stride, own)` | dict | Slot -> its record, for every record that carries its own slot number, in a database of |
+| `keys_behind(chunks, at, key)` | dict | Number -> the key of the object the pointer at `at` of its record leads to, read at `key` |
 | `keys(pid, kind)` | dict | Number -> key, from the running game. Disk is used to prove the reading, never to make it. |
 | `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone: a few reads where |
 | `derive_layout(pid, kind)` | value | Where the key sits in a record of this database, kept under the key of this exe. |
@@ -801,6 +814,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `mentions(raw, source, words)` | value | Does this line name a faith, a rite or a culture: by a link, or by the gui file filling it |
+| `holy_wars(faith, fought, faith_of)` | value | The holy wars rulers of this faith wage, which the ledger counts, and those waged against |
 
 ## ck3\tooltip.py
 *The tooltip the game itself shows, asked by moving the game's hover point and read from its root.*
@@ -834,6 +848,13 @@ returns a pair, passed on as one thing, costs a run.
 | `module_base(number)` | value | Where ck3.exe is loaded. The vtable addresses from the exe are relative to it. |
 | `vtables()` | value | Vtable RVAs of the widget classes, from the exe as it is on disk right now. |
 | `configure(number)` | 2-tuple | - |
+
+## ck3\wars.py
+*The holy wars being fought now: who attacks, who defends, and the name the game gives each.*
+
+| call | returns | does |
+|---|---|---|
+| `holy(pid)` | list | Every holy war fought now, great or not. |
 
 ## ck3\widgettree.py
 *The widget tree of the running game, as the channel walks it: every widget with its place, its*

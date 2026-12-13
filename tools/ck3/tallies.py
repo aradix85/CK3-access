@@ -1,12 +1,15 @@
 """What a sighted player reads off the faith and the culture map: how many counties a faith, a rite
 or a culture holds, where its nearest lies, how far it reaches, how many of its counties others
-hold, the holy sites of a faith and who holds them, and for a culture its prosperity.
+hold, how many councils are converting to it and away from it, the holy sites of a faith and who
+holds them, the holy wars its rulers wage and those waged against them, and for a culture its
+prosperity.
 
 A line names one by a link, `TOOLTIP:FAITH,<number>`, `RITE,<number>` or `CULTURE,<number>`, whose
 number is the one the counties carry (`counties.py`; a county carries a rite, and a rite its faith).
 **Held by another** means the holder of the county is of another faith, rite or culture than the
 county; the game calls a holy site a county "held by a Character of the correct Faith" (its
-concept of a holy site). The counties are read from the game when the key is pressed; which object
+concept of a holy site), and a holy war one whose casus belli the game flags so (`wars.py`); its
+side is the faith of its main attacker or main defender. The counties are read from the game when the key is pressed; which object
 is which county, and which holy site lies in which county, once a run.
 
 Product side: nothing here loads a measuring tool.
@@ -14,8 +17,20 @@ Product side: nothing here loads a measuring tool.
 import math
 import re
 import statistics
+from collections.abc import Callable
 
-from tools.ck3 import counties, datatypes, guimap, mapdata, numbering, places, records, widgettree
+from tools.ck3 import (
+    conversion,
+    counties,
+    datatypes,
+    guimap,
+    mapdata,
+    numbering,
+    places,
+    records,
+    wars,
+    widgettree,
+)
 
 GROUPS = ('FAITH', 'RITE', 'CULTURE')
 # The type a gui file fills a name from, as the data types call it, and the kind of link it is.
@@ -27,9 +42,17 @@ NONE_HELD = '{}: holds no county'
 REACH = 'reaches from {} in the north to {} in the south, and from {} in the west to {} in the east'
 FOREIGN = ('{} of them held by a ruler of another {}', '{} of them held by rulers of another {}')
 OWN = 'all held by rulers of its own {}'
+CONVERTING = 'counties being converted: {} away from it, {} to it'
+NOT_CONVERTING = 'no counties being converted to or from it'
 HOLY = ('{} holy site', '{} holy sites')
 HOLY_OWN = 'held by its own faith: {}'
 HOLY_OTHER = 'held by others: {}'
+HOLY_WARS = 'holy wars: {} waged by rulers of its faith, {} against them'
+NO_HOLY_WARS = 'no holy wars waged by or against rulers of its faith'
+HOLY_WARS_BY = 'waged by rulers of its faith: {}'
+HOLY_WARS_AGAINST = 'against rulers of its faith: {}'
+GREAT_BY = ('great holy war of its faith: {}', 'great holy wars of its faith: {}')
+GREAT_AGAINST = ('great holy war against its faith: {}', 'great holy wars against its faith: {}')
 PROSPERITY = 'average prosperity {:.1f}'
 
 
@@ -79,10 +102,17 @@ class Tallies:
         pid = self.atlas.pid
         held = counties.read(self.keys)
         faith_of = counties.faiths_of_rites(pid)
-        rulers = records.fields_of(pid, sorted({county.holder for county in held.values()}))
+        tasks = conversion.active(pid)
+        fought = wars.holy(pid)
+        rulers = records.fields_of(pid, sorted({county.holder for county in held.values()} | {task.court for task in tasks}
+                                               | {side for war in fought for side in (war.attacker, war.defender)}))
 
         def value(kind: str, rite: int, culture: int) -> int | None:
             return {'FAITH': faith_of.get(rite), 'RITE': rite, 'CULTURE': culture}[kind]
+
+        def faith_of_ruler(handle: int) -> int | None:
+            fields = rulers.get(handle)
+            return faith_of.get(fields['rite']) if fields else None
 
         def ruler(kind: str, key: str) -> int | None:
             fields = rulers.get(held[key].holder)
@@ -96,9 +126,21 @@ class Tallies:
                 continue
             foreign = sum(1 for key in members if ruler(kind, key) != number)
             out.append(places.form(FOREIGN, foreign).format(foreign, WORDS[kind]) if foreign else OWN.format(WORDS[kind]))
+            # A conversion turns a county to the faith or culture of the ruler whose council works it.
+            away = toward = 0
+            for task in tasks:
+                county = self.atlas.world.county_of.get(task.province)
+                court = rulers.get(task.court)
+                if task.converts != ('culture' if kind == 'CULTURE' else 'faith') or county not in held or not court:
+                    continue
+                theirs, ours = value(kind, court['rite'], court['culture']), value(kind, held[county].rite, held[county].culture)
+                away += ours == number and theirs != number
+                toward += theirs == number and ours != number
+            out.append(CONVERTING.format(away, toward) if away or toward else NOT_CONVERTING)
             faith = faith_of.get(number) if kind == 'RITE' else number if kind == 'FAITH' else None
             if faith is not None:
                 out += self.holy(faith, {key for key in held if ruler('FAITH', key) == faith})
+                out += holy_wars(faith, fought, faith_of_ruler)
             if kind == 'CULTURE':
                 out.append(PROSPERITY.format(statistics.mean(held[key].prosperity for key in members)))
         return out
@@ -134,3 +176,16 @@ class Tallies:
         return [places.form(HOLY, len(sites)).format(len(sites))] + [
             said.format(', '.join(name(key) for key in group))
             for said, group in ((HOLY_OWN, mine), (HOLY_OTHER, theirs)) if group]
+
+
+def holy_wars(faith: int, fought: list[wars.War], faith_of: Callable[[int], int | None]) -> list[str]:
+    """The holy wars rulers of this faith wage, which the ledger counts, and those waged against
+    them, by the game's names; then the great holy wars of the faith and against it."""
+    def named(great: bool, side: Callable[[wars.War], int]) -> list[str]:
+        return sorted(war.name for war in fought if war.great == great and faith_of(side(war)) == faith)
+    by, against = named(False, lambda war: war.attacker), named(False, lambda war: war.defender)
+    great_by, great_against = named(True, lambda war: war.attacker), named(True, lambda war: war.defender)
+    out = [HOLY_WARS.format(len(by), len(against)) if by or against else NO_HOLY_WARS]
+    out += [said.format('; '.join(names)) for said, names in ((HOLY_WARS_BY, by), (HOLY_WARS_AGAINST, against)) if names]
+    return out + [places.form(forms, len(names)).format('; '.join(names))
+                  for forms, names in ((GREAT_BY, great_by), (GREAT_AGAINST, great_against)) if names]
