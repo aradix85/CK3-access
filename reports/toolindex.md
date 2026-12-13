@@ -217,6 +217,17 @@ returns a pair, passed on as one thing, costs a run.
 | `main()` | nothing | - |
 | `culture_numbers(text)` | dict | Number -> culture, as the save of a state gives them. |
 
+## ck3\datatypes.py
+*What the game's data types say a chain of data functions in a gui file gives.*
+
+| call | returns | does |
+|---|---|---|
+| `promotes_from(folder)` | value | Type.Call -> the type it gives, and a global call -> its type, from the dump of the data |
+| `object_of(chain)` | NoneType of value | The type of the object the last call of a chain is made on, or None when the chain passes a |
+| `kind_of(chain)` | value | The type of the object whose name a chain of data functions gives, or None when the chain |
+| `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
+| `main()` | nothing | python -m tools.ck3.datatypes promotes: write `promotes.json` from `naslag\data_types`. |
+
 ## ck3\derive.py
 *Derives the field offsets of a widget object from the running game, through the channel.*
 
@@ -580,16 +591,12 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `promotes_from(folder)` | value | Type.Call -> the type it gives, and a global call -> its type, from the dump of the data |
-| `kind_of(chain)` | NoneType of value | The type of the object whose name a chain of data functions gives, or None when the chain |
-| `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
 | `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
 | `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction, the straight line in kilometres, and the |
 | `de_jure(chain, names)` | NoneType of value | The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy |
 | `neighbours(names)` | value | - |
 | `edges(kinds)` | value | What a county borders besides counties - "borders the sea, a river" - most touched first. |
-| `main()` | nothing | python -m tools.ck3.places promotes: write `promotes.json` from `naslag\data_types`. |
 
 ## ck3\propose.py
 *A first draft of a screen file, from what the gui files alone can already decide.*
@@ -654,7 +661,7 @@ returns a pair, passed on as one thing, costs a run.
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
 | `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words. |
 | `sources(window, tables, record)` | 2-tuple | (per widget on disk the lists around it, per live widget of the record its source on disk): |
-| `right_targets(record, by_address, source_of, area, addresses)` | value | Widget -> the widget a right click on it goes to: in the smallest holder around it that |
+| `right_targets(record, by_address, source_of, area, addresses, words)` | value | Widget -> the widget a right click on it goes to: in the smallest holder around it that |
 | `button_of(node, by_address)` | value of NoneType | The button a widget stands on: itself, or the nearest button at most `BUTTON_ABOVE` layouts |
 | `around(button, by_address)` | value | Where a widget that belongs to a button hangs: under the button itself, under its parent, |
 | `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |

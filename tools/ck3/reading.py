@@ -36,7 +36,7 @@ import time
 from typing import NotRequired, TypedDict
 
 from tools import paths
-from tools.ck3 import guimap, hotkeys, livewindow, onscreen, pairing, widgettree
+from tools.ck3 import datatypes, guimap, hotkeys, livewindow, onscreen, pairing, widgettree
 from tools.nvda import speech
 
 
@@ -443,7 +443,7 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                     'label_side': EITHER if checked is not None else LEFT if act else None,
                     'chosen': checked is None and is_down(node, by_address, by_parent, source_of),
                     'act': act, 'keys': said, 'marks': drawn_over})
-    targets = right_targets(record, by_address, source_of, area, [unit['address'] for unit in out])
+    targets = right_targets(record, by_address, source_of, area, [unit['address'] for unit in out], words)
     for unit in out:
         if unit['address'] in targets:
             unit['right'] = targets[unit['address']]
@@ -517,30 +517,59 @@ def sources(window: str, tables: guimap.Tables,
 
 def right_targets(record: pairing.Record, by_address: dict[str, pairing.Harvested],
                   source_of: dict[int, guimap.Node | None], area: tuple[int, int],
-                  addresses: list[str]) -> dict[str, str]:
+                  addresses: list[str], words: dict[str, str]) -> dict[str, str]:
     """Widget -> the widget a right click on it goes to: in the smallest holder around it that
     holds a drawn widget whose gui file gives it an `onrightclick`, that one, when it is the only
     one there. Measured 13 December 2026 on Harold in the council window: the portrait of each
     councillor, `councillor_realm`, meets its name three levels up and its opinion two, while the
-    holder of the window's title "Council" holds all ten portraits, and so says none."""
+    holder of the window's title "Council" holds all ten portraits, and so says none.
+
+    **A right click that is handed the object the line shows goes first:** the chain of data
+    functions to that object is the same in the text and in what the call is handed. Up from the
+    line, the first holder with such a widget gives it, when it is the only one there. In the
+    marriage window a candidate with claims has the coat of arms of the claimed title inside the
+    button of her row, `DefaultOnCoatOfArmsRightClick(Title.GetID)`, and her portrait beside it,
+    `DefaultOnCharacterRightClick(Character.GetID)`; her name, `Character.GetUINameNoTooltip`, met
+    the coat of arms first (measured the same day, Cristina). **The chain and not the type:** in the
+    ledger the name of an attacker, `War.GetActiveCasusBelli.GetAttacker.GetPrimaryTitle`, would by
+    type have taken the coat of arms of the defender. **Only what the call is handed counts:** a
+    call on the window itself, `EventWindowData.DebugOpen`, which acts only in debug mode, would
+    else have taken the text of events. A line that shows no object, none that a right click near
+    it is handed, or one that two right clicks are handed alike, keeps the smallest holder. Over
+    the 271 harvested windows (13 December 2026): 75 lines in 6 windows changed, 63 from nothing or
+    a coat of arms to the portrait of the character they name, 12 defenders to their coat of
+    arms, and none lost its target."""
     under: dict[str, list[str]] = {}
+    acts: dict[str, set[str]] = {}
     for node in record['tree']:
         source = source_of.get(id(node))
-        if source is None or not any(key == 'onrightclick' and value for key, value in source['attrs']):
+        calls = [str(value) for key, value in source['attrs'] if key == 'onrightclick' and value] if source else []
+        if not calls or not on_screen(node, by_address, area):
             continue
-        if not on_screen(node, by_address, area):
-            continue
+        acts[node['address']] = {chain.rpartition('.')[0] for call in calls
+                                 for chain in CHAIN.findall(call.partition('(')[2]) if '.' in chain}
         walk = node['address']
         while walk in by_address:
             under.setdefault(walk, []).append(node['address'])
             walk = by_address[walk]['parent']
     out: dict[str, str] = {}
     for address in addresses:
+        source = source_of.get(id(by_address[address]))
+        shown = {chain.rpartition('.')[0] for chain in datatypes.chains(guimap.written(source) if source else None, words)
+                 if '.' in chain}
+        nearest: str | None = None
         walk = address
-        while walk in by_address and walk not in under:
+        while walk in by_address:
+            if walk in under:
+                nearest = nearest or walk
+                acting = [one for one in under[walk] if acts[one] & shown]
+                if len(acting) == 1:
+                    out[address] = acting[0]
+                if acting:
+                    break
             walk = by_address[walk]['parent']
-        if walk in under and len(under[walk]) == 1:
-            out[address] = under[walk][0]
+        if address not in out and nearest is not None and len(under[nearest]) == 1:
+            out[address] = under[nearest][0]
     return out
 
 
