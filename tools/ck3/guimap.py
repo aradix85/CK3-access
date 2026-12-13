@@ -185,11 +185,15 @@ def _one(found: list[Token], at: int) -> tuple[int, Entry]:
         at, body = _body(found, at + 1)
         return at, _entry(word, arg=name, body=body)
 
+    # `template = peasant_faction_leader_template` with no body is an attribute: a character
+    # created in a script names the template it is made from (common/casus_belli_types, 1.21).
     if word in ('template', 'local_template'):
         at = _skip_equals(found, at)
         name = found[at][1]
-        at, body = _body(found, at + 1)
-        return at, _entry(word, arg=name, body=body)
+        if at + 1 < len(found) and found[at + 1][:2] == ('punct', '{'):
+            at, body = _body(found, at + 1)
+            return at, _entry(word, arg=name, body=body)
+        return at + 1, _entry(word, value=name)
 
     # `type = title_type_holy_order` is an attribute and no template: the landed titles carry it
     # since 1.21, and the map data is read with this grammar.

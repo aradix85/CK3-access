@@ -36,6 +36,15 @@ def test_type_with_an_equals_sign_is_an_attribute_and_no_template() -> None:
     assert (template['key'], template['arg'], template['value']) == ('type', 'row', 'hbox')
 
 
+def test_template_without_a_body_is_an_attribute() -> None:
+    """A script names the template a character is made from: `template = x`, with no body."""
+    made, template = guimap.parse('create_character = { template = peasant_template faith = scope:faith }\n'
+                                  'template = row { name = "r" }')
+    assert [(e['key'], e['arg'], e['value']) for e in made['body'] or []] == [
+        ('template', None, 'peasant_template'), ('faith', None, 'scope:faith')]
+    assert (template['key'], template['arg']) == ('template', 'row')
+
+
 def test_a_local_template_is_looked_up_where_it_is_used(tmp_path: pathlib.Path) -> None:
     tree = window(tmp_path, 'w', {
         'gui/shared.gui': 'local_template part { textbox = { name = "from_part" } }\n'
