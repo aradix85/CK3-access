@@ -30,8 +30,9 @@ NVDA. No game files are copied or redistributed.
 - **The game state is readable** without searching, checked against a save.
 
 Runs on Crusader Kings III 1.21.1.1 without mods, and NVDA 2026.2. The game's text, and what the
-reader looks up in it, come in the language the game is set to; the reader's own sentences are
-English for now.
+reader looks up in it, come in the language the game is set to. The reader's own sentences stand
+in one file per language, `tools/ck3/localization/reader_l_english.yml`, in the format of the
+game's localisation; English is the only one so far, and a translation is a copy of that file.
 
 ## 2. Requirements
 
@@ -63,7 +64,8 @@ From the project folder; the tools are a package and start as modules.
 The channel answers within seconds; the game needs minutes more to load. `start_game` passes its
 arguments to the game, so `-loadsave=<save>` loads a save directly, named without `.ck3`. In the
 reader, F12 turns it on and Ctrl+F1 says its keys, with the keys of the game that work in the
-window on top; the keys stand in `tools/ck3/keys.json`, which the reader claims them from. With
+window on top; the keys stand in `tools/ck3/keys.json`, which the reader claims them from, and
+what each does in the language file. With
 `--echo` the reader also prints every line it says and every key it is handed, and `--mute` keeps
 NVDA silent meanwhile: that is how it is tested, in the real game with real keys. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
 `reports/toolindex.md` lists every call. Your antivirus may object to the injector.
