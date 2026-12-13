@@ -1293,28 +1293,21 @@ def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> in
     return address
 
 
-def live(pid: int, window: str | None = None, game: livewindow.Game | None = None,
-         tables: guimap.Tables | None = None
-         ) -> tuple[str | None, list[Line], pairing.Record | None, Ground | None]:
-    """The window that is on top in the running game, as the lines it says; and with them the
-    record they were read from and the tree a click on one of them asks (`Ground`), both None when
-    no window is drawn.
+def stack(pid: int, game: livewindow.Game, nodes: widgettree.Nodes) -> list[tuple[int, str]]:
+    """Every window a player sees now, as (address, name), the one lying on top first: the stack
+    the reader reads the top of and switches through (`Reader.switch`).
 
-    This is the other half of the same rule: the units come from the tree of this moment instead
-    of from a harvested record, and everything after that is shared. Which window is on top is
-    the draw order - siblings are drawn in list order and the tree keeps that order, so the
-    highest path of sibling numbers is the one lying over the rest.
-
-    `game` and `tables` are handed in by a caller that reads more than once. Building either costs
-    seconds - a field check and a walk to the root, and the templates of some six hundred gui files - and
-    neither changes while the game runs.
-    """
-    if game is None:
-        game = livewindow.Game(pid)
-    nodes = game.tree()
+    **The draw order decides** (`brief\\zichtbaarheid.md`, welk venster bovenop ligt): siblings
+    are drawn in list order and the tree keeps that order, so the highest path of sibling numbers
+    lies over the rest. A window without a name counts as the named window above it (`owner`).
+    **A window that lets the mouse through is drawn without being a panel:** `layer_window` and
+    `achievement_popup_window` stand on every screen that way, and the activity planner is one too.
+    So one of those counts only while it shows text, and then by the draw order like a panel: the
+    menu of interactions a right click opens lets clicks through, in the layer `top` over the
+    council window, and was passed over for it while panels went first (measured 13 December 2026
+    on Harold)."""
     windows = [a for a, k in nodes.items() if k[0] in game.window_classes]
     drawn = onscreen.shown(nodes, windows)
-
     index: dict[int, int] = {}
     seen: collections.Counter[int] = collections.Counter()
     children: collections.defaultdict[int, list[int]] = collections.defaultdict(list)
@@ -1332,30 +1325,49 @@ def live(pid: int, window: str | None = None, game: livewindow.Game | None = Non
 
     def shows_text(top: int) -> bool:
         below: list[int] = []
-        stack = [top]
-        while stack:
-            below.append(stack.pop())
-            stack.extend(children[below[-1]])
+        walk = [top]
+        while walk:
+            below.append(walk.pop())
+            walk.extend(children[below[-1]])
         kinds = widgettree.class_map(pid, {a: nodes[a][0] for a in below})
         texts = [a for a in below
                  if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(nodes[a][7]).strip()]
         return bool(onscreen.shown(nodes, texts))
 
-    here: int | None = None
-    if window is None:
-        # A window that lets the mouse through is drawn without being a panel: `layer_window` and
-        # `achievement_popup_window` stand on every screen that way, and the activity planner is
-        # one too. So one of those counts only while it shows text, and then by the draw order
-        # like a panel: the menu of interactions a right click opens lets clicks through, in the
-        # layer `top` over the council window, and was passed over for it while panels went
-        # first (measured 13 December 2026 on Harold).
-        solid = [a for a, flag in drawn.items() if not flag & onscreen.PASSES_CLICKS]
-        clear = [a for a in drawn if a not in solid and shows_text(a)]
-        if not solid and not clear:
-            return None, [], None, None
-        here = owner(nodes, max(solid + clear, key=path), game.window_classes)
-        window = nodes[here][6]
+    solid = [a for a, flag in drawn.items() if not flag & onscreen.PASSES_CLICKS]
+    clear = [a for a in drawn if a not in solid and shows_text(a)]
+    out: dict[int, tuple[int, ...]] = {}
+    for address in solid + clear:
+        named = owner(nodes, address, game.window_classes)
+        out[named] = max(out.get(named, ()), path(address))
+    return [(address, nodes[address][6]) for address in sorted(out, key=out.__getitem__, reverse=True)]
 
+
+def live(pid: int, window: str | None = None, game: livewindow.Game | None = None,
+         tables: guimap.Tables | None = None, nodes: widgettree.Nodes | None = None, here: int | None = None
+         ) -> tuple[str | None, list[Line], pairing.Record | None, Ground | None]:
+    """The window that is on top in the running game, as the lines it says; and with them the
+    record they were read from and the tree a click on one of them asks (`Ground`), both None when
+    no window is drawn.
+
+    This is the other half of the same rule: the units come from the tree of this moment instead
+    of from a harvested record, and everything after that is shared. Which window is on top is
+    the draw order (`stack`).
+
+    `game` and `tables` are handed in by a caller that reads more than once. Building either costs
+    seconds - a field check and a walk to the root, and the templates of some six hundred gui files - and
+    neither changes while the game runs. `nodes` is a tree the caller walked just now, and `here`
+    the window of that name to read, one of the `stack`.
+    """
+    if game is None:
+        game = livewindow.Game(pid)
+    if nodes is None:
+        nodes = game.tree()
+    if window is None:
+        found = stack(pid, game, nodes)
+        if not found:
+            return None, [], None, None
+        here, window = found[0]
     record, nodes, scales, classes = livewindow.record(game, window, here, nodes)
     lines = sentences(units(window, tables or guimap.tables(), record, onscreen.drawing_area()), window)
     return window, lines, record, (nodes, scales, classes)
