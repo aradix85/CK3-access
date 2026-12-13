@@ -59,7 +59,8 @@ class Name(TypedDict):
 
 class Model(TypedDict, total=False):
     """`reports\\model.json`. This module writes the globals, `model` the character record and the
-    player, `numbering` the layouts of the other databases; each part is there once it is derived."""
+    player, `numbering` the layouts of the other databases, `countymodel` where the counties stand;
+    each part is there once it is derived."""
     key: str
     globals: dict[str, int]
     number_field_in_record: int
@@ -74,6 +75,7 @@ class Model(TypedDict, total=False):
     player_key: str             # the build the player spots hold for; `key` moves with any global
     player_derived_on: str
     databases: dict[str, dict[str, int]]
+    counties: dict[str, int]
 
 
 def load_model() -> Model:

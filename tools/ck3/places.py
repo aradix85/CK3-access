@@ -34,7 +34,10 @@ from typing import NamedTuple
 
 from tools.ck3 import datatypes, guimap, mapdata, numbering, records, widgettree
 
-LINK = re.compile('\x15TOOLTIP:(LANDED_TITLE|PROVINCE|CHARACTER),(\\d+) ')
+# A link names its object by number in its tooltip or in its click: a faith's tooltip names it by
+# key, `TOOLTIP:FAITH,catholic`, and only its click by number, `ONCLICK:FAITH,14` (Harold,
+# 13 December 2026).
+LINK = re.compile('\x15(?:ONCLICK|TOOLTIP):(LANDED_TITLE|PROVINCE|CHARACTER|FAITH|RITE|CULTURE),(\\d+) ')
 # A code of the game's markup: one that opens runs to a space, and \x15! closes the last one open.
 CODE = re.compile('\x15(!|[^ !]* )')
 BARONY_KINDS = ('Province', 'Holding')
@@ -53,12 +56,13 @@ NO_HOME = '{}: you hold no capital to count from'
 NO_NAME = '{}: no title in the files of the game has this name, so its place is not known'
 DE_JURE = 'de jure in {}'
 DE_JURE_TIER = 'the {} of {}'
-NEIGHBOURS = '{} neighbouring counties: {}'
+# A sentence that counts counties, for one and for more.
+NEIGHBOURS = ('{} neighbouring county: {}', '{} neighbouring counties: {}')
 NO_NEIGHBOURS = 'no land neighbours'
 ACROSS = 'across water: {}'
 CROSSING = '{} over {}'
 EDGE = 'borders {}'
-RING = 'ring {}: {} counties: {}'
+RING = ('ring {}: {} county: {}', 'ring {}: {} counties: {}')
 REGIONS = 'in {}'
 # What else than a county a county can border, as `mapdata.province_kinds` names it and as it is
 # said where the game gives that province no name: how many provinces of a river it touches is
@@ -94,17 +98,23 @@ def links(raw: str) -> list[tuple[str, int, str]]:
     close of the link's own code, codes inside it taken out: the marriage window wraps the name in
     codes of its own, "\\x15TOOLTIP:CHARACTER,44355 \\x15L \\x15high Hereberht\\x15! \\x15high
     Cornwall\\x15!\\x15!\\x15!" (Harold, 13 December 2026). A link that shows no words is left out:
-    the house list links its empty head to character 4294967295, none."""
-    out = []
+    the house list links its empty head to character 4294967295, none. A link inside another is the
+    same object again, a character's tooltip inside its click, and is left out too, as is an object
+    the text names a second time: a war goal names Scotland twice, a great project Stigand."""
+    out: list[tuple[str, int, str]] = []
+    inside = 0
     for found in LINK.finditer(raw):
+        if found.start() < inside:
+            continue
         depth, end = 1, len(raw)
         for code in CODE.finditer(raw, found.end()):
             depth += -1 if code.group(1) == '!' else 1
             if depth == 0:
                 end = code.start()
                 break
+        inside = end
         shown = widgettree.strip_markup(raw[found.end():end])
-        if shown:
+        if shown and (found.group(1), int(found.group(2))) not in {(kind, number) for kind, number, _ in out}:
             out.append((found.group(1), int(found.group(2)), shown))
     return out
 
@@ -137,8 +147,13 @@ def de_jure(chain: list[str], names: list[str]) -> str | None:
                                     for key, name in reversed(list(zip(chain, names, strict=True)))))
 
 
+def form(forms: tuple[str, str], number: int) -> str:
+    """A sentence that counts, in its form for one or for more."""
+    return forms[number != 1]
+
+
 def neighbours(names: list[str]) -> str:
-    return NEIGHBOURS.format(len(names), ', '.join(sorted(names))) if names else NO_NEIGHBOURS
+    return form(NEIGHBOURS, len(names)).format(len(names), ', '.join(sorted(names))) if names else NO_NEIGHBOURS
 
 
 class Places:
@@ -186,7 +201,7 @@ class Places:
         for steps in range(2, TUNING['rings'] + 1):
             ring = self.world.ring(county, steps)
             if ring:
-                out.append(RING.format(steps, len(ring), ', '.join(sorted(self.world.name(one) for one in ring))))
+                out.append(form(RING, len(ring)).format(steps, len(ring), ', '.join(sorted(self.world.name(one) for one in ring))))
         return out
 
     def titles_named(self, text: str, kind: str) -> set[str]:
@@ -229,7 +244,7 @@ class Places:
                 out.append(Named(shown, {county: key} if county and key else {}, False))
             elif kind == 'PROVINCE':
                 out.append(self.province(shown, number))
-            else:
+            elif kind == 'CHARACTER':
                 county = self.seat(number)
                 out.append(Named(shown, {county: ''} if county else {}, True))
         plain = ' '.join(widgettree.strip_markup(raw).split())

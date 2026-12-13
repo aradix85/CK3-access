@@ -154,5 +154,16 @@
   "5db15a0"
  ],
  "player_derived_on": "2026-12-07 14:42 against character 35274, keeping the places that also held the player before (2026-12-07 11:32 against character 37773, keeping the places that also held the player before (2026-12-07 10:53 against character 19429))",
- "player_key": "115219576-1796396062"
+ "player_key": "115219576-1796396062",
+ "counties": {
+  "manager": 13056,
+  "table": 32,
+  "count": 44,
+  "title": 16,
+  "title_key": 24,
+  "rite": 924,
+  "culture": 928,
+  "prosperity": 932,
+  "rite_faith": 1240
+ }
 }

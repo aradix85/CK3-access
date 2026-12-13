@@ -159,6 +159,19 @@ def _places(pid: int, kind: str, layout: Layout) -> dict[int, int]:
     return out
 
 
+def rows(pid: int, kind: str) -> dict[int, int]:
+    """Number -> the address of its record, in a block database whose layout is known: the record
+    holds more than the key, the faith of a rite for one (`counties`)."""
+    layout = _stored(kind)
+    if layout is None:
+        keys(pid, kind)
+        layout = _stored(kind)
+    if layout is None:
+        raise SystemExit(f'the layout of the {kind} database was derived but not stored')
+    starts, count = records.block_table(_object(pid, kind)[0])
+    return {n: starts[n // records.BLOCK] + (n % records.BLOCK) * layout['record'] for n in range(count)}
+
+
 def _read(pid: int, kind: str, layout: Layout) -> tuple[int, dict[int, str]]:
     places = _places(pid, kind, layout)
     chunks = channel.readmany(sorted(places.values()), STRING)

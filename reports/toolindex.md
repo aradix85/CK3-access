@@ -206,6 +206,33 @@ returns a pair, passed on as one thing, costs a run.
 | `plain(sentence, words, depth=0)` | NoneType of value | A sentence of the files as a player reads it, or None when the game has to fill it in. |
 | `explained(key, words)` | NoneType of 2-tuple | (the name of the concept, its explanation or None when only the game can give it) for a |
 
+## ck3\counties.py
+*What the game holds per county now: its culture, its rite and so its faith, and its prosperity.*
+
+| call | returns | does |
+|---|---|---|
+| `layout()` | value | Where the counties stand for this build of the game, or None when not derived for it. |
+| `manager(pid, places)` | value | The county manager, a fixed distance from the faith database; it proves itself by its class. |
+| `objects(pid, places)` | list | The address of every county object, from the manager's table. |
+| `stored()` | value | - |
+| `keyed(pid)` | value | County object -> its county key, through its title. The objects and their titles stay |
+| `read(keys)` | dict | County key -> its rite, culture and prosperity as the game holds them now. |
+| `faiths_of_rites(pid)` | dict | Rite number -> the number of its faith, from the rite records. |
+
+## ck3\countymodel.py
+*Where the counties stand in memory, derived against the save that is loaded and kept per build.*
+
+| call | returns | does |
+|---|---|---|
+| `save_counties(text)` | dict | County key -> its numbers in the save: culture, rite, prosperity and the rest. |
+| `save_rites(text)` | dict | Rite number -> the number of its faith, from the rite database of the save. |
+| `find_manager(pid)` | value | The offset of the county manager from the faith database: where its vtable stands. |
+| `find_table(address, marks)` | 2-tuple | (offset of the table pointer, offset of the count) in the manager: a pointer to pointers at |
+| `find_title(found, keys)` | value | (offset of the title pointer in a county, offset of the key in the title object): the pair |
+| `find_field(chunks, wanted)` | value | The offset where every county reads the number the save gives it. |
+| `derive_layout(pid, save)` | value | - |
+| `main()` | nothing | - |
+
 ## ck3\database.py
 *Reads the game's own databases off disk: which key sits at which place, and what it is called.*
 
@@ -477,6 +504,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `on_disk(kind)` | value of set | Every key of this database as the files give it, mods merged in the engine's own order. |
+| `rows(pid, kind)` | dict | Number -> the address of its record, in a block database whose layout is known: the record |
 | `keys(pid, kind)` | dict | Number -> key, from the running game. Disk is used to prove the reading, never to make it. |
 | `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone: a few reads where |
 | `derive_layout(pid, kind)` | value | Where the key sits in a record of this database, kept under the key of this exe. |
@@ -597,6 +625,7 @@ returns a pair, passed on as one thing, costs a run.
 | `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction, the straight line in kilometres, and the |
 | `de_jure(chain, names)` | NoneType of value | The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy |
+| `form(forms, number)` | value | A sentence that counts, in its form for one or for more. |
 | `neighbours(names)` | value | - |
 
 ## ck3\propose.py

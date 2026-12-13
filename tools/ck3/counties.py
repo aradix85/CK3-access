@@ -1,0 +1,91 @@
+"""What the game holds per county now: its culture, its rite and so its faith, and its prosperity.
+
+Per county the game keeps a `CCountyData`, and a `CCountyManager` keeps a table with a pointer to
+each; the manager is a member of the same object as the faith database, a fixed distance past it,
+and every county names its title with a pointer to the title object (measured 11 December 2026 on
+1.21.1.1, on Ghur played and on Harold: 3549 counties, each field equal to the save at every one).
+The places are derived against the save that is loaded and kept per build of the game
+(`countymodel.py`, the measuring side); here they are only read. A county carries a rite, and the
+rite record names its faith.
+
+Product side: nothing here loads a measuring tool.
+"""
+import struct
+from typing import NamedTuple
+
+from tools.ck3 import anchor, channel, derive, numbering, records
+
+MANAGER = '.?AVCCountyManager@@'
+COUNTY = '.?AVCCountyData@@'
+FIELDS = ('rite', 'culture', 'prosperity')
+NOT_DERIVED = ('the counties are not derived for this build of the game; run '
+               'python -m tools.ck3.countymodel with the game running')
+
+
+class County(NamedTuple):
+    rite: int
+    culture: int
+    prosperity: int
+
+
+def layout() -> dict[str, int] | None:
+    """Where the counties stand for this build of the game, or None when not derived for it."""
+    model = anchor.load_model()
+    return model.get('counties') if model.get('key') == derive.build_key() else None
+
+
+def manager(pid: int, places: dict[str, int]) -> int:
+    """The county manager, a fixed distance from the faith database; it proves itself by its class."""
+    address = anchor.object_of(pid, numbering.CLASSES['faith'][0]) + places['manager']
+    head = struct.unpack('<Q', channel.read_known(address, 8))[0]
+    if head not in anchor.vtables(pid, MANAGER):
+        raise SystemExit(f'no county manager {places["manager"]} bytes from the faith database; derive it again')
+    return address
+
+
+def objects(pid: int, places: dict[str, int]) -> list[int]:
+    """The address of every county object, from the manager's table."""
+    head = channel.read_known(manager(pid, places), places['count'] + 4)
+    table, count = struct.unpack_from('<Q', head, places['table'])[0], struct.unpack_from('<I', head, places['count'])[0]
+    raw = b''.join(channel.read_known(table + at, min(channel.READ_MOST, count * 8 - at))
+                   for at in range(0, count * 8, channel.READ_MOST))
+    return [struct.unpack_from('<Q', raw, n * 8)[0] for n in range(count)]
+
+
+def stored() -> dict[str, int]:
+    places = layout()
+    if places is None:
+        raise SystemExit(NOT_DERIVED)
+    return places
+
+
+def keyed(pid: int) -> dict[int, str]:
+    """County object -> its county key, through its title. The objects and their titles stay
+    while a game runs, so a caller keeps this and reads the values with it."""
+    places = stored()
+    found = objects(pid, places)
+    pointers = channel.readmany([one + places['title'] for one in found], 8)
+    titles = {one: struct.unpack('<Q', pointers[one + places['title']])[0] for one in found
+              if one + places['title'] in pointers}
+    texts = channel.readmany([title + places['title_key'] for title in titles.values()], numbering.STRING)
+    return records.names_of({one: texts[title + places['title_key']] for one, title in titles.items()
+                             if title + places['title_key'] in texts}, 0)
+
+
+def read(keys: dict[int, str]) -> dict[str, County]:
+    """County key -> its rite, culture and prosperity as the game holds them now."""
+    places = stored()
+    low = min(places[field] for field in FIELDS)
+    span = max(places[field] for field in FIELDS) + 4 - low
+    values = channel.readmany([one + low for one in keys], span)
+    return {key: County(*(struct.unpack_from('<i', values[one + low], places[field] - low)[0] for field in FIELDS))
+            for one, key in keys.items() if one + low in values}
+
+
+def faiths_of_rites(pid: int) -> dict[int, int]:
+    """Rite number -> the number of its faith, from the rite records."""
+    places = stored()
+    at = numbering.rows(pid, 'rite')
+    held = channel.readmany([row + places['rite_faith'] for row in at.values()], 4)
+    return {n: struct.unpack('<i', held[row + places['rite_faith']])[0] for n, row in at.items()
+            if row + places['rite_faith'] in held}

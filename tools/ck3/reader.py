@@ -69,6 +69,7 @@ from tools.ck3 import (
     channel,
     click,
     concepts,
+    counties,
     guimap,
     hotkeys,
     livewindow,
@@ -78,6 +79,7 @@ from tools.ck3 import (
     pairing,
     places,
     reading,
+    tallies,
     tooltip,
     widgettree,
 )
@@ -282,6 +284,7 @@ class Reader:
     located: tuple[str, ...] = ()
     heard_where = 0
     atlas: places.Places | None = None      # the map, built at the first press of the place key
+    tally: tallies.Tallies | None = None    # which object is which county, read at the first faith or culture
     helping = False     # the lines are the help of Ctrl+F1 and not a window
     record: pairing.Record | None = None    # the window the lines were read from, for the keys in it
     told = False        # the watch said a window by itself, and the keys pressed until then are still to come
@@ -706,7 +709,9 @@ class Reader:
         **Where the line names no place itself, the game's tooltip may:** on a character it says
         where the character is, "Located in Middle Seaxe", for a courtier in a list as much as for a
         lord. So the tooltip of the line is asked, and then that of what takes a right click beside
-        it, the portrait of a name whose own text lets the mouse through (`Places.in_tooltip`)."""
+        it, the portrait of a name whose own text lets the mouse through (`Places.in_tooltip`).
+
+        **A faith, a rite or a culture the line links to** is told by its counties (`tallies`)."""
         if not self.lines:
             return
         spot = (self.window, self.at)
@@ -714,11 +719,13 @@ class Reader:
             if self.atlas is None:
                 self.atlas = places.Places(self.pid)
             line = self.lines[self.at]
-            found = self.atlas.named(self.raw(line), line.get('source'), reading.words_table())
+            raw = self.raw(line)
+            found = self.atlas.named(raw, line.get('source'), reading.words_table())
+            groups = self.groups(raw)
             for address in (line.get('address'), line.get('right')):
-                if not found and address:
+                if not found and not groups and address:
                     found = self.atlas.in_tooltip(self.tip_on(address).raw)
-            self.located = tuple(self.atlas.said(found))
+            self.located = tuple(self.atlas.said(found)) + tuple(groups)
             self.locating, self.heard_where = spot, 0
             if not self.located:
                 speech.output(places.NO_PLACE)
@@ -726,6 +733,19 @@ class Reader:
         if self.heard_where < len(self.located):
             speech.output(self.located[self.heard_where])
             self.heard_where += 1
+
+    def groups(self, raw: str) -> list[str]:
+        """What the place key says of the faiths, rites and cultures this text links to; where the
+        counties are not derived for this build of the game it says so once and goes on."""
+        if not any(kind in tallies.GROUPS for kind, _, _ in places.links(raw)) or self.atlas is None:
+            return []
+        if counties.layout() is None:
+            speech.failure('the place key', 'the counties of this version of the game are not known to it',
+                           'its other answers still work')
+            return []
+        if self.tally is None:
+            self.tally = tallies.Tallies(self.atlas)
+        return self.tally.told(raw)
 
     def explain(self) -> None:
         """Ctrl+right: the tooltip the game itself shows for this line; where it shows none, the

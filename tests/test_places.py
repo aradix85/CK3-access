@@ -53,6 +53,7 @@ def test_what_is_said_of_a_place() -> None:
     assert places.de_jure([], []) is None
     assert places.neighbours(['Surrey', 'Essex']) == '2 neighbouring counties: Essex, Surrey'
     assert places.neighbours([]) == places.NO_NEIGHBOURS
+    assert places.neighbours(['Surrey']) == '1 neighbouring county: Surrey'
 
 
 def test_a_county_is_told_with_its_regions_the_water_by_name_crossings_apart_and_its_rings(
@@ -118,6 +119,11 @@ def test_a_character_a_link_names_is_placed_by_its_capital_or_said_to_hold_none(
     assert places.links('\x15ONCLICK:CHARACTER,4294967295 \x15TOOLTIP:CHARACTER,4294967295 \x15L \x15!\x15!\x15!') == []
     assert places.links('\x15TOOLTIP:LANDED_TITLE,7 \x15high Kent\x15!\x15! and \x15TOOLTIP:PROVINCE,3 Dover\x15!') == [
         ('LANDED_TITLE', 7, 'Kent'), ('PROVINCE', 3, 'Dover')]
+    # A faith's number stands in its click, its tooltip names it by key (Personal Beliefs, Harold).
+    faith = ('\x15weak Part of the \x15!\x15ONCLICK:FAITH,14 \x15TOOLTIP:FAITH,catholic \x15L; Catholic\x15!\x15!\x15! '
+             '\x15E; \x15TOOLTIP:GAME_CONCEPT,faith Faith\x15!\x15!')
+    assert places.links(faith) == [('FAITH', 14, 'Catholic')]
+    assert len(places.links(courtier)) == 1         # the tooltip inside the click is the same courtier
 
 
 def test_the_place_key_pressed_again_goes_on_and_stops_after_the_last(monkeypatch: pytest.MonkeyPatch,
