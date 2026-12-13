@@ -25,8 +25,7 @@ import os
 import re
 from collections.abc import Iterable, Iterator
 
-from tools import paths, terminal
-from tools.ck3 import database, guimap
+from product import database, guimap, paths, terminal
 
 OUT = os.path.join(paths.REPORTS, 'unsolicited.json')
 TOKEN = re.compile(r'#[^\n]*|"[^"]*"|[{}=]|[^\s{}="#]+')

@@ -40,7 +40,8 @@ import re
 import sys
 from typing import TypedDict
 
-from tools.ck3 import derive, guimap, harvest, onscreen, pairing, reading, widgettree
+from product import derive, guimap, onscreen, pairing, reading, widgettree
+from tools.ck3 import harvest
 
 SWAP = str.maketrans({'0': 'o', '1': 'l', 'i': 'l', '|': 'l', '5': 's', '8': 'b'})
 NEAR = 6            # points a recognised box may lie beside the widget that carries it

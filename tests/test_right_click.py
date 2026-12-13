@@ -3,7 +3,7 @@ from typing import cast
 
 import pytest
 
-from tools.ck3 import guimap, pairing, reading
+from product import guimap, pairing, reading
 
 PORTRAIT = '[DefaultOnCharacterRightClick(Character.GetID)]'
 ARMS = '[DefaultOnCoatOfArmsRightClick(Title.GetID)]'

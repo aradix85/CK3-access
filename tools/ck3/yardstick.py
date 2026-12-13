@@ -21,8 +21,7 @@ import os
 import pathlib
 import sys
 
-from tools import paths, terminal
-from tools.ck3 import guimap, reading
+from product import guimap, paths, reading, terminal
 
 
 def rows(record: reading.Harvest, window: str, tables: guimap.Tables) -> list[str]:

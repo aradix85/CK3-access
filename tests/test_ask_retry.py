@@ -9,8 +9,7 @@ import io
 
 import pytest
 
-from tools.ck3 import channel
-from tools.nvda import speech
+from product import channel, speech
 
 
 class BrokenLink:

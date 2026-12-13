@@ -32,10 +32,9 @@ import ctypes.wintypes as wt
 import sys
 import time
 
-from tools import gamewindow, terminal
-from tools.ck3 import channel, states, windowmap
+from product import channel, gamewindow, speech, terminal
+from tools.ck3 import states, windowmap
 from tools.ck3.harvest import paused, require_pause
-from tools.nvda import speech
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
 kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)

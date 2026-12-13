@@ -20,8 +20,8 @@ import os
 import sys
 import time
 
-from tools import paths
-from tools.ck3 import channel, click, derive, onscreen, widgettree, windowmap
+from product import channel, click, derive, onscreen, paths, widgettree
+from tools.ck3 import windowmap
 
 PAUSE_MENU, CONFIRMATION = 'ingame_pausemenu', 'ingame_resign_confirmation'
 # The game's own yes-or-no dialog, in shared/dialogs.gui. Escape on it says no.

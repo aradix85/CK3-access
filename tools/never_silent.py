@@ -17,9 +17,7 @@ import os
 from collections.abc import Callable
 from typing import NoReturn
 
-from tools import paths, terminal
-from tools.ck3 import channel, derive, onscreen
-from tools.nvda import speech
+from product import channel, derive, onscreen, paths, speech, terminal
 
 # Takes the place of the NVDA client once `main` runs; importing this module changes nothing.
 heard = speech.Recorder()

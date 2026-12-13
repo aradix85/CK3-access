@@ -47,8 +47,7 @@ import time
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Literal, TypedDict
 
-from tools import ocr, paths, terminal, windowgrab
-from tools.ck3 import (
+from product import (
     channel,
     click,
     derive,
@@ -57,10 +56,13 @@ from tools.ck3 import (
     hud,
     onscreen,
     pairing,
+    paths,
     records,
+    terminal,
     widgettree,
-    windowmap,
 )
+from tools import ocr, windowgrab
+from tools.ck3 import windowmap
 
 if TYPE_CHECKING:
     # openers imports this module, so only the checker may see it.

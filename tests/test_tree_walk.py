@@ -11,8 +11,7 @@ and the real seam.
 
 import pytest
 
-from tools.ck3 import channel, derive, widgettree
-from tools.nvda import speech
+from product import channel, derive, speech, widgettree
 
 WIDGET = 'w\t1000\t5\t0\t0\t10\t10\t0\troot\t'
 

@@ -8,7 +8,7 @@ import pathlib
 
 import pytest
 
-from tools.ck3 import guimap, pairing
+from product import guimap, pairing
 
 
 def window(tmp_path: pathlib.Path, name: str, files: dict[str, str]) -> guimap.Node:

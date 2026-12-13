@@ -7,7 +7,8 @@ state - which is why the pointer is anchored first.
 """
 import pytest
 
-from tools.ck3 import guimap, onscreen, pairing, reading, switches
+from product import guimap, onscreen, pairing, reading
+from tools.ck3 import switches
 
 PICTURE, ICON_FRAME, BUTTON_FRAME, CHECKED = 200, 228, 284, 300
 

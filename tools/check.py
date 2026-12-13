@@ -23,7 +23,7 @@ import sys
 from collections.abc import Callable
 from typing import NotRequired, TypedDict
 
-from tools import paths, terminal
+from product import paths, terminal
 
 PROJ = paths.PROJECT
 
@@ -78,12 +78,12 @@ def json_keys(part: str, *skip: str) -> int:
 
 
 def type_names_in_exe() -> int:
-    from tools.ck3 import memory
+    from product import memory
     return memory.type_name_count()
 
 
 def widget_vtables() -> int:
-    from tools.ck3 import memory
+    from product import memory
     return len(memory.widget_vtables())
 
 
@@ -149,20 +149,20 @@ def channel_names() -> tuple[list[str], int]:
 
 def gui_merged(with_mods: bool) -> int:
     """Gui files as the engine sees them: the three layers merged, mods on top."""
-    from tools.ck3 import guimap
+    from product import guimap
     return len(guimap.files(with_mods=with_mods))
 
 
 def gui_templates(scope: str) -> int:
     """Templates in the merged set. `type` and `template` are global, `local_type` and
     `local_template` are not."""
-    from tools.ck3 import guimap
+    from product import guimap
     table, local = guimap.type_table()
     return len(table if scope == 'global' else local)
 
 
 def gui_windows() -> int:
-    from tools.ck3 import guimap
+    from product import guimap
     return len(guimap.windows())
 
 
@@ -183,7 +183,7 @@ def gui_dlc(what: str) -> int:
     takes five minutes. If a patch changes how the game gates things, these two numbers move and
     the expensive question is worth asking again.
     """
-    from tools.ck3 import guimap
+    from product import guimap
     found = set()
     total = 0
     for _, _, full in guimap.files():
@@ -200,7 +200,7 @@ def database_entries(kind: str, what: str) -> int:
     localization files exists in two independent places, so a reader that walked into the wrong
     part of the file would show up here as a gap rather than as a plausible list.
     """
-    from tools.ck3 import database
+    from product import database
     if what == 'keys':
         return len(database.entries(kind))
     return len(database.named(kind))
@@ -214,7 +214,8 @@ def cultures_numbered(save: str) -> int:
     August 2026, the claim of 463 fell to 244 the moment a save from before the mods became the
     newest file in the folder.
     """
-    from tools.ck3 import database, savegame
+    from product import database
+    from tools.ck3 import savegame
     keys = [k for k, _, _ in database.entries('culture')]
     return sum(1 for n, key in database.culture_numbers(savegame.unpack(_path(save))).items()
                if n < len(keys) and keys[n] == key)
@@ -263,7 +264,7 @@ def unseen_texts(what: str) -> int:
     a widget in a scroll area, that scroll area - under an ancestor at alpha zero, or under one
     carrying 0x08 in its state byte. That decides how much a window says to nobody.
     """
-    from tools.ck3 import reading, widgettree
+    from product import reading, widgettree
     texts = unseen = 0
     for name in sorted(glob.glob(os.path.join(paths.HARVEST, '*.json'))):
         record = json.loads(pathlib.Path(name).read_text(encoding='utf-8'))
@@ -346,7 +347,7 @@ def mod_windows(part: str) -> int:
     loaded: none of them defines a window at all, so this has to stay zero. If it ever is not, the
     map was regenerated with a mod that does replace or add screens.
     """
-    from tools.ck3 import guimap
+    from product import guimap
     rows = json.loads(pathlib.Path(_path(part)).read_text(encoding='utf-8'))['windows']
     vanilla = {virtual for _, virtual, _ in guimap.files(with_mods=False)}
     return sum(1 for row in rows.values() if row['file'] not in vanilla)
@@ -383,7 +384,7 @@ def map_layer(what: str) -> int:
     a title names resolves to a place at all. A mod that adds a county moves these numbers, and
     that is exactly what a claim is for.
     """
-    from tools.ck3 import mapdata
+    from product import mapdata
     if not _MAP:
         numbers = mapdata.province_image()
         _MAP['pairs'] = len(mapdata.touching(numbers))
@@ -456,7 +457,7 @@ def shortcut_words(what: str) -> int:
     gave 173 where 192 are declared. A name computed in the file itself, such as
     `[Concatenate('tab_', ...)]`, is no binding name and is not counted here.
     """
-    from tools.ck3 import guimap
+    from product import guimap
     bindings = {n for n, _ in _shortcut_rows() if not n.startswith('_')}
 
     def value_of(body: list[guimap.Entry], key: str) -> str | None:
@@ -502,7 +503,7 @@ SENTENCE_END = re.compile(r'[.!?]["\')`*]*\s+[A-Z`"(\'*]')
 
 
 def code_files() -> list[str]:
-    """Every file of code the repository holds: the Python of the tools and the tests, and the C++ of the DLL."""
+    """Every file of code the repository holds: the Python of the product, the tools and the tests, and the C++ of the DLL."""
     found = scripts() + sorted(glob.glob(os.path.join(PROJ, 'dll', '*.cpp')) + glob.glob(os.path.join(PROJ, 'dll', '*.h')))
     return [path for path in found if not ignored(os.path.relpath(path, PROJ))]
 
@@ -574,8 +575,8 @@ def quoted_numbers(claims: list[Claim], measured: dict[str, object]) -> tuple[li
     return problems, seen, absent
 
 
-RUN_MODULE = re.compile(r'python(?: -u)? -m (tools(?:\.\w+)+)')
-RUN_FILE = re.compile(r'python(?: -u)? +\S*tools[\\/]\S+\.py')
+RUN_MODULE = re.compile(r'python(?: -u)? -m ((?:product|tools)(?:\.\w+)+)')
+RUN_FILE = re.compile(r'python(?: -u)? +\S*(?:product|tools)[\\/]\S+\.py')
 # A script named by its file with arguments after it, between backticks as states.py <pid> wait once
 # stood in the notes: read as a start, and one that no longer works. A name alone is not a start.
 RUN_NAME = re.compile(r'`(?:\S*[\\/])?([a-z_]+)\.py [^`]+`')
@@ -584,11 +585,11 @@ RUN_NAME = re.compile(r'`(?:\S*[\\/])?([a-z_]+)\.py [^`]+`')
 def script_runs() -> tuple[list[str], int]:
     """How the documents and the scripts themselves say to start a script, checked against the package.
 
-    Since 3 October 2026 `tools` is a package, and a script starts from the project folder as
+    `product` and `tools` are packages, and a script starts from the project folder as
     `python -m tools.ck3.states`. Started by its file path it no longer finds its imports, so a start
     by path is wrong wherever it stands, and a start by module has to name a module that exists.
     """
-    texts = _documents() + sorted(glob.glob(os.path.join(PROJ, 'tools', '**', '*.py'), recursive=True))
+    texts = _documents() + python_in('product', 'tools')
     wrong: list[str] = []
     seen = 0
     for path in texts:
@@ -606,7 +607,7 @@ def script_runs() -> tuple[list[str], int]:
                     wrong.append(f'{name} line {int(number)} starts {run} by its path, which no longer works')
                 for script in RUN_NAME.findall(line):
                     wrong.append(f'{name} line {int(number)} starts {script}.py by its file name; write it '
-                                 'as python -m tools.<package>.<module>')
+                                 'as python -m <package>.<module>')
     return wrong, seen
 
 
@@ -614,10 +615,15 @@ DEFINES = (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, as
            ast.AnnAssign)
 
 
+def python_in(*folders: str) -> list[str]:
+    """Every Python file under these folders of the project."""
+    return sorted(path for folder in folders
+                  for path in glob.glob(os.path.join(PROJ, folder, '**', '*.py'), recursive=True))
+
+
 def scripts() -> list[str]:
-    """Every Python file of the tools and the tests."""
-    return sorted(glob.glob(os.path.join(PROJ, 'tools', '**', '*.py'), recursive=True)
-                  + glob.glob(os.path.join(PROJ, 'tests', '*.py')))
+    """Every Python file of the product, the tools and the tests."""
+    return python_in('product', 'tools', 'tests')
 
 
 def loading_work(files: list[str]) -> list[str]:
@@ -690,12 +696,13 @@ def stale_reports() -> list[str]:
     the one on disk, and every claim on it still matched. The same goes for `reports\\missing.json`,
     the windows without a player record. A clone without a harvest has nothing to compare.
     """
-    from tools.ck3 import missing, pairing
+    from product import pairing
+    from tools.ck3 import missing
     if not glob.glob(os.path.join(paths.HARVEST, '*.json')):
         return []
     on_disk = pairing.harvested_at()
     problems = []
-    for report, tool in ((pairing.REPORT, 'tools.ck3.pairing'), (missing.REPORT, 'tools.ck3.missing')):
+    for report, tool in ((pairing.REPORT, 'product.pairing'), (missing.REPORT, 'tools.ck3.missing')):
         described = (json.loads(pathlib.Path(report).read_text(encoding='utf-8')).get('harvest')
                      if os.path.exists(report) else None)
         if described != on_disk:

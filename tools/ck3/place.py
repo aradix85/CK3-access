@@ -13,8 +13,7 @@ one `Seats` and asks it many times rather than calling a function per question. 
 """
 import sys
 
-from tools import terminal
-from tools.ck3 import mapdata, numbering, records
+from product import mapdata, numbering, records, terminal
 
 
 class Seats:

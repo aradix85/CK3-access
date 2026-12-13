@@ -20,8 +20,8 @@ The field offsets live in `reports\\model.json` and are derived by `model.py`, n
 import os
 import sys
 
-from tools import terminal
-from tools.ck3 import derive, model, onscreen, records, savegame, widgettree
+from product import derive, onscreen, records, terminal, widgettree
+from tools.ck3 import model, savegame
 
 
 def text_boxes(nodes: widgettree.Nodes) -> list[int]:

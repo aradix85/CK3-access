@@ -13,9 +13,9 @@ import os
 import pathlib
 from collections.abc import Iterator
 
-from tools import paths
+from product import paths
 
-SOURCE = os.path.join(paths.PROJECT, 'tools')
+SOURCES = ('product', 'tools')
 OUT = os.path.join(paths.REPORTS, 'toolindex.md')
 # Reads the maintainer's working notes only, and .gitignore keeps it out of the repository. Listing
 # it here would describe a tool a reader of this index does not have.
@@ -86,13 +86,11 @@ def return_shape(node: ast.FunctionDef) -> str:
 
 
 def files() -> Iterator[str]:
-    for map_, _, names in os.walk(SOURCE):
-        for name in sorted(names):
-            if not name.endswith('.py'):
-                continue
-            if name == SKIP:
-                continue
-            yield os.path.join(map_, name)
+    for source in SOURCES:
+        for map_, _, names in os.walk(os.path.join(paths.PROJECT, source)):
+            for name in sorted(names):
+                if name.endswith('.py') and name != SKIP:
+                    yield os.path.join(map_, name)
 
 
 def main() -> None:
@@ -108,7 +106,7 @@ def main() -> None:
                   if isinstance(k, ast.FunctionDef) and not k.name.startswith('_')]
         if not public:
             continue
-        lines.append('## {}'.format(os.path.relpath(path, SOURCE).replace('/', '\\')))
+        lines.append('## {}'.format(os.path.relpath(path, paths.PROJECT).replace('/', '\\')))
         target = first_line(ast.get_docstring(tree))
         if target:
             lines.append(f'*{target}*')

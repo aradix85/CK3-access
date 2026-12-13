@@ -5,7 +5,7 @@ The rule is the shape and not the name: a widget without text, with a `visible` 
 in a button and covering it. Decoration covers a corner, a widget that holds the text is a part of
 the button, and the glow of the open tab says selected already.
 """
-from tools.ck3 import guimap, onscreen, pairing, reading
+from product import guimap, onscreen, pairing, reading
 
 
 def _widget(address: str, parent: str, kind: str, rect: list[float], name: str = '', text: str | None = None,

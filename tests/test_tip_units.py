@@ -6,8 +6,7 @@ and Skilled Tactician, and a portrait the name of its character, once the toolti
 order of the screen and its title was its first line that is not a bare number."""
 import pytest
 
-from tools.ck3 import guimap, pairing, reader, reading, tooltip
-from tools.nvda import speech
+from product import guimap, pairing, reader, reading, speech, tooltip
 
 
 def _widget(address: str, parent: str, kind: str, name: str = '', text: str | None = None,

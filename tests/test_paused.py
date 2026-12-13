@@ -10,7 +10,8 @@ from typing import cast
 
 import pytest
 
-from tools.ck3 import harvest, hud, widgettree, windowmap
+from product import hud, widgettree
+from tools.ck3 import harvest, windowmap
 
 DATE = '12th of May, 1067 AD'
 

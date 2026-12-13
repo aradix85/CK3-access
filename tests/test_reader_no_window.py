@@ -11,8 +11,7 @@ from typing import NoReturn
 
 import pytest
 
-from tools.ck3 import guimap, reader, reading
-from tools.nvda import speech
+from product import guimap, reader, reading, speech
 
 
 @pytest.fixture(autouse=True)

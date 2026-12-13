@@ -8,8 +8,7 @@ import pathlib
 
 import pytest
 
-from tools import paths
-from tools.ck3 import guimap
+from product import guimap, paths
 
 # As the module has it: the tests read the game in English (conftest.py), and this one reads the setting.
 GAME_LANGUAGE = guimap.game_language

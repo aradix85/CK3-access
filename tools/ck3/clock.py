@@ -44,19 +44,8 @@ import pathlib
 import sys
 import time
 
-from tools import paths, terminal
-from tools.ck3 import (
-    channel,
-    click,
-    guimap,
-    harvest,
-    hud,
-    onscreen,
-    openers,
-    records,
-    widgettree,
-    windowmap,
-)
+from product import channel, click, guimap, hud, onscreen, paths, records, terminal, widgettree
+from tools.ck3 import harvest, openers, windowmap
 
 # What answers a window: the first option of an event, and the reject button of a request, or its
 # acknowledge button where the request needs no answer (read in the four interaction_*notification

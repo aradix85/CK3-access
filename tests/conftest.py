@@ -5,8 +5,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from tools.ck3 import guimap, mapdata
-from tools.nvda import speech
+from product import guimap, mapdata, speech
 
 
 @pytest.fixture(autouse=True, scope='session')

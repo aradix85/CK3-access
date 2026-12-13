@@ -9,7 +9,8 @@ import pathlib
 
 import pytest
 
-from tools.ck3 import guimap, onscreen, openers, pairing, widgettree
+from product import guimap, onscreen, pairing, widgettree
+from tools.ck3 import openers
 
 TYPES = ('types T {'
          ' type list_filter = window { name = "list_filter" visible = "[List.FiltersShown]" }'

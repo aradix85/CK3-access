@@ -43,8 +43,8 @@ import subprocess
 import sys
 from collections.abc import Callable, Mapping
 
-from tools import paths, terminal
-from tools.ck3 import click, derive, guimap, hand, harvest, records, windowmap
+from product import click, derive, guimap, paths, records, terminal
+from tools.ck3 import hand, harvest, windowmap
 
 REPORT = os.path.join(paths.REPORTS, 'compare.json')
 SHOWN = 6           # names a sentence spells out before it only counts

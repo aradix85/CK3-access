@@ -6,8 +6,7 @@ every ctrl, the reader started the window anew each time NVDA was silenced.
 """
 import pytest
 
-from tools.ck3 import channel, hotkeys, onscreen, reader, reading, tooltip
-from tools.nvda import speech
+from product import channel, hotkeys, onscreen, reader, reading, speech, tooltip
 
 
 class Quiet:

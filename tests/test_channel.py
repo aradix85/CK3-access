@@ -24,7 +24,7 @@ from typing import NoReturn
 
 import pytest
 
-from tools.ck3 import channel, derive
+from product import channel, derive
 
 # What the target hands the test: its process number, the addresses of its objects, the key log, and
 # which build of the DLL it runs.
@@ -374,7 +374,7 @@ def clang_tidy() -> str | None:
     """
     import winreg
 
-    from tools.paths import registry_value
+    from product.paths import registry_value
     uninstall = r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
     for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, uninstall, 0, winreg.KEY_READ | view) as root:

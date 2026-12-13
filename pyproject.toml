@@ -1,7 +1,9 @@
 # Tooling configuration. Windows only; what to install is in requirements.txt.
 #
-# There is no package here to build or install: `tools` is a package of scripts run in place from the
-# project folder, as `python -m tools.<name>`. This file exists for ruff, mypy and pytest and nothing else.
+# There is no package here to build or install: `product`, what a player gets, and `tools`, the
+# measuring tools, are packages of scripts run in place from the project folder, as
+# `python -m product.reader` or `python -m tools.<name>`. This file exists for ruff, mypy and pytest
+# and nothing else.
 
 [tool.ruff]
 line-length = 100
@@ -49,9 +51,9 @@ check-typed-exception = true
 
 [tool.mypy]
 # All of --strict, for every module and every test (the maintainer's decision, 3 October 2026: no
-# check is switched off because that is easier). `tools` is a package; the tests are found from the
-# project folder.
-files = ["tools", "tests"]
+# check is switched off because that is easier). `product` and `tools` are packages; the tests are
+# found from the project folder.
+files = ["product", "tools", "tests"]
 explicit_package_bases = true
 strict = true
 # Not part of --strict, and without it a misspelt setting in this file is ignored in silence.
@@ -63,10 +65,10 @@ module = ["openvino"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-# Only `tests\` is collected. Anything under `tools\` that is run by hand speaks through NVDA and
+# Only `tests\` is collected. Anything under `product\` or `tools\` that is run by hand speaks through NVDA and
 # sleeps, so collecting it would make a test run talk - see tools\nvda\check_speech_by_ear.py.
 testpaths = ["tests"]
-# The tests import the tools as the package they are, from the project folder.
+# The tests import the product and the tools as the packages they are, from the project folder.
 pythonpath = ["."]
 # A warning is a failure, and every skip is listed with its reason: a run that is green because
 # something was not looked at must not read like one that looked (the maintainer's decision, 3 October

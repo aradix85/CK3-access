@@ -30,8 +30,9 @@ import re
 import sys
 import time
 
-from tools import ocr, paths, terminal, windowgrab
-from tools.ck3 import channel, records, savegame, widgettree, windowmap
+from product import channel, paths, records, terminal, widgettree
+from tools import ocr, windowgrab
+from tools.ck3 import savegame, windowmap
 from tools.ck3.quit_game import PAUSE_MENU, escape_to, look, press, ready
 
 IN_GAME = re.compile(r'\bPaused\b|Domain Holdings|Pinned Characters')

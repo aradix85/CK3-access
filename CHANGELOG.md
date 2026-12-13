@@ -2,6 +2,9 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-14
+- What a player gets stands in product/, the measuring tools in tools/; a test holds the reader to exactly product/ and product/ to nothing of tools/. The reader says the same.
+
 ## 2026-12-13
 - A yardstick for refactoring: what the reader says over every harvested window, written to one file and compared line for line; two counters of the code rules may only fall.
 - Ctrl+Shift+M opens the map as a grid: Shift with an arrow walks a cell, Ctrl+Shift five; a cell says where it lies from your capital, its counties with their realm, and water.
@@ -22,7 +25,7 @@ Outcomes, newest day first. No release yet.
 - What the game draws over a whole button is said before its text: dangerous option, special option, core tenet. The help names the main screen's keys from hud.gui and the tooltip.
 - Escape leaves the help and is the game's everywhere else: the hook does keep a claimed Escape from the game. The opposite finding came from a reader seconds behind its keys.
 - The bare screen is read in 2 seconds, was 7: the top bar asked the scales of the whole tree for every icon. The keys of the game that came in one round are one read.
-- Ctrl+F1 is the help for what is on top: the keys of the buttons drawn there, each by the name of its button, then the reader's keys, which stand in one file, tools/ck3/keys.json.
+- Ctrl+F1 is the help for what is on top: the keys of the buttons drawn there, each by the name of its button, then the reader's keys, which stand in one file, product/keys.json.
 - Ctrl+Right pressed again goes through the concepts a line and its tooltip name, each with its explanation from the game files; 844 of 921 match the harvested encyclopedia.
 - A tooltip is read from memory with its line ends: an icon says its title, Ctrl+Right the whole tooltip line by line. A request with the clock running stops it, measured.
 - The reader says what arrives by itself: a message the game shows, a request in the top bar, which stops the clock, a court event, a line in the feed; 14 to 18 ms a round.

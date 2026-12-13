@@ -22,8 +22,8 @@ import statistics
 import sys
 from typing import TypedDict
 
-from tools import terminal
-from tools.ck3 import mapdata, savegame
+from product import mapdata, terminal
+from tools.ck3 import savegame
 
 PLAN = re.compile(r'\n\t\t\d+=\{')
 DATE = r'(-?\d+)\.(\d+)\.(\d+)'

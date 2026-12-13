@@ -28,20 +28,19 @@ import sys
 import time
 from typing import TypedDict
 
-from tools import paths, terminal
-from tools.ck3 import (
+from product import (
     channel,
     click,
     guimap,
-    harvest,
     livewindow,
     onscreen,
-    openers,
     pairing,
+    paths,
     records,
+    terminal,
     widgettree,
-    windowmap,
 )
+from tools.ck3 import harvest, openers, windowmap
 
 MENU = 'character_interaction_menu_window'
 RIGHT = openers.Goal('right', 'DefaultOnCharacterRightClick')

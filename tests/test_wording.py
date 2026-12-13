@@ -7,9 +7,9 @@ import re
 
 import pytest
 
-from tools.ck3 import guimap, icons, mapdata, reader, tallies, wording
+from product import guimap, icons, mapdata, reader, tallies, wording
 
-TOOLS = pathlib.Path(__file__).resolve().parent.parent / 'tools'
+PRODUCT = pathlib.Path(__file__).resolve().parent.parent / 'product'
 # The keys the code builds from a name: what a key of the reader does, a shortcut and a key of the
 # game, a state icon, what a county borders, a crossing, a direction, and a sentence per faith,
 # rite and culture.
@@ -26,9 +26,9 @@ def values(sentence: str) -> set[str]:
 
 
 def literals() -> set[str]:
-    """Every whole string the code of the tools writes."""
+    """Every whole string the code of the product writes."""
     found: set[str] = set()
-    for path in TOOLS.rglob('*.py'):
+    for path in PRODUCT.rglob('*.py'):
         for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
                 found.add(node.value)
@@ -40,7 +40,7 @@ ENGLISH = wording.read(wording.WRITTEN)
 
 def test_every_key_the_code_says_stands_in_the_english_file() -> None:
     said: set[str] = set()
-    for path in TOOLS.rglob('*.py'):
+    for path in PRODUCT.rglob('*.py'):
         said |= set(re.findall(r"wording\.say\(\s*'(\w+)'\s*[,)]", path.read_text(encoding='utf-8')))
     assert said and said <= {base(key) for key in ENGLISH}
 

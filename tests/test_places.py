@@ -12,9 +12,7 @@ import struct
 
 import pytest
 
-from tools import paths
-from tools.ck3 import channel, counties, mapdata, places, reader, reading, tooltip
-from tools.nvda import speech
+from product import channel, counties, mapdata, paths, places, reader, reading, speech, tooltip
 
 
 @pytest.fixture(scope='module')

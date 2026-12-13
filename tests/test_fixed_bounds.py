@@ -12,7 +12,7 @@ import struct
 import numpy
 import pytest
 
-from tools.ck3 import anchor, channel, derive, mapdata, records, widgettree
+from product import anchor, channel, derive, mapdata, records, widgettree
 
 VTABLE, F_PARENT = 0x7FF700001000, 0xE8
 DB, TABLE, FIRST, SECOND = 0x20100000000, 0x20100001000, 0x20100100000, 0x20100300000

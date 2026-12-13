@@ -10,8 +10,7 @@ import time
 
 import pytest
 
-from tools.ck3 import channel, derive
-from tools.nvda import speech
+from product import channel, derive, speech
 
 SUBJECT, CONTROL = 0x1000, 0x2000
 FLAG, ALPHA, COUNTER, SIZE = 0x0D0, 0x108, 0x3AC, 0x3F0

@@ -2,7 +2,8 @@
 widget carries it unsaid, and when nothing in the window carries it."""
 from typing import cast
 
-from tools.ck3 import harvest, pairing, reading, witness
+from product import pairing, reading
+from tools.ck3 import harvest, witness
 
 
 def widget(address: str, text: str | None, rect: list[float], parent: str = 'w') -> pairing.Harvested:

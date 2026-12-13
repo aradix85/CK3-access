@@ -20,7 +20,7 @@ import sys
 import time
 from collections.abc import Callable
 
-from tools.ck3 import channel, derive, guimap, livewindow, onscreen, pairing, reading, widgettree
+from product import channel, derive, guimap, livewindow, onscreen, pairing, reading, widgettree
 
 SPAN = 1024         # how far into an icon the pointer is looked for
 FAR = 512           # and how far behind a pointer the frame

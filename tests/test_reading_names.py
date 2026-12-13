@@ -9,7 +9,7 @@ from typing import cast
 
 import pytest
 
-from tools.ck3 import guimap, onscreen, pairing, reading
+from product import guimap, onscreen, pairing, reading
 
 
 @pytest.mark.parametrize(('call', 'name'), [

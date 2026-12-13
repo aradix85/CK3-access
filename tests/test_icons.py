@@ -5,7 +5,7 @@ it already. The texts are those of the harvest, as memory held them (1.21.1.1, 1
 import os
 import re
 
-from tools.ck3 import guimap, icons
+from product import guimap, icons
 
 
 def said(raw: str) -> str:

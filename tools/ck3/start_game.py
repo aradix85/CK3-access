@@ -12,9 +12,8 @@ expects, so it is asked with `channel.alive`, and only the timeout below speaks.
 import sys
 import time
 
-from tools import paths
-from tools.ck3 import channel, inject
-from tools.nvda import speech
+from product import channel, paths, speech
+from tools.ck3 import inject
 
 
 def start(timeout: float = 60.0, arguments: str = '') -> tuple[int, str]:

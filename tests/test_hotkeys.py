@@ -6,7 +6,7 @@ a key the reader keeps from the game is not said, because pressing it does not r
 """
 import pytest
 
-from tools.ck3 import channel, derive, guimap, hotkeys, onscreen, pairing, reading, widgettree
+from product import channel, derive, guimap, hotkeys, onscreen, pairing, reading, widgettree
 
 BOUND = {'confirm': 'RETURN', 'confirm_2': 'alt+c', 'go_back': 'B', 'go_back_2': 'BACKSPACE', 'go_back_3': 'mb4',
          'tab_2': 'ctrl+2', 'tab_14': '', 'increase_speed': 'KP_PLUS', 'increase_speed_3': '+',

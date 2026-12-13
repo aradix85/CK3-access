@@ -1,5 +1,5 @@
 """What the game's data types say a chain of data functions gives, from `promotes.json`."""
-from tools.ck3 import datatypes
+from product import datatypes
 
 
 def test_the_data_types_say_what_a_name_is_of_and_the_name_of_the_call_does_not() -> None:

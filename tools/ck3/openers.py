@@ -43,17 +43,18 @@ import sys
 import time
 from typing import NamedTuple, NotRequired, TypedDict
 
-from tools import paths, terminal
-from tools.ck3 import (
+from product import (
     channel,
     click,
     guimap,
     livewindow,
     onscreen,
     pairing,
+    paths,
+    terminal,
     widgettree,
-    windowmap,
 )
+from tools.ck3 import windowmap
 from tools.ck3.harvest import FREE_MEMORY_FLOOR, free_memory, game_date, require_pause
 
 OUT = os.path.join(paths.REPORTS, 'openers.json')

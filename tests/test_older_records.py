@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from tools import paths
+from product import paths
 from tools.ck3 import missing
 
 

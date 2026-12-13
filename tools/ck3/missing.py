@@ -58,8 +58,8 @@ import time
 from collections.abc import Mapping
 from typing import TypedDict
 
-from tools import paths, terminal
-from tools.ck3 import guimap, harvest, hotkeys, openers, pairing, windowmap
+from product import guimap, hotkeys, pairing, paths, terminal
+from tools.ck3 import harvest, openers, windowmap
 
 REPORT = os.path.join(paths.REPORTS, 'missing.json')
 GROUPS = ('developer', 'multiplayer', 'decided', 'event', 'interaction', 'chain', 'no window route on disk')

@@ -24,8 +24,7 @@ import os
 import sys
 from typing import TypedDict
 
-from tools import paths
-from tools.ck3 import guimap
+from product import guimap, paths
 
 
 class Text(TypedDict):

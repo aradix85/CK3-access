@@ -7,7 +7,7 @@ dictionary here, laid out the way the game laid it out on 21 October 2026.
 """
 import pytest
 
-from tools.ck3 import channel, derive, vtablemap
+from product import channel, derive, vtablemap
 
 BASE, HOLDER, ROOT, TIP, OTHER = 0x7FF700000000, 0x25A6F1B27B0, 0x25A6F22AD30, 0x25A6F1B2C90, 0x25A7425F460
 GLOBAL, SLOT, F_NAME = 0x5C7E3E8, 0xD0, 0x1B8

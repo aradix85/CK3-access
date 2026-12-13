@@ -11,8 +11,7 @@ import types
 
 import pytest
 
-from tools.ck3 import grid, places, reader, reading
-from tools.nvda import speech
+from product import grid, places, reader, reading, speech
 
 
 @pytest.fixture(scope='module')

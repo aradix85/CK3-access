@@ -52,9 +52,8 @@ import sys
 import time
 from collections.abc import Callable
 
-from tools import gamewindow, paths, terminal
-from tools.ck3 import click, guimap, harvest, modifiers, onscreen, openers, widgettree, windowmap
-from tools.nvda import speech
+from product import click, gamewindow, guimap, onscreen, paths, speech, terminal, widgettree
+from tools.ck3 import harvest, modifiers, openers, windowmap
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
 user32.GetForegroundWindow.restype = wt.HWND

@@ -6,7 +6,7 @@ The holding view of 1.21 declares its building window before its content, and th
 2 December 2026 on Harold)."""
 from typing import cast
 
-from tools.ck3 import guimap, pairing
+from product import guimap, pairing
 
 
 def on_disk(kind: str, *states: str) -> guimap.Node:

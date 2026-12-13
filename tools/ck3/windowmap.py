@@ -31,8 +31,7 @@ import time
 from collections.abc import Callable, Mapping
 from typing import TypedDict
 
-from tools import paths, terminal
-from tools.ck3 import (
+from product import (
     channel,
     click,
     derive,
@@ -41,7 +40,9 @@ from tools.ck3 import (
     livewindow,
     memory,
     onscreen,
+    paths,
     records,
+    terminal,
     vtablemap,
     widgettree,
 )

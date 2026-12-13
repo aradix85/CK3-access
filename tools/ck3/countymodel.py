@@ -18,8 +18,7 @@ import re
 import struct
 import sys
 
-from tools import terminal
-from tools.ck3 import (
+from product import (
     anchor,
     channel,
     conversion,
@@ -27,9 +26,10 @@ from tools.ck3 import (
     derive,
     numbering,
     records,
-    savegame,
+    terminal,
     wars,
 )
+from tools.ck3 import savegame
 
 WINDOW = 1 << 16        # how far around the faith database the manager is looked for, either way
 HEAD = 512              # how far into the manager its table is looked for

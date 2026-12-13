@@ -6,8 +6,9 @@ tree stood at 1920x1200: the reader then counted everything right of 1280 as off
 import pytest
 from PIL import Image
 
+from product import onscreen
 from tools import windowgrab
-from tools.ck3 import harvest, onscreen
+from tools.ck3 import harvest
 
 
 def test_a_capture_smaller_than_the_drawing_area_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:

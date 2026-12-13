@@ -11,7 +11,7 @@ import pathlib
 import re
 import zipfile
 
-from tools import paths
+from product import paths
 
 
 def newest_readable_save() -> str:

@@ -30,9 +30,9 @@ import sys
 import time
 from typing import TypeVar
 
-from tools import terminal
-from tools.ck3 import anchor, channel, derive, memory, records, savegame, vtablemap
-from tools.ck3.records import BEHIND, BLOCK, POINTER, names_of, records_for, string_at, value_of
+from product import anchor, channel, derive, memory, records, terminal, vtablemap
+from product.records import BEHIND, BLOCK, POINTER, names_of, records_for, string_at, value_of
+from tools.ck3 import savegame
 
 # What the save says about one character, as the text the save writes: the name, then each field of
 # `WANTED`, None where the save writes nothing.
@@ -502,7 +502,7 @@ def main() -> None:
     fields = derive.stored()
     if fields is None:
         raise SystemExit('no stored derivation for this build of the game: derive it first with '
-                         'python -m tools.ck3.derive <pid>')
+                         'python -m product.derive <pid>')
     derive.configure_channel(fields)
 
     if len(sys.argv) > 3 and sys.argv[2] == '--player':

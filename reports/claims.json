@@ -229,7 +229,7 @@
  },
  {
   "name": "files that go into the repo",
-  "claimed": 158,
+  "claimed": 159,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },
@@ -639,7 +639,7 @@
   "arguments": [
    "anchors"
   ],
-  "counting_rule": "counties in tools\\ck3\\map_anchors.json that the map still places; a county a patch renames or removes drops out of the scale without a word, and this number is where it shows",
+  "counting_rule": "counties in product\\map_anchors.json that the map still places; a county a patch renames or removes drops out of the scale without a word, and this number is where it shows",
   "quoted_in": ["brief\\kaart.md"]
  },
  {

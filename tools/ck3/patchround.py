@@ -26,23 +26,19 @@ import sys
 import time
 from collections.abc import Callable
 
-from tools import paths, restore_launcher, terminal
-from tools.ck3 import (
+from product import (
     derive,
-    harvest,
     hotkeys,
     livewindow,
-    model,
     numbering,
     pairing,
-    place,
+    paths,
     records,
-    savegame,
     screens,
-    states,
-    switches,
-    windowmap,
+    terminal,
 )
+from tools import restore_launcher
+from tools.ck3 import harvest, model, place, savegame, states, switches, windowmap
 
 
 def disk() -> str:
@@ -86,7 +82,7 @@ def to_open_again() -> str:
 
 def screen_files() -> str:
     gone = screens.check()
-    return (f'{gone} references of the screen files are gone from the gui files: python -m tools.ck3.screens names them'
+    return (f'{gone} references of the screen files are gone from the gui files: python -m product.screens names them'
             if gone else 'every screen file still fits the gui files')
 
 

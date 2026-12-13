@@ -37,7 +37,7 @@ NVDA. No game files are copied or redistributed.
 
 Runs on Crusader Kings III 1.21.1.1 without mods, and NVDA 2026.2. The game's text, and what the
 reader looks up in it, come in the language the game is set to. The reader's own sentences stand
-in one file per language, `tools/ck3/localization/reader_l_english.yml`, in the format of the
+in one file per language, `product/localization/reader_l_english.yml`, in the format of the
 game's localisation; English is the only one so far, and a translation is a copy of that file.
 
 ## 2. Requirements
@@ -51,7 +51,7 @@ game's localisation; English is the only one so far, and a translation is a copy
 
 **The controller client** is how the reader speaks and writes braille, and it is not in this
 repository. Download `nvda_<version>_controllerClient.zip` from `download.nvaccess.org/releases/stable/`
-and put the 64-bit `nvdaControllerClient.dll` next to `tools/nvda/speech.py`; its licence is already
+and put the 64-bit `nvdaControllerClient.dll` next to `product/speech.py`; its licence is already
 there. `tools/nvda/check_speech_by_ear.bat` then checks by ear that it speaks.
 
 If NVDA's own announcements get in the way in the game window, NVDA+Shift+S puts NVDA to sleep there;
@@ -59,18 +59,18 @@ the reader keeps speaking through the controller client.
 
 ## 4. Running it
 
-From the project folder; the tools are a package and start as modules.
+From the project folder; `product` and `tools` are packages and start as modules.
 
     pip install -r requirements.txt
     dll\build_channel.bat                       compiles dll\channel.dll
-    python -m tools.paths                       prints where it found the game and your saves
+    python -m product.paths                     prints where it found the game and your saves
     python -m tools.ck3.start_game              starts CK3 with the channel inside it
-    python -m tools.ck3.reader <pid>            the reader, on the game start_game started
+    python -m product.reader <pid>              the reader, on the game start_game started
 
 The channel answers within seconds; the game needs minutes more to load. `start_game` passes its
 arguments to the game, so `-loadsave=<save>` loads a save directly, named without `.ck3`. In the
 reader, F12 turns it on and Ctrl+F1 says its keys, with the keys of the game that work in the
-window on top; the keys stand in `tools/ck3/keys.json`, which the reader claims them from, and
+window on top; the keys stand in `product/keys.json`, which the reader claims them from, and
 what each does in the language file. With
 `--echo` the reader also prints every line it says and every key it is handed, and `--mute` keeps
 NVDA silent meanwhile: that is how it is tested, in the real game with real keys. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
@@ -91,13 +91,13 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 
 | | Part | What it is for |
 |---|---|---|
-| 6.1 | **The channel** — `dll/channel.cpp`, `dll/input.cpp`, `dll/channel.h`, `tools/ck3/channel.py` | a few primitives over a pipe; knows nothing about the game |
-| 6.2 | **Derivation** — `tools/ck3/derive.py` | derives the memory offsets and rechecks them at each start |
-| 6.3 | **Visibility** — `tools/ck3/widgettree.py`, `tools/ck3/onscreen.py`, `tools/ck3/livewindow.py` | the widget tree, what of it is really on screen, and which window lies on top |
+| 6.1 | **The channel** — `dll/channel.cpp`, `dll/input.cpp`, `dll/channel.h`, `product/channel.py` | a few primitives over a pipe; knows nothing about the game |
+| 6.2 | **Derivation** — `product/derive.py` | derives the memory offsets and rechecks them at each start |
+| 6.3 | **Visibility** — `product/widgettree.py`, `product/onscreen.py`, `product/livewindow.py` | the widget tree, what of it is really on screen, and which window lies on top |
 | 6.4 | **Input** | keys taken before the game sees them; clicks and keys posted inward |
 | 6.5 | **Reading the game** | five independent sources; their disagreement is the test |
-| 6.6 | **Presentation** — `screens/`, `tools/ck3/reading.py`, `tools/ck3/reader.py` | what gets said, in what order, on which key |
-| 6.7 | **Speech** — `tools/nvda/speech.py` | one seam to NVDA, speech and braille together |
+| 6.6 | **Presentation** — `screens/`, `product/reading.py`, `product/reader.py` | what gets said, in what order, on which key |
+| 6.7 | **Speech** — `product/speech.py` | one seam to NVDA, speech and braille together |
 
 **Direction:** installing should end up as one DLL with the NVDA controller client and the screen files
 beside it — no Python, no paths to fill in. So what a player needs moves into the DLL in one go,
@@ -150,7 +150,7 @@ whatever lies underneath.
 - **Receiving:** the DLL hooks the game's window procedure and swallows the keys the reader owns. A
   key is named with the modifiers held with it, so Ctrl+F1 is claimed without F1.
 - **Acting:** Enter on the line the reader stands on clicks that widget, through the checks every
-  click passes (`tools/ck3/click.py`), and the line is read again and said. Left and right step a
+  click passes (`product/click.py`), and the line is read again and said. Left and right step a
   slider with the game's own buttons and a dropdown by opening it and clicking the next entry.
 - **Sending:** mouse and key messages are posted into the process to map the interface, so the
   player's screen is never taken.
@@ -173,16 +173,16 @@ whatever lies underneath.
 ### 6.5 Reading the game
 
 - **The widget tree** — names, rectangles, text: what is on screen now.
-- **The game model** — the same values raw. `tools/ck3/anchor.py` reaches the databases,
-  `tools/ck3/model.py` derives the character record and `tools/ck3/records.py` reads it,
+- **The game model** — the same values raw. `product/anchor.py` reaches the databases,
+  `tools/ck3/model.py` derives the character record and `product/records.py` reads it,
   `tools/ck3/countymodel.py` derives the counties, the lieges of titles, holy sites, council
-  tasks and wars that `counties.py`, `conversion.py` and `wars.py` read, `tools/ck3/numbering.py` maps numbers to
+  tasks and wars that `counties.py`, `conversion.py` and `wars.py` read, `product/numbering.py` maps numbers to
   keys, `tools/ck3/calibrate.py` checks four hundred characters against a save.
-- **The `.gui` files** — meaning: which data function fills a widget. `tools/ck3/guimap.py` parses
+- **The `.gui` files** — meaning: which data function fills a widget. `product/guimap.py` parses
   them properly, layers and mods merged in load order.
 - **The save** — ground truth, valid only for the state that wrote it.
-- **The static data files** — `tools/ck3/database.py`, `tools/ck3/mapdata.py` and the map grid
-  over it, `tools/ck3/grid.py`.
+- **The static data files** — `product/database.py`, `product/mapdata.py` and the map grid
+  over it, `product/grid.py`.
 
 Text recognition (`tools/ocr.py`) is a witness, never the product.
 
@@ -193,27 +193,27 @@ the values; `python -m tools.ck3.clock` lets the clock run and records what the 
 itself. **Check the window map against the game**, not the files: `windowmap.unmapped` lists what
 the engine built that the map lacks.
 
-**The tree and the files are joined by structure, not by name** (`tools/ck3/pairing.py`), because most
+**The tree and the files are joined by structure, not by name** (`product/pairing.py`), because most
 widgets that show text have no name. `guimap` is the only gui reader and follows the engine's rules,
 among them that every `onclick` of a block fires, in order, on a click and on a shortcut alike.
 
 ### 6.6 Presentation
 
 Not sorted by screen position; one keystroke gives one unit of speech plus braille.
-`tools/ck3/reader.py` claims its keys (section 4) and gives every one back on the way out; left and
+`product/reader.py` claims its keys (section 4) and gives every one back on the way out; left and
 right it claims only on a line with a value to step. An event
 is noticed through the child counts of the layers under the root, and a toast through its container.
-What grows no layer is asked every round by `tools/ck3/notices.py`, in 14 to 18 milliseconds: a
+What grows no layer is asked every round by `product/notices.py`, in 14 to 18 milliseconds: a
 window the game built beforehand and now shows, such as a message; a request or result in the top
 bar, by the child count of its row; a court event, by the counter in the court button; a line in
 the feed; and a clock that stops by itself. A request also stops the clock. With no window open the
 reader stands in the top bar, one line a warning or request, and Enter opens it. An icon there
 carries no text, so its line says its tooltip. A tooltip is read by moving the game's hover point
-onto the widget and reading the tooltip root (`tools/ck3/tooltip.py`), 0.13 second for an icon;
+onto the widget and reading the tooltip root (`product/tooltip.py`), 0.13 second for an icon;
 the hover point then goes back to the real pointer, never to an edge, where it scrolls the map.
 
 **Screen files** under `screens/` hold exceptions only, in the game's own format; whatever they do not
-name is read in gui-file order, so a stale file costs detail, never the screen. `tools/ck3/screens.py`
+name is read in gui-file order, so a stale file costs detail, never the screen. `product/screens.py`
 checks every reference against the expanded gui tree. One block is applied, `order`: a button says
 its own key, so none is written there.
 
@@ -264,12 +264,12 @@ and says per check, in a sentence, what held and what moved. By hand they are, i
    deviates. Then `python -m tools.ck3.countymodel <pid> <save>`: the counties, holy sites,
    council tasks and wars that Ctrl+M counts on a faith or a culture, and the liege of each
    title, which names the realm holding a county.
-4. `tools/ck3/numbering.py` and `tools/ck3/place.py`: numbers to keys, and where the player stands.
+4. `product/numbering.py` and `tools/ck3/place.py`: numbers to keys, and where the player stands.
 5. `windowmap.unmapped`: a window the game builds that the map lacks. Harvest it with
    `python -m tools.ck3.harvest <pid>` and run `python -m tools.ck3.missing`.
 6. With `-debug_mode`, `python -m tools.ck3.windowmap <pid>`, then `--modified-keys`, then
    `python -m tools.ck3.openers <pid>`: the window map, its keys and its buttons again. In the same
-   start, `dump_data_types` in the console and `python -m tools.ck3.datatypes promotes`: which
+   start, `dump_data_types` in the console and `python -m product.datatypes promotes`: which
    object each data function gives, for Ctrl+M and the right click.
 7. Only for a window whose record is wanted fresh: `python -m tools.ck3.compare <folder for the
    old records> --again <pid> <window> ...`, then the same without `--again`: each window is
@@ -297,8 +297,9 @@ The same for Python and C++:
 - **No defensive programming:** let it break where the fault is. The exceptions are the boundaries
   where outside input enters, and code that runs inside the game process.
 - **Modular:** what belongs together stays together, one file per group of functions, at most 400
-  lines; what a player gets stays apart from the measuring tools, which may use it and never the
-  other way round.
+  lines; what a player gets, in `product/`, stays apart from the measuring tools in `tools/`, which
+  may use it and never the other way round, and the product loads nothing outside the standard
+  library but numpy and PIL for the map (`tests/test_lean_route.py`).
 - **A docstring starts with one sentence on what the function does;** the measurement behind a
   choice gets one sentence at most, the rest of the story is in git.
 - **A script only defines when it is loaded;** its work starts under `if __name__ == '__main__':`.
@@ -371,7 +372,7 @@ This project stands on other people's work and ideas.
   used.
 - **NVDA** (`github.com/nvaccess/nvda`) and its controller client, LGPL 2.1. Its header and licence
   are in `tools/nvda/`, its DLL is not; a release ships the DLL unchanged, with
-  `tools/nvda/license_nvda_controllerclient.txt`.
+  `product/license_nvda_controllerclient.txt`.
 - **Paradox Interactive** — Crusader Kings III and its engine. No Paradox files are included.
 - **The Accessible Crusades Discord** and `github.com/Molitvan/blind-accessible-games-list`, where this
   work is found, tested and argued about — and where the line "read the game, never rebuild it" comes

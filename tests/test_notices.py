@@ -9,8 +9,7 @@ import types
 
 import pytest
 
-from tools.ck3 import channel, hud, notices, onscreen, reader, reading, tooltip, widgettree
-from tools.nvda import speech
+from product import channel, hud, notices, onscreen, reader, reading, speech, tooltip, widgettree
 
 
 class Game:

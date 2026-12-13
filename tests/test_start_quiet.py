@@ -10,9 +10,8 @@ import time
 
 import pytest
 
-from tools import paths
-from tools.ck3 import channel, inject, start_game
-from tools.nvda import speech
+from product import channel, paths, speech
+from tools.ck3 import inject, start_game
 
 
 @pytest.fixture

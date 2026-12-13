@@ -12,7 +12,8 @@ from collections.abc import Iterable, Iterator
 
 import pytest
 
-from tools.ck3 import harvest, widgettree
+from product import widgettree
+from tools.ck3 import harvest
 
 SCREEN = 9
 WINDOW = 1

@@ -5,7 +5,8 @@ wanted heading may be pressed: the step that took the first one expanded another
 row it was after was then not in the tree (29 October 2026, Ghur played). Sorting rows by height put
 them under the wrong category once a category above them was expanded.
 """
-from tools.ck3 import interactions, openers, pairing
+from product import pairing
+from tools.ck3 import interactions, openers
 
 
 def widget(address: int, parent: int, text: str | None = None, name: str = '') -> pairing.Harvested:

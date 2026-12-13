@@ -15,7 +15,7 @@ from collections.abc import Callable, Iterable
 
 import pytest
 
-from tools.ck3 import onscreen, pairing, reader, reading, widgettree
+from product import onscreen, pairing, reader, reading, widgettree
 
 # address -> (vtable, x, y, width, height, parent, name, text), as `widgettree.widgets` returns it
 NODES: widgettree.Nodes = {
