@@ -59,6 +59,8 @@ TRAVEL = pathlib.Path(__file__).with_name('travel.json')
 # words for 29 percent of the pairs.
 DIAGONAL_MARGIN = math.tan(math.radians(22.5))
 
+# The eight directions by the signs of east and north, each said by `direction_` and its name in
+# the language file (`wording`).
 COMPASS = {(0, 1): 'north', (0, -1): 'south', (1, 0): 'east', (-1, 0): 'west',
            (1, 1): 'northeast', (-1, 1): 'northwest', (1, -1): 'southeast',
            (-1, -1): 'southwest'}
@@ -558,8 +560,10 @@ class Map:
         pixels = math.dist(self.centres[start], self.centres[goal])
         return pixels, pixels * self.km_per_pixel, self.fastest(start, goal, self.land, self.water_speed)
 
-    def bearing(self, start: int, goal: int) -> str | None:
-        """Eight points from one province to another. North is up, so y runs the other way round."""
+    def bearing(self, start: int, goal: int) -> str:
+        """Eight points from one province to another. North is up, so y runs the other way round.
+        No two provinces share their middle, so there is always a direction between two (counted
+        13 December 2026, 1.21.1.1: none of 12955, where rounded to a pixel one pair does)."""
         here, there = self.centres[start], self.centres[goal]
         east, north = float(there[0] - here[0]), float(here[1] - there[1])
         if abs(east) < DIAGONAL_MARGIN * abs(north):
@@ -567,7 +571,7 @@ class Map:
         elif abs(north) < DIAGONAL_MARGIN * abs(east):
             north = 0
         sign = ((east > 0) - (east < 0), (north > 0) - (north < 0))
-        return COMPASS.get(sign)
+        return COMPASS[sign]
 
 def main() -> None:
     """The counts of the layer, and a few distances, to judge the numbers by. What a player hears

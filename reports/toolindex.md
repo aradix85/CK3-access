@@ -160,7 +160,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `window_classes()` | value | - |
-| `on_screen(address, nodes, scales, classes)` | str of value of NoneType | Why this widget cannot be clicked, or None when it can. |
+| `on_screen(address, nodes, scales, classes)` | value of NoneType | Why this widget cannot be clicked, or None when it can. |
 | `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
 | `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
 | `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, but only if it is really |
@@ -336,6 +336,7 @@ returns a pair, passed on as one thing, costs a run.
 | `plugin_widget(place, name, table, local)` | value | A widget the engine puts into a window by its name, resolved like a window. `place` is a |
 | `game_language()` | value | The language the game shows, as its own setting names it in pdx_settings.txt, `l_spanish` |
 | `localization()` | value | Key -> sentence, from the localization files of every layer the engine loads - `clausewitz`, |
+| `keyed(lines)` | value | Key -> sentence, from the lines of one localisation file; `\n` comes out as a line break. |
 | `strip_style(text)` | value | The style markup as it is written in the localization files: `#weak ... #!`. |
 
 ## ck3\hand.py
@@ -391,7 +392,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `written()` | value | `keys.json`: every key of the reader with what it does, the words for a shortcut of the |
+| `written()` | value | `keys.json`: every key of the reader, and the keys of the shortcut file that are no key of |
 | `shortcut_file()` | value | Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding |
 | `bound()` | value | The shortcut file, read once: it does not change while the game runs. |
 | `use_place(place)` | nothing | Publish where a button keeps the name of its shortcut, as the derivation holds it. None on |
@@ -400,8 +401,11 @@ returns a pair, passed on as one thing, costs a run.
 | `key_of(key)` | value | The virtual key for one key as the shortcut file or the map spells it: F1, c, 0, BACKSPACE. |
 | `code(written_as)` | value | A key with what is held, as the hook reports it: `Ctrl+Down`, `alt+t`. KeyError for a |
 | `pressed(name)` | value of NoneType | What the hook reports when the key of this shortcut is pressed, or None for a shortcut |
-| `spelled(written_as)` | NoneType of value | A key as the shortcut file writes it, as a player reads it: `ctrl+2` is Ctrl+2, `RETURN` |
-| `said(names)` | value | The keys a player presses for these shortcuts, as they are said: `Ctrl+2`, `B or |
+| `spelled(written_as)` | NoneType of value | A key as the shortcut file or `keys.json` writes it, as a player reads it: `ctrl+2` is |
+| `key_word(part)` | value | One key, as the language file says it, `key_RETURN`; a letter, a digit and F1 to F24 as |
+| `keys(names)` | value | The keys a player presses for these shortcuts, each as it is said, `Ctrl+2`: those that |
+| `either(found)` | value | Keys for the same thing, as they are said together: `B or Backspace`. |
+| `said(names)` | value | The keys a player presses for these shortcuts, as they are said together; empty when none |
 | `words(name)` | value | What a shortcut of the game does, by the name the game gives it: `tab_2` is tab 2, |
 
 ## ck3\hud.py
@@ -424,7 +428,7 @@ returns a pair, passed on as one thing, costs a run.
 | `own_concept(name)` | value | The concept an icon is the icon of, by the files: named as the icon less `_icon`, with an |
 | `near(said, before, after)` | value | Does the text say this word already, among the last three words before the icon or the |
 | `spoken(raw, words)` | value | A text as it is said: every icon its word (`word`), then the markup taken off. |
-| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state from `icons.json`; the concept of the |
+| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.json` names; the concept of the |
 
 ## ck3\inject.py
 *Starts a program suspended and loads our DLL into it before it runs its first line of code.*
@@ -665,10 +669,10 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
 | `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
-| `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction, the straight line in kilometres, and the |
+| `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction (`mapdata.Map.bearing`), the straight |
 | `titled(key, title)` | value | A title as the game names it: with its tier, "the kingdom of England", or by its name alone |
 | `de_jure(above)` | value | The de jure titles above a title, nearest first, each as `titled` names it: "de jure in |
-| `form(forms, number)` | value | A sentence that counts, in its form for one or for more. |
+| `realm(realms, county)` | value | The realm that holds a county, "realm: the kingdom of England", or that it is not known |
 | `neighbours(names)` | value | - |
 
 ## ck3\propose.py
@@ -704,6 +708,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `codes_of(action, step=None)` | value | The key codes bound to one action of the reader, in the order of the file. |
+| `does(key)` | value | What a key of the reader does, in a sentence of the language file: its key there is the |
 | `screen_buttons(game, nodes)` | value | Button -> its shortcut, for the buttons of the main screen: those that hang in no named |
 | `main_screen_keys(game, tables)` | 2-tuple | The keys of the game on the bare screen: every drawn button of the main screen that carries |
 | `shared_keys(mine, screen)` | value | The keys a button of the window on top shares with a drawn button of the main screen, as |
@@ -936,6 +941,20 @@ returns a pair, passed on as one thing, costs a run.
 | `around(verdicts)` | set | The lines without a widget that stand at one place in `EVERYWHERE` windows or more. |
 | `said_not_seen(wanted, tables)` | nothing | Print, per record along a player's route or per window named, what the reader says that |
 | `main()` | nothing | - |
+
+## ck3\wording.py
+*The reader's own sentences, in the language the game shows.*
+
+| call | returns | does |
+|---|---|---|
+| `path(language)` | value | - |
+| `read(language)` | value | Key -> sentence, from the reader's file for one language. |
+| `table()` | 2-tuple | (the language, key -> sentence): the reader's file for the language of the game, or the |
+| `fill(sentence, values)` | value | A sentence with its values in place: `$name$` and the game's `$name|U$`. A value the |
+| `form(sentences, language, key, count)` | value | The sentence for a key: the key itself, or for a count its form for that number. |
+| `say(key, count=None, **values)` | value | The sentence for a key in the language of the game, its values in place; `count` picks |
+| `has(key)` | value | Does the file hold a sentence for this key: for the keys the game names, such as the words |
+| `decimal(number, places)` | value | A number with a fraction, written with the decimal point of the language. |
 
 ## nvda\check_speech_by_ear.py
 *Speech layer checked by ear. It announces itself; you need not read along.*

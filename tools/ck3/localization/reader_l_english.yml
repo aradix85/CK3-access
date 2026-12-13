@@ -1,0 +1,270 @@
+l_english:
+ # Every sentence the reader says that is not the game's own text, in English.
+ #
+ # To translate the reader, copy this file to reader_l_<language>.yml beside it, with the language
+ # as the game names it (french, german, spanish, russian, polish, japanese, korean,
+ # simp_chinese), put l_<language>: on its first line, and translate the text between the quotes.
+ # The reader takes the file of the language the game is set to, and this one where there is none.
+ #
+ # - Keep the key before the colon, and every $name$ in a sentence: the reader puts a value there.
+ #   The order of the values in the sentence is yours.
+ # - A key ending in _one or _other is a sentence for a number, $count$, one form per plural
+ #   category of the language: English has one (1) and other. French writes _one (0 and 1) and
+ #   _other; Russian and Polish _one, _few and _many; Japanese, Korean and Chinese one plain key.
+ #   A plain key is the same sentence for every number, and a sentence English writes plainly may
+ #   take forms in another language, as cell_east might. No other key ends in one of those four.
+ # - The tests check that a translation has every key of this one with the same values
+ #   (python -m pytest tests/test_wording.py).
+
+ # F12 turns the reader off and on.
+ reader_on: "on"
+ reader_off: "off"
+
+ # The explain key, Ctrl+Right, and pressed again the concepts a line names.
+ no_tooltip: "no tooltip here"
+ concept: "$name$: $explanation$"
+ concept_only_in_game: "its explanation is only in the game"
+
+ # The right click, Shift+F10.
+ no_right_click: "nothing to right-click here"
+
+ # The help, Ctrl+F1: its title, its two groups, and a line for each key.
+ help_for: "Help for $title$"
+ help_bare_screen: "the map and the top bar"
+ help_map_grid: "the map grid"
+ help_game_keys: "Keys of the game here:"
+ help_reader_keys: "Keys of the reader:"
+ help_key: "$keys$: $does$"
+
+ # What each key of the reader does, as the help says it. The key is the one keys.json names,
+ # in small letters with _ for +: does_ctrl_f1 is Ctrl+F1.
+ does_ctrl_f1: "shows this help, and leaves it again"
+ does_down: "goes to the next line"
+ does_up: "goes to the line before"
+ does_ctrl_down: "jumps to the next group"
+ does_ctrl_up: "jumps to the start of this group, then to the group before"
+ does_enter: "clicks the line: presses a button, turns a check box, opens a dropdown"
+ does_ctrl_enter: "clicks the line with Ctrl held"
+ does_shift_enter: "clicks the line with Shift held"
+ does_left: "on a slider or a dropdown, one step down or back; on an opened row, closes it"
+ does_right: "on a slider or a dropdown, one step up or on; on a row with items, opens them under it"
+ does_ctrl_right: "says the game's tooltip for the line; pressed again, the concepts it names"
+ does_ctrl_left: "says the line again"
+ does_shift_f10: "right-clicks the line: the interactions of a character, of a title"
+ does_applications: "the same as Shift+F10"
+ does_ctrl_m: "quick info on the place this line names: where it lies from your capital; again for more"
+ does_ctrl_shift_m: "the map as a grid, opened at the place this line names or at your capital; again to leave it"
+ does_shift_up: "on the map grid, one cell north"
+ does_shift_down: "on the map grid, one cell south"
+ does_shift_right: "on the map grid, one cell east"
+ does_shift_left: "on the map grid, one cell west"
+ does_ctrl_shift_up: "on the map grid, five cells north"
+ does_ctrl_shift_down: "on the map grid, five cells south"
+ does_ctrl_shift_right: "on the map grid, five cells east"
+ does_ctrl_shift_left: "on the map grid, five cells west"
+ does_f12: "turns the reader off and on"
+
+ # What a shortcut of the game does, by the name the game gives it in gui/shortcuts.shortcuts;
+ # $number$ is the number at the end of that name, tab_2 is "tab 2". A name that is not here is
+ # said as the game writes it, with spaces for its underscores.
+ shortcut_close_window: "closes the window"
+ shortcut_go_back: "goes back"
+ shortcut_confirm: "confirms"
+ shortcut_tab: "tab $number$"
+ shortcut_sub_tab: "sub tab $number$"
+ shortcut_ledger_tab: "ledger tab $number$"
+ shortcut_close_tooltips: "closes the tooltips"
+
+ # How a key is said: between two keys for the same thing, "B or Backspace", and each key by the
+ # name the shortcut file of the game writes it with. A letter, a digit and F1 to F24 are said as
+ # they are written; a name that is not here, with its first letter a capital.
+ keys_or: " or "
+ key_CTRL: "Ctrl"
+ key_SHIFT: "Shift"
+ key_ALT: "Alt"
+ key_RETURN: "Enter"
+ key_ENTER: "Enter"
+ key_ESCAPE: "Escape"
+ key_TAB: "Tab"
+ key_SPACE: "Space"
+ key_BACKSPACE: "Backspace"
+ key_INSERT: "Insert"
+ key_HOME: "Home"
+ key_END: "End"
+ key_PAGE_UP: "Page Up"
+ key_PAGE_DOWN: "Page Down"
+ key_UP: "Up"
+ key_DOWN: "Down"
+ key_LEFT: "Left"
+ key_RIGHT: "Right"
+ key_APPLICATIONS: "Applications"
+ key_COMMA: "Comma"
+ key_PLUS: "Plus"
+ key_MINUS: "Minus"
+ key_EQUALS: "Equals"
+ key_KP_PLUS: "Numpad Plus"
+ key_KP_MINUS: "Numpad Minus"
+
+ # Words in a line of a window: the state of a switch, a button the game switched off, and the
+ # line before a list with its number of rows, $items$ being what the list holds.
+ line_checked: "checked"
+ line_not_checked: "not checked"
+ line_selected: "selected"
+ line_unavailable: "unavailable"
+ list_count: "$count$ $items$:"
+ list_end: "end of the $items$"
+
+ # Icons the game draws in a text for a state, in front of a sentence: the red mark before a
+ # requirement that is not met, and the ticked and the empty box of a list of requirements.
+ icon_warning_icon: "warning:"
+ icon_alert_icon: "alert:"
+ icon_trigger_pass: "met:"
+ icon_trigger_fail: "not met:"
+ icon_trigger_pass_inactive: "met:"
+ icon_trigger_fail_inactive: "not met:"
+
+ # What comes by itself: a request or a warning in the top bar, which the game shows only as an
+ # icon, the icons that lie past the edge of the bar, a court event, and a window that came in
+ # behind the one on top.
+ notice_request: "request in the top bar"
+ notice_warning: "warning in the top bar"
+ notice_request_tip: "$request$: $tip$"
+ notice_out_of_view: "$count$ more items out of view; deal with the first ones to bring them in"
+ notice_court: "court event waiting"
+ notice_behind: "behind this window: $line$"
+
+ # Why a line cannot be clicked now.
+ click_not_visible: "not visible"
+ click_scrolled_away: "scrolled out of view"
+ click_no_size: "no size"
+ click_off_screen: "off screen"
+ click_hidden: "hidden by the game"
+ click_covered: "covered by $window$"
+ click_a_window: "a window"
+
+ # A failure is said as three parts: where, what went wrong, and what the player can do now.
+ where_reader: "the reader"
+ where_clock: "the clock"
+ where_click: "the click"
+ where_dropdown: "the dropdown"
+ where_place_key: "the place key"
+ where_game: "the game"
+ where_reading: "reading the game"
+ window_unknown: "it does not know this window: $trouble$"
+ window_unknown_remedy: "close it and open another screen, and report the name"
+ no_window: "there is no window open for it to read"
+ no_window_remedy: "open one with F1 and it will speak"
+ reader_stopped: "it stopped after $trouble$"
+ reader_stopped_remedy: "the game has its keys back, start the reader again"
+ clock_not_stopped: "it could not be stopped for a request that came in"
+ clock_not_stopped_remedy: "press the space bar yourself"
+ not_clickable: "this cannot be clicked now: $why$"
+ not_clickable_remedy: "step to another line, or close what lies over it"
+ dropdown_unread: "its entries could not be read, so nothing was chosen"
+ dropdown_unread_remedy: "press Enter to open it and choose with the arrows"
+ counties_unknown: "the counties of this version of the game are not known to it"
+ counties_unknown_remedy: "its other answers still work"
+ link_gone: "the link with it is gone"
+ link_gone_remedy: "start the game again and try what you were doing once more"
+ screen_part_lost: "part of the screen could not be read and is left out"
+ screen_part_lost_remedy: "so what you hear may be incomplete; report it with the game version"
+ places_moved: "the places it read this game at last time do not hold"
+ places_moved_remedy: "it is working out the new places, which takes a few minutes; press nothing in the game meanwhile"
+
+ # At a start after the game changed: the reader works out where the game keeps things again.
+ game_changed: "the game has changed since the last start, so finding where it keeps things takes a few minutes; press nothing in the game meanwhile"
+ press_f1_open: "to finish, press F1 once to open the character window"
+ press_f1_close: "and press F1 once more to close it"
+
+ # The place key, Ctrl+M: where the place a line names lies from the player's capital, a sentence
+ # a press. $place$ is the place as the line shows it; $distance$ and $days$ are the two sentences
+ # for a number below them. A title with its tier is said in the game's own words.
+ place_none: "no place here"
+ place_position: "$place$: $direction$ of your capital, $distance$, about $days$"
+ place_no_route: "$place$: $direction$ of your capital, $distance$, and no route leads there"
+ kilometres: "$count$ kilometres"
+ days: "$count$ days"
+ place_at_home: "$place$: in the county of your capital"
+ place_capital: "$place$, capital $capital$"
+ place_no_land: "$place$: no land, so no place on the map"
+ place_no_seat: "$place$: holds no land of their own"
+ place_no_home: "$place$: you hold no capital to count from"
+ place_no_name: "$place$: no title in the files of the game has this name, so its place is not known"
+ place_titled: "the $tier$ of $name$"
+ place_de_jure: "de jure in $titles$"
+ place_realm: "realm: $realm$"
+ place_no_realm: "realm not known: the counties of this version of the game are not derived"
+ place_neighbours_one: "$count$ neighbouring county: $names$"
+ place_neighbours_other: "$count$ neighbouring counties: $names$"
+ place_no_neighbours: "no land neighbours"
+ place_across: "across water: $crossings$"
+ place_crossing: "$place$ over $water$"
+ place_edge: "borders $water$"
+ place_ring_one: "ring $ring$: $count$ county: $names$"
+ place_ring_other: "ring $ring$: $count$ counties: $names$"
+ place_regions: "in $regions$"
+
+ # The eight directions, as the place key says them.
+ direction_north: "north"
+ direction_northeast: "northeast"
+ direction_east: "east"
+ direction_southeast: "southeast"
+ direction_south: "south"
+ direction_southwest: "southwest"
+ direction_west: "west"
+ direction_northwest: "northwest"
+
+ # What a county borders besides counties, where the game gives the province no name, and what a
+ # crossing goes over, by its kind in the files of the map.
+ edge_sea_zones: "the sea"
+ edge_river_provinces: "a river"
+ edge_lakes: "a lake"
+ edge_impassable_seas: "impassable sea"
+ edge_impassable_mountains: "impassable terrain"
+ crossing_sea: "the sea"
+ crossing_river_large: "a river"
+
+ # The place key on a faith, a rite or a culture: its counties, how far it reaches, how many of
+ # them others hold, conversion, holy sites and holy wars, and the prosperity of a culture.
+ tally_holds_one: "$name$, $count$ county, the nearest $nearest$"
+ tally_holds_other: "$name$, $count$ counties, the nearest $nearest$"
+ tally_none_held: "$name$: holds no county"
+ tally_reach: "reaches from $north$ in the north to $south$ in the south, and from $west$ in the west to $east$ in the east"
+ tally_foreign_faith_one: "$count$ of them held by a ruler of another faith"
+ tally_foreign_faith_other: "$count$ of them held by rulers of another faith"
+ tally_foreign_rite_one: "$count$ of them held by a ruler of another rite"
+ tally_foreign_rite_other: "$count$ of them held by rulers of another rite"
+ tally_foreign_culture_one: "$count$ of them held by a ruler of another culture"
+ tally_foreign_culture_other: "$count$ of them held by rulers of another culture"
+ tally_own_faith: "all held by rulers of its own faith"
+ tally_own_rite: "all held by rulers of its own rite"
+ tally_own_culture: "all held by rulers of its own culture"
+ tally_converting: "counties being converted: $away$ away from it, $toward$ to it"
+ tally_not_converting: "no counties being converted to or from it"
+ tally_holy_sites_one: "$count$ holy site"
+ tally_holy_sites_other: "$count$ holy sites"
+ tally_holy_own: "held by its own faith: $sites$"
+ tally_holy_theirs: "held by others: $sites$"
+ tally_holy_wars: "holy wars: $by$ waged by rulers of its faith, $against$ against them"
+ tally_no_holy_wars: "no holy wars waged by or against rulers of its faith"
+ tally_holy_wars_by: "waged by rulers of its faith: $wars$"
+ tally_holy_wars_against: "against rulers of its faith: $wars$"
+ tally_great_by_one: "great holy war of its faith: $wars$"
+ tally_great_by_other: "great holy wars of its faith: $wars$"
+ tally_great_against_one: "great holy war against its faith: $wars$"
+ tally_great_against_other: "great holy wars against its faith: $wars$"
+ tally_prosperity: "average prosperity $prosperity$"
+ decimal_point: "."
+
+ # The map grid, Ctrl+Shift+M: where a cell lies from the cell of the player's capital, or for a
+ # player who holds none from where the grid opened, and what lies in it.
+ cell_at_capital: "at your capital"
+ cell_from_capital: "$steps$ of your capital"
+ cell_at_start: "where the grid opened"
+ cell_from_start: "$steps$ of where the grid opened"
+ cell_east: "$count$ east"
+ cell_west: "$count$ west"
+ cell_north: "$count$ north"
+ cell_south: "$count$ south"
+ cell_holds: "$cell$: $landmarks$"
+ cell_within: "$cell$: within $place$"

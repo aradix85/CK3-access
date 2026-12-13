@@ -22,14 +22,7 @@ Product side: nothing here loads a measuring tool.
 import collections
 from typing import NamedTuple
 
-from tools.ck3 import mapdata, places
-
-FROM_CAPITAL, AT_CAPITAL = '{} of your capital', 'at your capital'
-FROM_START, AT_START = '{} of where the grid opened', 'where the grid opened'
-STEPS = '{} {}'
-HERE = '{}: {}'
-WITHIN = '{}: within {}'
-HERE_TOO = '{}, {}'
+from tools.ck3 import mapdata, places, wording
 
 Cell = tuple[int, int]      # (east, north), from the southwest corner of the map
 
@@ -38,11 +31,11 @@ def position(cell: Cell, origin: Cell, capital: bool) -> str:
     """Where a cell lies from the cell of the capital, or from where the grid opened for a player
     who holds none: "at your capital", "1 east of your capital", "2 west, 1 north of your capital"."""
     east, north = cell[0] - origin[0], cell[1] - origin[1]
-    steps = [STEPS.format(abs(east), 'east' if east > 0 else 'west')] if east else []
-    steps += [STEPS.format(abs(north), 'north' if north > 0 else 'south')] if north else []
+    steps = [wording.say('cell_east' if east > 0 else 'cell_west', count=abs(east))] if east else []
+    steps += [wording.say('cell_north' if north > 0 else 'cell_south', count=abs(north))] if north else []
     if not steps:
-        return AT_CAPITAL if capital else AT_START
-    return (FROM_CAPITAL if capital else FROM_START).format(', '.join(steps))
+        return wording.say('cell_at_capital' if capital else 'cell_at_start')
+    return wording.say('cell_from_capital' if capital else 'cell_from_start', steps=', '.join(steps))
 
 
 class Mark(NamedTuple):
@@ -103,9 +96,10 @@ class Grid:
         marks = self.marks.get(cell, [])
         if not marks:
             middle = self.middle[cell]
-            return [(WITHIN.format(where, middle.shown), [middle])]
+            return [(wording.say('cell_within', cell=where, place=middle.shown), [middle])]
         realms = self.atlas.realms([county for mark in marks for county in mark.place.counties])
-        head = (HERE.format(where, ', '.join(mark.name for mark in marks)), [mark.place for mark in marks])
+        head = (wording.say('cell_holds', cell=where, landmarks=', '.join(mark.name for mark in marks)),
+                [mark.place for mark in marks])
         return [head] + [(self.landmark(mark, realms), [mark.place]) for mark in marks]
 
     @staticmethod
@@ -115,4 +109,4 @@ class Grid:
         county = next(iter(mark.place.counties), None)
         if county is None or (realms is not None and county not in realms):
             return mark.name
-        return HERE_TOO.format(mark.name, places.NO_REALM if realms is None else places.REALM.format(realms[county]))
+        return f'{mark.name}, {places.realm(realms, county)}'

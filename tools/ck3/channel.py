@@ -20,6 +20,7 @@ import time
 from collections.abc import Iterable
 from ctypes import wintypes
 
+from tools.ck3 import wording
 from tools.nvda import speech
 
 PIPE = r'\\.\pipe\ck3_access'
@@ -148,8 +149,8 @@ def ask(command: str, timeout: float = 60.0, errors_ok: bool = False) -> str:
             except Gone:
                 if retried:
                     raise
-                raise OSError(speech.failure('the game', 'the link with it is gone',
-                                             'start the game again and try what you were doing once more')) from None
+                raise OSError(speech.failure(wording.say('where_game'), wording.say('link_gone'),
+                                             wording.say('link_gone_remedy'))) from None
         try:
             _drain(_connection)
             _connection.write(command.encode('utf-8'))

@@ -67,14 +67,14 @@ def test_a_clock_that_stops_with_no_window_new_is_an_event_in_what_stood_open(mo
 def test_a_request_is_said_with_how_many_lie_out_of_view(monkeypatch: pytest.MonkeyPatch) -> None:
     found = watch(monkeypatch, [(set(), True, False, 0, []), (set(), True, False, 2, []),
                                 (set(), True, False, 1, [])], [7, 8], {7})
-    assert kinds(found) == [('request', notices.REQUEST, 1)]
+    assert kinds(found) == [('request', 'request in the top bar', 1)]
     assert kinds(found) == []       # one fewer in the row is one handled, not one that came
 
 
 def test_a_court_event_and_a_line_in_the_feed_are_said(monkeypatch: pytest.MonkeyPatch) -> None:
     found = watch(monkeypatch, [(set(), False, False, 0, ['Old']), (set(), False, True, 0, ['Old', 'Beacon', 'it burns']),
                                 (set(), False, True, 0, ['Old', 'Beacon', 'it burns'])], [], set())
-    assert kinds(found) == [('court', notices.COURT, 0), ('feed', 'Beacon, it burns', 0)]
+    assert kinds(found) == [('court', 'court event waiting', 0), ('feed', 'Beacon, it burns', 0)]
     assert kinds(found) == []
 
 
@@ -120,8 +120,8 @@ def standing(window: str | None, *says: str) -> reader.Reader:
 def test_a_request_stops_the_clock_and_is_said_where_the_reader_stands(heard: speech.Recorder) -> None:
     found = standing('council_window', 'Council', 'Chancellor')
     found.at = 1
-    found.notice(notices.Notice('request', notices.REQUEST, 2))
-    assert heard.spoken == [f'{notices.REQUEST}, 2 more items out of view; deal with the first ones to bring them in']
+    found.notice(notices.Notice('request', 'request in the top bar', 2))
+    assert heard.spoken == ['request in the top bar, 2 more items out of view; deal with the first ones to bring them in']
     assert heard.cancels == 0       # said between the lines: nothing that was being said is cut off
     assert found.watch.stopped == 1 and found.at == 1     # type: ignore[attr-defined]
 
@@ -163,7 +163,7 @@ def test_on_the_bare_screen_the_top_bar_stands_before_the_labels_of_the_map(monk
                                                                            heard: speech.Recorder) -> None:
     labels: list[reading.Line] = [{'say': 'Oxford', 'explain': None, 'address': 'b1'},
                                   {'say': 'Lunden', 'explain': None, 'address': 'b2'}]
-    bar: list[reading.Line] = [{'say': notices.WARNING, 'explain': None, 'address': 'a1', 'tip': True}]
+    bar: list[reading.Line] = [{'say': 'warning in the top bar', 'explain': None, 'address': 'a1', 'tip': True}]
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
     monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(['Heir Unmarried'], []))
@@ -172,7 +172,7 @@ def test_on_the_bare_screen_the_top_bar_stands_before_the_labels_of_the_map(monk
     monkeypatch.setattr(reading, 'stops', lambda _lines, _record: [0])
     found = standing(None)
     found.refresh(asked=True)
-    assert [line['say'] for line in found.lines] == [notices.WARNING, 'Oxford', 'Lunden']
+    assert [line['say'] for line in found.lines] == ['warning in the top bar', 'Oxford', 'Lunden']
     assert found.stops == [0, 1]            # the bar is one group, the labels the next
     assert heard.spoken == ['Heir Unmarried']       # the icon says its tooltip, not what kind it is
 

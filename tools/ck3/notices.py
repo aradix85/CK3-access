@@ -18,20 +18,15 @@ second. So the windows, the clock and the counter are asked by their state bytes
 bar by its own count of children, the feed by its small subtree; the tree is walked again only
 once a row changed, to count the icons a click reaches.
 
-The words below are the reader's own, for what the game shows only as an icon. They stand here in
-one place, so that wording and translation touch one file.
+The words for what the game shows only as an icon are the reader's own, in the language file
+(`wording`, `notice_`); the sentence for the icons out of view is her choice of two proposals,
+5 November 2026 (`brief\\presentatie.md`).
 """
 import time
 from typing import NamedTuple
 
-from tools.ck3 import channel, guimap, hud, icons, livewindow, onscreen, widgettree
+from tools.ck3 import channel, guimap, hud, icons, livewindow, onscreen, widgettree, wording
 
-REQUEST = 'request in the top bar'
-WARNING = 'warning in the top bar'
-# Her choice of two proposals, 5 November 2026 (`brief\presentatie.md`).
-OUT_OF_VIEW = '{} more items out of view; deal with the first ones to bring them in'
-COURT = 'court event waiting'
-BEHIND = 'behind this window: {}'
 MESSAGE = 'window_message_popup'
 FEED, COURT_BUTTON, PAUSE_ICONS = 'message_feed', 'royal_court_button_tutorial_uses_this', 'pause_play_icons'
 SPACE = 32
@@ -121,10 +116,10 @@ class Watch:
                 if len(icons) > self.requests:
                     hidden = sum(1 for icon in icons if not hud.inside(self.nodes, icon))
                     newest = icons[-1] if hud.inside(self.nodes, icons[-1]) else 0
-                    found.append(Notice('request', REQUEST, hidden, newest))
+                    found.append(Notice('request', wording.say('notice_request'), hidden, newest))
                 self.requests = len(icons)
         if court and not self.court:
-            found.append(Notice('court', COURT))
+            found.append(Notice('court', wording.say('notice_court')))
         fed = self.feed_text()
         new = [text for text in fed if text not in self.fed]
         if new:
@@ -155,14 +150,14 @@ class Watch:
         self.look(nodes)
         lines: list[tuple[str, int]] = []
         hidden = 0
-        for row, word in ((hud.WARNINGS, WARNING), (hud.REQUESTS, REQUEST)):
+        for row, word in ((hud.WARNINGS, 'notice_warning'), (hud.REQUESTS, 'notice_request')):
             for icon in hud.icons_in(nodes, row):
                 if hud.inside(nodes, icon):
-                    lines.append((word, icon))
+                    lines.append((wording.say(word), icon))
                 else:
                     hidden += 1
         if hidden:
-            lines.append((OUT_OF_VIEW.format(hidden), 0))
+            lines.append((wording.say('notice_out_of_view', count=hidden), 0))
         if self.drawn_now()[2]:
-            lines.append((COURT, next(a for a, k in nodes.items() if k[6] == COURT_BUTTON)))
+            lines.append((wording.say('notice_court'), next(a for a, k in nodes.items() if k[6] == COURT_BUTTON)))
         return lines, nodes

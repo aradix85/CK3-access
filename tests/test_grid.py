@@ -77,7 +77,8 @@ def test_a_cell_says_where_it_lies_and_what_lies_in_it_then_each_landmark_with_i
                                                   [places.Named('North Sea', {}, False, 7)])]
     # Where the counties of this build are not derived, a county says so, and the sea is the sea.
     monkeypatch.setattr(places.Places, 'realms', lambda _self, _keys: None)
-    assert little.told((0, 1), (0, 1), True)[1][0] == f'Essex, {places.NO_REALM}'
+    assert little.told((0, 1), (0, 1), True)[1][0] == (
+        'Essex, realm not known: the counties of this version of the game are not derived')
     sea = places.Named('North Sea', {}, False, 7)
     assert grid.Grid.landmark(grid.Mark('North Sea', sea, (15.0, 5.0)), None) == 'North Sea'
 
@@ -153,7 +154,7 @@ def test_the_place_key_on_a_line_of_the_grid_tells_its_landmarks(
     found.at = [line['say'] for line in found.lines].index('Middlesex, realm: the kingdom of England')
     found.said()
     found.where()
-    assert heard.spoken[-1] == places.AT_HOME.format('Middlesex')
+    assert heard.spoken[-1] == 'Middlesex: in the county of your capital'
     found.where()
     assert heard.spoken[-1] == 'realm: the kingdom of England'
     found.where()

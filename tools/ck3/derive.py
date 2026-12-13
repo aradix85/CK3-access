@@ -28,7 +28,7 @@ from collections.abc import Iterable, Iterator
 from typing import NotRequired, TypedDict
 
 from tools import paths
-from tools.ck3 import channel, guimap, hotkeys, memory, onscreen, vtablemap, widgettree
+from tools.ck3 import channel, guimap, hotkeys, memory, onscreen, vtablemap, widgettree, wording
 from tools.nvda import speech
 
 STORED = os.path.join(paths.REPORTS, 'fields.json')
@@ -644,7 +644,7 @@ def visibility_fields(fields: Fields, named: dict[str, int], player: bool, size:
 
     def toggle(before: dict[str, bytes], what: str, asked: str) -> dict[str, bytes]:
         if player:
-            speech.output(asked)
+            speech.output(wording.say(asked))
         else:
             channel.ask(f'sendkey {KEY}')
         for _ in range(waits):
@@ -657,8 +657,8 @@ def visibility_fields(fields: Fields, named: dict[str, int], player: bool, size:
                          f'after F1, the key taken for {what} it')
 
     start = snapshot()
-    opened = toggle(start, 'opening', 'to finish, press F1 once to open the character window')
-    closed = toggle(opened, 'closing', 'and press F1 once more to close it')
+    opened = toggle(start, 'opening', 'press_f1_open')
+    closed = toggle(opened, 'closing', 'press_f1_close')
 
     def moved(a: bytes, b: bytes, offset: int, size: int) -> bool:
         return a[offset:offset + size] != b[offset:offset + size]
@@ -1259,14 +1259,11 @@ def fields_for(pid: int, recheck: bool = True, player: bool = False) -> tuple[Fi
         # scan never saw, and `all_in_scan` stops there. Measured 24 November 2026 on 1.21.0.3: the
         # player pressed F1 before she was asked, and 743 widgets of the tree were not in the scan.
         if same:
-            speech.failure('reading the game', 'the places it read this game at last time do not hold',
-                           'it is working out the new places, which takes a few minutes; '
-                           'press nothing in the game meanwhile')
+            speech.failure(wording.say('where_reading'), wording.say('places_moved'), wording.say('places_moved_remedy'))
     else:
         reason = 'no derivation for this version of the game'
     if not fields or not same:
-        speech.output('the game has changed since the last start, so finding where it keeps things '
-                      'takes a few minutes; press nothing in the game meanwhile')
+        speech.output(wording.say('game_changed'))
     fields, scanned = derive_all(pid)
     fields, root, nodes = position_from_tree(pid, fields)
     all_in_scan(nodes, scanned, fields.get('skipped', ''))

@@ -10,7 +10,7 @@ the measuring tools.
 caller sets it once before it asks, as it sets the offsets through `derive.fields_for`, and a
 question asked before that stops.
 """
-from tools.ck3 import channel, onscreen, widgettree
+from tools.ck3 import channel, onscreen, widgettree, wording
 
 game_classes: set[int] | None = None
 
@@ -48,16 +48,16 @@ def on_screen(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales,
     middle** (`onscreen.middle_clipped`), since 10 December 2026.
     """
     if not onscreen.is_visible(nodes, address):
-        return 'not visible'
+        return wording.say('click_not_visible')
     if onscreen.middle_clipped(nodes, address, scales, classes):
-        return 'scrolled out of view'
+        return wording.say('click_scrolled_away')
     x, y = onscreen.screen_pos(nodes, address, scales)
     width, height = onscreen.screen_size(nodes, address, scales)
     if width <= 0 or height <= 0:
-        return 'no size'
+        return wording.say('click_no_size')
     screen_width, screen_height = onscreen.drawing_area()
     if not (0 <= x + width / 2 < screen_width and 0 <= y + height / 2 < screen_height):
-        return 'off screen'
+        return wording.say('click_off_screen')
     # **The game hides a widget with 0x08 in its state byte, on itself or on an ancestor, and leaves
     # alpha up** - a window as much as a button (`onscreen.flags_for`). One question for the chain.
     chain = []
@@ -66,10 +66,10 @@ def on_screen(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales,
         chain.append(node)
         node = nodes[node][5]
     if not onscreen.shown(nodes, [address]):
-        return 'hidden by the game'
+        return wording.say('click_hidden')
     above = window_above(address, chain, nodes, scales)
     if above is not None:
-        return f'covered by {above}'
+        return wording.say('click_covered', window=above)
     return None
 
 
@@ -134,7 +134,7 @@ def window_above(address: int, chain: list[int], nodes: widgettree.Nodes, scales
         wx, wy = onscreen.screen_pos(nodes, win, window_scales)
         ww, wh = onscreen.screen_size(nodes, win, window_scales)
         if wx <= px < wx + ww and wy <= py < wy + wh:
-            return nodes[win][6] or 'a window'
+            return nodes[win][6] or wording.say('click_a_window')
     return None
 
 

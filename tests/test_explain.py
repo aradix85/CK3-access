@@ -41,7 +41,7 @@ def test_the_tooltip_of_the_game_goes_before_the_one_the_files_predict(monkeypat
     standing(monkeypatch, line, ['Gold: 92', '+7.5 a month']).explain()
     standing(monkeypatch, line, []).explain()
     standing(monkeypatch, {'say': 'Council', 'explain': None}, []).explain()
-    assert heard.spoken == ['Gold: 92, +7.5 a month', 'Your [gold|E] and what it grows by', reader.NO_TOOLTIP]
+    assert heard.spoken == ['Gold: 92, +7.5 a month', 'Your [gold|E] and what it grows by', 'no tooltip here']
 
 
 def test_the_key_pressed_again_goes_through_the_concepts_and_stops_after_the_last(monkeypatch: pytest.MonkeyPatch,
@@ -51,7 +51,7 @@ def test_the_key_pressed_again_goes_through_the_concepts_and_stops_after_the_las
     for _ in range(4):
         found.explain()
     assert heard.spoken == ['Vassal Taxes', 'Vassal: A Vassal is a Ruler sworn to a Liege. So it is.',
-                            f'Obligations: {reader.ONLY_IN_GAME}']     # a data function only the game fills in
+                            'Obligations: its explanation is only in the game']     # a data function only the game fills in
     found.said()        # the line said again, as after a step or Ctrl+Left
     found.explain()
     assert heard.spoken[-1] == 'Vassal Taxes'

@@ -46,4 +46,4 @@ def test_every_icon_of_the_table_is_a_texticon_of_the_game() -> None:
         if 'texticon' in os.path.basename(full):
             with open(full, encoding='utf-8-sig', errors='replace') as handle:
                 named |= set(re.findall(r'icon\s*=\s*"?(\w+)', handle.read()))
-    assert set(icons.WORDS) <= named
+    assert set(icons.STATES) <= named

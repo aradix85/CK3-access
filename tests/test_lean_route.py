@@ -30,7 +30,7 @@ LEAN = {'tools.gamewindow', 'tools.paths', 'tools.terminal', 'tools.nvda.speech'
         'tools.ck3.notices', 'tools.ck3.numbering', 'tools.ck3.onscreen', 'tools.ck3.pairing', 'tools.ck3.places',
         'tools.ck3.reader', 'tools.ck3.reading', 'tools.ck3.records', 'tools.ck3.screens', 'tools.ck3.tallies',
         'tools.ck3.tooltip',
-        'tools.ck3.vtablemap', 'tools.ck3.wars', 'tools.ck3.widgettree'}
+        'tools.ck3.vtablemap', 'tools.ck3.wars', 'tools.ck3.widgettree', 'tools.ck3.wording'}
 # What the route may name from outside the standard library: the province map, read by `mapdata`.
 INSTALLED = {'numpy', 'PIL'}
 

@@ -84,6 +84,7 @@ from tools.ck3 import (
     tallies,
     tooltip,
     widgettree,
+    wording,
 )
 from tools.nvda import speech
 
@@ -93,15 +94,14 @@ class Key(TypedDict, total=False):
     key: str            # as a player reads it: Ctrl+Down
     action: str         # the method of the reader it calls
     step: int | list[int]   # the argument of that method, where it takes one: for walk, cells east and north
-    does: str           # what it does, in a sentence the help says
     always: bool        # claimed while the reader is off
     value: bool         # claimed only on a line that carries a value to step
     grid: bool          # claimed only while the map grid is open
 
 
-# **Every key of the reader stands in `keys.json`**, with what it does in a sentence: the reader
-# claims from it and Ctrl+F1 reads it out, so no key is written down twice (her demand of
-# 11 December 2026). Why each of them is free: `brief\invoer.md`, wat er gebonden is.
+# **Every key of the reader stands in `keys.json`**: the reader claims from it and Ctrl+F1 reads
+# it out, with what it does from the language file (`does`), so no key is written down twice (her
+# demand of 11 December 2026). Why each of them is free: `brief\invoer.md`, wat er gebonden is.
 KEYS: list[Key] = hotkeys.WRITTEN['keys']
 # A key as the DLL reports and swallows it is its code plus what is held (`hotkeys.code`), so a
 # claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
@@ -128,17 +128,13 @@ OPENS = 0.6         # seconds a dropdown takes to draw its entries after the cli
 # alone (read in its shortcut file, 11 December 2026), and ctrl is what silences NVDA.
 MODIFIER_KEYS = (16, 17, 18)
 POLL = 400          # milliseconds the DLL waits for a key before answering with nothing
-NO_TOOLTIP = 'no tooltip here'
-NO_RIGHT_CLICK = 'nothing to right-click here'
-ONLY_IN_GAME = 'its explanation is only in the game'
 MAP = 'layer_window'        # the labels on the map: the window that is drawn when no other is
 
 
-HELP_FOR = 'Help for {}'
-BARE_SCREEN = 'the map and the top bar'
-MAP_GRID = 'the map grid'
-GAME_KEYS = 'Keys of the game here:'
-READER_KEYS = 'Keys of the reader:'
+def does(key: Key) -> str:
+    """What a key of the reader does, in a sentence of the language file: its key there is the
+    key as `keys.json` writes it, in small letters with _ for +, `does_ctrl_f1`."""
+    return wording.say('does_' + key['key'].lower().replace('+', '_'))
 
 
 def screen_buttons(game: livewindow.Game, nodes: widgettree.Nodes) -> dict[int, str]:
@@ -195,13 +191,13 @@ def main_screen_keys(game: livewindow.Game, tables: guimap.Tables) -> tuple[list
                                            onscreen.drawing_area()):
             held = named.get(int(entry['address'], 16), entry['address'])
             before = said.get(held)
-            if before is None or (entry['keys'].count(' or '), entry['named']) > (before['keys'].count(' or '), before['named']):
+            if before is None or (entry['count'], entry['named']) > (before['count'], before['named']):
                 said[held] = entry
     loose = set(drawn) - {address for found in within.values() for address in found}
     for address in drawn:
         key = hotkeys.said([named[address]])
         if address in loose and key:
-            said.setdefault(named[address], {'keys': key, 'what': hotkeys.words(named[address]),
+            said.setdefault(named[address], {'keys': key, 'count': 1, 'what': hotkeys.words(named[address]),
                                              'address': f'{address:x}', 'named': False})
     needed: set[int] = set()
     for entry in said.values():
@@ -404,8 +400,8 @@ class Reader:
             self.lines, self.at, self.window, self.ground, self.stops, self.record = [], 0, None, None, [], None
             self.own = {}
             self.claim()
-            speech.failure('the reader', f'it does not know this window: {trouble}',
-                           'close it and open another screen, and report the name')
+            speech.failure(wording.say('where_reader'), wording.say('window_unknown', trouble=trouble),
+                           wording.say('window_unknown_remedy'))
             return None
         self.watch.rebase()
         stops = reading.stops(lines, self.record) if self.record else []
@@ -433,8 +429,7 @@ class Reader:
         self.claim()
         if window is None and not lines:
             if asked:
-                speech.failure('the reader', 'there is no window open for it to read',
-                               'open one with F1 and it will speak')
+                speech.failure(wording.say('where_reader'), wording.say('no_window'), wording.say('no_window_remedy'))
             return None
         if lines and not quiet:
             speech.output(self.said())
@@ -510,17 +505,17 @@ class Reader:
             if notice.kind == 'window' and notice.text and self.window not in (None, notice.text):
                 _, behind, _, _ = reading.live(self.pid, notice.text, game=self.game, tables=self.tables)
                 if behind:
-                    speech.output(notices.BEHIND.format(behind[0]['say']), speech.QUEUE)
+                    speech.output(wording.say('notice_behind', line=behind[0]['say']), speech.QUEUE)
             return
         if notice.kind == 'request':
             if not self.watch.stop_clock():
-                speech.failure('the clock', 'it could not be stopped for a request that came in',
-                               'press the space bar yourself')
+                speech.failure(wording.say('where_clock'), wording.say('clock_not_stopped'),
+                               wording.say('clock_not_stopped_remedy'))
             # The icon carries no text: what the request is, only its tooltip says.
             found = self.tip_at(notice.address, self.watch.nodes).lines if notice.address else []
-            said = f'{notice.text}: {found[0]}' if found else notice.text
+            said = wording.say('notice_request_tip', request=notice.text, tip=found[0]) if found else notice.text
             if notice.hidden:
-                said = f'{said}, {notices.OUT_OF_VIEW.format(notice.hidden)}'
+                said = f"{said}, {wording.say('notice_out_of_view', count=notice.hidden)}"
             speech.output(said, speech.QUEUE)
             if self.window is None and self.cursor is None:     # the map grid stays where it is
                 self.refresh(asked=False, quiet=True)
@@ -566,8 +561,8 @@ class Reader:
         """
         why = click.press(int(address, 16), *ground, right=right)
         if why:
-            speech.failure('the click', f'this cannot be clicked now: {why}',
-                           'step to another line, or close what lies over it')
+            speech.failure(wording.say('where_click'), wording.say('not_clickable', why=why),
+                           wording.say('not_clickable_remedy'))
             return False
         time.sleep(OPENS)       # the game acts on a posted click a frame later, and then lays out
         return True
@@ -596,7 +591,7 @@ class Reader:
             return
         address = self.lines[self.at].get('right')
         if not address:
-            speech.output(NO_RIGHT_CLICK)
+            speech.output(wording.say('no_right_click'))
             return
         if self.click(address, self.ground, right=True):
             self.refresh(asked=False, stay=self.at)
@@ -625,8 +620,8 @@ class Reader:
         found = reading.entries(record, act['dropdown'])
         names = [text for text, _ in found]
         if act['choice'] not in names:
-            speech.failure('the dropdown', 'its entries could not be read, so nothing was chosen',
-                           'press Enter to open it and choose with the arrows')
+            speech.failure(wording.say('where_dropdown'), wording.say('dropdown_unread'),
+                           wording.say('dropdown_unread_remedy'))
             return
         at = names.index(act['choice'])
         goal = min(max(at + step, 0), len(found) - 1)
@@ -701,8 +696,9 @@ class Reader:
         if line.get('tip'):
             found = self.tip(line)
             if found.lines:
-                # its title; the rest waits for the explain key
-                return line.get('lead', '') + found.lines[0]
+                # its title, after the keys of a line of the help; the rest waits for the explain key
+                lead = line.get('lead')
+                return wording.say('help_key', keys=lead, does=found.lines[0]) if lead else found.lines[0]
         return line['say']
 
     def raw(self, line: reading.Line) -> str:
@@ -751,7 +747,7 @@ class Reader:
             self.located = tuple(atlas.said(found)) + tuple(groups)
             self.locating, self.heard_where = spot, 0
             if not self.located:
-                speech.output(places.NO_PLACE)
+                speech.output(wording.say('place_none'))
                 return
         if self.heard_where < len(self.located):
             speech.output(self.located[self.heard_where])
@@ -826,8 +822,8 @@ class Reader:
         if not tallies.mentions(raw, source, words) or self.atlas is None:
             return []
         if counties.layout() is None:
-            speech.failure('the place key', 'the counties of this version of the game are not known to it',
-                           'its other answers still work')
+            speech.failure(wording.say('where_place_key'), wording.say('counties_unknown'),
+                           wording.say('counties_unknown_remedy'))
             return []
         if self.tally is None:
             self.tally = tallies.Tallies(self.atlas)
@@ -859,7 +855,8 @@ class Reader:
                 found = concepts.explained(self.terms[self.heard], reading.words_table())
                 self.heard += 1
                 if found:
-                    speech.output(f'{found[0]}: {found[1] or ONLY_IN_GAME}')
+                    speech.output(wording.say('concept', name=found[0],
+                                              explanation=found[1] or wording.say('concept_only_in_game')))
                     return
             return
         line = self.lines[self.at]
@@ -871,7 +868,7 @@ class Reader:
         elif line['explain']:
             speech.output(line['explain'])
         else:
-            speech.output(NO_TOOLTIP)
+            speech.output(wording.say('no_tooltip'))
     def help(self) -> None:
         """Ctrl+F1: help for the window on top, as lines to step through like any window - what
         it is, the keys of the game that work in it, and the keys of the reader (her decisions of
@@ -892,30 +889,31 @@ class Reader:
         if self.cursor is None:
             self.returning = self.place()
         if self.window is None or self.window == MAP or self.record is None:
-            title = BARE_SCREEN
+            title = wording.say('help_bare_screen')
             game, self.ground = main_screen_keys(self.game, self.tables)
         else:
             title = self.lines[0]['say'] if self.lines else self.window
             game = reading.keyed_buttons(self.window, self.tables, self.record, onscreen.drawing_area())
         if self.cursor is not None:     # the map grid lies over what was read; the help leaves it
-            title, self.cursor = MAP_GRID, None
-        lines: list[reading.Line] = [{'say': HELP_FOR.format(title), 'explain': None}]
+            title, self.cursor = wording.say('help_map_grid'), None
+        lines: list[reading.Line] = [{'say': wording.say('help_for', title=title), 'explain': None}]
         stops = [0]
         if game:
             stops.append(len(lines))
-            lines.append({'say': GAME_KEYS, 'explain': None})
+            lines.append({'say': wording.say('help_game_keys'), 'explain': None})
             for entry in game:
                 # A key of the game is a line on its button: Enter presses it. Where only the
                 # words for its shortcut name it, the line says the title of the game's own
                 # tooltip instead, asked when the reader stands on it.
-                lead = f"{entry['keys']}: "
-                line: reading.Line = {'say': lead + entry['what'], 'explain': None, 'address': entry['address']}
+                line: reading.Line = {'say': wording.say('help_key', keys=entry['keys'], does=entry['what']),
+                                      'explain': None, 'address': entry['address']}
                 if not entry['named']:
-                    line['tip'], line['lead'] = True, lead
+                    line['tip'], line['lead'] = True, entry['keys']
                 lines.append(line)
         stops.append(len(lines))
-        lines.append({'say': READER_KEYS, 'explain': None})
-        lines += [{'say': f"{key['key']}: {key['does']}", 'explain': None} for key in KEYS]
+        lines.append({'say': wording.say('help_reader_keys'), 'explain': None})
+        lines += [{'say': wording.say('help_key', keys=hotkeys.spelled(key['key']), does=does(key)), 'explain': None}
+                  for key in KEYS]
         self.helping = True
         self.lines, self.at, self.stops = lines, 0, stops
         self.claim()
@@ -924,7 +922,7 @@ class Reader:
     def toggle(self) -> None:
         self.on = not self.on
         self.claim()
-        speech.output('on' if self.on else 'off')
+        speech.output(wording.say('reader_on' if self.on else 'reader_off'))
         if self.on:
             self.refresh(asked=True)
 
@@ -1033,8 +1031,8 @@ def main() -> None:
         print('the game has ended, and so has the reader', flush=True)
     except BaseException as trouble:
         give_back()
-        speech.failure('the reader', f'it stopped after {type(trouble).__name__}',
-                       'the game has its keys back, start the reader again')
+        speech.failure(wording.say('where_reader'), wording.say('reader_stopped', trouble=type(trouble).__name__),
+                       wording.say('reader_stopped_remedy'))
         raise
 
 

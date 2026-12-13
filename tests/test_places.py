@@ -88,7 +88,7 @@ def test_what_is_said_of_a_place() -> None:
         'de jure in the duchy of Essex, the kingdom of England, the empire of Britannia')
     assert places.de_jure([]) is None
     assert places.neighbours(['Surrey', 'Essex']) == '2 neighbouring counties: Essex, Surrey'
-    assert places.neighbours([]) == places.NO_NEIGHBOURS
+    assert places.neighbours([]) == 'no land neighbours'
     assert places.neighbours(['Surrey']) == '1 neighbouring county: Surrey'
 
 
@@ -160,9 +160,10 @@ def test_a_name_on_more_than_one_county_is_said_for_each_unless_its_tier_says_wh
     duchy = atlas.told('Duchy of Moldavia', source, {})[0]
     assert duchy.startswith('Duchy of Moldavia, capital ') and 'kingdom' not in duchy
     assert atlas.tiers['Earldom'] == {'c'} and atlas.tiers['Duchy'] == {'d'}
-    assert atlas.told('the Fatimid Sultanate', source, {}) == [places.NO_NAME.format('the Fatimid Sultanate')]
+    assert atlas.told('the Fatimid Sultanate', source, {}) == [
+        'the Fatimid Sultanate: no title in the files of the game has this name, so its place is not known']
     assert atlas.told('Earldom of Middle Seaxe', '[HoldingView.GetCountyTitle.GetNameNoTooltip|U]', {})[0] == (
-        places.AT_HOME.format('Earldom of Middle Seaxe'))
+        'Earldom of Middle Seaxe: in the county of your capital')
     # A text no gui file fills with a place name is no place, whatever it says.
     assert atlas.told('Save', 'SAVE', {'SAVE': 'Save'}) == []
 
@@ -175,7 +176,7 @@ def test_a_character_a_link_names_is_placed_by_its_capital_or_said_to_hold_none(
     monkeypatch.setattr(places.Places, 'seat', lambda _self, handle: 'c_kent' if handle == 1 else None)
     courtier = ('\x15I Choose someone for \x15ONCLICK:CHARACTER,44355 \x15TOOLTIP:CHARACTER,44355 \x15L '
                 '\x15high Hereberht\x15! \x15high Cornwall\x15!\x15!\x15!\x15! to marry\x15!')
-    assert atlas.told(courtier, None, {}) == [places.NO_SEAT.format('Hereberht Cornwall')]
+    assert atlas.told(courtier, None, {}) == ['Hereberht Cornwall: holds no land of their own']
     earl = atlas.told('\x15ONCLICK:CHARACTER,1 \x15TOOLTIP:CHARACTER,1 \x15L Earl Leofwine\x15!\x15!\x15!', None, {})
     assert earl[0].startswith('Earl Leofwine, capital Kent: ')
     # The house list links its empty head to no one: nothing on screen, so no place.
@@ -210,7 +211,7 @@ def test_the_place_key_pressed_again_goes_on_and_stops_after_the_last(monkeypatc
     found.at = 0
     found.said()
     found.where()
-    assert heard.spoken[-1] == places.NO_PLACE
+    assert heard.spoken[-1] == 'no place here'
 
 
 # The tooltip of the queen's name in the council, as memory held it (Harold, 13 December 2026).
@@ -228,7 +229,7 @@ def test_a_tooltip_places_a_character_where_it_is_by_the_sentence_of_the_game(
     monkeypatch.setattr(places.Places, 'home', lambda _self: 'c_middlesex')
     county = atlas.world.county_of[1527]
     assert atlas.in_tooltip(QUEEN) == [places.Named('Located in Middle Seaxe', {county: ''}, False, 1527)]
-    assert atlas.said(atlas.in_tooltip(QUEEN))[0] == places.AT_HOME.format('Located in Middle Seaxe')
+    assert atlas.said(atlas.in_tooltip(QUEEN))[0] == 'Located in Middle Seaxe: in the county of your capital'
     duke = atlas.said(atlas.in_tooltip(EADWIN))
     assert duke[0].startswith('Located in Leicestershire: north') and 'of your capital' in duke[0]
     # At sea a traveller is still somewhere: measured from the province itself.
@@ -252,4 +253,4 @@ def test_a_line_that_names_no_place_asks_the_tooltip_on_it_and_then_on_its_portr
     found.at, found.window, found.ground, found.atlas = 0, 'marriage_interaction_window', None, atlas
     found.where()
     assert asked == ['0x1', '0x2']
-    assert heard.spoken == [places.AT_HOME.format('Located in Middle Seaxe')]
+    assert heard.spoken == ['Located in Middle Seaxe: in the county of your capital']

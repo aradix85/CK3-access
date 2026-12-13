@@ -6,7 +6,8 @@ holds the name of its shortcut itself, as a string at one place in its object, c
 included: `tab_2`, `event_option_1` (measured 12 December 2026 on Harold, 1.21.1.1: 2977 of 20983
 buttons hold a string there, 160 distinct names, every one a binding of the file). `derive` finds
 that place and checks it at every start. And `keys.json` beside this file holds the keys of the
-reader and the words a key is said with.
+reader; the words a key and a shortcut of the game are said with stand in the language file
+(`wording`).
 
 **A button holds its first shortcut only.** One that declares several - `confirm` and
 `confirm_2`, Enter and Alt+C - keeps the others nowhere in its object, nor within two pointers of
@@ -20,7 +21,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from tools import paths
-from tools.ck3 import widgettree
+from tools.ck3 import widgettree, wording
 
 # The classes that carry a shortcut: a push button, a check button and a button group.
 BUTTONS = ('PushButton', 'CheckButton', 'ButtonGroup')
@@ -28,17 +29,17 @@ PLACE: int | None = None
 
 
 def written() -> dict[str, Any]:
-    """`keys.json`: every key of the reader with what it does, the words for a shortcut of the
-    game, and how a key of the shortcut file is spelled for a player."""
+    """`keys.json`: every key of the reader, and the keys of the shortcut file that are no key of
+    the keyboard."""
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'keys.json'), encoding='utf-8') as handle:
         found: dict[str, Any] = json.load(handle)
     return found
 
 
 WRITTEN = written()
-GAME_WORDS: dict[str, str] = WRITTEN['game']
-SPELLED: dict[str, str] = WRITTEN['spelled']
 NO_KEY: list[str] = WRITTEN['no key']
+# A key the shortcut file writes as a sign, by the name its word has in the language file.
+SIGNS = {'+': 'PLUS', '-': 'MINUS', '=': 'EQUALS'}
 
 
 def shortcut_file() -> dict[str, str]:
@@ -122,39 +123,59 @@ def pressed(name: str) -> int | None:
 
 
 def spelled(written_as: str) -> str | None:
-    """A key as the shortcut file writes it, as a player reads it: `ctrl+2` is Ctrl+2, `RETURN`
-    Enter, `shift+Q` Shift+Q. None for a binding without a key and for a mouse button."""
+    """A key as the shortcut file or `keys.json` writes it, as a player reads it: `ctrl+2` is
+    Ctrl+2, `RETURN` Enter, `shift+Q` Shift+Q. None for a binding without a key and for a mouse
+    button."""
     parts = ['+'] if written_as == '+' else written_as.split('+')
     if not written_as or any(part.lower() in NO_KEY for part in parts):
         return None
-    return '+'.join(SPELLED.get(part.upper(), part.upper() if len(part) == 1 or re.fullmatch(r'[Ff]\d+', part)
-                                else part.capitalize()) for part in parts)
+    return '+'.join(map(key_word, parts))
 
 
-# The keys the reader keeps from the game wherever it is on: a shortcut on one of them does not
-# reach the game, so it is not said. Enter is the one that matters: it clicks the line, so a
-# button that confirms on Enter says Alt+C or nothing.
-KEPT = {spelled(key['key']) for key in WRITTEN['keys'] if not key.get('value') and not key.get('grid')}
+def key_word(part: str) -> str:
+    """One key, as the language file says it, `key_RETURN`; a letter, a digit and F1 to F24 as
+    they are written, and a name the file does not know with its first letter a capital."""
+    name = SIGNS.get(part, part.upper())
+    if wording.has(f'key_{name}'):
+        return wording.say(f'key_{name}')
+    return name if len(part) == 1 or re.fullmatch(r'F\d+', name) else part.capitalize()
 
 
-def said(names: Iterable[str]) -> str:
-    """The keys a player presses for these shortcuts, as they are said: `Ctrl+2`, `B or
-    Backspace`. Empty when none of them has a key that reaches the game."""
+# The keys the reader keeps from the game wherever it is on, as the hook reports them: a shortcut
+# on one of them does not reach the game, so it is not said. Enter is the one that matters: it
+# clicks the line, so a button that confirms on Enter says Alt+C or nothing.
+KEPT = {code(key['key']) for key in WRITTEN['keys'] if not key.get('value') and not key.get('grid')}
+
+
+def keys(names: Iterable[str]) -> list[str]:
+    """The keys a player presses for these shortcuts, each as it is said, `Ctrl+2`: those that
+    reach the game, each once."""
     known = bound()
     found: list[str] = []
     for name in names:
         key = spelled(known.get(name, ''))
-        if key and key not in KEPT and key not in found:
+        if key and pressed(name) not in KEPT and key not in found:
             found.append(key)
-    return ' or '.join(found)
+    return found
+
+
+def either(found: list[str]) -> str:
+    """Keys for the same thing, as they are said together: `B or Backspace`."""
+    return wording.say('keys_or').join(found)
+
+
+def said(names: Iterable[str]) -> str:
+    """The keys a player presses for these shortcuts, as they are said together; empty when none
+    of them has a key that reaches the game."""
+    return either(keys(names))
 
 
 def words(name: str) -> str:
     r"""What a shortcut of the game does, by the name the game gives it: `tab_2` is tab 2,
     `close_window` closes the window. The game names its shortcuts nowhere in words
-    (`brief\invoer.md`, waar de betekenis vandaan komt), so a name `keys.json` does not know is
-    said as it is, with spaces for its underscores."""
+    (`brief\invoer.md`, waar de betekenis vandaan komt), so a name the language file does not
+    know is said as it is, with spaces for its underscores."""
     base, number = re.fullmatch(r'(.*?)(?:_(\d+))?', name).groups()     # type: ignore[union-attr]
-    if base in GAME_WORDS:
-        return GAME_WORDS[base].format(number or '').strip()
+    if wording.has(f'shortcut_{base}'):
+        return wording.say(f'shortcut_{base}', number=number or '').strip()
     return name.replace('_', ' ')

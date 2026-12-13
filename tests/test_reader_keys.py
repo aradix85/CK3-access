@@ -183,7 +183,7 @@ def test_shift_with_an_arrow_is_claimed_only_while_the_map_grid_is_open(monkeypa
     found.claim()
     closed, opened = ({int(code) for code in command.split()[1:]} for command in asked)
     assert not walking & closed and walking <= opened and opened - walking == closed
-    assert not walking & {hotkeys.code(key) for key in filter(None, hotkeys.KEPT)}
+    assert not walking & hotkeys.KEPT
 
 
 def test_right_opens_the_items_of_a_row_under_it_and_left_folds_them_away(monkeypatch: pytest.MonkeyPatch,
@@ -217,14 +217,15 @@ def test_right_opens_the_items_of_a_row_under_it_and_left_folds_them_away(monkey
 def test_every_key_of_the_file_is_one_the_reader_can_spell_and_call() -> None:
     assert len(reader.BOUND) == len(reader.KEYS)        # no two keys of the file are the same key
     for key in reader.KEYS:
-        assert callable(getattr(reader.Reader, key['action'])) and key['does']
+        assert callable(getattr(reader.Reader, key['action'])) and reader.does(key)
 
 
 def test_the_help_says_the_window_the_keys_of_its_buttons_and_the_keys_of_the_reader(monkeypatch: pytest.MonkeyPatch,
                                                                                  heard: speech.Recorder) -> None:
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
-    keys: list[reading.Keyed] = [{'keys': 'Escape', 'what': 'closes the window', 'address': 'a1', 'named': False},
-                                 {'keys': 'Ctrl+2', 'what': 'Succession', 'address': 'a2', 'named': True}]
+    keys: list[reading.Keyed] = [
+        {'keys': 'Escape', 'count': 1, 'what': 'closes the window', 'address': 'a1', 'named': False},
+        {'keys': 'Ctrl+2', 'count': 1, 'what': 'Succession', 'address': 'a2', 'named': True}]
     monkeypatch.setattr(reading, 'keyed_buttons', lambda *_what: keys)
     monkeypatch.setattr(onscreen, 'drawing_area', lambda: (1920, 1200))
     found = reader.Reader.__new__(reader.Reader)
@@ -232,8 +233,8 @@ def test_the_help_says_the_window_the_keys_of_its_buttons_and_the_keys_of_the_re
     found.record, found.tables = {'tree': []}, None     # type: ignore[assignment]
     found.help()
     said = [line['say'] for line in found.lines]
-    assert said[:4] == ['Help for Council', reader.GAME_KEYS, 'Escape: closes the window', 'Ctrl+2: Succession']
-    assert said[4] == reader.READER_KEYS and 'Down: goes to the next line' in said
+    assert said[:4] == ['Help for Council', 'Keys of the game here:', 'Escape: closes the window', 'Ctrl+2: Succession']
+    assert said[4] == 'Keys of the reader:' and 'Down: goes to the next line' in said
     assert found.stops == [0, 1, 4] and found.at == 0 and found.helping
     assert heard.spoken == ['Help for Council']
     # a key is a line on its button, and one the game did not name asks the game's tooltip
@@ -248,12 +249,12 @@ def test_the_help_says_the_window_the_keys_of_its_buttons_and_the_keys_of_the_re
 def test_the_help_of_the_bare_screen_says_the_keys_of_the_main_screen(monkeypatch: pytest.MonkeyPatch,
                                                                      heard: speech.Recorder) -> None:
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
-    keys: list[reading.Keyed] = [{'keys': 'F4', 'what': 'council window', 'address': 'a', 'named': True}]
+    keys: list[reading.Keyed] = [{'keys': 'F4', 'count': 1, 'what': 'council window', 'address': 'a', 'named': True}]
     monkeypatch.setattr(reader, 'main_screen_keys', lambda _game, _tables: (keys, ({}, {}, {})))
     found = reader.Reader.__new__(reader.Reader)
     found.window, found.at, found.lines = reader.MAP, 0, [{'say': 'Oxford', 'explain': None}]
     found.game = found.tables = None       # type: ignore[assignment]
     found.help()
-    assert [line['say'] for line in found.lines][:4] == [f'Help for {reader.BARE_SCREEN}', reader.GAME_KEYS,
-                                                        'F4: council window', reader.READER_KEYS]
-    assert heard.spoken == [f'Help for {reader.BARE_SCREEN}']
+    assert [line['say'] for line in found.lines][:4] == ['Help for the map and the top bar', 'Keys of the game here:',
+                                                        'F4: council window', 'Keys of the reader:']
+    assert heard.spoken == ['Help for the map and the top bar']

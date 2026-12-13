@@ -77,9 +77,9 @@ def unit(text: str, rect: list[float], side: str | None = None, chosen: bool = F
 
 
 def test_a_check_button_joins_the_text_on_its_line_whichever_side_it_stands() -> None:
-    found = [unit('Show nudity', [620, 885, 250, 33]), unit(reading.CHECKED, [875, 888, 24, 24], reading.EITHER),
-             unit(reading.UNCHECKED, [100, 940, 24, 24], reading.EITHER), unit('Raid', [130, 938, 80, 30]),
-             unit(reading.CHECKED, [875, 1100, 24, 24], reading.EITHER)]
+    found = [unit('Show nudity', [620, 885, 250, 33]), unit('checked', [875, 888, 24, 24], reading.EITHER),
+             unit('not checked', [100, 940, 24, 24], reading.EITHER), unit('Raid', [130, 938, 80, 30]),
+             unit('checked', [875, 1100, 24, 24], reading.EITHER)]
     said = [line['say'] for line in reading.sentences(found, 'no such window')]
     assert said == ['Show nudity, checked', 'Raid, not checked', 'checked']
 

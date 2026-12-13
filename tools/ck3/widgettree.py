@@ -9,7 +9,7 @@ import sys
 import time
 from collections.abc import Iterable
 
-from tools.ck3 import channel, memory, vtablemap
+from tools.ck3 import channel, memory, vtablemap, wording
 from tools.nvda import speech
 
 # One widget as the tree walk gives it: vtable, x and y relative to the parent, width, height,
@@ -56,8 +56,8 @@ def widgets(root: int) -> Nodes:
         new = {address for address, _ in missing} - _MISSING_SAID
         if new:
             _MISSING_SAID.update(new)
-            speech.failure('reading the game', 'part of the screen could not be read and is left out',
-                           'so what you hear may be incomplete; report it with the game version')
+            speech.failure(wording.say('where_reading'), wording.say('screen_part_lost'),
+                           wording.say('screen_part_lost_remedy'))
     return nodes
 
 

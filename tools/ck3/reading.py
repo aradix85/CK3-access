@@ -36,7 +36,17 @@ import time
 from typing import NotRequired, TypedDict
 
 from tools import paths
-from tools.ck3 import datatypes, guimap, hotkeys, icons, livewindow, onscreen, pairing, widgettree
+from tools.ck3 import (
+    datatypes,
+    guimap,
+    hotkeys,
+    icons,
+    livewindow,
+    onscreen,
+    pairing,
+    widgettree,
+    wording,
+)
 from tools.nvda import speech
 
 
@@ -85,7 +95,7 @@ class Line(TypedDict):
     act: NotRequired[Act | None]
     opens: NotRequired[bool]            # the line that counts a list, before its rows
     tip: NotRequired[bool]              # its widget shows no text: what it says is its tooltip
-    lead: NotRequired[str]              # said in front of that tooltip: the key of a line of the help
+    lead: NotRequired[str]              # the keys of a line of the help, said with the title of that tooltip
     source: NotRequired[str | None]     # what the gui file writes into its text: where a place comes from
     right: NotRequired[str]             # the widget a right click on this line goes to (`right_targets`)
     inner: NotRequired[list['Line']]    # the items of the list folded into this row, one line each
@@ -409,7 +419,7 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
         text = icons.spoken(node['text'] or '', words)
         checked = node.get('checked')
         if checked is not None:
-            text = CHECKED if checked else UNCHECKED
+            text = wording.say('line_checked' if checked else 'line_not_checked')
         state = node['state']
         if not text or state is None or not on_screen(node, by_address, area):
             continue
@@ -672,10 +682,11 @@ def own_keys(record: pairing.Record, area: tuple[int, int]) -> dict[str, str]:
 
 
 class Keyed(TypedDict):
-    """One shortcut of the game on a drawn button: its keys as they are said, what the button
-    is, the button, and whether the game itself named it - by its text or its tooltip - or only
-    the words for its shortcut were left."""
+    """One shortcut of the game on a drawn button: its keys as they are said and how many they
+    are, what the button is, the button, and whether the game itself named it - by its text or
+    its tooltip - or only the words for its shortcut were left."""
     keys: str
+    count: int
     what: str
     address: str
     named: bool
@@ -714,15 +725,16 @@ def keyed_buttons(window: str, tables: guimap.Tables, record: pairing.Record, ar
         state, held = node['state'], node.get('shortcut')
         if not held or state is None or not on_screen(node, by_address, area):
             continue
-        said = hotkeys.said(shortcuts(node, by_address, by_parent, source_of))
+        found = hotkeys.keys(shortcuts(node, by_address, by_parent, source_of))
         text = text_on.get(node['address'], '')
         tip = re.split(r'\\n|\n', tooltip_of(node, source_of, words)[1] or '')[0].strip()
         name = ('' if NUMBER.match(text) else text) or tip
         what = name or switched(source_of.get(id(node))) or hotkeys.words(held)
-        entry: Keyed = {'keys': said, 'what': ', '.join(part for part in (state_word(state), what) if part),
+        entry: Keyed = {'keys': hotkeys.either(found), 'count': len(found),
+                        'what': ', '.join(part for part in (state_word(state), what) if part),
                         'address': node['address'], 'named': bool(name)}
         before = out.get(held)
-        if said and (before is None or (said.count(' or '), entry['named']) > (before['keys'].count(' or '), before['named'])):
+        if found and (before is None or (entry['count'], entry['named']) > (before['count'], before['named'])):
             out[held] = entry
     return list(out.values())
 
@@ -791,9 +803,9 @@ def entries(record: pairing.Record, dropdown: str) -> list[tuple[str, str]]:
     return [(text, button) for _, text, button in sorted(found)]
 
 
-# The words for the state of a switch. A check button says one of the first two; a text on a button
-# that is down says the third after itself, and one on a button that is up says nothing.
-CHECKED, UNCHECKED, CHOSEN = 'checked', 'not checked', 'selected'
+# A check button says checked or not checked (`line_checked`, `line_not_checked`); a text on a
+# button that is down says selected after itself (`line_selected`), and one on a button that is up
+# says nothing.
 DOWN_FRAMES = ('downframe', 'downhoverframe', 'downpressedframe')
 BUTTON_ABOVE = 3        # a text sits in its button, or at most this many layouts below it
 
@@ -934,7 +946,7 @@ def state_word(state: int) -> str | None:
     The word goes in front, because a state that arrives after the sentence arrives too late to
     act on.
     """
-    return 'unavailable' if state & onscreen.SWITCHED_OFF else None
+    return wording.say('line_unavailable') if state & onscreen.SWITCHED_OFF else None
 
 
 def spoken(unit: Unit) -> str:
@@ -957,7 +969,7 @@ def spoken(unit: Unit) -> str:
         if label:
             said = f'{label} {said}'
     if unit.get('chosen'):
-        said = f'{said}, {CHOSEN}'
+        said = f"{said}, {wording.say('line_selected')}"
     if unit.get('keys'):
         said = f"{said}, {unit['keys']}"
     return ', '.join(part for part in (unit['state'], *unit.get('marks', []), said) if part)
@@ -1149,9 +1161,9 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
         if len(firsts) == 1:
             out += lines
             continue
-        out.append({'say': f'{len(firsts)} {word}:', 'explain': None, 'opens': True})
+        out.append({'say': wording.say('list_count', count=len(firsts), items=word), 'explain': None, 'opens': True})
         out += lines
-        out.append({'say': f'end of the {word}', 'explain': None})
+        out.append({'say': wording.say('list_end', items=word), 'explain': None})
     return out
 
 

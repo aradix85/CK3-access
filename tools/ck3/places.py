@@ -32,7 +32,7 @@ import pathlib
 import re
 from typing import NamedTuple
 
-from tools.ck3 import counties, datatypes, guimap, mapdata, numbering, records, widgettree
+from tools.ck3 import counties, datatypes, guimap, mapdata, numbering, records, widgettree, wording
 
 # A link names its object by number in its tooltip or in its click: a faith's tooltip names it by
 # key, `TOOLTIP:FAITH,catholic`, and only its click by number, `ONCLICK:FAITH,14` (Harold,
@@ -42,39 +42,13 @@ LINK = re.compile('\x15(?:ONCLICK|TOOLTIP):(LANDED_TITLE|PROVINCE|CHARACTER|FAIT
 CODE = re.compile('\x15(!|[^ !]* )')
 BARONY_KINDS = ('Province', 'Holding')
 PLACE_KINDS = ('Title', *BARONY_KINDS)
-
-# What is said, in the order a press of the key goes through it.
-NO_PLACE = 'no place here'
-POSITION = '{}: {} of your capital, {} kilometres, about {} days'
-NO_ROUTE = '{}: {} of your capital, {} kilometres, and no route leads there'
-AT_HOME = '{}: in the county of your capital'
-CAPITAL = '{}, capital {}'
-SEVERAL = '{}, {}'
-NO_LAND = '{}: no land, so no place on the map'
-NO_SEAT = '{}: holds no land of their own'
-NO_HOME = '{}: you hold no capital to count from'
-NO_NAME = '{}: no title in the files of the game has this name, so its place is not known'
-DE_JURE = 'de jure in {}'
-TITLED = 'the {} of {}'
-REALM = 'realm: {}'
-NO_REALM = 'realm not known: the counties of this version of the game are not derived'
-# A sentence that counts counties, for one and for more.
-NEIGHBOURS = ('{} neighbouring county: {}', '{} neighbouring counties: {}')
-NO_NEIGHBOURS = 'no land neighbours'
-ACROSS = 'across water: {}'
-CROSSING = '{} over {}'
-EDGE = 'borders {}'
-RING = ('ring {}: {} county: {}', 'ring {}: {} counties: {}')
-REGIONS = 'in {}'
-# What else than a county a county can border, as `mapdata.province_kinds` names it and as it is
-# said where the game gives that province no name: how many provinces of a river it touches is
-# nothing to a player, that it lies on one is. Impassable mountains are deserts and wastes too, the
-# Eastern Sahara and the Siberian Wastes, and the game's own tooltip on one says "Impassable
-# terrain" (`IMPASSIBLE_PROVINCE_TOOLTIP`).
-EDGE_WORDS = {'sea_zones': 'the sea', 'river_provinces': 'a river', 'lakes': 'a lake',
-              'impassable_seas': 'impassable sea', 'impassable_mountains': 'impassable terrain'}
-# What a crossing in `adjacencies.csv` goes over, by its type there.
-CROSSING_WORDS = {'sea': 'the sea', 'river_large': 'a river'}
+# What is said stands in the language file, `place_`, in the order a press of the key goes
+# through it. What else than a county a county can border is said as `mapdata.province_kinds`
+# names it, `edge_` and the kind, where the game gives that province no name: how many provinces
+# of a river it touches is nothing to a player, that it lies on one is. Impassable mountains are
+# deserts and wastes too, the Eastern Sahara and the Siberian Wastes, and the game's own tooltip on
+# one says "Impassable terrain" (`IMPASSIBLE_PROVINCE_TOOLTIP`). What a crossing in
+# `adjacencies.csv` goes over is `crossing_` and its type there.
 TUNING = json.loads(pathlib.Path(__file__).with_name('places.json').read_text(encoding='utf-8'))
 
 
@@ -132,33 +106,42 @@ def tier_words(words: dict[str, str]) -> dict[str, set[str]]:
 
 
 def position(shown: str, bearing: str, kilometres: float, days: float | None) -> str:
-    """Where a place lies from the capital: the direction, the straight line in kilometres, and the
-    days of the median traveller along the fastest route (`mapdata.Map.apart`)."""
+    """Where a place lies from the capital: the direction (`mapdata.Map.bearing`), the straight
+    line in kilometres, and the days of the median traveller along the fastest route
+    (`mapdata.Map.apart`)."""
+    direction = wording.say(f'direction_{bearing}')
+    distance = wording.say('kilometres', count=int(round(kilometres, -1)))
     if days is None:
-        return NO_ROUTE.format(shown, bearing, int(round(kilometres, -1)))
-    return POSITION.format(shown, bearing, int(round(kilometres, -1)), round(days))
+        return wording.say('place_no_route', place=shown, direction=direction, distance=distance)
+    return wording.say('place_position', place=shown, direction=direction, distance=distance,
+                       days=wording.say('days', count=round(days)))
 
 
 def titled(key: str, title: mapdata.Title) -> str:
     """A title as the game names it: with its tier, "the kingdom of England", or by its name alone
     where its file sets `definite_form`, "Holy Roman Empire", as the localisation shows that form
     (`TITLE_DEFINITE_FORM` is "$TITLE$"; 95 titles on 1.21.1.1)."""
-    return title['name'] if title.get('definite') else TITLED.format(mapdata.TIERS[key[0]], title['name'])
+    if title.get('definite'):
+        return title['name']
+    return wording.say('place_titled', tier=mapdata.TIERS[key[0]], name=title['name'])
 
 
 def de_jure(above: list[str]) -> str | None:
     """The de jure titles above a title, nearest first, each as `titled` names it: "de jure in
     the duchy of Essex, the kingdom of England, the empire of Britannia"."""
-    return DE_JURE.format(', '.join(above)) if above else None
+    return wording.say('place_de_jure', titles=', '.join(above)) if above else None
 
 
-def form(forms: tuple[str, str], number: int) -> str:
-    """A sentence that counts, in its form for one or for more."""
-    return forms[number != 1]
+def realm(realms: dict[str, str] | None, county: str) -> str:
+    """The realm that holds a county, "realm: the kingdom of England", or that it is not known
+    where the counties of this build are not derived (`Places.realms`)."""
+    return wording.say('place_no_realm') if realms is None else wording.say('place_realm', realm=realms[county])
 
 
 def neighbours(names: list[str]) -> str:
-    return form(NEIGHBOURS, len(names)).format(len(names), ', '.join(sorted(names))) if names else NO_NEIGHBOURS
+    if not names:
+        return wording.say('place_no_neighbours')
+    return wording.say('place_neighbours', count=len(names), names=', '.join(sorted(names)))
 
 
 class Places:
@@ -181,7 +164,10 @@ class Places:
         """The name of a province that is no county - a sea, a river, a lake, impassable land - where
         the game gives one: none of a title, but a key the localisation names, `river_thames` is
         "River Thames"; else what it is, "the sea", or '' for ordinary land."""
-        return self.words.get(self.world.keys.get(number, ''), EDGE_WORDS.get(self.world.kinds.get(number, ''), ''))
+        key, kind = self.world.keys.get(number, ''), self.world.kinds.get(number)
+        if key in self.words:
+            return self.words[key]
+        return wording.say(f'edge_{kind}') if kind in mapdata.KINDS else ''
 
     def edge(self, county: str) -> str | None:
         """What a county borders besides counties, each by its name where the game gives one,
@@ -189,22 +175,23 @@ class Places:
         said: list[str] = []
         for number in sorted(self.world.shores.get(county, set())):
             word = self.water(number)
-            if self.world.kinds.get(number) in EDGE_WORDS and word not in said:
+            if self.world.kinds.get(number) in mapdata.KINDS and word not in said:
                 said.append(word)
-        return EDGE.format(', '.join(said)) if said else None
+        return wording.say('place_edge', water=', '.join(said)) if said else None
 
     def across(self, county: str) -> str | None:
         """The counties a crossing joins this one to over water, each with what it crosses."""
         found = self.world.across.get(county, {})
-        return ACROSS.format(', '.join(sorted(CROSSING.format(self.world.name(other), CROSSING_WORDS[how])
-                                              for other, how in found.items()))) if found else None
+        crossings = sorted(wording.say('place_crossing', place=self.world.name(other), water=wording.say(f'crossing_{how}'))
+                           for other, how in found.items())
+        return wording.say('place_across', crossings=', '.join(crossings)) if found else None
 
     def in_regions(self, county: str, keys: list[str]) -> str | None:
         """The regions of the game among these that hold the county, by their names in the game,
         narrowest first: "in Southern England, England, the British Isles"."""
         holding = sorted((key for key in keys if county in self.world.held(key)), key=lambda key: len(self.world.held(key)))
         names = list(dict.fromkeys(self.words[key] for key in holding))
-        return REGIONS.format(', '.join(names)) if names else None
+        return wording.say('place_regions', regions=', '.join(names)) if names else None
 
     def rings(self, county: str) -> list[str]:
         """The rings of counties around this one beyond its neighbours, one sentence each."""
@@ -212,7 +199,8 @@ class Places:
         for steps in range(2, TUNING['rings'] + 1):
             ring = self.world.ring(county, steps)
             if ring:
-                out.append(form(RING, len(ring)).format(steps, len(ring), ', '.join(sorted(self.world.name(one) for one in ring))))
+                out.append(wording.say('place_ring', count=len(ring), ring=steps,
+                                       names=', '.join(sorted(self.world.name(one) for one in ring))))
         return out
 
     def titles_named(self, text: str, kind: str) -> set[str]:
@@ -324,13 +312,13 @@ class Places:
         """Where a province lies from the province of the capital: in the county of the capital, or
         its direction, distance and days."""
         if start is None:
-            return NO_HOME.format(head)
+            return wording.say('place_no_home', place=head)
         if goal is None:
-            return NO_LAND.format(head)
+            return wording.say('place_no_land', place=head)
         if at_home:
-            return AT_HOME.format(head)
+            return wording.say('place_at_home', place=head)
         _, kilometres, days = self.world.apart(start, goal)
-        return position(head, self.world.bearing(start, goal) or '', kilometres, days)
+        return position(head, self.world.bearing(start, goal), kilometres, days)
 
     def told(self, raw: str, source: str | None, words: dict[str, str]) -> list[str]:
         """What the key says of the places a line names (`named`, `said`)."""
@@ -352,22 +340,20 @@ class Places:
                 out.append(self.lies(shown, start, province, False))
                 continue
             if not standing:
-                out.append((NO_SEAT if person else NO_LAND).format(shown))
+                out.append(wording.say('place_no_seat' if person else 'place_no_land', place=shown))
                 continue
             if '' in standing:
-                out.append(NO_NAME.format(shown))
+                out.append(wording.say('place_no_name', place=shown))
                 continue
             for county, key in standing.items():
                 head = shown
                 if len(standing) > 1:
-                    head = SEVERAL.format(head, mapdata.TIERS[key[0]])
+                    head = f'{head}, {mapdata.TIERS[key[0]]}'
                 if person or (key and key != county and not key.startswith('b_')):
-                    head = CAPITAL.format(head, self.world.name(county))
+                    head = wording.say('place_capital', place=head, capital=self.world.name(county))
                 out.append(self.lies(head, start, province if on_map else self.world.capital(county), county == home))
-                if realms is None:
-                    out.append(NO_REALM)
-                elif county in realms:
-                    out.append(REALM.format(realms[county]))
+                if realms is None or county in realms:
+                    out.append(realm(realms, county))
                 row = self.world.titles[key or county]
                 above = [titled(title, self.world.titles[title]) for title in reversed(row.get('chain', []))]
                 out += [said for said in (de_jure(above),

@@ -41,7 +41,7 @@ def test_a_faith_a_rite_and_a_culture_are_told_by_their_counties(atlas: places.P
                                                     wars.War(4, 3, 'Crusade for Kingdom of Jerusalem', True)])
     tally = tallies.Tallies(atlas)
     culture = tally.told('\x15ONCLICK:CULTURE,242 \x15TOOLTIP:CULTURE,242 \x15L; Anglo-Saxon\x15!\x15!\x15!', None, {})
-    assert culture[0] == places.AT_HOME.format('Anglo-Saxon, 2 counties, the nearest Middlesex')
+    assert culture[0] == 'Anglo-Saxon, 2 counties, the nearest Middlesex: in the county of your capital'
     assert culture[1].startswith('reaches from Middlesex in the north to Kent in the south')
     assert culture[-1] == 'average prosperity 11.0'
     catholic = tally.told('\x15ONCLICK:FAITH,14 \x15TOOLTIP:FAITH,catholic \x15L; Catholic\x15!\x15!\x15!', None, {})
@@ -59,7 +59,7 @@ def test_a_faith_a_rite_and_a_culture_are_told_by_their_counties(atlas: places.P
                           'waged by rulers of its faith: Holy War for the County of Kent',
                           'great holy war against its faith: Crusade for Kingdom of Jerusalem']
     assert not any('holy war' in said for said in culture)
-    assert tally.told('\x15TOOLTIP:RITE,7 Some Rite\x15!', None, {}) == [tallies.NONE_HELD.format('Some Rite')]
+    assert tally.told('\x15TOOLTIP:RITE,7 Some Rite\x15!', None, {}) == ['Some Rite: holds no county']
     assert tally.told('no link at all', None, {}) == []
     # No link, but the gui file fills in the name of a rite: the head of the faith window.
     assert tally.told('Roman Rite', '[Rite.GetName]', {})[0].startswith('Roman Rite, 2 counties, the nearest Middlesex')

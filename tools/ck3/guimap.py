@@ -16,7 +16,7 @@ import json
 import os
 import pathlib
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import NotRequired, TypedDict
 
 from tools import paths
@@ -824,10 +824,18 @@ def localization() -> dict[str, str]:
                     continue
                 with open(os.path.join(root, name), encoding='utf-8-sig',
                                  errors='replace') as file:
-                    for line in file:
-                        found = LOCALIZATION.match(line)
-                        if found:
-                            out[found.group(1)] = found.group(2).replace('\\n', '\n')
+                    out.update(keyed(file))
+    return out
+
+
+def keyed(lines: Iterable[str]) -> dict[str, str]:
+    """Key -> sentence, from the lines of one localisation file; `\\n` comes out as a line break.
+    The reader's own sentences are written the same way (`wording`)."""
+    out: dict[str, str] = {}
+    for line in lines:
+        found = LOCALIZATION.match(line)
+        if found:
+            out[found.group(1)] = found.group(2).replace('\\n', '\n')
     return out
 
 

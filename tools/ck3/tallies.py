@@ -30,30 +30,16 @@ from tools.ck3 import (
     records,
     wars,
     widgettree,
+    wording,
 )
 
 GROUPS = ('FAITH', 'RITE', 'CULTURE')
 # The type a gui file fills a name from, as the data types call it, and the kind of link it is.
 KINDS = {'Faith': 'FAITH', 'Rite': 'RITE', 'Culture': 'CULTURE'}
 DATABASES = {'FAITH': 'faith', 'RITE': 'rite', 'CULTURE': 'culture'}
-WORDS = {'FAITH': 'faith', 'RITE': 'rite', 'CULTURE': 'culture'}
-HOLDS = ('{}, {} county, the nearest {}', '{}, {} counties, the nearest {}')
-NONE_HELD = '{}: holds no county'
-REACH = 'reaches from {} in the north to {} in the south, and from {} in the west to {} in the east'
-FOREIGN = ('{} of them held by a ruler of another {}', '{} of them held by rulers of another {}')
-OWN = 'all held by rulers of its own {}'
-CONVERTING = 'counties being converted: {} away from it, {} to it'
-NOT_CONVERTING = 'no counties being converted to or from it'
-HOLY = ('{} holy site', '{} holy sites')
-HOLY_OWN = 'held by its own faith: {}'
-HOLY_OTHER = 'held by others: {}'
-HOLY_WARS = 'holy wars: {} waged by rulers of its faith, {} against them'
-NO_HOLY_WARS = 'no holy wars waged by or against rulers of its faith'
-HOLY_WARS_BY = 'waged by rulers of its faith: {}'
-HOLY_WARS_AGAINST = 'against rulers of its faith: {}'
-GREAT_BY = ('great holy war of its faith: {}', 'great holy wars of its faith: {}')
-GREAT_AGAINST = ('great holy war against its faith: {}', 'great holy wars against its faith: {}')
-PROSPERITY = 'average prosperity {:.1f}'
+# What is said stands in the language file, `tally_`; a sentence that names the kind, another
+# faith or its own culture, is one sentence per kind, `tally_foreign_faith`, since the words around
+# the kind change with it in other languages.
 
 
 def mentions(raw: str, source: str | None, words: dict[str, str]) -> bool:
@@ -121,11 +107,13 @@ class Tallies:
         for kind, number, shown in named:
             members = sorted(key for key, county in held.items() if value(kind, county.rite, county.culture) == number)
             told = self.spread(shown, members)
-            out += told
-            if told[0] == NONE_HELD.format(shown):
+            if not told:
+                out.append(wording.say('tally_none_held', name=shown))
                 continue
+            out += told
             foreign = sum(1 for key in members if ruler(kind, key) != number)
-            out.append(places.form(FOREIGN, foreign).format(foreign, WORDS[kind]) if foreign else OWN.format(WORDS[kind]))
+            out.append(wording.say(f'tally_foreign_{kind.lower()}', count=foreign) if foreign
+                       else wording.say(f'tally_own_{kind.lower()}'))
             # A conversion turns a county to the faith or culture of the ruler whose council works it.
             away = toward = 0
             for task in tasks:
@@ -136,33 +124,38 @@ class Tallies:
                 theirs, ours = value(kind, court['rite'], court['culture']), value(kind, held[county].rite, held[county].culture)
                 away += ours == number and theirs != number
                 toward += theirs == number and ours != number
-            out.append(CONVERTING.format(away, toward) if away or toward else NOT_CONVERTING)
+            out.append(wording.say('tally_converting', away=away, toward=toward) if away or toward
+                       else wording.say('tally_not_converting'))
             faith = faith_of.get(number) if kind == 'RITE' else number if kind == 'FAITH' else None
             if faith is not None:
                 out += self.holy(faith, {key for key in held if ruler('FAITH', key) == faith})
                 out += holy_wars(faith, fought, faith_of_ruler)
             if kind == 'CULTURE':
-                out.append(PROSPERITY.format(statistics.mean(held[key].prosperity for key in members)))
+                prosperity = statistics.mean(held[key].prosperity for key in members)
+                out.append(wording.say('tally_prosperity', prosperity=wording.decimal(prosperity, 1)))
         return out
 
     def spread(self, shown: str, members: list[str]) -> list[str]:
-        """How many counties, the nearest from the capital, and the four that lie furthest out."""
+        """How many counties, the nearest from the capital, and the four that lie furthest out;
+        nothing where none of them lies on the map."""
         world = self.atlas.world
         placed = {key: province for key in members if (province := world.capital(key)) is not None}
         if not placed:
-            return [NONE_HELD.format(shown)]
+            return []
         home = self.atlas.home()
         start = world.capital(home) if home else None
         # The nearest by the straight line: the days of the fastest route are a search each, 22
         # seconds over the 673 Catholic counties (13 December 2026), and only the nearest needs them.
         nearest = (min(placed, key=lambda key: math.dist(world.centres[start], world.centres[placed[key]]))
                    if start is not None else members[0])
-        out = [self.atlas.lies(places.form(HOLDS, len(members)).format(shown, len(members), world.name(nearest)), start,
-                               placed[nearest], nearest == home)]
+        holds = wording.say('tally_holds', count=len(members), name=shown, nearest=world.name(nearest))
+        out = [self.atlas.lies(holds, start, placed[nearest], nearest == home)]
         x = {key: float(world.centres[province][0]) for key, province in placed.items()}
         y = {key: float(world.centres[province][1]) for key, province in placed.items()}
-        ends = (min(y, key=y.__getitem__), max(y, key=y.__getitem__), min(x, key=x.__getitem__), max(x, key=x.__getitem__))
-        out.append(REACH.format(*(world.name(key) for key in ends)))
+        north, south = min(y, key=y.__getitem__), max(y, key=y.__getitem__)
+        west, east = min(x, key=x.__getitem__), max(x, key=x.__getitem__)
+        out.append(wording.say('tally_reach', north=world.name(north), south=world.name(south),
+                               west=world.name(west), east=world.name(east)))
         return out
 
     def holy(self, faith: int, own: set[str]) -> list[str]:
@@ -173,9 +166,9 @@ class Tallies:
             return []
         name = self.atlas.world.name
         mine, theirs = [key for key in sites if key in own], [key for key in sites if key not in own]
-        return [places.form(HOLY, len(sites)).format(len(sites))] + [
-            said.format(', '.join(name(key) for key in group))
-            for said, group in ((HOLY_OWN, mine), (HOLY_OTHER, theirs)) if group]
+        return [wording.say('tally_holy_sites', count=len(sites))] + [
+            wording.say(said, sites=', '.join(name(key) for key in group))
+            for said, group in (('tally_holy_own', mine), ('tally_holy_theirs', theirs)) if group]
 
 
 def holy_wars(faith: int, fought: list[wars.War], faith_of: Callable[[int], int | None]) -> list[str]:
@@ -185,7 +178,9 @@ def holy_wars(faith: int, fought: list[wars.War], faith_of: Callable[[int], int 
         return sorted(war.name for war in fought if war.great == great and faith_of(side(war)) == faith)
     by, against = named(False, lambda war: war.attacker), named(False, lambda war: war.defender)
     great_by, great_against = named(True, lambda war: war.attacker), named(True, lambda war: war.defender)
-    out = [HOLY_WARS.format(len(by), len(against)) if by or against else NO_HOLY_WARS]
-    out += [said.format('; '.join(names)) for said, names in ((HOLY_WARS_BY, by), (HOLY_WARS_AGAINST, against)) if names]
-    return out + [places.form(forms, len(names)).format('; '.join(names))
-                  for forms, names in ((GREAT_BY, great_by), (GREAT_AGAINST, great_against)) if names]
+    out = [wording.say('tally_holy_wars', by=len(by), against=len(against)) if by or against
+           else wording.say('tally_no_holy_wars')]
+    out += [wording.say(said, wars='; '.join(names))
+            for said, names in (('tally_holy_wars_by', by), ('tally_holy_wars_against', against)) if names]
+    return out + [wording.say(said, count=len(names), wars='; '.join(names))
+                  for said, names in (('tally_great_by', great_by), ('tally_great_against', great_against)) if names]
