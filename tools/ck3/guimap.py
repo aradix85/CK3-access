@@ -11,6 +11,7 @@ about them.
 **Read every file as `utf-8-sig`.** Forty-one of them start with a byte order mark right before
 the first line, and a plain `utf-8` read swallows that line without a word.
 """
+import functools
 import os
 import pathlib
 import re
@@ -771,9 +772,12 @@ def plugin_widget(place: str, name: str, table: Table, local: LocalTable) -> Nod
 LOCALIZATION = re.compile(r'^\s*([^\s:#][^\s:]*):\s*\d*\s*"(.*)"[^"]*$')
 
 
+@functools.cache
 def localization() -> dict[str, str]:
     """Key -> sentence, from the localization files of every layer the engine loads - `clausewitz`,
-    `jomini`, the game - and of the active mods.
+    `jomini`, the game - and of the active mods. **Read once a run**, over a thousand files and a
+    second or more: the reader asked for it three times on the first opening of the map grid
+    (13 December 2026), and the files do not change while a game runs. Nobody writes into it.
 
     This is the other half of the meaning: the gui file says which key a widget carries, and this
     says what that key reads as. A later layer that ships a key of the same name replaces it, so

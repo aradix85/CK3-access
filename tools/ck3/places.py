@@ -170,15 +170,19 @@ class Places:
         self.words = guimap.localization()
         self.tiers = tier_words(self.words)
 
+    def water(self, number: int) -> str:
+        """The name of a province that is no county - a sea, a river, a lake, a wasteland - where
+        the game gives one: none of a title, but a key the localisation names, `river_thames` is
+        "River Thames"; else what it is, "the sea", or '' for ordinary land."""
+        return self.words.get(self.world.keys.get(number, ''), EDGE_WORDS.get(self.world.kinds.get(number, ''), ''))
+
     def edge(self, county: str) -> str | None:
-        """What a county borders besides counties, each by its name where the game gives one: the
-        province of a river or a sea has none of a title, but a key the localisation names,
+        """What a county borders besides counties, each by its name where the game gives one,
         "borders River Thames"."""
         said: list[str] = []
         for number in sorted(self.world.shores.get(county, set())):
-            kind = self.world.kinds.get(number, '')
-            word = self.words.get(self.world.keys.get(number, ''), EDGE_WORDS.get(kind, ''))
-            if kind in EDGE_WORDS and word not in said:
+            word = self.water(number)
+            if self.world.kinds.get(number) in EDGE_WORDS and word not in said:
                 said.append(word)
         return EDGE.format(', '.join(said)) if said else None
 

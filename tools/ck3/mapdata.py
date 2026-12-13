@@ -5,9 +5,9 @@ the half of the answer that is the same for every player and can be worked out b
 running. The landed titles are read the way the engine merges them, mods included; the map files
 themselves come from the game folder, so a mod that redraws the map is not read.
 
-Nothing here is cached. The province centres and the adjacency come out of `provinces.png` in a
-few seconds, and a cached copy would be a file that quietly disagrees with the player's own map
-after a patch or a new mod. Derive rather than write down.
+Nothing here is kept on disk. The province centres and the adjacency come out of `provinces.png` in
+a few seconds, and a cached copy would be a file that quietly disagrees with the player's own map
+after a patch or a new mod. Derive rather than write down; within a run the titles are read once.
 
 **Days follow the rule of the game** (measured 12 December 2026 against the arrival the game itself
 estimated, in the travel plans of three saves, `journeys.py`): per step of the fastest route over
@@ -27,6 +27,7 @@ Europe and 17 too short in Africa. The anchors sit in `map_anchors.json`: the re
 counties, from Wikipedia, each within 25 km of a second list made apart from it.
 """
 import collections
+import functools
 import heapq
 import itertools
 import json
@@ -310,9 +311,11 @@ def _value(block: guimap.Entry, key: str) -> str | None:
     return None
 
 
+@functools.cache
 def titles() -> dict[str, Title]:
     """Title key -> what it is, what land sits under it, which title it calls its capital, the de
-    jure titles above it, and its name.
+    jure titles above it, and its name. Read once a run: the map and the proof of the title
+    numbering (`numbering.on_disk`) both ask, and nobody writes into it.
 
     The de jure chain is not a field: it is where the title sits in the nesting of
     `landed_titles`, so it comes out of the walk for free. Measured 1 September 2026: 17620 titles,

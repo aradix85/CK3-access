@@ -28,5 +28,6 @@ def test_every_layer_is_read_by_language_and_the_later_layer_wins(monkeypatch: p
     write(tmp_path / 'game' / 'localization' / 'jomini' / 'override_l_english.yml', 'SHARED: "of the game"')
     monkeypatch.setattr(paths, 'GAME', str(tmp_path))
     monkeypatch.setattr(paths, 'DOCS', str(tmp_path / 'documents'))
-    assert guimap.localization() == {'AND': 'and', 'EFFECT_LIST_BULLET': '* ', 'SHARED': 'of the game',
-                                     'game_concept_gold': 'Gold'}
+    # The table is read once a run; this reads it afresh from the folder above, and keeps nothing.
+    assert guimap.localization.__wrapped__() == {'AND': 'and', 'EFFECT_LIST_BULLET': '* ', 'SHARED': 'of the game',
+                                                 'game_concept_gold': 'Gold'}

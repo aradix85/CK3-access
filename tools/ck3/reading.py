@@ -318,15 +318,9 @@ def expansion(window: str, table: guimap.Table, local: guimap.LocalTable,
     return EXPANDED[window]
 
 
-WORDS: dict[str, str] | None = None
-
-
 def words_table() -> dict[str, str]:
-    """The localisation, read once. Over a thousand files, so not per keystroke."""
-    global WORDS
-    if WORDS is None:
-        WORDS = guimap.localization()
-    return WORDS
+    """The localisation, which `guimap.localization` reads once a run."""
+    return guimap.localization()
 
 
 GAP = re.compile(r'\[[^\]]*\]|\$[^$]*\$')
