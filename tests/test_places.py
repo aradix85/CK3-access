@@ -132,6 +132,20 @@ def test_a_name_is_found_at_the_end_of_the_text_by_every_name_the_files_give(atl
     assert atlas.titles_named('the Fatimid Sultanate', 'Title') == set()
 
 
+def test_the_tier_word_picks_the_title_in_any_language_of_the_game() -> None:
+    """The tier word is the longest the text before the name starts with, whatever stands
+    between: "Ducado de" in Spanish as much as "Duchy of" in English."""
+    little = places.Places.__new__(places.Places)
+    little.by_name = collections.defaultdict(set, {'Moldavia': {'d_moldavia', 'k_moldavia'}})
+    little.longest = ['Moldavia']
+    little.tiers = {'Ducado': {'d'}, 'Gran Ducado': {'k'}, 'Duchy': {'d'}, 'Reino': {'k'}}
+    little.tier_order = sorted(little.tiers, key=len, reverse=True)
+    assert little.titles_named('Ducado de Moldavia', 'Title') == {'d_moldavia'}
+    assert little.titles_named('Gran Ducado de Moldavia', 'Title') == {'k_moldavia'}
+    assert little.titles_named('Duchy of Moldavia', 'Title') == {'d_moldavia'}
+    assert little.titles_named('Moldavia', 'Title') == {'d_moldavia', 'k_moldavia'}     # no tier word: each
+
+
 def test_a_name_on_more_than_one_county_is_said_for_each_unless_its_tier_says_which(
         atlas: places.Places, monkeypatch: pytest.MonkeyPatch) -> None:
     """On Harold the reader said "Duchy of Moldavia, kingdom, capital Suceava" (13 December 2026)."""

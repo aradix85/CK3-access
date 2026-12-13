@@ -14,7 +14,7 @@ Outcomes, newest day first. No release yet.
 - Escape is always the game's, also in the help. Leaving the help or the grid with its own key goes back to the line it was opened from.
 - Shift+F10 or Applications right-clicks what beside the line is handed its object; Right opens the items of a row such as a category of interactions, Left folds them.
 - Ctrl+M on a character says where it is: by a link its realm's capital or no land of its own, else from the game's tooltip, Located in Kent, about 17 days. Heard in the game.
-- The localisation and the title files are read once a run: the grid opened the first time in 10 seconds, where it took 23.
+- What the reader looks up follows the game's own language, read once a run: a tier word in any language picks the title. The grid's first opening took 10 seconds, was 23.
 
 ## 2026-12-12
 - A button says its own key after its text, read from the button in memory: Ctrl+1 on a tab, Alt+C where Enter is the reader's, Shift and its number on an event option.

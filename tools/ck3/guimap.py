@@ -12,6 +12,7 @@ about them.
 the first line, and a plain `utf-8` read swallows that line without a word.
 """
 import functools
+import json
 import os
 import pathlib
 import re
@@ -770,6 +771,23 @@ def plugin_widget(place: str, name: str, table: Table, local: LocalTable) -> Nod
 # comment behind it: 12526 lines of 1.21.1.1, 10618 of them in the folders `names` and
 # `dynasties`, so `Ning_5BE7: "Níng" # 寧` was no key. No comment in those files holds a quote.
 LOCALIZATION = re.compile(r'^\s*([^\s:#][^\s:]*):\s*\d*\s*"(.*)"[^"]*$')
+# The game's own setting in pdx_settings.txt: `"language"={ version=0 value="l_english" }`.
+LANGUAGE = re.compile(r'"language"\s*=\s*\{[^}]*?value\s*=\s*"l_(\w+)"')
+
+
+def game_language() -> str:
+    """The language the game shows, as its own setting names it in pdx_settings.txt, `l_spanish`
+    for Spanish; where the file sets none, the default its launcher's settings layout gives, which
+    is `l_english` on 1.21.1.1 (`launcher\\settings-layout.json`, the setting `language` with
+    nine languages; read 13 December 2026). So a player who plays in another language hears the
+    names, concepts and regions the reader looks up in that language too."""
+    found = LANGUAGE.search(pathlib.Path(paths.require('SETTINGS')).read_text(encoding='utf-8-sig', errors='replace'))
+    if found:
+        return found.group(1)
+    layout = json.loads(pathlib.Path(paths.require('GAME'), 'launcher', 'settings-layout.json').read_text(encoding='utf-8-sig'))
+    default: str = next(setting['default'] for group in layout for setting in group.get('settings', [])
+                        if setting.get('name') == 'language')
+    return default.removeprefix('l_')
 
 
 @functools.cache
@@ -791,8 +809,9 @@ def localization() -> dict[str, str]:
     and the game overrides those under `localization\\jomini`. Until 11 December 2026 only the
     folder `english` of the game was read, which left out the keys of the engine:
     `EFFECT_LIST_BULLET` among them, the bullet that 406 lines of the concept descriptions quote.
+    **The language is the game's** (`game_language`); until 13 December 2026 it was English always.
     """
-    language: str = 'english'
+    language = game_language()
     game = paths.require('GAME')
     folders = [os.path.join(game, layer, 'localization') for layer in ('clausewitz', 'jomini', 'game')]
     folders += [os.path.join(folder, 'localization') for folder in paths.mod_folders()]

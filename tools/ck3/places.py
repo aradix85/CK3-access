@@ -79,11 +79,9 @@ TUNING = json.loads(pathlib.Path(__file__).with_name('places.json').read_text(en
 
 
 # A key of the localisation that names a tier, plain or for one government and culture
-# (`county_feudal_english` is Earldom), and a value that is one or two words; and what stands
-# between the tier and the name.
+# (`county_feudal_english` is Earldom), and a value that is one or two words.
 TIER_KEY = re.compile(r'^(barony|county|duchy|kingdom|empire|hegemony)(_\w+)?$')
 TIER_NAME = re.compile(r'^[^\W\d_]+( [^\W\d_]+)?$')
-OF_THE = re.compile(r'\s+of(\s+the)?$')
 
 
 class Named(NamedTuple):
@@ -176,6 +174,7 @@ class Places:
         self.longest = sorted(self.by_name, key=len, reverse=True)
         self.words = guimap.localization()
         self.tiers = tier_words(self.words)
+        self.tier_order = sorted(self.tiers, key=len, reverse=True)     # Grand Duchy before Duchy
         self.realm_of: counties.Realms | None = None    # read at the first realm asked
 
     def water(self, number: int) -> str:
@@ -222,15 +221,18 @@ class Places:
         word for the tier in front of the name says which tier**, where the localisation knows
         it (`tier_words`, read when the map is built): "Duchy of Moldavia" is the duchy and not
         the kingdom of that name,
-        which the reader said first until 13 December 2026, heard on Harold."""
+        which the reader said first until 13 December 2026, heard on Harold. The tier word is the
+        longest the text before the name starts with, whatever stands between, so the rule holds
+        in every language of the game: "Ducado de Moldavia" as much as "Duchy of Moldavia"."""
         for name in self.longest:
             if text == name or text.endswith(' ' + name):
                 found = self.by_name[name]
                 if kind in BARONY_KINDS:
                     found = {key for key in found if key.startswith('b_')}
                 if found:
-                    said = OF_THE.sub('', text[:len(text) - len(name)].strip())
-                    tiers = self.tiers.get(said, set())
+                    before = text[:len(text) - len(name)].strip()
+                    tiers = next((self.tiers[word] for word in self.tier_order
+                                  if before == word or before.startswith(word + ' ')), set())
                     return {key for key in found if key[0] in tiers} or found
         return set()
 
