@@ -858,6 +858,7 @@ def button_down(button: pairing.Harvested, by_address: dict[str, pairing.Harvest
 
 
 SCREENS: dict[str, list[str]] | None = None
+CLOSED: set[str] = set()
 
 
 def screen_rules() -> dict[str, list[str]]:
@@ -867,13 +868,19 @@ def screen_rules() -> dict[str, list[str]]:
     The format and its check have existed since 19 September 2026; nothing read them, so a file
     could be written, pass the check and change nothing at all.
 
-    One block is read here. `order` says which lines come first, and everything it does not
-    name keeps following in the order the gui files give. Until 12 December 2026 a `key` block
-    hung a sentence about the key of a row on the line that counts the list; since that day a
-    button says the key the game holds for it (`shortcuts`), in every window, and the block is
-    gone.
+    Two things are read here. `order` says which lines come first in the windows the file names,
+    and everything it does not name keeps following in the order the gui files give. And
+    `close = after` in a `list` says the end of that list, in every window whose list is filled
+    from that data function (`CLOSED`, `closes`): **the end of a list is silent, with a closing
+    line under the options of an event alone** (her decision, `brief\\schermen.md`, vorm en
+    bediening), and the options of an event stand in ten harvested windows besides the three the
+    file names, `big_event_window` and `visit_settlement_window` among them. Until 13 December 2026
+    the reader said the end of every list: 148 closing lines over the 271 harvested windows, where
+    4 now stand. Until 12 December 2026 a `key` block hung
+    a sentence about the key of a row on the line that counts the list; since that day a button
+    says the key the game holds for it (`shortcuts`), in every window, and the block is gone.
 
-    **The other three are deliberately not wired, and that is a finding rather than a gap.**
+    **The rest is deliberately not wired, and that is a finding rather than a gap.** The rest of
     `list` is what the generic rule already does for every repeated container - its count of rows
     once, a list inside a row folded into it, no announcement for one row - so a file saying it
     changes nothing. `state` was a word per screen and is
@@ -896,9 +903,21 @@ def screen_rules() -> dict[str, list[str]]:
                 if entry['key'] == 'order' and entry['body']:
                     order = [_function(line['value']) for line in entry['body']
                              if line['key'] == 'read' and line['value']]
+                if entry['key'] == 'list' and entry['body']:
+                    said = {line['key']: line['value'] for line in entry['body'] if line['value']}
+                    if said.get('close') == 'after':
+                        CLOSED.add(_function(said.get('of')))
             for window in screens.references(nodes)[0]:
                 SCREENS[window] = order
     return SCREENS
+
+
+def closes(model: str) -> bool:
+    """Does a list filled from this data function say its end: one a screen file closes, or a
+    data model built from it, as `DataModelSkipLast(EventWindowData.GetOptions, '(int32)1')` in
+    the preparations of a scheme."""
+    screen_rules()
+    return any(re.search(rf'\b{re.escape(function)}\b', _function(model)) for function in CLOSED)
 
 
 def _function(value: str | None) -> str:
@@ -1080,7 +1099,8 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
 
     **A line is a pair and not a string, since 20 September 2026.** The explain key needs the
     tooltip that belongs to the line the reader is standing on, and a list of strings has nowhere
-    to keep it. The lines a list adds around its rows - its size and its end - explain nothing.
+    to keep it. The lines a list adds around its rows - its size, and its end where a screen file
+    asks for it (`screen_rules`) - explain nothing.
 
     **A list inside a row of another list is folded into that row, and a list of one row is not
     announced.** Decided 21 September 2026 with the player, after the message settings read as
@@ -1163,7 +1183,8 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
             continue
         out.append({'say': wording.say('list_count', count=len(firsts), items=word), 'explain': None, 'opens': True})
         out += lines
-        out.append({'say': wording.say('list_end', items=word), 'explain': None})
+        if closes(outer):
+            out.append({'say': wording.say('list_end', items=word), 'explain': None})
     return out
 
 

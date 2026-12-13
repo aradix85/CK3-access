@@ -69,3 +69,18 @@ def test_a_row_folds_each_of_its_lists_by_itself() -> None:
     anna = next(line for line in lines if line['say'].startswith('Anna'))
     assert [item['say'] for item in anna.get('inner', [])] == ['Diplomacy', 'Martial']
     assert [item['address'] for item in anna.get('inner', [])] == ['unit Diplomacy', 'unit Martial']
+
+
+def test_the_end_of_a_list_is_silent_but_under_the_options_of_an_event() -> None:
+    """Her decision: a list is announced once and its end is silent, with a closing line under
+    the options of an event alone, which `screens\\event.screen` asks for with `close = after`."""
+    candidates, options = '[List.GetCandidates]', '[EventWindowData.GetOptions]'
+    said = [line['say'] for line in reading.sentences(
+        [unit('Anna', (candidates,), ('a',)), unit('Bea', (candidates,), ('b',))], 'no such window')]
+    assert said == ['2 candidates:', 'Anna', 'Bea']
+    # in any window that shows the options of an event, the three the screen file names or not
+    said = [line['say'] for line in reading.sentences(
+        [unit('Fight', (options,), ('a',)), unit('Flee', (options,), ('b',))], 'big_event_window')]
+    assert said == ['2 options:', 'Fight', 'Flee', 'end of the options']
+    assert reading.closes("[DataModelSkipLast(EventWindowData.GetOptions, '(int32)1')]")
+    assert not reading.closes('[EventWindowData.GetOptionsCount]') and not reading.closes(candidates)

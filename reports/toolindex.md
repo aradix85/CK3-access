@@ -402,7 +402,7 @@ returns a pair, passed on as one thing, costs a run.
 | `code(written_as)` | value | A key with what is held, as the hook reports it: `Ctrl+Down`, `alt+t`. KeyError for a |
 | `pressed(name)` | value of NoneType | What the hook reports when the key of this shortcut is pressed, or None for a shortcut |
 | `spelled(written_as)` | NoneType of value | A key as the shortcut file or `keys.json` writes it, as a player reads it: `ctrl+2` is |
-| `key_word(part)` | value | One key, as the language file says it, `key_RETURN`; a letter, a digit and F1 to F24 as |
+| `key_word(part)` | value | One key, as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`; |
 | `keys(names)` | value | The keys a player presses for these shortcuts, each as it is said, `Ctrl+2`: those that |
 | `either(found)` | value | Keys for the same thing, as they are said together: `B or Backspace`. |
 | `said(names)` | value | The keys a player presses for these shortcuts, as they are said together; empty when none |
@@ -670,7 +670,8 @@ returns a pair, passed on as one thing, costs a run.
 | `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
 | `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction (`mapdata.Map.bearing`), the straight |
-| `titled(key, title)` | value | A title as the game names it: with its tier, "the kingdom of England", or by its name alone |
+| `tier(key, words)` | value | The word the game shows for the tier of a title, in its language: `kingdom` is Kingdom, |
+| `titled(key, title, words)` | value | A title as the game names it: with its tier, "the Kingdom of England", or by its name alone |
 | `de_jure(above)` | value | The de jure titles above a title, nearest first, each as `titled` names it: "de jure in |
 | `realm(realms, county)` | value | The realm that holds a county, "realm: the kingdom of England", or that it is not known |
 | `neighbours(names)` | value | - |
@@ -753,6 +754,7 @@ returns a pair, passed on as one thing, costs a run.
 | `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
 | `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down, as its gui file means it with `down`? Two witnesses, either is enough. |
 | `screen_rules()` | value | Per window, what a screen file adds on top of the reading rule. |
+| `closes(model)` | value | Does a list filled from this data function say its end: one a screen file closes, or a |
 | `in_order(window, found)` | value | The units with what a screen file names first, first. Stable, so the rest keeps its order. |
 | `state_word(state)` | value | `unavailable` in front of a line whose button the game has switched off, or nothing. |
 | `spoken(unit)` | value | One unit as it is said. |
