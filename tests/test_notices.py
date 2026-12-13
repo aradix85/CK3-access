@@ -121,9 +121,11 @@ def test_a_request_stops_the_clock_and_is_said_where_the_reader_stands(heard: sp
     found = standing('council_window', 'Council', 'Chancellor')
     found.at = 1
     found.notice(notices.Notice('request', 'request in the top bar', 2))
-    assert heard.spoken == ['request in the top bar, 2 more items out of view; deal with the first ones to bring them in']
+    found.notice(notices.Notice('request', 'request in the top bar', 1))
+    assert heard.spoken == ['request in the top bar, 2 more items out of view; deal with the first ones to bring them in',
+                            'request in the top bar, 1 more item out of view; deal with the first ones to bring it in']
     assert heard.cancels == 0       # said between the lines: nothing that was being said is cut off
-    assert found.watch.stopped == 1 and found.at == 1     # type: ignore[attr-defined]
+    assert found.watch.stopped == 2 and found.at == 1     # type: ignore[attr-defined]
 
 
 def test_a_window_the_game_shows_is_read_from_its_top(monkeypatch: pytest.MonkeyPatch, heard: speech.Recorder) -> None:

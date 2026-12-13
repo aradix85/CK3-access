@@ -158,7 +158,7 @@ def test_the_place_key_on_a_line_of_the_grid_tells_its_landmarks(
     found.where()
     assert heard.spoken[-1] == 'realm: the kingdom of England'
     found.where()
-    assert str(heard.spoken[-1]).startswith('de jure in the duchy of ')
+    assert str(heard.spoken[-1]).startswith('de jure in the Duchy of ')
 
 
 def test_leaving_the_grid_or_the_help_comes_back_to_the_line_it_was_opened_from(

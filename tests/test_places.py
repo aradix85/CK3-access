@@ -40,15 +40,19 @@ def test_a_county_is_held_by_the_title_at_the_top_of_its_de_facto_chain(atlas: p
     assert found.tops(['c_middlesex', 'c_kent', 'c_not_in_the_game']) == {'c_middlesex': 'k_england', 'c_kent': 'c_kent'}
     monkeypatch.setattr(counties, 'layout', lambda: {'liege': 296})
     monkeypatch.setattr(atlas, 'realm_of', found)
-    assert REAL_REALMS(atlas, ['c_middlesex', 'c_kent']) == {'c_middlesex': 'the kingdom of England',
-                                                           'c_kent': 'the county of Kent'}
+    assert REAL_REALMS(atlas, ['c_middlesex', 'c_kent']) == {'c_middlesex': 'the Kingdom of England',
+                                                           'c_kent': 'the County of Kent'}
     monkeypatch.setattr(counties, 'layout', lambda: None)
     assert REAL_REALMS(atlas, ['c_middlesex']) is None
     assert REAL_REALMS(atlas, []) == {}
     # The game names a title of `definite_form` by its name alone; heard on Harold as "the empire
     # of Holy Roman Empire" for Zeeland until that was read.
-    assert places.titled('e_hre', atlas.world.titles['e_hre']) == 'Holy Roman Empire'
-    assert places.titled('k_england', atlas.world.titles['k_england']) == 'the kingdom of England'
+    assert places.titled('e_hre', atlas.world.titles['e_hre'], atlas.words) == 'Holy Roman Empire'
+    # The tier and the name in the game's own template and its word for the tier.
+    assert places.titled('k_england', atlas.world.titles['k_england'], atlas.words) == 'the Kingdom of England'
+    assert all(places.tier(key, atlas.words) for key in mapdata.TIERS)      # a patch that renames one says so here
+    words = {'TITLE_DEFINITIVE_NAME': 'el $TIER|U$ de $NAME$', 'kingdom': 'reino'}
+    assert places.titled('k_england', {'tier': 'kingdom', 'name': 'Inglaterra'}, words) == 'el Reino de Inglaterra'
 
 
 @pytest.fixture(autouse=True)
@@ -82,6 +86,7 @@ def test_a_step_is_the_distance_over_the_speed_slowed_by_the_terrain_left() -> N
 
 def test_what_is_said_of_a_place() -> None:
     assert places.position('Oxford', 'west', 118.4, 14.6) == 'Oxford: west of your capital, 120 kilometres, about 15 days'
+    assert places.position('Surrey', 'south', 31.0, 1.2) == 'Surrey: south of your capital, 30 kilometres, about 1 day'
     assert places.position('Iceland', 'northwest', 1500.0, None) == (
         'Iceland: northwest of your capital, 1500 kilometres, and no route leads there')
     assert places.de_jure(['the duchy of Essex', 'the kingdom of England', 'the empire of Britannia']) == (
@@ -153,12 +158,12 @@ def test_a_name_on_more_than_one_county_is_said_for_each_unless_its_tier_says_wh
     source = '[ChangeGHWTargetWindowTitleItem.GetTitle.GetNameNoTooltip]'
     heads = [line for line in atlas.told('Moldavia', source, {}) if 'of your capital' in line]
     assert len(heads) == 2
-    assert heads[0].startswith('Moldavia, kingdom, capital Suceava: east of your capital')
-    assert heads[1].startswith('Moldavia, duchy, capital ')
+    assert heads[0].startswith('Moldavia, Kingdom, capital Suceava: east of your capital')
+    assert heads[1].startswith('Moldavia, Duchy, capital ')
     assert [line for line in atlas.told('Kingdom of Moldavia', source, {}) if 'of your capital' in line] == [
-        line.replace('Moldavia, kingdom,', 'Kingdom of Moldavia,') for line in heads[:1]]
+        line.replace('Moldavia, Kingdom,', 'Kingdom of Moldavia,') for line in heads[:1]]
     duchy = atlas.told('Duchy of Moldavia', source, {})[0]
-    assert duchy.startswith('Duchy of Moldavia, capital ') and 'kingdom' not in duchy
+    assert duchy.startswith('Duchy of Moldavia, capital ') and 'Kingdom' not in duchy
     assert atlas.tiers['Earldom'] == {'c'} and atlas.tiers['Duchy'] == {'d'}
     assert atlas.told('the Fatimid Sultanate', source, {}) == [
         'the Fatimid Sultanate: no title in the files of the game has this name, so its place is not known']

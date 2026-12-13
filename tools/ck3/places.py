@@ -117,13 +117,24 @@ def position(shown: str, bearing: str, kilometres: float, days: float | None) ->
                        days=wording.say('days', count=round(days)))
 
 
-def titled(key: str, title: mapdata.Title) -> str:
-    """A title as the game names it: with its tier, "the kingdom of England", or by its name alone
+def tier(key: str, words: dict[str, str]) -> str:
+    """The word the game shows for the tier of a title, in its language: `kingdom` is Kingdom,
+    Reino in Spanish."""
+    return words[mapdata.TIERS[key[0]]]
+
+
+def titled(key: str, title: mapdata.Title, words: dict[str, str]) -> str:
+    """A title as the game names it: with its tier, "the Kingdom of England", or by its name alone
     where its file sets `definite_form`, "Holy Roman Empire", as the localisation shows that form
-    (`TITLE_DEFINITE_FORM` is "$TITLE$"; 95 titles on 1.21.1.1)."""
+    (`TITLE_DEFINITE_FORM` is "$TITLE$"; 95 titles on 1.21.1.1).
+
+    **The tier and the name are put together by the game's own template**, `TITLE_DEFINITIVE_NAME`,
+    so a title sounds in the language of the game with its word order: "the $TIER|U$ of $NAME$" in
+    English, "el $TIER|U$ de $NAME$" in Spanish, "$NAME$$TIER|U$" in Japanese (read in all nine
+    languages, 13 December 2026, 1.21.1.1)."""
     if title.get('definite'):
         return title['name']
-    return wording.say('place_titled', tier=mapdata.TIERS[key[0]], name=title['name'])
+    return wording.fill(words['TITLE_DEFINITIVE_NAME'], {'TIER': tier(key, words), 'NAME': title['name']})
 
 
 def de_jure(above: list[str]) -> str | None:
@@ -239,7 +250,7 @@ class Places:
         for county, top in self.realm_of.tops(keys).items():
             row = self.world.titles.get(top)
             # A title the game made in play has no file, and its name only the game knows.
-            out[county] = titled(top, row) if row else top
+            out[county] = titled(top, row, self.words) if row else top
         return out
 
     def home(self) -> str | None:
@@ -348,14 +359,14 @@ class Places:
             for county, key in standing.items():
                 head = shown
                 if len(standing) > 1:
-                    head = f'{head}, {mapdata.TIERS[key[0]]}'
+                    head = f'{head}, {tier(key, self.words)}'
                 if person or (key and key != county and not key.startswith('b_')):
                     head = wording.say('place_capital', place=head, capital=self.world.name(county))
                 out.append(self.lies(head, start, province if on_map else self.world.capital(county), county == home))
                 if realms is None or county in realms:
                     out.append(realm(realms, county))
                 row = self.world.titles[key or county]
-                above = [titled(title, self.world.titles[title]) for title in reversed(row.get('chain', []))]
+                above = [titled(title, self.world.titles[title], self.words) for title in reversed(row.get('chain', []))]
                 out += [said for said in (de_jure(above),
                                           self.in_regions(county, TUNING['player_regions']),
                                           self.in_regions(county, TUNING['game_regions'])) if said]

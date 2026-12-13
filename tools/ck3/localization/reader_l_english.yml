@@ -76,8 +76,9 @@ l_english:
  shortcut_close_tooltips: "closes the tooltips"
 
  # How a key is said: between two keys for the same thing, "B or Backspace", and each key by the
- # name the shortcut file of the game writes it with. A letter, a digit and F1 to F24 are said as
- # they are written; a name that is not here, with its first letter a capital.
+ # name the shortcut file of the game writes it with; key_KP_digit is a digit on the numpad, KP_0
+ # to KP_9. A letter, a digit and F1 to F24 are said as they are written; a name that is not
+ # here, with its first letter a capital.
  keys_or: " or "
  key_CTRL: "Ctrl"
  key_SHIFT: "Shift"
@@ -88,6 +89,7 @@ l_english:
  key_TAB: "Tab"
  key_SPACE: "Space"
  key_BACKSPACE: "Backspace"
+ key_DEL: "Delete"
  key_INSERT: "Insert"
  key_HOME: "Home"
  key_END: "End"
@@ -104,6 +106,9 @@ l_english:
  key_EQUALS: "Equals"
  key_KP_PLUS: "Numpad Plus"
  key_KP_MINUS: "Numpad Minus"
+ key_KP_MULTIPLY: "Numpad Times"
+ key_KP_DIVIDE: "Numpad Divide"
+ key_KP_digit: "Numpad $digit$"
 
  # Words in a line of a window: the state of a switch, a button the game switched off, and the
  # line before a list with its number of rows, $items$ being what the list holds.
@@ -129,7 +134,8 @@ l_english:
  notice_request: "request in the top bar"
  notice_warning: "warning in the top bar"
  notice_request_tip: "$request$: $tip$"
- notice_out_of_view: "$count$ more items out of view; deal with the first ones to bring them in"
+ notice_out_of_view_one: "$count$ more item out of view; deal with the first ones to bring it in"
+ notice_out_of_view_other: "$count$ more items out of view; deal with the first ones to bring them in"
  notice_court: "court event waiting"
  notice_behind: "behind this window: $line$"
 
@@ -182,15 +188,16 @@ l_english:
  place_none: "no place here"
  place_position: "$place$: $direction$ of your capital, $distance$, about $days$"
  place_no_route: "$place$: $direction$ of your capital, $distance$, and no route leads there"
- kilometres: "$count$ kilometres"
- days: "$count$ days"
+ kilometres_one: "$count$ kilometre"
+ kilometres_other: "$count$ kilometres"
+ days_one: "$count$ day"
+ days_other: "$count$ days"
  place_at_home: "$place$: in the county of your capital"
  place_capital: "$place$, capital $capital$"
  place_no_land: "$place$: no land, so no place on the map"
  place_no_seat: "$place$: holds no land of their own"
  place_no_home: "$place$: you hold no capital to count from"
  place_no_name: "$place$: no title in the files of the game has this name, so its place is not known"
- place_titled: "the $tier$ of $name$"
  place_de_jure: "de jure in $titles$"
  place_realm: "realm: $realm$"
  place_no_realm: "realm not known: the counties of this version of the game are not derived"

@@ -133,11 +133,16 @@ def spelled(written_as: str) -> str | None:
 
 
 def key_word(part: str) -> str:
-    """One key, as the language file says it, `key_RETURN`; a letter, a digit and F1 to F24 as
-    they are written, and a name the file does not know with its first letter a capital."""
+    """One key, as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`;
+    a letter, a digit and F1 to F24 as they are written, and a name the file does not know with
+    its first letter a capital. Until 13 December 2026 every name but eight was said that way, so
+    the shortcut file's bindings on a numpad digit, `_kp_1`, would have been "Kp_1"."""
     name = SIGNS.get(part, part.upper())
     if wording.has(f'key_{name}'):
         return wording.say(f'key_{name}')
+    digit = re.fullmatch(r'KP_(\d)', name)
+    if digit:
+        return wording.say('key_KP_digit', digit=digit.group(1))
     return name if len(part) == 1 or re.fullmatch(r'F\d+', name) else part.capitalize()
 
 

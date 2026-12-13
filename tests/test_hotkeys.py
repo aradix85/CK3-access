@@ -23,6 +23,9 @@ def test_a_key_is_said_as_a_player_reads_it() -> None:
                                                    'increase_speed_3', 'map_mode_players', 'build_queue',
                                                    'character_window', 'pause')] == [
         'Ctrl+2', 'B', 'Backspace', 'Numpad Plus', 'Plus', 'Ctrl+Shift+P', 'Comma', 'F1', 'Space']
+    # every name the shortcut file writes for a key of the numpad, and Delete, as a player reads it
+    assert [hotkeys.spelled(key) for key in ('kp_7', 'ctrl+kp_0', 'kp_multiply', 'kp_divide', 'ctrl+del', 'insert')] == [
+        'Numpad 7', 'Ctrl+Numpad 0', 'Numpad Times', 'Numpad Divide', 'Ctrl+Delete', 'Insert']
 
 
 def test_a_binding_without_a_key_and_a_mouse_button_are_no_key() -> None:
