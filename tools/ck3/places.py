@@ -27,6 +27,8 @@ game names after its dynasty, "the Fatimid Sultanate", carries a name no file ha
 Product side: nothing here loads a measuring tool.
 """
 import collections
+import json
+import pathlib
 import re
 from typing import NamedTuple
 
@@ -53,12 +55,20 @@ DE_JURE = 'de jure in {}'
 DE_JURE_TIER = 'the {} of {}'
 NEIGHBOURS = '{} neighbouring counties: {}'
 NO_NEIGHBOURS = 'no land neighbours'
+ACROSS = 'across water: {}'
+CROSSING = '{} over {}'
 EDGE = 'borders {}'
+RING = 'ring {}: {} counties: {}'
+REGIONS = 'in {}'
 # What else than a county a county can border, as `mapdata.province_kinds` names it and as it is
-# said: how many provinces of a river it touches is nothing to a player, that it lies on one is.
+# said where the game gives that province no name: how many provinces of a river it touches is
+# nothing to a player, that it lies on one is.
 EDGE_WORDS = {'sea_zones': 'the sea', 'river_provinces': 'a river', 'lakes': 'a lake',
               'impassable_seas': 'impassable sea', 'impassable_mountains': 'impassable mountains',
               'wasteland': 'wasteland'}
+# What a crossing in `adjacencies.csv` goes over, by its type there.
+CROSSING_WORDS = {'sea': 'the sea', 'river_large': 'a river'}
+TUNING = json.loads(pathlib.Path(__file__).with_name('places.json').read_text(encoding='utf-8'))
 
 
 # A key of the localisation that names a tier, plain or for one government and culture
@@ -131,12 +141,6 @@ def neighbours(names: list[str]) -> str:
     return NEIGHBOURS.format(len(names), ', '.join(sorted(names))) if names else NO_NEIGHBOURS
 
 
-def edges(kinds: collections.Counter[str]) -> str | None:
-    """What a county borders besides counties - "borders the sea, a river" - most touched first."""
-    said = [EDGE_WORDS[kind] for kind, _ in kinds.most_common() if kind in EDGE_WORDS]
-    return EDGE.format(', '.join(said)) if said else None
-
-
 class Places:
     """The map and every name on it, built once, asked per press."""
 
@@ -148,7 +152,42 @@ class Places:
             for name in row['names']:
                 self.by_name[name].add(key)
         self.longest = sorted(self.by_name, key=len, reverse=True)
-        self.tiers = tier_words(guimap.localization())
+        self.words = guimap.localization()
+        self.tiers = tier_words(self.words)
+
+    def edge(self, county: str) -> str | None:
+        """What a county borders besides counties, each by its name where the game gives one: the
+        province of a river or a sea has none of a title, but a key the localisation names,
+        "borders River Thames"."""
+        said: list[str] = []
+        for number in sorted(self.world.shores.get(county, set())):
+            kind = self.world.kinds.get(number, '')
+            word = self.words.get(self.world.keys.get(number, ''), EDGE_WORDS.get(kind, ''))
+            if kind in EDGE_WORDS and word not in said:
+                said.append(word)
+        return EDGE.format(', '.join(said)) if said else None
+
+    def across(self, county: str) -> str | None:
+        """The counties a crossing joins this one to over water, each with what it crosses."""
+        found = self.world.across.get(county, {})
+        return ACROSS.format(', '.join(sorted(CROSSING.format(self.world.name(other), CROSSING_WORDS[how])
+                                              for other, how in found.items()))) if found else None
+
+    def in_regions(self, county: str, keys: list[str]) -> str | None:
+        """The regions of the game among these that hold the county, by their names in the game,
+        narrowest first: "in Southern England, England, the British Isles"."""
+        holding = sorted((key for key in keys if county in self.world.held(key)), key=lambda key: len(self.world.held(key)))
+        names = list(dict.fromkeys(self.words[key] for key in holding))
+        return REGIONS.format(', '.join(names)) if names else None
+
+    def rings(self, county: str) -> list[str]:
+        """The rings of counties around this one beyond its neighbours, one sentence each."""
+        out = []
+        for steps in range(2, TUNING['rings'] + 1):
+            ring = self.world.ring(county, steps)
+            if ring:
+                out.append(RING.format(steps, len(ring), ', '.join(sorted(self.world.name(one) for one in ring))))
+        return out
 
     def titles_named(self, text: str, kind: str) -> set[str]:
         """The titles whose name ends the text, by the longest name that does: "Earldom of Middle
@@ -269,11 +308,10 @@ class Places:
                     head = CAPITAL.format(head, self.world.name(county))
                 out.append(self.lies(head, start, province if on_map else self.world.capital(county), county == home))
                 row = self.world.titles[key or county]
-                said = de_jure(row.get('chain', []), row.get('chain_names', []))
-                if said:
-                    out.append(said)
+                out += [said for said in (de_jure(row.get('chain', []), row.get('chain_names', [])),
+                                          self.in_regions(county, TUNING['player_regions']),
+                                          self.in_regions(county, TUNING['game_regions'])) if said]
                 out.append(neighbours([self.world.name(one) for one in self.world.neighbours.get(county, set())]))
-                border = edges(self.world.water.get(county, collections.Counter()))
-                if border:
-                    out.append(border)
+                out += [said for said in (self.across(county), self.edge(county)) if said]
+                out += self.rings(county)
         return out

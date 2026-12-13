@@ -53,9 +53,27 @@ def test_what_is_said_of_a_place() -> None:
     assert places.de_jure([], []) is None
     assert places.neighbours(['Surrey', 'Essex']) == '2 neighbouring counties: Essex, Surrey'
     assert places.neighbours([]) == places.NO_NEIGHBOURS
-    # How many provinces of a river a county touches is nothing to a player; that it lies on one is.
-    assert places.edges(collections.Counter({'river_provinces': 7, 'sea_zones': 2, 'unnamed': 1})) == 'borders a river, the sea'
-    assert places.edges(collections.Counter()) is None
+
+
+def test_a_county_is_told_with_its_regions_the_water_by_name_crossings_apart_and_its_rings(
+        atlas: places.Places) -> None:
+    """On 1.21.1.1 (13 December 2026): London's county, Kent across the Thames estuary from Essex,
+    and the Isle of Man, which no land joins to anything."""
+    assert atlas.in_regions('c_middlesex', places.TUNING['player_regions']) == 'in England, the British Isles'
+    assert atlas.in_regions('c_middlesex', places.TUNING['game_regions']) == 'in Britannia, Western Europe, Europe'
+    assert atlas.across('c_kent') == 'across water: Essex over a river'
+    assert atlas.edge('c_middlesex') == 'borders River Thames'      # the game's own name for the river
+    assert 'c_surrey' in atlas.world.neighbours['c_middlesex']
+    assert atlas.across('c_isle_of_man') == 'across water: Galloway over the sea'
+    assert 'c_isle_of_man' not in atlas.world.neighbours
+    two = atlas.world.ring('c_middlesex', 2)
+    assert 'c_kent' in two and 'c_surrey' not in two and 'c_middlesex' not in two
+    assert [said.split(':')[0] for said in atlas.rings('c_middlesex')] == ['ring 2', 'ring 3']
+
+
+def test_every_region_the_place_key_names_is_still_a_named_region_of_the_game(atlas: places.Places) -> None:
+    for key in places.TUNING['player_regions'] + places.TUNING['game_regions']:
+        assert key in atlas.world.regions and key in atlas.words and atlas.world.held(key), key
 
 
 def test_a_name_is_found_at_the_end_of_the_text_by_every_name_the_files_give(atlas: places.Places) -> None:

@@ -407,6 +407,8 @@ returns a pair, passed on as one thing, costs a run.
 | `great_circle(one, two)` | value | Kilometres between two (latitude, longitude) places on the globe. |
 | `map_scale(points, places)` | value | Kilometres per pixel for the whole map: the median over every pair of anchors of their real |
 | `province_colours()` | value | Colour -> province number, from `definition.csv`. The colour is the only link between the |
+| `province_keys()` | value | Province number -> its key in `definition.csv`, which the localisation names: a river or a |
+| `regions()` | value | Region key -> what `map_data/geographical_regions` puts in it, by kind: titles per tier, |
 | `province_image()` | value | The map as province numbers, one per pixel. |
 | `centres(numbers=None)` | dict | Province number -> (x, y), the mean of its pixels. |
 | `touching(numbers=None)` | value | Every pair of provinces whose pixels lie next to each other. |
@@ -596,7 +598,6 @@ returns a pair, passed on as one thing, costs a run.
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction, the straight line in kilometres, and the |
 | `de_jure(chain, names)` | NoneType of value | The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy |
 | `neighbours(names)` | value | - |
-| `edges(kinds)` | value | What a county borders besides counties - "borders the sea, a river" - most touched first. |
 
 ## ck3\propose.py
 *A first draft of a screen file, from what the gui files alone can already decide.*

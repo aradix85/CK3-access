@@ -3,6 +3,7 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-13
+- Ctrl+M goes on with the lands a player thinks in and the game's regions, crossings over water apart from land neighbours, the water by its name, and rings 2 and 3.
 - Ctrl+M says where the place on a line lies from your capital: bearing, kilometres, days; again, its de jure titles, neighbours, the sea or a river it borders.
 - Which place a line names comes from a link in the text, or from the gui file and the game's data types plus the name; a name on two counties is said for each.
 - Travel days follow the game's rule over the fastest route, for the median traveller: 11.5% from the game's own estimate, where the straight line was 16%.

@@ -229,7 +229,7 @@
  },
  {
   "name": "files that go into the repo",
-  "claimed": 140,
+  "claimed": 141,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },
@@ -586,12 +586,12 @@
  },
  {
   "name": "counties that have a neighbour",
-  "claimed": 3521,
+  "claimed": 3473,
   "measure": "map_layer",
   "arguments": [
    "neighboured"
   ],
-  "counting_rule": "counties with at least one other county touching them, over the touching provinces plus the special links in adjacencies.csv; lower than the counties with land because an island county can have none",
+  "counting_rule": "counties with at least one other county sharing a border with them on the province image; a crossing of adjacencies.csv joins counties across water and is said apart, so an island county can have none",
   "quoted_in": ["brief\\kaart.md"]
  },
  {

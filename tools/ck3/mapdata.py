@@ -95,6 +95,33 @@ def province_colours() -> dict[int, int]:
     return out
 
 
+def province_keys() -> dict[int, str]:
+    """Province number -> its key in `definition.csv`, which the localisation names: a river or a
+    sea has no title, but `river_thames` is "River Thames" (read 13 December 2026, 1.21.1.1)."""
+    out: dict[int, str] = {}
+    with open(_map_file('definition.csv'), encoding='utf-8', errors='replace') as file:
+        for line in file:
+            parts = line.strip().split(';')
+            if len(parts) >= 5 and parts[0].isdigit() and int(parts[0]) > 0:
+                out[int(parts[0])] = parts[4]
+    return out
+
+
+def regions() -> dict[str, dict[str, list[str]]]:
+    """Region key -> what `map_data/geographical_regions` puts in it, by kind: titles per tier,
+    provinces, and other regions; the last file to name a key wins."""
+    out: dict[str, dict[str, list[str]]] = {}
+    folder = _map_file('geographical_regions')
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith('.txt'):
+            continue
+        for entry in guimap.parse(pathlib.Path(folder, name).read_text(encoding='utf-8-sig', errors='replace')):
+            if entry['key'] and entry['body'] is not None:
+                out[entry['key']] = {child['key']: [item['value'] for item in child['body'] or [] if item['value']]
+                                     for child in entry['body'] if child['key'] and child['body'] is not None}
+    return out
+
+
 def province_image() -> NDArray[numpy.int32]:
     """The map as province numbers, one per pixel.
 
@@ -344,11 +371,15 @@ class Map:
                   for key, place in json.loads(ANCHORS.read_text(encoding='utf-8')).items()}
         self.anchor_points = {key: point for key in places if (point := self.where(key))}
         self.km_per_pixel = map_scale(self.anchor_points, places)
+        # A county's land neighbours share a border on the image; a strait or a crossing of a great
+        # river in `adjacencies.csv` joins two counties across water, which is said apart.
         self.neighbours: collections.defaultdict[str, set[str]] = collections.defaultdict(set)
+        self.across: collections.defaultdict[str, dict[str, str]] = collections.defaultdict(dict)
         self.water: collections.defaultdict[str, collections.Counter[str]] = (
             collections.defaultdict(collections.Counter))
-        pairs = touching(numbers) | {(a, b) for a, b, _ in special_links()}
-        for one, two in pairs:
+        self.shores: collections.defaultdict[str, set[int]] = collections.defaultdict(set)
+        borders, links = touching(numbers), special_links()
+        for one, two in borders:
             for own, other, number in ((self.county_of.get(one), self.county_of.get(two), two),
                                        (self.county_of.get(two), self.county_of.get(one), one)):
                 if own is None:
@@ -357,6 +388,22 @@ class Map:
                     self.neighbours[own].add(other)
                 elif other is None:
                     self.water[own][self.kinds.get(number, 'unnamed')] += 1
+                    self.shores[own].add(number)
+        for one, two, how in links:
+            first, second = self.county_of.get(one), self.county_of.get(two)
+            if first and second and first != second:
+                for own, other in ((first, second), (second, first)):
+                    if other not in self.neighbours.get(own, set()):
+                        self.across[own][other] = how
+        pairs = borders | {(a, b) for a, b, _ in links}
+        self.keys = province_keys()
+        self.regions = regions()
+        # Title -> the counties under it, to place a region that names duchies or kingdoms.
+        self.under: collections.defaultdict[str, set[str]] = collections.defaultdict(set)
+        for county in self.counties:
+            for title in (county, *self.titles[county].get('chain', [])):
+                self.under[title].add(county)
+        self._held: dict[str, set[str]] = {}
         # The provinces a traveller steps between, and how fast one leaves each.
         self.adjacent: collections.defaultdict[int, set[int]] = collections.defaultdict(set)
         for one, two in pairs:
@@ -428,6 +475,30 @@ class Map:
         if row.get('provinces'):
             return title
         return row.get('capital')
+
+    def held(self, region: str) -> set[str]:
+        """The counties a region of the game holds: those it names, those under the titles it
+        names, those its provinces lie in, and those of the regions it holds. De jure as the files
+        give it, as the game itself takes it (its own note in `_geographical_regions.info`)."""
+        if region not in self._held:
+            self._held[region] = set()          # a loop holds nothing more the second time round
+            parts = self.regions.get(region, {})
+            found = {county for kind in ('counties', 'duchies', 'kingdoms', 'empires', 'hegemonies')
+                     for title in parts.get(kind, []) for county in self.under.get(title, set())}
+            found |= {county for number in parts.get('provinces', [])
+                      if number.isdigit() and (county := self.county_of.get(int(number)))}
+            for inner in parts.get('regions', []):
+                found |= self.held(inner)
+            self._held[region] = found
+        return self._held[region]
+
+    def ring(self, county: str, steps: int) -> list[str]:
+        """The counties exactly this many steps away, over land neighbours and crossings both."""
+        seen, edge = {county}, {county}
+        for _ in range(steps):
+            edge = {other for one in edge for other in self.neighbours.get(one, set()) | set(self.across.get(one, {}))} - seen
+            seen |= edge
+        return sorted(edge)
 
     def capital(self, county: str) -> int | None:
         """The province that stands for a county: its capital barony's, when the map has it."""
