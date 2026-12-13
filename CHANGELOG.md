@@ -13,7 +13,7 @@ Outcomes, newest day first. No release yet.
 - Escape is always the game's, also in the help. Leaving the help or the grid with its own key goes back to the line it was opened from.
 - Shift+F10 or Applications right-clicks what beside the line is handed its object; Right opens the items of a row such as a category of interactions, Left folds them.
 - Ctrl+M on a character says where it is: by a link its realm's capital or no land of its own, else from the game's tooltip, Located in Kent, about 17 days. Heard in the game.
-- What the reader looks up follows the game's language, also Japanese, which writes a name and its tier together; its own sentences stand in one file per language. Heard in the game.
+- What the reader looks up follows the game's language, also Japanese, where a name and its tier are one word; its own sentences stand in one file per language. Heard in the game.
 - The end of a list is silent but under the options of an event, as decided: 148 closing lines over the harvested windows became 4. A count of one is singular, about 1 day.
 
 ## 2026-12-12
