@@ -14,6 +14,7 @@ from tools.nvda import speech
 COUNT = 'one, two, three, four, five, six, seven, eight, nine, ten.'
 
 def main() -> None:
+    speech.aloud()
     print('nvda reachable:', speech.nvda_running())
 
     speech.output('Round one, queue. The message joins the back of the line, so the count runs '

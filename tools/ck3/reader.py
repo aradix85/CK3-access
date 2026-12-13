@@ -715,16 +715,16 @@ class Reader:
 
     def tip(self, line: reading.Line) -> tooltip.Tip:
         """The tooltip the game itself shows for the widget of this line (`tip_on`)."""
-        return self.tip_on(line.get('address'))
+        return self.tip_on(line.get('address'), line.get('hover', False))
 
-    def tip_on(self, address: str | None) -> tooltip.Tip:
+    def tip_on(self, address: str | None, hover: bool = False) -> tooltip.Tip:
         """The tooltip the game itself shows for this widget of the window, or nothing: no widget,
         a click would not reach it, so neither does the hover point, or the game is not in front
-        (`tooltip.at`)."""
+        (`tooltip.at`). `hover`: the widget appears when the mouse enters it (`reading.appears`)."""
         if not address or self.ground is None:
             return tooltip.NONE
         nodes, scales, classes = self.ground
-        if click.on_screen(int(address, 16), nodes, scales, classes):
+        if click.on_screen(int(address, 16), nodes, scales, classes, hover):
             return tooltip.NONE
         return tooltip.at(self.game, *click.middle(int(address, 16), nodes, scales))
 
@@ -1070,8 +1070,8 @@ def main() -> None:
     pid = int(sys.argv[1])
     if '--echo' in sys.argv:
         speech.ECHO = sys.stdout
-    if '--mute' in sys.argv:
-        speech.mute()
+    if '--mute' not in sys.argv:
+        speech.aloud()
     # The start is inside the watch too: a derivation that stopped ended the reader without a word,
     # while the player waited for its question (measured 21 November 2026 on 1.21.0.3).
     try:

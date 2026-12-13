@@ -1258,8 +1258,11 @@ def fields_for(pid: int, recheck: bool = True, player: bool = False) -> tuple[Fi
         # Both sentences say to press nothing: a window opened while the scan runs builds widgets the
         # scan never saw, and `all_in_scan` stops there. Measured 24 November 2026 on 1.21.0.3: the
         # player pressed F1 before she was asked, and 743 widgets of the tree were not in the scan.
+        # No fault, so no sentence of failure: what it knew no longer holds, also in the main
+        # menu, where nothing is loaded to check it against, and it finds its way again. The old
+        # sentence was "long, ugly and crooked" (her words, 13 December 2026).
         if same:
-            speech.failure(wording.say('where_reading'), wording.say('places_moved'), wording.say('places_moved_remedy'))
+            speech.output(wording.say('places_moved'))
     else:
         reason = 'no derivation for this version of the game'
     if not fields or not same:

@@ -182,11 +182,10 @@ l_english:
  link_gone_remedy: "start the game again and try what you were doing once more"
  screen_part_lost: "part of the screen could not be read and is left out"
  screen_part_lost_remedy: "so what you hear may be incomplete; report it with the game version"
- places_moved: "the places it read this game at last time do not hold"
- places_moved_remedy: "it is working out the new places, which takes a few minutes; press nothing in the game meanwhile"
 
- # At a start after the game changed: the reader works out where the game keeps things again.
- game_changed: "the game has changed since the last start, so finding where it keeps things takes a few minutes; press nothing in the game meanwhile"
+ # At a start where what the reader knew of the game no longer holds: it finds its way again.
+ places_moved: "the reader is finding its way in the game again, which takes a few minutes; press nothing"
+ game_changed: "the game has been updated; the reader is finding its way again, which takes a few minutes; press nothing"
  press_f1_open: "to finish, press F1 once to open the character window"
  press_f1_close: "and press F1 once more to close it"
 

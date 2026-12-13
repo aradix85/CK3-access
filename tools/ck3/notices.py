@@ -56,8 +56,11 @@ class Watch:
         self.windows = {a: k[6] for a, k in nodes.items() if k[0] in self.game.window_classes and k[6]}
         self.rows = [a for a, k in nodes.items() if k[6] == hud.REQUESTS]
         self.feeds = [a for a, k in nodes.items() if k[6] == FEED]
-        bar = next(a for a, k in nodes.items() if k[6] == PAUSE_ICONS)
-        self.pause_icon = next(a for a, k in nodes.items() if k[5] == bar)
+        # The main menu has no HUD and so no clock, and neither has the game while it leaves a
+        # play for the menu or the desktop: Exit to Desktop stopped the reader with a sentence of
+        # failure as the game let go of the map (13 December 2026, Andronikos).
+        bar = next((a for a, k in nodes.items() if k[6] == PAUSE_ICONS), None)
+        self.pause_icon = next((a for a, k in nodes.items() if k[5] == bar), None) if bar is not None else None
         # The counter is a text box inside the court button, drawn only while a court event waits;
         # the button itself is drawn always (measured 12 December 2026 on Harold).
         under = {a for a, k in nodes.items() if k[6] == COURT_BUTTON}
@@ -71,7 +74,8 @@ class Watch:
 
     def drawn_now(self) -> tuple[set[str], bool, bool]:
         """(the built windows that are drawn, is the clock running, is the court counter drawn)."""
-        shown = onscreen.shown(self.nodes, [*self.windows, self.pause_icon, *self.counters])
+        clock = [self.pause_icon] if self.pause_icon is not None else []
+        shown = onscreen.shown(self.nodes, [*self.windows, *clock, *self.counters])
         return ({self.windows[a] for a in shown if a in self.windows}, self.pause_icon in shown,
                 any(a in shown for a in self.counters))
 

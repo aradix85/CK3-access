@@ -87,6 +87,7 @@ class Unit(TypedDict):
     marks: NotRequired[list[str]]       # what the game draws over the whole button, in words (`marks`)
     tip: NotRequired[bool]              # its widget shows no text, and the game's tooltip names it (`tip_words`)
     shown: NotRequired[str]             # for `tip`: the words that stand in its text until that tooltip is read
+    hover: NotRequired[bool]            # its widget appears when the mouse enters it (`appears`)
 
 
 class Line(TypedDict):
@@ -99,6 +100,7 @@ class Line(TypedDict):
     opens: NotRequired[bool]            # the line that counts a list, before its rows
     tip: NotRequired[bool]              # its widget shows no text: the title of its tooltip says it
     shown: NotRequired[str]             # for `tip`: the words of `say` that title takes the place of, else all of it
+    hover: NotRequired[bool]            # its widget appears when the mouse enters it (`appears`)
     source: NotRequired[str | None]     # what the gui file writes into its text: where a place comes from
     right: NotRequired[str]             # the widget a right click on this line goes to (`right_targets`)
     inner: NotRequired[list['Line']]    # the items of the list folded into this row, one line each
@@ -295,9 +297,25 @@ def fills(source: guimap.Node | None) -> str | None:
     return value if value and '[' in value else None
 
 
+def appears(source: guimap.Node | None) -> bool:
+    """Does the gui file raise this widget's alpha when the mouse enters it? Then it is there for
+    the mouse at an alpha of zero: the months of the income chart of a trade route, each a button
+    with a tooltip of the month, and the speed buttons of the bottom bar.
+
+    Counted 13 December 2026 over the gui files of 1.21.1.1: of 45 states `_mouse_enter`, 10 raise
+    alpha, in the HUD, the outliner, the lifestyle window and the trade window; over the 271
+    harvested windows six widgets at zero, unlabelled buttons of the lifestyle window, none with a
+    tooltip or a text, since the harvest has no trade route with two months of history."""
+    return source is not None and any(
+        child['type'] == 'state' and ('name', '_mouse_enter') in child['attrs']
+        and any(key == 'alpha' and float(value or 0) > 0 for key, value in child['attrs'])
+        for child in source['children'])
+
+
 def on_screen(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
-              area: tuple[int, int]) -> bool:
-    """Is this widget there for a player, or only present in the tree?
+              area: tuple[int, int], hover: bool = False) -> bool:
+    """Is this widget there for a player, or only present in the tree? `hover`: its gui file
+    shows it when the mouse enters (`appears`).
 
     **Everything a player would want to know is read** (her decision, 27 October 2026), so a widget
     inside a scroll area counts by that scroll area and not by where it lies in it: a row scrolled
@@ -322,7 +340,7 @@ def on_screen(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
     x, y, w, h = onscreen.scroll_box(node, by_address) or node['screen_rect']
     if x + w <= 0 or y + h <= 0 or x >= width or y >= height:
         return False
-    return onscreen.shown_in_record(node, by_address)
+    return onscreen.shown_in_record(node, by_address, hover)
 
 
 EXPANDED: dict[str, guimap.Node] = {}
@@ -439,7 +457,9 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
         if checked is not None:
             text = wording.say('line_checked' if checked else 'line_not_checked')
         state = node['state']
-        if state is None or not on_screen(node, by_address, area):
+        source = source_of.get(id(node))
+        hover = appears(source)
+        if state is None or not on_screen(node, by_address, area, hover):
             continue
         tip: tuple[str, str | None] | None = None
         if not text:
@@ -448,7 +468,6 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                 continue
             tipped.add(node['address'])
             text = tip[0]
-        source = source_of.get(id(node))
         chain = model_of.get(id(source), ()) if source else ()
         act: Act | None = {'press': node['address']} if checked is not None else control(node, by_address, by_parent)
         if act and 'dropdown' in act:
@@ -474,6 +493,8 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                       'act': None if tip else act, 'keys': said, 'marks': drawn_over}
         if tip and tip[1] is None:
             unit['tip'], unit['shown'] = True, text
+        if hover:
+            unit['hover'] = True
         out.append(unit)
     # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
     # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
@@ -1176,6 +1197,8 @@ def _line(say: str, unit: Unit) -> Line:
         line['right'] = unit['right']
     if unit.get('tip'):
         line['tip'], line['shown'] = True, unit['shown']
+    if unit.get('hover'):
+        line['hover'] = True
     return line
 
 
@@ -1231,6 +1254,7 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
         # The first unit of every row, taken before the loop below pops one off a row that has no
         # unit of its own: after that pop a row with one inner unit is empty.
         firsts = [own[0] if own else inner[0] for own, inner in rows.values()]
+        place = {id(unit): index for index, unit in enumerate(group)}
         lines: list[Line] = []
         for own, inner in rows.values():
             said_here = [spoken(unit) for unit in own] or [spoken(inner.pop(0))]
@@ -1240,27 +1264,33 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
             lists: dict[str, list[Unit]] = {}
             for one in inner:
                 lists.setdefault(one['models'][base], []).append(one)
-            folded: list[Line] = []
+            folded: dict[int, list[Line]] = {}
             for model_inner, members in lists.items():
+                # A list goes with the line of the row just before it, where the screen shows it:
+                # all of them went with the last line, and a trade route said its goods, markets
+                # and the months of its income chart after Remove (13 December 2026).
+                at_line = max((index for index, unit in enumerate(own) if place[id(unit)] < place[id(members[0])]),
+                              default=0)
                 inner_rows = {row_at(one, base + 1) for one in members}
                 if len(inner_rows) == 1:
                     # One visible entry is said in full: the chosen value of a dropdown - "New
                     # Heir, Toast" - or the one county of a duchy, and a count would hide exactly
                     # what the row is about.
-                    said_here[-1] += ', ' + ', '.join(spoken(one) for one in members)
+                    said_here[at_line] += ', ' + ', '.join(spoken(one) for one in members)
                 else:
-                    said_here[-1] += f', {len(inner_rows)} {label_of(model_inner)}'
+                    said_here[at_line] += f', {len(inner_rows)} {label_of(model_inner)}'
                     # The items go with the row, one line each, for the reader to open there.
                     items: dict[str, list[Unit]] = {}
                     for one in members:
                         items.setdefault(row_at(one, base + 1), []).append(one)
-                    folded += [_line(', '.join(spoken(one) for one in item), item[0]) for item in items.values()]
+                    folded.setdefault(at_line, []).extend(
+                        _line(', '.join(spoken(one) for one in item), item[0]) for item in items.values())
             first = own[0] if own else None
             for index, say in enumerate(said_here):
                 owner = own[index] if index < len(own) else first
                 lines.append(_line(say, owner) if owner else {'say': say, 'explain': None})
-            if folded:
-                lines[-1]['inner'] = folded
+                if index in folded:
+                    lines[-1]['inner'] = folded[index]
         model = firsts[0]['models'][-1]
         word = label_of(model)
         if len(firsts) == 1:
@@ -1351,17 +1381,19 @@ def read(window: str, tables: guimap.Tables | None = None) -> tuple[list[Line], 
     return lines, not_kept(record)
 
 
-def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> int:
-    """The named window a drawn window is read as: itself, or the nearest named window above it.
+def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> int | None:
+    """The named window a drawn window is read as: itself, or the nearest named window above it;
+    None under no named window, which has no gui file to read it by.
 
     A window without a name is no window on disk; it is a part of the window it hangs in. The
     building choice of the holding view is one (`widgetid = "district_view"`, no name), solid and
     stacked on top, so it was taken for the window on top and the reading stopped at a window
-    called '' (measured 10 December 2026 on Harold, 1.21.1.1).
+    called '' (measured 10 December 2026 on Harold, 1.21.1.1). The main menu draws one under no
+    named window at all, and the reader stopped there after Exit to Main Menu (13 December 2026).
     """
-    while not (nodes[address][0] in window_classes and nodes[address][6]):
+    while address in nodes and not (nodes[address][0] in window_classes and nodes[address][6]):
         address = nodes[address][5]
-    return address
+    return address if address in nodes else None
 
 
 def stack(pid: int, game: livewindow.Game, nodes: widgettree.Nodes) -> list[tuple[int, str]]:
@@ -1410,7 +1442,8 @@ def stack(pid: int, game: livewindow.Game, nodes: widgettree.Nodes) -> list[tupl
     out: dict[int, tuple[int, ...]] = {}
     for address in solid + clear:
         named = owner(nodes, address, game.window_classes)
-        out[named] = max(out.get(named, ()), path(address))
+        if named is not None:
+            out[named] = max(out.get(named, ()), path(address))
     return [(address, nodes[address][6]) for address in sorted(out, key=out.__getitem__, reverse=True)]
 
 
@@ -1447,6 +1480,8 @@ def live(pid: int, window: str | None = None, game: livewindow.Game | None = Non
 def main() -> None:
     windows = [name for name in sys.argv[1:] if not name.startswith('--')]
     aloud = '--speak' in sys.argv
+    if aloud:
+        speech.aloud()
 
     if '--live' in sys.argv:
         pid = int(windows[0])

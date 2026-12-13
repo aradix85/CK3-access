@@ -5,9 +5,11 @@ Measured 10 December 2026 over the harvest: the war overview said its losses as 
 cost in the men-at-arms view as "is valid", the strength of a faction member as "int 2703", and a
 marriage candidate with five skills and one ally as "6 skill items".
 """
+from typing import cast
+
 import pytest
 
-from tools.ck3 import reading
+from tools.ck3 import guimap, onscreen, pairing, reading
 
 
 @pytest.mark.parametrize(('call', 'name'), [
@@ -81,6 +83,41 @@ def test_a_row_folds_each_of_its_lists_by_itself() -> None:
     anna = next(line for line in lines if line['say'].startswith('Anna'))
     assert [item['say'] for item in anna.get('inner', [])] == ['Diplomacy', 'Martial']
     assert [item['address'] for item in anna.get('inner', [])] == ['unit Diplomacy', 'unit Martial']
+
+
+def test_a_list_in_a_row_goes_with_the_line_before_it() -> None:
+    """A trade route said its markets and the months of its income chart after Remove, the last
+    line of its row, with their items mixed under it (13 December 2026, Doge Domenico)."""
+    routes, markets, months = '[Trade.GetProfitRoutes]', '[Route.GetMarkets]', '[Route.GetProfitHistoryMonths]'
+    found = [unit('Grain Route', (routes,), ('r',)),
+             unit('Venice', (routes, markets), ('r', 'm1')),
+             unit('Verona', (routes, markets), ('r', 'm2')),
+             unit('0', (routes,), ('r',)),
+             unit('February', (routes, months), ('r', 'p1')),
+             unit('March', (routes, months), ('r', 'p2')),
+             unit('Remove', (routes,), ('r',))]
+    lines = reading.sentences(found, 'no such window')
+    assert [line['say'] for line in lines] == ['Grain Route, 2 Markets', '0, 2 profit history months', 'Remove']
+    assert [[item['say'] for item in line.get('inner', [])] for line in lines] == [
+        ['Venice', 'Verona'], ['February', 'March'], []]
+
+
+def test_a_widget_that_appears_under_the_mouse_is_there_at_alpha_zero() -> None:
+    """The months of the income chart are buttons at alpha zero that the mouse brings up
+    (window_trade.gui, 1.21.1.1): the reading rule counts them, a widget at zero without that
+    state stays hidden, and so does one under a parent at zero."""
+    enter: guimap.Node = {'type': 'state', 'attrs': [('name', '_mouse_enter'), ('alpha', '1')], 'children': []}
+    month: guimap.Node = {'type': 'button', 'attrs': [('alpha', '0')], 'children': [enter]}
+    assert reading.appears(month)
+    assert not reading.appears({'type': 'button', 'attrs': [('alpha', '0')], 'children': []})
+    assert not reading.appears(None)
+    chart = cast(pairing.Harvested, {'address': 'c', 'parent': '', 'state': 0, 'alpha': 1.0})
+    button = cast(pairing.Harvested, {'address': 'b', 'parent': 'c', 'state': 0, 'alpha': 0.0})
+    by_address = {'c': chart, 'b': button}
+    assert onscreen.shown_in_record(button, by_address, hover=True)
+    assert not onscreen.shown_in_record(button, by_address)
+    chart['alpha'] = 0.0
+    assert not onscreen.shown_in_record(button, by_address, hover=True)
 
 
 def test_the_end_of_a_list_is_silent_but_under_the_options_of_an_event() -> None:

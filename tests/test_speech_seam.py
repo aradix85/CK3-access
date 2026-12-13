@@ -56,9 +56,11 @@ def test_what_is_said_is_echoed_before_nvda_is_called(monkeypatch: pytest.Monkey
     assert capsys.readouterr().out.strip().endswith('said: Council')
 
 
-def test_muted_the_layer_says_everything_and_nothing_sounds(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_nothing_reaches_nvda_until_what_a_player_hears_asks_for_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A script of a session said a sentence of the derivation aloud while she played
+    (13 December 2026): without `aloud` the layer says everything and nothing sounds."""
     monkeypatch.setattr(speech, '_client', None)
-    speech.mute()
+    monkeypatch.setattr(speech, '_aloud', False)
     speech.output('Council')
     assert isinstance(speech.client(), speech.Recorder) and speech.client().spoken == ['Council']
 

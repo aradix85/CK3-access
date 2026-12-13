@@ -191,9 +191,11 @@ def drawn_one(nodes: widgettree.Nodes, candidates: list[int], name: str) -> int:
                      'the content cannot be decided here')
 
 
-def shown_in_record(node: pairing.Harvested, by_address: dict[str, pairing.Harvested]) -> bool:
+def shown_in_record(node: pairing.Harvested, by_address: dict[str, pairing.Harvested], hover: bool = False) -> bool:
     """`shown` and `is_visible` together, for a widget as a record holds it: nothing up the chain
     hides it or sits at alpha zero, and a byte or alpha that could not be read counts as not drawn.
+    With `hover` the widget appears when the mouse enters it, so its own alpha of zero does not
+    hide it (`is_visible`).
 
     The one walk up the parents of a record; the reading rule, the second witness of the harvest
     and the click map ask it here. The click map used to multiply alpha alone, and on the harvest
@@ -203,7 +205,7 @@ def shown_in_record(node: pairing.Harvested, by_address: dict[str, pairing.Harve
     walk: pairing.Harvested | None = node
     while walk is not None:
         state, alpha = walk['state'], walk['alpha']
-        if state is None or state & HIDDEN or alpha is None or alpha <= 0.0:
+        if state is None or state & HIDDEN or alpha is None or (alpha <= 0.0 and not (hover and walk is node)):
             return False
         walk = by_address.get(walk['parent'])
     return True
@@ -355,13 +357,19 @@ def screen_size(nodes: widgettree.Nodes, address: int, scales: Scales) -> tuple[
     return width * own * combined, height * own * combined
 
 
-def is_visible(nodes: widgettree.Nodes, address: int) -> bool:
+def is_visible(nodes: widgettree.Nodes, address: int, hover: bool = False) -> bool:
     """Alpha is a property of the whole parent chain: if one ancestor sits at 0 you see nothing,
     while the child itself keeps reporting 1.0. An ancestor that can no longer be read went away
-    after the walk, and counts as not shown, as in `shown`."""
+    after the walk, and counts as not shown, as in `shown`.
+
+    **With `hover` the widget's own alpha of zero does not count**: its gui file raises it when the
+    mouse enters (`reading.appears`), so it is there for the mouse, and the mouse reaches it. The
+    months of the income chart of a trade route are such buttons, each with a tooltip; the pointer
+    on one showed its tooltip (measured 4 December 2026 on Vitale Faliero, 1.21.1)."""
+    own = address
     while address in nodes:
         alpha = channel.read(address + _offset('alpha'), 4)
-        if alpha is None or struct.unpack('<f', alpha)[0] == 0.0:
+        if alpha is None or (struct.unpack('<f', alpha)[0] == 0.0 and not (hover and address == own)):
             return False
         address = nodes[address][5]
     return True

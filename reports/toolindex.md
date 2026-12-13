@@ -160,7 +160,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `window_classes()` | value | - |
-| `on_screen(address, nodes, scales, classes)` | value of NoneType | Why this widget cannot be clicked, or None when it can. |
+| `on_screen(address, nodes, scales, classes, hover=False)` | value of NoneType | Why this widget cannot be clicked, or None when it can. `hover`: it appears when the mouse |
 | `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
 | `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
 | `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, but only if it is really |
@@ -571,13 +571,13 @@ returns a pair, passed on as one thing, costs a run.
 | `alphas_for(addresses)` | dict | The alpha of many objects, the way `flags_for` reads the state byte. One that cannot be read |
 | `shown(nodes, addresses)` | dict | Of `addresses`, the ones nothing hides, each with its own state byte. |
 | `drawn_one(nodes, candidates, name)` | value | Of several window objects carrying the same name, the one that is actually drawn. |
-| `shown_in_record(node, by_address)` | bool | `shown` and `is_visible` together, for a widget as a record holds it: nothing up the chain |
+| `shown_in_record(node, by_address, hover=False)` | bool | `shown` and `is_visible` together, for a widget as a record holds it: nothing up the chain |
 | `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll area above the widget, or None outside any: `frame`, for |
 | `scales_for(addresses)` | value | Per widget (own scale, scale from above). The two sit next to each other, so one read round. |
 | `screen_pos(nodes, address, scales)` | 2-tuple | The place on screen: the own position plus that of every parent, with the scale applied. |
 | `scale_anchors()` | value | Per scaled container, by its own name or the nearest name above it: does the centring |
 | `screen_size(nodes, address, scales)` | 2-tuple | The size as it is drawn: the own size times the own scale times the scale from above. |
-| `is_visible(nodes, address)` | bool | Alpha is a property of the whole parent chain: if one ancestor sits at 0 you see nothing, |
+| `is_visible(nodes, address, hover=False)` | bool | Alpha is a property of the whole parent chain: if one ancestor sits at 0 you see nothing, |
 | `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list? |
 | `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches, shortcuts)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |
 | `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
@@ -733,7 +733,8 @@ returns a pair, passed on as one thing, costs a run.
 | `name_of(model)` | value | A data function as a word for the player: GetOptions -> options, GetGold|0 -> gold. |
 | `label_of(model)` | value | What names a value or a list as the player hears it: the concept of the game that the words |
 | `fills(source)` | NoneType of value | The data function the gui file puts in this widget, if it puts one there. |
-| `on_screen(node, by_address, area)` | bool of value | Is this widget there for a player, or only present in the tree? |
+| `appears(source)` | value | Does the gui file raise this widget's alpha when the mouse enters it? Then it is there for |
+| `on_screen(node, by_address, area, hover=False)` | bool of value | Is this widget there for a player, or only present in the tree? `hover`: its gui file |
 | `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept. |
 | `words_table()` | value | The localisation, which `guimap.localization` reads once a run. |
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict here: the nearest one up the chain. |
@@ -768,7 +769,7 @@ returns a pair, passed on as one thing, costs a run.
 | `stops(lines, record)` | value | Where each group of lines starts: the lines a jump lands on, in order. |
 | `not_kept(record)` | list | What this record does not carry that the game says, as sentences. The lines read from an |
 | `read(window, tables=None)` | 2-tuple | One harvested window as the lines it says, and what its record does not keep |
-| `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it. |
+| `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it; |
 | `stack(pid, game, nodes)` | list | Every window a player sees now, as (address, name), the one lying on top first: the stack |
 | `live(pid, window=None, game=None, tables=None, nodes=None, here=None)` | 4-tuple | The window that is on top in the running game, as the lines it says; and with them the |
 | `main()` | nothing | - |
@@ -977,8 +978,8 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
+| `aloud()` | nothing | Let what is said reach NVDA: for the reader and a tool asked to speak, and nothing else. |
 | `client()` | value | - |
-| `mute()` | nothing | Put a recorder in NVDA's place: the layer says everything as always and nothing sounds, |
 | `nvda_running()` | value | - |
 | `silence()` | nothing | - |
 | `output(text, mode=REPLACE, braille=None)` | nothing | Speak, and write to the braille display in the same breath. |

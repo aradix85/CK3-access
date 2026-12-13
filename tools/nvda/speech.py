@@ -22,6 +22,7 @@ produced anything. Only a real fault speaks, through `failure`.
 
 The client is a module attribute and is built on first use, so a test can put a recorder in its
 place and this file imports on a machine with no NVDA. That one indirection is all the seam has.
+It is NVDA only after `aloud`, which only what a player hears calls; anything else gets a recorder.
 
 The DLL can do more than this uses. nvdaController_speakSsml takes a symbol level and a priority
 - NORMAL 0, NEXT 1, NOW 2 - and setOnSsmlMarkReachedCallback reports back where the speech is.
@@ -44,14 +45,25 @@ from typing import TextIO
 DLL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nvdaControllerClient.dll')
 REPLACE, QUEUE = 'replace', 'queue'
 
-# The NVDA controller client, or a `Recorder` that a test or the beta gate puts in its place.
+# The NVDA controller client, or a `Recorder` in its place.
 _client: 'ctypes.WinDLL | Recorder | None' = None
+# **Only what a player hears reaches NVDA**: the reader, and a tool asked to speak, call `aloud`;
+# a test or a script of a session gets a recorder, so it cannot talk over what she reads. Two did
+# on 13 December 2026: a test that opened the map grid, and a script that built a game in the main
+# menu, whose derivation said its sentence aloud.
+_aloud = False
+
+
+def aloud() -> None:
+    """Let what is said reach NVDA: for the reader and a tool asked to speak, and nothing else."""
+    global _aloud
+    _aloud = True
 
 
 def client() -> 'ctypes.WinDLL | Recorder':
     global _client
     if _client is None:
-        _client = ctypes.windll.LoadLibrary(DLL)
+        _client = ctypes.windll.LoadLibrary(DLL) if _aloud else Recorder()
     return _client
 
 
@@ -85,13 +97,6 @@ class Recorder:
 # recordings that go out of date. `python -m tools.ck3.reader <pid> --echo` sets it; it is no
 # part of what a player gets.
 ECHO: TextIO | None = None
-
-
-def mute() -> None:
-    """Put a recorder in NVDA's place: the layer says everything as always and nothing sounds,
-    for a session that tests with `ECHO` while the player reads elsewhere."""
-    global _client
-    _client = Recorder()
 
 
 def nvda_running() -> bool:

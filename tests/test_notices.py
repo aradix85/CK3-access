@@ -5,9 +5,11 @@ Measured 12 December 2026 on Harold (1.21.1.1): a request is an `action_icon` wi
 whose own count of children goes from 0 to 1, a court event a text box under the court button, a
 message without a kind a title in the feed, and none of them grows a layer.
 """
+import types
+
 import pytest
 
-from tools.ck3 import channel, hud, notices, reader, reading, tooltip
+from tools.ck3 import channel, hud, notices, onscreen, reader, reading, tooltip, widgettree
 from tools.nvda import speech
 
 
@@ -56,6 +58,21 @@ def test_a_window_the_game_shows_is_named_once(monkeypatch: pytest.MonkeyPatch) 
     # The message stopped the clock as well; the window says it, so the clock adds nothing.
     assert kinds(found) == [('window', notices.MESSAGE, 0)]
     assert kinds(found) == []
+
+
+def test_the_main_menu_has_no_clock_and_no_top_bar(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Exit to Desktop stopped the reader with a sentence of failure as the game let go of the
+    map: the watch looked for the clock of the HUD, which the main menu does not have
+    (13 December 2026, Andronikos)."""
+    menu = {10: (1, 0.0, 0.0, 1920.0, 1200.0, 0, 'main_menu', '')}
+    found = notices.Watch.__new__(notices.Watch)
+    found.game = types.SimpleNamespace(tree=lambda: menu, window_classes={1}, pid=0)    # type: ignore[assignment]
+    monkeypatch.setattr(widgettree, 'class_map', lambda _pid, _kinds: {})
+    monkeypatch.setattr(onscreen, 'shown', lambda _nodes, addresses: dict.fromkeys(addresses, 0))
+    found.look(menu)
+    assert found.pause_icon is None
+    assert found.drawn_now() == ({'main_menu'}, False, False)
+    assert found.bar() == ([], menu)
 
 
 def test_a_clock_that_stops_with_no_window_new_is_an_event_in_what_stood_open(monkeypatch: pytest.MonkeyPatch) -> None:

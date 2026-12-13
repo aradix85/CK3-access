@@ -23,8 +23,9 @@ def window_classes() -> set[int]:
 
 
 def on_screen(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales,
-              classes: dict[int, str | None]) -> str | None:
-    """Why this widget cannot be clicked, or None when it can.
+              classes: dict[int, str | None], hover: bool = False) -> str | None:
+    """Why this widget cannot be clicked, or None when it can. `hover`: it appears when the mouse
+    enters it, so its own alpha of zero does not stand in the way (`onscreen.is_visible`).
 
     **Alpha is not the same question as drawn, and that difference nearly cost a stray click.**
     Measured 28 August 2026: all three widgets named `create_faith` pass the alpha and the size
@@ -47,7 +48,7 @@ def on_screen(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales,
     23 October 2026, while their middle opened the terms. **The frame of a list asks the same of the
     middle** (`onscreen.middle_clipped`), since 10 December 2026.
     """
-    if not onscreen.is_visible(nodes, address):
+    if not onscreen.is_visible(nodes, address, hover):
         return wording.say('click_not_visible')
     if onscreen.middle_clipped(nodes, address, scales, classes):
         return wording.say('click_scrolled_away')
