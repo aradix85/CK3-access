@@ -28,8 +28,12 @@ SAMPLE = 64
 def save_counties(text: str) -> dict[str, dict[str, int]]:
     """County key -> its numbers in the save: culture, rite, prosperity and the rest."""
     block = savegame.block(text, 'county_manager') or ''
-    return {key: {name: int(value) for name, value in re.findall(r'(\w+)=(-?\d+)', body)}
-            for key, body in re.findall(r'\n\t\t(c_\S+)=\{([^{}]*)\}', block)}
+    out: dict[str, dict[str, int]] = {}
+    for entry in re.split(r'\n\t\t(?=c_\S+=\{)', block):
+        key = re.match(r'(c_\S+)=\{', entry)
+        if key:     # the fields of the county itself, one level in; a played county nests more
+            out[key.group(1)] = {name: int(value) for name, value in re.findall(r'\n\t\t\t(\w+)=(-?\d+)\b', entry)}
+    return out
 
 
 def save_holders(text: str) -> dict[str, int]:
