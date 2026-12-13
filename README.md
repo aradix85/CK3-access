@@ -164,8 +164,9 @@ whatever lies underneath.
 - **The widget tree** — names, rectangles, text: what is on screen now.
 - **The game model** — the same values raw. `tools/ck3/anchor.py` reaches the databases,
   `tools/ck3/model.py` derives the character record and `tools/ck3/records.py` reads it,
-  `tools/ck3/numbering.py` maps numbers to keys, `tools/ck3/calibrate.py` checks four hundred
-  characters against a save.
+  `tools/ck3/countymodel.py` derives the counties, holy sites, council tasks and wars that
+  `counties.py`, `conversion.py` and `wars.py` read, `tools/ck3/numbering.py` maps numbers to
+  keys, `tools/ck3/calibrate.py` checks four hundred characters against a save.
 - **The `.gui` files** — meaning: which data function fills a widget. `tools/ck3/guimap.py` parses
   them properly, layers and mods merged in load order.
 - **The save** — ground truth, valid only for the state that wrote it.
@@ -248,7 +249,8 @@ and says per check, in a sentence, what held and what moved. By hand they are, i
    `python -m tools.ck3.switches <pid>`: the places of a switch, and whether they moved.
 3. Save from the loaded game, then `python -m tools.ck3.model <pid> <save>` and
    `python -m tools.ck3.calibrate <pid>`, on two saves: the character record, and the field that
-   deviates.
+   deviates. Then `python -m tools.ck3.countymodel <pid> <save>`: the counties, holy sites,
+   council tasks and wars that Ctrl+M counts on a faith or a culture.
 4. `tools/ck3/numbering.py` and `tools/ck3/place.py`: numbers to keys, and where the player stands.
 5. `windowmap.unmapped`: a window the game builds that the map lacks. Harvest it with
    `python -m tools.ck3.harvest <pid>` and run `python -m tools.ck3.missing`.
