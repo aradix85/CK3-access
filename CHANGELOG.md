@@ -6,10 +6,10 @@ Outcomes, newest day first. No release yet.
 - A yardstick for refactoring: what the reader says over every harvested window, written to one file and compared line for line; two counters of the code rules may only fall.
 - Ctrl+Shift+M opens the map as a grid: Shift with an arrow walks a cell, Ctrl+Shift five; a cell says where it lies from your capital, its counties with their realm, and water.
 - The reader stays when a play ends for the main menu or the desktop, where it stopped with a sentence of failure; you can quit with it: Escape, Exit Game, Exit to Desktop.
-- An icon says the concept the game gives it, Cost: Gold 500, Piety 1000; a red mark says warning, a box in a list of requirements met or not met. Heard in the game.
+- An icon or a bare number says the game's concept for it, Cost: Gold 500, War Score +83; a red mark says warning, a box in a list of requirements met or not met. Heard in the game.
 - Ctrl+M says where a line's place or character lies: bearing, km, days, realm, de jure titles, regions, water; on a faith or culture its counties, conversions, holy sites, wars.
 - Travel days follow the game's rule over the fastest route for the median traveller, 11.8% from its estimate; the lists in default.map count, 681 impassable provinces among them.
-- A bare number is named after what an object gives, by the game's concept in its language where it has one: Gold 92, War Score +83, total unmet -30, where it said (int32)0.
+- The explain key knows every alias of a concept, 1937, where it read only a concept's first list of them and missed three, the alias of the intrigue icon among them.
 - A window that opens under the one on top is said, behind this window: Constructions, and Ctrl+Tab goes through the windows open. Escape stays the game's, also in the help.
 - Shift+F10 or Applications right-clicks what beside the line is handed its object; Right opens the items of a row such as a category of interactions, Left folds them.
 - A picture whose meaning is only in its tooltip is a line, said by its tooltip's title: a trait, Arbitrary; a portrait, its character; a month of a trade route's chart, its date.

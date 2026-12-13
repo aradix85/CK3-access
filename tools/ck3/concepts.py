@@ -53,9 +53,10 @@ def aliases() -> dict[str, str]:
             for head, after in zip(heads, [*heads[1:], None], strict=True):
                 concept = head.group(1)
                 ALIASES[concept] = concept
-                other = re.search(r'alias\s*=\s*\{([^}]*)\}', text[head.end():after.start() if after else len(text)])
-                for alias in (other.group(1).split() if other else []):
-                    ALIASES[alias] = concept
+                # a concept may write several alias blocks, intrigue_lifestyle four
+                for block in re.findall(r'alias\s*=\s*\{([^}]*)\}', text[head.end():after.start() if after else len(text)]):
+                    for alias in block.split():
+                        ALIASES[alias] = concept
     return ALIASES
 
 
