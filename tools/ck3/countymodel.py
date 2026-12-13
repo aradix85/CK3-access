@@ -5,7 +5,8 @@ written down: the county manager near the faith database by its class, its table
 what it points at, the title and its key by the county keys of the save, and each field by the
 offset where every county reads what the save says. Then the faith of a rite, against the rite
 database of the save; the holder of a county in the record of its title; the faiths of a holy
-site; and the council tasks and the wars, a record each, by the ids the save gives them. A place
+site; the de facto liege of every title, in its record; and the council tasks and the wars, a
+record each, by the ids the save gives them. A place
 that reads less than all of them stops with what it did read.
 
 Usage: python -m tools.ck3.countymodel <pid> <save the game loaded>
@@ -59,6 +60,37 @@ def save_holders(text: str) -> dict[str, int]:
         if key and holder:
             out[key.group(1)] = int(holder.group(1))
     return out
+
+
+def save_lieges(text: str) -> tuple[dict[int, int], set[int]]:
+    """(title number -> the number of its de facto liege, the titles held without one), from the
+    titles of the save."""
+    block = savegame.block(text, 'landed_titles') or ''
+    lieges: dict[int, int] = {}
+    tops: set[int] = set()
+    for entry in re.split(r'\n(?=\d+=\{\n)', block):
+        head, liege = re.match(r'(\d+)=\{', entry), re.search(r'\n\tde_facto_liege=(\d+)', entry)
+        if head and liege:
+            lieges[int(head.group(1))] = int(liege.group(1))
+        elif head and re.search(r'\n\tholder=\d+', entry):
+            tops.add(int(head.group(1)))
+    return lieges, tops
+
+
+def find_liege(pid: int, text: str) -> tuple[int, int]:
+    """(the offset in a title record where every title of the save reads the number of its de
+    facto liege, and every title held without one reads `counties.NO_LIEGE`; how many titles)."""
+    lieges, tops = save_lieges(text)
+    both = numbering.records_and_objects(pid, 'title')
+    span = numbering.layout_of(pid, 'title')['record']
+    rows = channel.readmany([both[n][0] for n in (*lieges, *tops) if n in both], span)
+    chunks = {n: rows[both[n][0]] for n in (*lieges, *tops) if n in both and both[n][0] in rows}
+    for at in range(0, span - 3, 4):
+        if all(struct.unpack_from('<I', chunks[n], at)[0] == lieges.get(n, counties.NO_LIEGE) for n in chunks):
+            if len(chunks) < len(lieges) + len(tops):
+                raise SystemExit(f'{len(lieges) + len(tops) - len(chunks)} titles of the save have no record to read')
+            return at, len(chunks)
+    raise SystemExit('no offset in a title record reads the de facto liege of the save at every title')
 
 
 def save_holy_sites(text: str) -> dict[int, list[int]]:
@@ -294,6 +326,10 @@ def derive_layout(pid: int, save: str) -> dict[str, int]:
     if hits < len(of_key):
         raise SystemExit(f'no offset in a title record reads its holder for every county: +{best} at {hits} of {len(of_key)}')
     places['holder'] = best
+    # The de facto liege stands in the record too, as the number of the liege's title: measured on
+    # Harold, 13 December 2026, at +296 for 2000 of 2000 titles, and 0xFFFFFFFF for 300 held
+    # without one; +328 agreed for 1719, the de jure liege where the two are the same.
+    places['liege'], lieged = find_liege(pid, text)
     rows = numbering.rows(pid, 'rite')
     records_of = channel.readmany([rows[n] for n in rites if n in rows], RITE)
     best, hits = -1, -1
@@ -315,7 +351,8 @@ def derive_layout(pid: int, save: str) -> dict[str, int]:
                          'python -m tools.ck3.model <pid> <save>')
     stored['counties'] = places
     anchor.store_model(stored)
-    print(f'read the save at all {len(chunks)} counties, {len(of_key)} holders, {len(rites)} rites and '
+    print(f'read the save at all {len(chunks)} counties, {len(of_key)} holders, {lieged} titles with or without '
+          f'a liege, {len(rites)} rites and '
           f'{len(tasks[0])} council tasks and {len(fought[0])} wars of {os.path.basename(savegame.named(save))}')
     return places
 

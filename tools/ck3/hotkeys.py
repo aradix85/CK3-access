@@ -134,7 +134,7 @@ def spelled(written_as: str) -> str | None:
 # The keys the reader keeps from the game wherever it is on: a shortcut on one of them does not
 # reach the game, so it is not said. Enter is the one that matters: it clicks the line, so a
 # button that confirms on Enter says Alt+C or nothing.
-KEPT = {spelled(key['key']) for key in WRITTEN['keys'] if not key.get('value')}
+KEPT = {spelled(key['key']) for key in WRITTEN['keys'] if not key.get('value') and not key.get('grid')}
 
 
 def said(names: Iterable[str]) -> str:

@@ -18,6 +18,7 @@ from tools.ck3 import anchor, channel, derive, numbering, records
 MANAGER = '.?AVCCountyManager@@'
 COUNTY = '.?AVCCountyData@@'
 FIELDS = ('rite', 'culture', 'prosperity')
+NO_LIEGE = 0xFFFFFFFF       # what the liege of a title reads that has none: the top of a realm
 NOT_DERIVED = ('the counties are not derived for this build of the game; run '
                'python -m tools.ck3.countymodel with the game running')
 
@@ -96,6 +97,37 @@ def read(keys: dict[int, Keyed]) -> dict[str, County]:
             rite, culture, prosperity = (struct.unpack_from('<i', chunk, places[field] - low)[0] for field in FIELDS)
             out[held.key] = County(rite, culture, prosperity, struct.unpack('<I', holder)[0])
     return out
+
+
+class Realms:
+    """Which realm holds a county now, as the realm map shows it: the de facto liege of its title,
+    and that one's, up to a title with none (measured 13 December 2026 on Harold: the number of the
+    liege's title in the title record, `countymodel.find_liege`). Where each title's record stands
+    and its key are read once a run; the lieges at every question, for they change in play."""
+
+    def __init__(self, pid: int) -> None:
+        self.at = stored()['liege']
+        self.rows = {n: row for n, (row, _) in numbering.records_and_objects(pid, 'title').items()}
+        self.key = numbering.keys(pid, 'title')
+        self.number = {key: n for n, key in self.key.items()}
+
+    def tops(self, keys: list[str]) -> dict[str, str]:
+        """Title key -> the key of the title at the top of its realm, itself for one with no
+        liege; a step a level for all of them at once. A key the game does not hold, a title of a
+        file a mod brings and the game left out, has no realm."""
+        climbing = {key: self.number[key] for key in keys if key in self.number}
+        out: dict[str, str] = {}
+        while climbing:
+            held = channel.readmany([self.rows[n] + self.at for n in climbing.values()], 4)
+            above: dict[str, int] = {}
+            for key, n in climbing.items():
+                liege = struct.unpack('<I', held[self.rows[n] + self.at])[0]
+                if liege == NO_LIEGE:
+                    out[key] = self.key[n]
+                else:
+                    above[key] = liege
+            climbing = above
+        return out
 
 
 def holy_faiths(pid: int) -> dict[int, list[int]]:

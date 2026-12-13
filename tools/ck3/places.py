@@ -32,7 +32,7 @@ import pathlib
 import re
 from typing import NamedTuple
 
-from tools.ck3 import datatypes, guimap, mapdata, numbering, records, widgettree
+from tools.ck3 import counties, datatypes, guimap, mapdata, numbering, records, widgettree
 
 # A link names its object by number in its tooltip or in its click: a faith's tooltip names it by
 # key, `TOOLTIP:FAITH,catholic`, and only its click by number, `ONCLICK:FAITH,14` (Harold,
@@ -55,7 +55,9 @@ NO_SEAT = '{}: holds no land of their own'
 NO_HOME = '{}: you hold no capital to count from'
 NO_NAME = '{}: no title in the files of the game has this name, so its place is not known'
 DE_JURE = 'de jure in {}'
-DE_JURE_TIER = 'the {} of {}'
+TITLED = 'the {} of {}'
+REALM = 'realm: {}'
+NO_REALM = 'realm not known: the counties of this version of the game are not derived'
 # A sentence that counts counties, for one and for more.
 NEIGHBOURS = ('{} neighbouring county: {}', '{} neighbouring counties: {}')
 NO_NEIGHBOURS = 'no land neighbours'
@@ -139,13 +141,17 @@ def position(shown: str, bearing: str, kilometres: float, days: float | None) ->
     return POSITION.format(shown, bearing, int(round(kilometres, -1)), round(days))
 
 
-def de_jure(chain: list[str], names: list[str]) -> str | None:
-    """The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy
-    of Essex, the kingdom of England, the empire of Britannia"."""
-    if not chain:
-        return None
-    return DE_JURE.format(', '.join(DE_JURE_TIER.format(mapdata.TIERS[key[0]], name)
-                                    for key, name in reversed(list(zip(chain, names, strict=True)))))
+def titled(key: str, title: mapdata.Title) -> str:
+    """A title as the game names it: with its tier, "the kingdom of England", or by its name alone
+    where its file sets `definite_form`, "Holy Roman Empire", as the localisation shows that form
+    (`TITLE_DEFINITE_FORM` is "$TITLE$"; 95 titles on 1.21.1.1)."""
+    return title['name'] if title.get('definite') else TITLED.format(mapdata.TIERS[key[0]], title['name'])
+
+
+def de_jure(above: list[str]) -> str | None:
+    """The de jure titles above a title, nearest first, each as `titled` names it: "de jure in
+    the duchy of Essex, the kingdom of England, the empire of Britannia"."""
+    return DE_JURE.format(', '.join(above)) if above else None
 
 
 def form(forms: tuple[str, str], number: int) -> str:
@@ -170,6 +176,7 @@ class Places:
         self.longest = sorted(self.by_name, key=len, reverse=True)
         self.words = guimap.localization()
         self.tiers = tier_words(self.words)
+        self.realm_of: counties.Realms | None = None    # read at the first realm asked
 
     def water(self, number: int) -> str:
         """The name of a province that is no county - a sea, a river, a lake, impassable land - where
@@ -227,6 +234,24 @@ class Places:
                     return {key for key in found if key[0] in tiers} or found
         return set()
 
+    def realms(self, keys: list[str]) -> dict[str, str] | None:
+        """County -> the realm that holds it now, as the realm map of the game shows it: the title
+        at the top of its de facto chain, "the kingdom of England", and the county itself for an
+        independent count (`counties.Realms`). None where the counties of this build of the game
+        are not derived."""
+        if not keys:
+            return {}
+        if counties.layout() is None:
+            return None
+        if self.realm_of is None:
+            self.realm_of = counties.Realms(self.pid)
+        out: dict[str, str] = {}
+        for county, top in self.realm_of.tops(keys).items():
+            row = self.world.titles.get(top)
+            # A title the game made in play has no file, and its name only the game knows.
+            out[county] = titled(top, row) if row else top
+        return out
+
     def home(self) -> str | None:
         """The county of the player's capital, as the game holds it now."""
         handle, _ = records.player(self.pid)
@@ -271,6 +296,15 @@ class Places:
         county = self.world.county_of.get(number)
         return Named(shown, {county: ''} if county else {}, False, number)
 
+    def point(self, named: Named) -> tuple[float, float] | None:
+        """Where on the map a place lies, as the place key measures it: a province where it is, at
+        sea too, else its first county, or None for a place without land or a name no file has."""
+        if named.province is not None and named.province in self.world.centres:
+            x, y = self.world.centres[named.province]
+            return float(x), float(y)
+        county = next((county for county in named.counties if county), None)
+        return self.world.where(county) if county else None
+
     def in_tooltip(self, texts: tuple[str, ...]) -> list[Named]:
         """The provinces a tooltip of the game links to, each said by the sentence it stands in.
         On a character that is where the character is now: "Located in Middle Seaxe" (measured
@@ -302,33 +336,39 @@ class Places:
 
     def said(self, found: list[Named]) -> list[str]:
         """What the key says of these places, one sentence a press: per place where it lies from
-        the capital, its de jure titles, its land neighbours and the water it borders. A
-        character is placed by its capital, which it says."""
+        the capital, the realm that holds it now, its de jure titles, its land neighbours and the
+        water it borders. A character is placed by its capital, which it says."""
         if not found:
             return []
         home = self.home()
         start = self.world.capital(home) if home else None
+        realms = self.realms(sorted({county for named in found for county in named.counties if county}))
         out: list[str] = []
-        for shown, counties, person, province in found:
+        for shown, standing, person, province in found:
             on_map = province in self.world.centres
-            if not counties and on_map:         # a province in no county: the sea, impassable land
+            if not standing and on_map:         # a province in no county: the sea, impassable land
                 out.append(self.lies(shown, start, province, False))
                 continue
-            if not counties:
+            if not standing:
                 out.append((NO_SEAT if person else NO_LAND).format(shown))
                 continue
-            if '' in counties:
+            if '' in standing:
                 out.append(NO_NAME.format(shown))
                 continue
-            for county, key in counties.items():
+            for county, key in standing.items():
                 head = shown
-                if len(counties) > 1:
+                if len(standing) > 1:
                     head = SEVERAL.format(head, mapdata.TIERS[key[0]])
                 if person or (key and key != county and not key.startswith('b_')):
                     head = CAPITAL.format(head, self.world.name(county))
                 out.append(self.lies(head, start, province if on_map else self.world.capital(county), county == home))
+                if realms is None:
+                    out.append(NO_REALM)
+                elif county in realms:
+                    out.append(REALM.format(realms[county]))
                 row = self.world.titles[key or county]
-                out += [said for said in (de_jure(row.get('chain', []), row.get('chain_names', [])),
+                above = [titled(title, self.world.titles[title]) for title in reversed(row.get('chain', []))]
+                out += [said for said in (de_jure(above),
                                           self.in_regions(county, TUNING['player_regions']),
                                           self.in_regions(county, TUNING['game_regions'])) if said]
                 out.append(neighbours([self.world.name(one) for one in self.world.neighbours.get(county, set())]))

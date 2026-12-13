@@ -70,6 +70,7 @@ from tools.ck3 import (
     click,
     concepts,
     counties,
+    grid,
     guimap,
     hotkeys,
     livewindow,
@@ -90,10 +91,11 @@ class Key(TypedDict, total=False):
     """One key of the reader as `keys.json` writes it."""
     key: str            # as a player reads it: Ctrl+Down
     action: str         # the method of the reader it calls
-    step: int           # the argument of that method, where it takes one
+    step: int | list[int]   # the argument of that method, where it takes one: for walk, cells east and north
     does: str           # what it does, in a sentence the help says
     always: bool        # claimed while the reader is off
     value: bool         # claimed only on a line that carries a value to step
+    grid: bool          # claimed only while the map grid is open
 
 
 # **Every key of the reader stands in `keys.json`**, with what it does in a sentence: the reader
@@ -133,6 +135,7 @@ MAP = 'layer_window'        # the labels on the map: the window that is drawn wh
 
 HELP_FOR = 'Help for {}'
 BARE_SCREEN = 'the map and the top bar'
+MAP_GRID = 'the map grid'
 GAME_KEYS = 'Keys of the game here:'
 READER_KEYS = 'Keys of the reader:'
 
@@ -285,7 +288,13 @@ class Reader:
     heard_where = 0
     atlas: places.Places | None = None      # the map, built at the first press of the place key
     tally: tallies.Tallies | None = None    # which object is which county, read at the first faith or culture
+    map_grid: grid.Grid | None = None       # the map as a grid, built when it is first opened
+    cursor: grid.Cell | None = None         # the cell the map grid stands on, while it is open
+    origin: tuple[grid.Cell, bool] = ((0, 0), False)    # the cell a cell is counted from, and whether it is the capital's
+    marks: list[list[places.Named]]         # per line of the map grid, the places it names
     helping = False     # the lines are the help of Ctrl+F1 and not a window
+    # The window the help or the map grid was opened over, by its first line, and the line it stood on.
+    returning: tuple[str | None, str | None, int] = (None, None, 0)
     record: pairing.Record | None = None    # the window the lines were read from, for the keys in it
     told = False        # the watch said a window by itself, and the keys pressed until then are still to come
 
@@ -301,6 +310,7 @@ class Reader:
         self.stops: list[int] = []                      # the lines a jump lands on
         self.claimed: list[int] = []
         self.own: dict[int, str] = {}       # a key the window on top shares with the main screen -> its button there
+        self.marks = []
         self.screen: dict[int, str] = {}    # the buttons of the main screen with their shortcut, found once
         click.game_classes = self.game.window_classes
         tree = widgettree.widgets(self.game.root)
@@ -340,7 +350,8 @@ class Reader:
         **Left and right are claimed only on a line that carries a value to step**, a slider or a
         dropdown (her decision, 11 December 2026): everywhere else they are the game's, which
         moves the map with them and the cursor in a text field. So this is asked again whenever
-        the line changes, and sent only when the list did.
+        the line changes, and sent only when the list did. **The keys that walk the map grid are
+        claimed only while it is open** (`explore`).
         """
         codes = [code for code, key in BOUND.items() if key.get('always')]
         if self.on:
@@ -351,7 +362,8 @@ class Reader:
             stepping = bool(act and ('lower' in act or 'dropdown' in act)) or bool(
                 line and ('inner' in line or 'within' in line))
             codes += [code for code, key in BOUND.items()
-                      if not key.get('always') and (stepping or not key.get('value'))]
+                      if not key.get('always') and (stepping or not key.get('value'))
+                      and (self.cursor is not None or not key.get('grid'))]
             if not self.helping:
                 codes += list(self.own)
         if codes != self.claimed:
@@ -360,8 +372,9 @@ class Reader:
 
     def refresh(self, asked: bool, stay: int | None = None, quiet: bool = False) -> str | None:
         """Read whatever is on top, and stand at the top of it - or, after a click of the reader's
-        own, on the line `stay` it stood on, when the same window is still on top; `quiet` then
-        reads without saying the line, for a step that changed nothing.
+        own and on leaving the help or the map grid with its own key, on the line `stay` it stood
+        on, when the same window is still on top; `quiet` then reads without saying the line, for
+        a step that changed nothing.
 
         **No window is said only when the player asked**, with a key. When the game takes its last
         window away by itself the reader says nothing: shutting down, the game clears every window
@@ -380,8 +393,10 @@ class Reader:
         """
         # Counted first: a window the reader cannot read is said once, not again every round.
         self.counted = self.counts()
-        self.helping = False
-        before = (self.window, self.lines[0]['say'] if self.lines else None)
+        # Over the help or the map grid, what was read before is the window under it.
+        before = (self.returning[:2] if self.helping or self.cursor is not None
+                  else (self.window, self.lines[0]['say'] if self.lines else None))
+        self.helping, self.cursor = False, None
         try:
             window, lines, self.record, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
         except guimap.GuiError as trouble:
@@ -506,7 +521,7 @@ class Reader:
             if notice.hidden:
                 said = f'{said}, {notices.OUT_OF_VIEW.format(notice.hidden)}'
             speech.output(said, speech.QUEUE)
-            if self.window is None:
+            if self.window is None and self.cursor is None:     # the map grid stays where it is
                 self.refresh(asked=False, quiet=True)
             return
         speech.output(notice.text, speech.QUEUE)
@@ -670,6 +685,11 @@ class Reader:
             walk = nodes[walk][5]
         return tooltip.at(self.game, *click.middle(address, nodes, onscreen.scales_for(chain)))
 
+    def place(self) -> tuple[str | None, str | None, int]:
+        """Where the reader stands: the window, by its first line, and the line in it. Leaving
+        the help or the map grid comes back to it, when the same window is still on top."""
+        return self.window, self.lines[0]['say'] if self.lines else None, self.at
+
     def said(self) -> str:
         """What the line the reader stands on says. A line whose widget shows no text, an icon
         of the top bar, says its tooltip, which is all the game tells about it; while that
@@ -711,21 +731,23 @@ class Reader:
         lord. So the tooltip of the line is asked, and then that of what takes a right click beside
         it, the portrait of a name whose own text lets the mouse through (`Places.in_tooltip`).
 
-        **A faith, a rite or a culture the line links to** is told by its counties (`tallies`)."""
+        **A faith, a rite or a culture the line links to** is told by its counties (`tallies`).
+        **On the map grid** a line names the places of its cell (`grid.Grid.told`)."""
         if not self.lines:
             return
         spot = (self.window, self.at)
         if self.locating != spot:
-            if self.atlas is None:
-                self.atlas = places.Places(self.pid)
+            atlas = self.map_atlas()
             line = self.lines[self.at]
-            raw = self.raw(line)
-            found = self.atlas.named(raw, line.get('source'), reading.words_table())
-            groups = self.groups(raw, line.get('source'))
-            for address in (line.get('address'), line.get('right')):
-                if not found and not groups and address:
-                    found = self.atlas.in_tooltip(self.tip_on(address).raw)
-            self.located = tuple(self.atlas.said(found)) + tuple(groups)
+            if self.cursor is not None:
+                found, groups = self.marks[self.at], []
+            else:
+                raw = self.raw(line)
+                found = atlas.named(raw, line.get('source'), reading.words_table())
+                groups = self.groups(raw, line.get('source'))
+                if not found and not groups:
+                    found = self.tooltip_places(line)
+            self.located = tuple(atlas.said(found)) + tuple(groups)
             self.locating, self.heard_where = spot, 0
             if not self.located:
                 speech.output(places.NO_PLACE)
@@ -733,6 +755,68 @@ class Reader:
         if self.heard_where < len(self.located):
             speech.output(self.located[self.heard_where])
             self.heard_where += 1
+
+    def map_atlas(self) -> places.Places:
+        """The map and every name on it, built at the first press of a key that needs it."""
+        if self.atlas is None:
+            self.atlas = places.Places(self.pid)
+        return self.atlas
+
+    def tooltip_places(self, line: reading.Line) -> list[places.Named]:
+        """The places the game's tooltip names, on the widget of the line and then on what takes
+        a right click beside it, the portrait of a name: "Located in Middle Seaxe"."""
+        for address in (line.get('address'), line.get('right')):
+            found = self.map_atlas().in_tooltip(self.tip_on(address).raw) if address else []
+            if found:
+                return found
+        return []
+
+    def explore(self) -> None:
+        """Ctrl+Shift+M: the map as a grid, a cell a step (`grid`), opened at the first place the
+        line names, as the place key finds it, or else at the player's capital, or else at the
+        middle of the map. Shift with an arrow walks one cell, Ctrl+Shift with an arrow five; a
+        cell says where it lies from the cell of the capital, or for a player who holds none from
+        where it opened (`grid.position`), and what lies in it, and its lines are its landmarks,
+        each told by the place key. Pressed again, or any key of the game, leaves it for what was
+        read before, as the help does."""
+        if self.cursor is not None:
+            self.refresh(asked=True, stay=self.returning[2])
+            return
+        if not self.helping:
+            self.returning = self.place()
+        atlas = self.map_atlas()
+        if self.map_grid is None:
+            self.map_grid = grid.Grid(atlas, places.TUNING['grid'])
+        line = self.lines[self.at] if self.lines and not self.helping else None
+        found = (atlas.named(self.raw(line), line.get('source'), reading.words_table())
+                 or self.tooltip_places(line)) if line else []
+        home = atlas.home()
+        capital = atlas.world.where(home) if home else None
+        start = next((point for point in map(atlas.point, found) if point), capital)
+        cell = (self.map_grid.cell_at(start) if start
+                else (self.map_grid.columns // 2, self.map_grid.rows // 2))
+        self.origin = (self.map_grid.cell_at(capital), True) if capital else (cell, False)
+        self.helping = False
+        self.show_cell(self.map_grid, cell)
+
+    def walk(self, step: list[int]) -> None:
+        """Shift or Ctrl+Shift with an arrow, on the map grid: this many cells east and north, or
+        as far as the map goes; nothing at its edge."""
+        if self.cursor is None or self.map_grid is None:
+            return
+        goal = self.map_grid.step(self.cursor, step[0], step[1])
+        if goal != self.cursor:
+            self.show_cell(self.map_grid, goal)
+
+    def show_cell(self, found: grid.Grid, cell: grid.Cell) -> None:
+        """Stand on this cell of the map grid: its lines, said from the top."""
+        told = found.told(cell, *self.origin)
+        self.cursor = cell
+        self.lines = [{'say': say, 'explain': None} for say, _ in told]
+        self.marks = [named for _, named in told]
+        self.at, self.stops = 0, [0]
+        self.claim()
+        speech.output(self.said())
 
     def groups(self, raw: str, source: str | None) -> list[str]:
         """What the place key says of the faiths, rites and cultures this line names; where the
@@ -802,14 +886,18 @@ class Reader:
         of the main screen (`main_screen_keys`). **The keys of the reader come from
         `keys.json`**, the file it claims them from."""
         if self.helping:
-            self.refresh(asked=True)
+            self.refresh(asked=True, stay=self.returning[2])
             return
+        if self.cursor is None:
+            self.returning = self.place()
         if self.window is None or self.window == MAP or self.record is None:
             title = BARE_SCREEN
             game, self.ground = main_screen_keys(self.game, self.tables)
         else:
             title = self.lines[0]['say'] if self.lines else self.window
             game = reading.keyed_buttons(self.window, self.tables, self.record, onscreen.drawing_area())
+        if self.cursor is not None:     # the map grid lies over what was read; the help leaves it
+            title, self.cursor = MAP_GRID, None
         lines: list[reading.Line] = [{'say': HELP_FOR.format(title), 'explain': None}]
         stops = [0]
         if game:

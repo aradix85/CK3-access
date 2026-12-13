@@ -23,9 +23,10 @@ NVDA. No game files are copied or redistributed.
 - **A reader** hands out one unit per keystroke, speech and braille together, and acts on the line:
   it says whether a box is checked and which tab is open, turns a box, steps a slider or a
   dropdown. Switched-off buttons say so, hidden widgets stay silent, and every failure is spoken.
-- **A map layer from the files alone:** on Ctrl+M the reader says where a place on a line lies from
-  your capital, its bearing, distance and travel days by the game's own rule, its de jure titles
-  and neighbours.
+- **A map layer from the files:** on Ctrl+M the reader says where a place on a line lies from
+  your capital, its bearing, distance and travel days by the game's own rule, the realm holding
+  it, its de jure titles and neighbours. Ctrl+Shift+M opens the map as a grid to walk freely, a
+  cell with its counties and water a step.
 - **The game state is readable** without searching, checked against a save.
 
 Runs on Crusader Kings III 1.21.1.1 without mods, and NVDA 2026.2.
@@ -164,13 +165,14 @@ whatever lies underneath.
 - **The widget tree** — names, rectangles, text: what is on screen now.
 - **The game model** — the same values raw. `tools/ck3/anchor.py` reaches the databases,
   `tools/ck3/model.py` derives the character record and `tools/ck3/records.py` reads it,
-  `tools/ck3/countymodel.py` derives the counties, holy sites, council tasks and wars that
-  `counties.py`, `conversion.py` and `wars.py` read, `tools/ck3/numbering.py` maps numbers to
+  `tools/ck3/countymodel.py` derives the counties, the lieges of titles, holy sites, council
+  tasks and wars that `counties.py`, `conversion.py` and `wars.py` read, `tools/ck3/numbering.py` maps numbers to
   keys, `tools/ck3/calibrate.py` checks four hundred characters against a save.
 - **The `.gui` files** — meaning: which data function fills a widget. `tools/ck3/guimap.py` parses
   them properly, layers and mods merged in load order.
 - **The save** — ground truth, valid only for the state that wrote it.
-- **The static data files** — `tools/ck3/database.py` and `tools/ck3/mapdata.py`.
+- **The static data files** — `tools/ck3/database.py`, `tools/ck3/mapdata.py` and the map grid
+  over it, `tools/ck3/grid.py`.
 
 Text recognition (`tools/ocr.py`) is a witness, never the product.
 
@@ -250,7 +252,8 @@ and says per check, in a sentence, what held and what moved. By hand they are, i
 3. Save from the loaded game, then `python -m tools.ck3.model <pid> <save>` and
    `python -m tools.ck3.calibrate <pid>`, on two saves: the character record, and the field that
    deviates. Then `python -m tools.ck3.countymodel <pid> <save>`: the counties, holy sites,
-   council tasks and wars that Ctrl+M counts on a faith or a culture.
+   council tasks and wars that Ctrl+M counts on a faith or a culture, and the liege of each
+   title, which names the realm holding a county.
 4. `tools/ck3/numbering.py` and `tools/ck3/place.py`: numbers to keys, and where the player stands.
 5. `windowmap.unmapped`: a window the game builds that the map lacks. Harvest it with
    `python -m tools.ck3.harvest <pid>` and run `python -m tools.ck3.missing`.

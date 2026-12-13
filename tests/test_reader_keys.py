@@ -159,10 +159,31 @@ def test_left_and_right_are_claimed_only_on_a_line_with_a_value_to_step(monkeypa
     slider = claims(monkeypatch, {'say': 'Pan Speed, 50%', 'explain': None, 'act': {'lower': 'a', 'higher': 'b'}})
     # In the order of keys.json, the key that works while the reader is off first.
     always = {reader.TOGGLE, reader.HELP, reader.UP, reader.DOWN, *reader.PRESS, reader.EXPLAIN, reader.BACK,
-              reader.WHERE, *reader.CONTEXT, reader.JUMP_UP, reader.JUMP_DOWN}
+              reader.WHERE, *reader.CONTEXT, reader.JUMP_UP, reader.JUMP_DOWN, *reader.codes_of('explore')}
     assert plain[0].startswith(f'swallow {reader.TOGGLE} ') and len(plain) == 1
     assert {int(code) for code in plain[0].split()[1:]} == always
     assert {int(code) for code in slider[0].split()[1:]} == always | {reader.LEFT, reader.RIGHT}
+
+
+def test_shift_with_an_arrow_is_claimed_only_while_the_map_grid_is_open(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Elsewhere it is the game's, which may move the map with it."""
+    walking = {code for code, key in reader.BOUND.items() if key.get('grid')}
+    assert walking == {hotkeys.SHIFT | arrow for arrow in (reader.UP, reader.DOWN, reader.LEFT, reader.RIGHT)} | {
+        hotkeys.CTRL | hotkeys.SHIFT | arrow for arrow in (reader.UP, reader.DOWN, reader.LEFT, reader.RIGHT)}
+    asked: list[str] = []
+
+    def ask(command: str, **_how: float) -> str:
+        asked.append(command)
+        return ''
+    monkeypatch.setattr(channel, 'ask', ask)
+    found = reader.Reader.__new__(reader.Reader)
+    found.on, found.lines, found.at, found.claimed, found.own = True, [{'say': 'Oxford', 'explain': None}], 0, [], {}
+    found.claim()
+    found.cursor = (9, 33)
+    found.claim()
+    closed, opened = ({int(code) for code in command.split()[1:]} for command in asked)
+    assert not walking & closed and walking <= opened and opened - walking == closed
+    assert not walking & {hotkeys.code(key) for key in filter(None, hotkeys.KEPT)}
 
 
 def test_right_opens_the_items_of_a_row_under_it_and_left_folds_them_away(monkeypatch: pytest.MonkeyPatch,

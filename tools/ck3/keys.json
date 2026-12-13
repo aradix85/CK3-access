@@ -1,5 +1,5 @@
 {
- "about": "Every key of the reader, in the order the help says them. The reader claims its keys from this file and Ctrl+F1 reads it out, so a key and what it does stand in one place. action is the reader's method, step its argument; always: claimed while the reader is off; value: claimed only on a line that carries a value to step. Escape is never the reader's: the game needs it for its pause menu.",
+ "about": "Every key of the reader, in the order the help says them. The reader claims its keys from this file and Ctrl+F1 reads it out, so a key and what it does stand in one place. action is the reader's method, step its argument, for walk the cells east and north; always: claimed while the reader is off; value: claimed only on a line that carries a value to step; grid: claimed only while the map grid is open. Escape is never the reader's: the game needs it for its pause menu.",
  "keys": [
   {"key": "Ctrl+F1", "action": "help", "does": "shows this help, and leaves it again"},
   {"key": "Down", "action": "move", "step": 1, "does": "goes to the next line"},
@@ -16,6 +16,15 @@
   {"key": "Shift+F10", "action": "context", "does": "right-clicks the line: the interactions of a character, of a title"},
   {"key": "Applications", "action": "context", "does": "the same as Shift+F10"},
   {"key": "Ctrl+M", "action": "where", "does": "quick info on the place this line names: where it lies from your capital; again for more"},
+  {"key": "Ctrl+Shift+M", "action": "explore", "does": "the map as a grid, opened at the place this line names or at your capital; again to leave it"},
+  {"key": "Shift+Up", "action": "walk", "step": [0, 1], "grid": true, "does": "on the map grid, one cell north"},
+  {"key": "Shift+Down", "action": "walk", "step": [0, -1], "grid": true, "does": "on the map grid, one cell south"},
+  {"key": "Shift+Right", "action": "walk", "step": [1, 0], "grid": true, "does": "on the map grid, one cell east"},
+  {"key": "Shift+Left", "action": "walk", "step": [-1, 0], "grid": true, "does": "on the map grid, one cell west"},
+  {"key": "Ctrl+Shift+Up", "action": "walk", "step": [0, 5], "grid": true, "does": "on the map grid, five cells north"},
+  {"key": "Ctrl+Shift+Down", "action": "walk", "step": [0, -5], "grid": true, "does": "on the map grid, five cells south"},
+  {"key": "Ctrl+Shift+Right", "action": "walk", "step": [5, 0], "grid": true, "does": "on the map grid, five cells east"},
+  {"key": "Ctrl+Shift+Left", "action": "walk", "step": [-5, 0], "grid": true, "does": "on the map grid, five cells west"},
   {"key": "F12", "action": "toggle", "always": true, "does": "turns the reader off and on"}
  ],
  "game": {

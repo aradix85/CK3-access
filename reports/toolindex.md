@@ -234,6 +234,8 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `save_counties(text)` | value | County key -> its numbers in the save: culture, rite, prosperity and the rest. |
 | `save_holders(text)` | value | County key -> the number of the character holding it, from the titles of the save. |
+| `save_lieges(text)` | 2-tuple | (title number -> the number of its de facto liege, the titles held without one), from the |
+| `find_liege(pid, text)` | 2-tuple | (the offset in a title record where every title of the save reads the number of its de |
 | `save_holy_sites(text)` | value | Holy site number -> the numbers of the faiths that hold it holy, from the save. |
 | `save_rites(text)` | dict | Rite number -> the number of its faith, from the rite database of the save. |
 | `find_manager(pid)` | value | The offset of the county manager from the faith database: where its vtable stands. |
@@ -301,6 +303,13 @@ returns a pair, passed on as one thing, costs a run.
 | `configure_channel(fields)` | nothing | Hands the derived offsets to the DLL. The DLL knows nothing about CK3; all knowledge about |
 | `regions(pid)` | value | The memory regions of the game, asked for from the outside. |
 | `seed_batches(pid)` | iterator | Per piece of memory the addresses found, and what the scan of that piece left out, until |
+
+## ck3\grid.py
+*The map as a grid to walk freely, a cell a step: where the cell lies from the player, "2 west,*
+
+| call | returns | does |
+|---|---|---|
+| `position(cell, origin, capital)` | value | Where a cell lies from the cell of the capital, or from where the grid opened for a player |
 
 ## ck3\guimap.py
 *Reads the meaning out of the gui files: which widget shows what.*
@@ -644,7 +653,8 @@ returns a pair, passed on as one thing, costs a run.
 | `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
 | `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction, the straight line in kilometres, and the |
-| `de_jure(chain, names)` | NoneType of value | The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy |
+| `titled(key, title)` | value | A title as the game names it: with its tier, "the kingdom of England", or by its name alone |
+| `de_jure(above)` | value | The de jure titles above a title, nearest first, each as `titled` names it: "de jure in |
 | `form(forms, number)` | value | A sentence that counts, in its form for one or for more. |
 | `neighbours(names)` | value | - |
 
@@ -704,7 +714,7 @@ returns a pair, passed on as one thing, costs a run.
 | `fills(source)` | NoneType of value | The data function the gui file puts in this widget, if it puts one there. |
 | `on_screen(node, by_address, area)` | bool of value | Is this widget there for a player, or only present in the tree? |
 | `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept. |
-| `words_table()` | value | The localisation, read once. Over a thousand files, so not per keystroke. |
+| `words_table()` | value | The localisation, which `guimap.localization` reads once a run. |
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict here: the nearest one up the chain. |
 | `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
 | `rows_of(node, by_address, source_of)` | value | The row this unit stands in, per list around it, outermost first, as live addresses. |

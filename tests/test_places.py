@@ -8,11 +8,12 @@ Measured 12 December 2026 on Harold (1.21.1.1) with real keys: on the holding vi
 """
 import collections
 import pathlib
+import struct
 
 import pytest
 
 from tools import paths
-from tools.ck3 import mapdata, places, reader, reading, tooltip
+from tools.ck3 import channel, counties, mapdata, places, reader, reading, tooltip
 from tools.nvda import speech
 
 
@@ -21,6 +22,39 @@ def atlas() -> places.Places:
     """The places of the game files: building them asks nothing of a game, and the tests that
     would - the player's home, the numbering of a link - put their answer in."""
     return places.Places(0)
+
+
+REAL_REALMS = places.Places.realms
+
+
+def test_a_county_is_held_by_the_title_at_the_top_of_its_de_facto_chain(atlas: places.Places,
+                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    """The liege of a title stands in its record as the number of the liege's title, 0xFFFFFFFF at
+    the top (Harold, 13 December 2026): Middlesex is held under Essex under England, Kent alone."""
+    found = counties.Realms.__new__(counties.Realms)
+    found.at, found.rows = 296, {1: 1000, 2: 2000, 3: 3000, 4: 4000}
+    found.key = {1: 'c_middlesex', 2: 'd_essex', 3: 'k_england', 4: 'c_kent'}
+    found.number = {key: n for n, key in found.key.items()}
+    lieges = {1296: 2, 2296: 3, 3296: counties.NO_LIEGE, 4296: counties.NO_LIEGE}
+    monkeypatch.setattr(channel, 'readmany', lambda addresses, _size: {a: struct.pack('<I', lieges[a]) for a in addresses})
+    assert found.tops(['c_middlesex', 'c_kent', 'c_not_in_the_game']) == {'c_middlesex': 'k_england', 'c_kent': 'c_kent'}
+    monkeypatch.setattr(counties, 'layout', lambda: {'liege': 296})
+    monkeypatch.setattr(atlas, 'realm_of', found)
+    assert REAL_REALMS(atlas, ['c_middlesex', 'c_kent']) == {'c_middlesex': 'the kingdom of England',
+                                                           'c_kent': 'the county of Kent'}
+    monkeypatch.setattr(counties, 'layout', lambda: None)
+    assert REAL_REALMS(atlas, ['c_middlesex']) is None
+    assert REAL_REALMS(atlas, []) == {}
+    # The game names a title of `definite_form` by its name alone; heard on Harold as "the empire
+    # of Holy Roman Empire" for Zeeland until that was read.
+    assert places.titled('e_hre', atlas.world.titles['e_hre']) == 'Holy Roman Empire'
+    assert places.titled('k_england', atlas.world.titles['k_england']) == 'the kingdom of England'
+
+
+@pytest.fixture(autouse=True)
+def england(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The realm that holds a county is read from the game; here every county is England's."""
+    monkeypatch.setattr(places.Places, 'realms', lambda _self, keys: {key: 'the kingdom of England' for key in keys})
 
 
 def little_map() -> mapdata.Map:
@@ -50,9 +84,9 @@ def test_what_is_said_of_a_place() -> None:
     assert places.position('Oxford', 'west', 118.4, 14.6) == 'Oxford: west of your capital, 120 kilometres, about 15 days'
     assert places.position('Iceland', 'northwest', 1500.0, None) == (
         'Iceland: northwest of your capital, 1500 kilometres, and no route leads there')
-    assert places.de_jure(['e_britannia', 'k_england', 'd_essex'], ['Britannia', 'England', 'Essex']) == (
+    assert places.de_jure(['the duchy of Essex', 'the kingdom of England', 'the empire of Britannia']) == (
         'de jure in the duchy of Essex, the kingdom of England, the empire of Britannia')
-    assert places.de_jure([], []) is None
+    assert places.de_jure([]) is None
     assert places.neighbours(['Surrey', 'Essex']) == '2 neighbouring counties: Essex, Surrey'
     assert places.neighbours([]) == places.NO_NEIGHBOURS
     assert places.neighbours(['Surrey']) == '1 neighbouring county: Surrey'

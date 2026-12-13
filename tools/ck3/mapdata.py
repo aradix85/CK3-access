@@ -301,9 +301,9 @@ TIERS = {'h': 'hegemony', 'e': 'empire', 'k': 'kingdom', 'd': 'duchy', 'c': 'cou
 
 
 class Title(TypedDict, total=False):
-    """One landed title. `tier`, `chain`, `name`, `names` and `chain_names` are on every title
-    `titles` returns; `capital` only where the files name one, `province` only on a barony that
-    has one, and `provinces` only on a county."""
+    """One landed title. `tier`, `chain`, `name` and `names` are on every title `titles` returns;
+    `capital` only where the files name one, `province` only on a barony that has one,
+    `provinces` only on a county, and `definite` where the files say so."""
     tier: Required[str]
     chain: list[str]
     capital: str
@@ -312,7 +312,7 @@ class Title(TypedDict, total=False):
     cultural: list[str]         # the keys of its cultural names, as `landed_titles` gives them
     name: str
     names: list[str]            # every name the game can show for it: its own, then the cultural ones
-    chain_names: list[str]
+    definite: bool              # `definite_form`: the game shows its name alone, Holy Roman Empire
 
 
 def _value(block: guimap.Entry, key: str) -> str | None:
@@ -352,6 +352,9 @@ def titles() -> dict[str, Title]:
                 capital = _value(block, 'capital')
                 if capital:
                     row['capital'] = capital
+                definite = _value(block, 'definite_form')
+                if definite:
+                    row['definite'] = definite == 'yes'
                 for child in body:
                     if child['key'] == 'cultural_names':
                         row.setdefault('cultural', []).extend(
@@ -379,7 +382,6 @@ def titles() -> dict[str, Title]:
         row['name'] = names.get(key, key)
         row['names'] = list(dict.fromkeys([row['name'], *(names[other] for other in row.get('cultural', [])
                                                            if other in names)]))
-        row['chain_names'] = [names.get(title, title) for title in row.get('chain', [])]
     return out
 
 

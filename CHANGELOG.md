@@ -3,18 +3,18 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-13
+- Ctrl+Shift+M opens the map as a grid: Shift with an arrow walks a cell, Ctrl+Shift five; a cell says where it lies from your capital, its counties and water. Heard in the game.
+- Ctrl+M and the grid say the realm that holds a county, read from the game; a title of definite form is said by its name alone, Holy Roman Empire, as the game does.
 - Ctrl+M on a faith, rite or culture: its counties, nearest and furthest, those others hold, conversions both ways, holy sites and wars, a culture's prosperity. Heard in the game.
-- Ctrl+M goes on with the lands a player thinks in and the game's regions, crossings over water apart from land neighbours, the water by its name, and rings 2 and 3.
-- Ctrl+M says where the place a line names lies from your capital, by a link or by the gui file, the data types and the name: bearing, kilometres, days, then its de jure titles.
-- Travel days follow the game's rule over the fastest route, for the median traveller: 11.5% from the game's own estimate, where the straight line was 16%.
+- Ctrl+M goes on with the lands a player thinks in, the game's regions, crossings apart, the water by name, rings 2 and 3; a tier word before a name picks the title.
+- Ctrl+M says where the place a line names lies from your capital, by a link up to its own close or by the gui file and the name: bearing, kilometres, days, de jure titles.
+- Travel days follow the game's rule over the fastest route for the median traveller, 11.8% from its estimate; the lists in default.map count, 681 impassable provinces among them.
 - The names on the map carry their source, an icon per province from map_icon_layer.gui, so Ctrl+M works on them too.
 - A bare number is named after what an object gives: total unmet -30, prowess 9, damage 10, piety 2000, where it said (int32)0, prowess_i, stat and cost.
-- The word for the tier in front of a name picks the title: Duchy of Moldavia is the duchy, where Ctrl+M said the kingdom of that name first. Heard in the game.
-- Escape is always the game's, also in the help, which any key of the game leaves: the pause menu needs it. The help calls Ctrl+M quick info on the place a line names.
-- Shift+F10 or the Applications key right-clicks what beside the line is handed the object it shows, a portrait: the menu of interactions opens and is read.
-- Right opens the items under a row that holds a list, a category of interactions; Left folds them away, Enter picks one.
-- A link names the words up to its own close: every one of the 207 harvested links wraps its word in codes of its own, so Ctrl+M heard no name on any of them.
+- Escape is always the game's, also in the help. Leaving the help or the grid with its own key goes back to the line it was opened from.
+- Shift+F10 or Applications right-clicks what beside the line is handed its object; Right opens the items of a row such as a category of interactions, Left folds them.
 - Ctrl+M on a character says where it is: by a link its realm's capital or no land of its own, else from the game's tooltip, Located in Kent, about 17 days. Heard in the game.
+- The localisation and the title files are read once a run: the grid opened the first time in 10 seconds, where it took 23.
 
 ## 2026-12-12
 - A button says its own key after its text, read from the button in memory: Ctrl+1 on a tab, Alt+C where Enter is the reader's, Shift and its number on an event option.
