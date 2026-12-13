@@ -294,6 +294,11 @@ class Reader:
     returning: tuple[str | None, str | None, int] = (None, None, 0)
     record: pairing.Record | None = None    # the window the lines were read from, for the keys in it
     told = False        # the watch said a window by itself, and the keys pressed until then are still to come
+    picked: str | None = None       # the window Ctrl+Tab chose to read instead of the one on top
+    # The windows a player sees, the top first, as the last read found them (`reading.stack`),
+    # and those that came in under the top since the read before, still to be said.
+    stacked: tuple[tuple[int, str], ...] = ()
+    arrived: tuple[tuple[int, str], ...] = ()
 
     def __init__(self, pid: int) -> None:
         self.pid = pid
@@ -394,8 +399,20 @@ class Reader:
         before = (self.returning[:2] if self.helping or self.cursor is not None
                   else (self.window, self.lines[0]['say'] if self.lines else None))
         self.helping, self.cursor = False, None
+        nodes, stacked = self.windows()
+        names = [name for _, name in stacked]
+        # A window Ctrl+Tab picked is read for as long as it is there and the same window lies on top.
+        if self.picked not in names[1:] or names[:1] != [name for _, name in self.stacked[:1]]:
+            self.picked = None
+        # The labels of the map lie under every window, and saying so would say nothing.
+        known = {name for _, name in self.stacked} | {MAP}
+        self.arrived = tuple((address, name) for address, name in stacked[1:] if name not in known)
+        self.stacked = tuple(stacked)
         try:
-            window, lines, self.record, self.ground = reading.live(self.pid, game=self.game, tables=self.tables)
+            here, name = next(((a, n) for a, n in stacked if n == self.picked), stacked[0] if stacked else (None, None))
+            window, lines, self.record, self.ground = (
+                reading.live(self.pid, name, game=self.game, tables=self.tables, nodes=nodes, here=here)
+                if name else (None, [], None, None))
         except guimap.GuiError as trouble:
             self.lines, self.at, self.window, self.ground, self.stops, self.record = [], 0, None, None, [], None
             self.own = {}
@@ -433,7 +450,47 @@ class Reader:
             return None
         if lines and not quiet:
             speech.output(self.said())
+            self.tell_arrived()
         return window
+
+    def windows(self) -> tuple[widgettree.Nodes, list[tuple[int, str]]]:
+        """The tree of now and the windows a player sees in it, the top first (`reading.stack`)."""
+        nodes = self.game.tree()
+        return nodes, reading.stack(self.pid, self.game, nodes)
+
+    def tell_arrived(self) -> None:
+        """Say each window that came in under the one read since the read before, the highest
+        first, by its first line: "behind this window: Constructions". With the domicile open the
+        comma opens the build queue under it, and the window on top stays the domicile: the
+        domicile lies in the layer `middle` and the queue in `windows_layer`, which the tree draws
+        first, and the screen shows the domicile over the queue (measured 13 December 2026 on
+        Andronikos), so the key that opened the queue said nothing new until this. A message that
+        comes in behind an activity is said so too. Ctrl+Tab goes there (`switch`)."""
+        for address, name in self.arrived:
+            _, lines, _, _ = reading.live(self.pid, name, game=self.game, tables=self.tables, here=address)
+            if lines:
+                speech.output(wording.say('notice_behind', line=lines[0]['say']), speech.QUEUE)
+        self.arrived = ()
+
+    def switch(self, step: int) -> None:
+        """Ctrl+Tab: the next window down the stack of windows a player sees, and from the lowest
+        back to the top; Ctrl+Shift+Tab the other way, as Ctrl+Tab goes through the windows or tabs
+        of a program in Windows. The window is read from its top and said with where it stands:
+        "Constructions, window 2 of 2". A click in a window that lies under another lands only
+        where nothing covers it (`click.on_screen`). Nothing with one window open."""
+        names = [name for _, name in self.stacked]
+        if len(names) < 2:
+            return
+        at = names.index(self.window) if self.window in names else 0
+        goal = (at + step) % len(names)
+        self.picked = names[goal] if goal else None
+        self.refresh(asked=True, quiet=True)
+        names = [name for _, name in self.stacked]
+        if self.lines and self.window in names:
+            place = wording.say('stack_place', place=names.index(self.window) + 1, count=len(names))
+            # The first line of the domicile counts its scenes, "5 scene items:", and its colon
+            # leads to nothing here (heard 13 December 2026 on Andronikos).
+            speech.output(f"{self.said().removesuffix(':')}, {place}")
 
     def shared(self) -> dict[int, str]:
         """The keys the window that was just read shares with the main screen (`shared_keys`).
@@ -470,6 +527,7 @@ class Reader:
         same = (self.window, [line['say'] for line in self.lines]) == before
         if self.lines and not (same and told):
             speech.output(self.said())
+        self.tell_arrived()
     def top_bar(self) -> tuple[list[reading.Line], reading.Ground]:
         """With no window open the reader stands in the top bar: every warning and request a
         click reaches, one line each, and Enter opens it (`notices.Watch.bar`). That is where a
@@ -502,10 +560,7 @@ class Reader:
             if (self.window, [line['say'] for line in self.lines]) != before and self.lines:
                 speech.output(self.said())
                 self.told = True
-            if notice.kind == 'window' and notice.text and self.window not in (None, notice.text):
-                _, behind, _, _ = reading.live(self.pid, notice.text, game=self.game, tables=self.tables)
-                if behind:
-                    speech.output(wording.say('notice_behind', line=behind[0]['say']), speech.QUEUE)
+            self.tell_arrived()
             return
         if notice.kind == 'request':
             if not self.watch.stop_clock():

@@ -169,6 +169,7 @@ def test_leaving_the_grid_or_the_help_comes_back_to_the_line_it_was_opened_from(
     found = walker(monkeypatch, atlas, world_grid, council[2])
     found.lines, found.at, found.window, found.pid, found.game, found.tables = list(council), 2, 'council_window', 0, None, None   # type: ignore[assignment]
     monkeypatch.setattr(reading, 'live', lambda *_what, **_how: ('council_window', list(council), None, None))
+    monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(0, 'council_window')]))
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     found.watch = types.SimpleNamespace(rebase=lambda: None)    # type: ignore[assignment]
     found.explore()

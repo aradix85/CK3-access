@@ -13,6 +13,8 @@
   {"key": "Right", "action": "adjust", "step": 1, "value": true},
   {"key": "Ctrl+Right", "action": "explain"},
   {"key": "Ctrl+Left", "action": "back"},
+  {"key": "Ctrl+Tab", "action": "switch", "step": 1},
+  {"key": "Ctrl+Shift+Tab", "action": "switch", "step": -1},
   {"key": "Shift+F10", "action": "context"},
   {"key": "Applications", "action": "context"},
   {"key": "Ctrl+M", "action": "where"},

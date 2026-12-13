@@ -767,7 +767,8 @@ returns a pair, passed on as one thing, costs a run.
 | `not_kept(record)` | list | What this record does not carry that the game says, as sentences. The lines read from an |
 | `read(window, tables=None)` | 2-tuple | One harvested window as the lines it says, and what its record does not keep |
 | `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it. |
-| `live(pid, window=None, game=None, tables=None)` | 4-tuple | The window that is on top in the running game, as the lines it says; and with them the |
+| `stack(pid, game, nodes)` | list | Every window a player sees now, as (address, name), the one lying on top first: the stack |
+| `live(pid, window=None, game=None, tables=None, nodes=None, here=None)` | 4-tuple | The window that is on top in the running game, as the lines it says; and with them the |
 | `main()` | nothing | - |
 
 ## ck3\records.py

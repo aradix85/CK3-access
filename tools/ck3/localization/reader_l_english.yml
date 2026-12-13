@@ -50,6 +50,8 @@ l_english:
  does_right: "on a slider or a dropdown, one step up or on; on a row with items, opens them under it"
  does_ctrl_right: "says the game's tooltip for the line; pressed again, the concepts it names"
  does_ctrl_left: "says the line again"
+ does_ctrl_tab: "goes to the next window open under this one, and from the lowest back to the top"
+ does_ctrl_shift_tab: "goes to the window open above this one"
  does_shift_f10: "right-clicks the line: the interactions of a character, of a title"
  does_applications: "the same as Shift+F10"
  does_ctrl_m: "quick info on the place this line names: where it lies from your capital; again for more"
@@ -138,6 +140,9 @@ l_english:
  notice_out_of_view_other: "$count$ more items out of view; deal with the first ones to bring them in"
  notice_court: "court event waiting"
  notice_behind: "behind this window: $line$"
+
+ # Ctrl+Tab: where the window it went to stands among the windows open, the top one being 1.
+ stack_place: "window $place$ of $count$"
 
  # Why a line cannot be clicked now.
  click_not_visible: "not visible"
