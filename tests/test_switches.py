@@ -7,8 +7,8 @@ state - which is why the pointer is anchored first.
 """
 import pytest
 
-from product import guimap, onscreen, pairing, reading
-from tools.ck3 import switches
+from product import buttons, controls, guimap, onscreen, pairing, reading, units
+from tools.ck3 import readout, switches
 
 PICTURE, ICON_FRAME, BUTTON_FRAME, CHECKED = 200, 228, 284, 300
 
@@ -72,23 +72,23 @@ def test_no_state_is_read_while_the_places_are_unknown() -> None:
     assert onscreen.switches_for([1, 2], {1: 'CheckButton', 2: 'PushButton'}) == ({}, {})
 
 
-def unit(text: str, rect: list[float], side: str | None = None, chosen: bool = False) -> reading.Unit:
+def unit(text: str, rect: list[float], side: str | None = None, chosen: bool = False) -> units.Unit:
     return {'text': text, 'model': None, 'models': (), 'rows': (), 'fills': None, 'name': '', 'state': None,
             'explain': None, 'address': text, 'parent': 'grid', 'rect': rect, 'label_side': side, 'chosen': chosen}
 
 
 def test_a_check_button_joins_the_text_on_its_line_whichever_side_it_stands() -> None:
-    found = [unit('Show nudity', [620, 885, 250, 33]), unit('checked', [875, 888, 24, 24], reading.EITHER),
-             unit('not checked', [100, 940, 24, 24], reading.EITHER), unit('Raid', [130, 938, 80, 30]),
-             unit('checked', [875, 1100, 24, 24], reading.EITHER)]
+    found = [unit('Show nudity', [620, 885, 250, 33]), unit('checked', [875, 888, 24, 24], controls.EITHER),
+             unit('not checked', [100, 940, 24, 24], controls.EITHER), unit('Raid', [130, 938, 80, 30]),
+             unit('checked', [875, 1100, 24, 24], controls.EITHER)]
     said = [line['say'] for line in reading.sentences(found, 'no such window')]
     assert said == ['Show nudity, checked', 'Raid, not checked', 'checked']
 
 
 def test_a_choice_and_a_number_join_the_label_on_their_left_and_no_other() -> None:
-    found = [unit('Autosave Interval', [620, 295, 250, 33]), unit('Every year', [870, 295, 200, 32], reading.LEFT),
-             unit('Pan Speed', [620, 596, 250, 33]), unit('50%', [1180, 599, 30, 21], reading.LEFT),
-             unit('Select Saved Filter', [100, 700, 200, 32], reading.LEFT), unit('Delete preset', [320, 700, 120, 32])]
+    found = [unit('Autosave Interval', [620, 295, 250, 33]), unit('Every year', [870, 295, 200, 32], controls.LEFT),
+             unit('Pan Speed', [620, 596, 250, 33]), unit('50%', [1180, 599, 30, 21], controls.LEFT),
+             unit('Select Saved Filter', [100, 700, 200, 32], controls.LEFT), unit('Delete preset', [320, 700, 120, 32])]
     said = [line['say'] for line in reading.sentences(found, 'no such window')]
     assert said == ['Autosave Interval, Every year', 'Pan Speed, 50%', 'Select Saved Filter', 'Delete preset']
 
@@ -112,10 +112,10 @@ def test_the_choice_of_a_dropdown_is_a_value_and_an_entry_of_an_open_one_is_not(
     by_parent: dict[str, list[pairing.Harvested]] = {}
     for one in tree:
         by_parent.setdefault(one['parent'], []).append(one)
-    acts = {name: reading.control(by_address[name], by_address, by_parent) for name in ('choice', 'entry', 'number', 'title')}
+    acts = {name: controls.control(by_address[name], by_address, by_parent) for name in ('choice', 'entry', 'number', 'title')}
     assert acts == {'choice': {'press': 'button', 'dropdown': 'drop'}, 'entry': None,
                     'number': {'lower': 'down', 'higher': 'up'}, 'title': None}
-    assert reading.entries({'tree': tree}, 'drop') == [('Every month', 'pick')]
+    assert controls.entries({'tree': tree}, 'drop') == [('Every month', 'pick')]
 
 
 def test_a_group_is_the_largest_box_with_one_cluster_of_lines_in_it() -> None:
@@ -142,7 +142,7 @@ def task(frame: int | None, glow_state: int, frames: dict[str, str]) -> bool:
     by_address = {one['address']: one for one in tree}
     source_of: dict[int, guimap.Node | None] = {id(tree[1]): source(visible='[Task.IsActive]'),
                                                 id(tree[2]): source(down='[Task.IsActive]', **frames)}
-    return reading.button_down(tree[2], by_address, {'holder': tree[1:], 'top': tree[:1]}, source_of)
+    return buttons.button_down(tree[2], by_address, {'holder': tree[1:], 'top': tree[:1]}, source_of)
 
 
 def test_a_button_is_down_by_its_frame_or_by_the_widget_beside_it_with_the_same_condition() -> None:
@@ -159,9 +159,9 @@ def test_a_record_from_before_the_state_was_kept_says_so() -> None:
     old: pairing.Harvested = {'address': 'a', 'parent': 'top', 'class': 'PushButton'}  # type: ignore[typeddict-item]
     new: pairing.Harvested = {**old, 'frame': None, 'checked': None}
     newest: pairing.Harvested = {**new, 'shortcut': None}
-    assert reading.not_kept({'tree': [old]}) == [reading.NO_STATE, reading.NO_KEYS]  # type: ignore[typeddict-item]
-    assert reading.not_kept({'tree': [new]}) == [reading.NO_KEYS]  # type: ignore[typeddict-item]
-    assert reading.not_kept({'tree': [newest]}) == []  # type: ignore[typeddict-item]
+    assert readout.not_kept({'tree': [old]}) == [readout.NO_STATE, readout.NO_KEYS]  # type: ignore[typeddict-item]
+    assert readout.not_kept({'tree': [new]}) == [readout.NO_KEYS]  # type: ignore[typeddict-item]
+    assert readout.not_kept({'tree': [newest]}) == []  # type: ignore[typeddict-item]
 
 
 def test_a_text_on_a_button_that_is_down_says_selected() -> None:

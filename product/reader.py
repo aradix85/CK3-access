@@ -66,14 +66,17 @@ import time
 from typing import TypedDict
 
 from product import (
+    buttons,
     channel,
     click,
     concepts,
+    controls,
     counties,
     grid,
     guimap,
     hotkeys,
     icons,
+    labels,
     livewindow,
     memory,
     notices,
@@ -84,6 +87,7 @@ from product import (
     speech,
     tallies,
     tooltip,
+    topwindow,
     widgettree,
     wording,
 )
@@ -154,16 +158,16 @@ def screen_buttons(game: livewindow.Game, nodes: widgettree.Nodes) -> dict[int, 
 
 
 # The keys of the main screen as they were last worked out, with the buttons that were drawn then.
-_SCREEN_KEYS: list[tuple[frozenset[int], list[reading.Keyed], reading.Ground]] = []
+_SCREEN_KEYS: list[tuple[frozenset[int], list[buttons.Keyed], topwindow.Ground]] = []
 
 
-def main_screen_keys(game: livewindow.Game, tables: guimap.Tables) -> tuple[list[reading.Keyed], reading.Ground]:
+def main_screen_keys(game: livewindow.Game, tables: guimap.Tables) -> tuple[list[buttons.Keyed], topwindow.Ground]:
     """The keys of the game on the bare screen: every drawn button of the main screen that carries
     a shortcut, in the order of the tree, and the tree a hover or a click on one of them asks.
 
     **The parts of the main screen are read as a window is**: each is laid beside the block of
     the gui files that describes it (`guimap.parts`), so a button says every key its file
-    declares and is named by its text or its tooltip (`reading.keyed_buttons`). A button that
+    declares and is named by its text or its tooltip (`buttons.keyed_buttons`). A button that
     hangs in no such part says the key the game holds for it, by the words for the name of its
     shortcut (`hotkeys.words`)."""
     nodes = game.tree()
@@ -184,10 +188,10 @@ def main_screen_keys(game: livewindow.Game, tables: guimap.Tables) -> tuple[list
             above = nodes[above][5]
         if part is not None:
             within.setdefault(part, []).append(address)
-    said: dict[str, reading.Keyed] = {}
+    said: dict[str, buttons.Keyed] = {}
     for part in within:
         record, nodes, _, _ = livewindow.record(game, nodes[part][6], part, nodes)
-        for entry in reading.keyed_buttons(nodes[part][6], (table, local, described, root), record,
+        for entry in buttons.keyed_buttons(nodes[part][6], (table, local, described, root), record,
                                            onscreen.drawing_area()):
             held = named.get(int(entry['address'], 16), entry['address'])
             before = said.get(held)
@@ -220,7 +224,7 @@ def shared_keys(mine: dict[str, str], screen: set[str]) -> dict[int, str]:
     directives, the window's own button, and opened the domicile only on the tab where that
     button is not drawn (`brief\\invoer.md`). Which of two drawn buttons the game picks does not
     follow from what lies on top, so the window on top goes first here, so the reader keeps the key from the game and presses the
-    button of the window. `mine` is shortcut -> button (`reading.own_keys`), `screen` the
+    button of the window. `mine` is shortcut -> button (`buttons.own_keys`), `screen` the
     shortcuts of the main screen that are drawn. A key of the reader's own stays the reader's."""
     theirs = {hotkeys.pressed(name) for name in screen}
     found: dict[int, str] = {}
@@ -240,7 +244,7 @@ def gui_tables() -> guimap.Tables:
     are warmed here too.
     """
     tables = guimap.tables()
-    reading.words_table()
+    labels.words_table()
     memory.widget_vtables()
     return tables
 
@@ -266,7 +270,7 @@ def toast_text(pid: int, containers: list[int], above: widgettree.Nodes) -> str 
                       if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(n[7]).strip()]
         drawn = onscreen.shown({**above, **below}, candidates)
         for address in candidates:
-            text = icons.spoken(below[address][7], reading.words_table())
+            text = icons.spoken(below[address][7], labels.words_table())
             if address in drawn and text not in texts:
                 texts.append(text)
     return ', '.join(texts) or None
@@ -295,7 +299,7 @@ class Reader:
     record: pairing.Record | None = None    # the window the lines were read from, for the keys in it
     told = False        # the watch said a window by itself, and the keys pressed until then are still to come
     picked: str | None = None       # the window Ctrl+Tab chose to read instead of the one on top
-    # The windows a player sees, the top first, as the last read found them (`reading.stack`),
+    # The windows a player sees, the top first, as the last read found them (`topwindow.stack`),
     # and those that came in under the top since the read before, still to be said.
     stacked: tuple[tuple[int, str], ...] = ()
     arrived: tuple[tuple[int, str], ...] = ()
@@ -308,7 +312,7 @@ class Reader:
         self.lines: list[reading.Line] = []
         self.at = 0
         self.window: str | None = None
-        self.ground: reading.Ground | None = None       # the tree the lines were read from, for a click
+        self.ground: topwindow.Ground | None = None       # the tree the lines were read from, for a click
         self.stops: list[int] = []                      # the lines a jump lands on
         self.claimed: list[int] = []
         self.own: dict[int, str] = {}       # a key the window on top shares with the main screen -> its button there
@@ -411,7 +415,7 @@ class Reader:
         try:
             here, name = next(((a, n) for a, n in stacked if n == self.picked), stacked[0] if stacked else (None, None))
             window, lines, self.record, self.ground = (
-                reading.live(self.pid, name, game=self.game, tables=self.tables, nodes=nodes, here=here)
+                topwindow.live(self.pid, name, game=self.game, tables=self.tables, nodes=nodes, here=here)
                 if name else (None, [], None, None))
         except guimap.GuiError as trouble:
             self.lines, self.at, self.window, self.ground, self.stops, self.record = [], 0, None, None, [], None
@@ -454,9 +458,9 @@ class Reader:
         return window
 
     def windows(self) -> tuple[widgettree.Nodes, list[tuple[int, str]]]:
-        """The tree of now and the windows a player sees in it, the top first (`reading.stack`)."""
+        """The tree of now and the windows a player sees in it, the top first (`topwindow.stack`)."""
         nodes = self.game.tree()
-        return nodes, reading.stack(self.pid, self.game, nodes)
+        return nodes, topwindow.stack(self.pid, self.game, nodes)
 
     def tell_arrived(self) -> None:
         """Say each window that came in under the one read since the read before, the highest
@@ -467,7 +471,7 @@ class Reader:
         Andronikos), so the key that opened the queue said nothing new until this. A message that
         comes in behind an activity is said so too. Ctrl+Tab goes there (`switch`)."""
         for address, name in self.arrived:
-            _, lines, _, _ = reading.live(self.pid, name, game=self.game, tables=self.tables, here=address)
+            _, lines, _, _ = topwindow.live(self.pid, name, game=self.game, tables=self.tables, here=address)
             if lines:
                 speech.output(wording.say('notice_behind', line=lines[0]['say']), speech.QUEUE)
         self.arrived = ()
@@ -498,7 +502,7 @@ class Reader:
         as after another save was loaded; which of them are drawn is asked every time."""
         if self.record is None or self.ground is None:
             return {}
-        mine = reading.own_keys(self.record, onscreen.drawing_area())
+        mine = buttons.own_keys(self.record, onscreen.drawing_area())
         nodes = self.ground[0]
         if not mine:
             return {}
@@ -528,7 +532,7 @@ class Reader:
         if self.lines and not (same and told):
             speech.output(self.said())
         self.tell_arrived()
-    def top_bar(self) -> tuple[list[reading.Line], reading.Ground]:
+    def top_bar(self) -> tuple[list[reading.Line], topwindow.Ground]:
         """With no window open the reader stands in the top bar: every warning and request a
         click reaches, one line each, and Enter opens it (`notices.Watch.bar`). That is where a
         request waits that was announced and left for later."""
@@ -602,7 +606,7 @@ class Reader:
         if self.lines:
             speech.output(self.said())
 
-    def click(self, address: str, ground: reading.Ground, right: bool = False) -> bool:
+    def click(self, address: str, ground: topwindow.Ground, right: bool = False) -> bool:
         """Click a widget of the window that was read, with the right button when `right`, with
         the questions a click asks first; a click that cannot land says why and is not made.
 
@@ -672,7 +676,7 @@ class Reader:
         if 'dropdown' not in act or not self.click(act['press'], self.ground):
             return
         record, nodes, scales, classes = livewindow.record(self.game, self.window)
-        found = reading.entries(record, act['dropdown'])
+        found = controls.entries(record, act['dropdown'])
         names = [text for text, _ in found]
         if act['choice'] not in names:
             speech.failure(wording.say('where_dropdown'), wording.say('dropdown_unread'),
@@ -720,7 +724,7 @@ class Reader:
     def tip_on(self, address: str | None, hover: bool = False) -> tooltip.Tip:
         """The tooltip the game itself shows for this widget of the window, or nothing: no widget,
         a click would not reach it, so neither does the hover point, or the game is not in front
-        (`tooltip.at`). `hover`: the widget appears when the mouse enters it (`reading.appears`)."""
+        (`tooltip.at`). `hover`: the widget appears when the mouse enters it (`widgets.appears`)."""
         if not address or self.ground is None:
             return tooltip.NONE
         nodes, scales, classes = self.ground
@@ -795,7 +799,7 @@ class Reader:
                 found, groups = self.marks[self.at], []
             else:
                 raw = self.raw(line)
-                found = atlas.named(raw, line.get('source'), reading.words_table())
+                found = atlas.named(raw, line.get('source'), labels.words_table())
                 groups = self.groups(raw, line.get('source'))
                 if not found and not groups:
                     found = self.tooltip_places(line)
@@ -840,7 +844,7 @@ class Reader:
         if self.map_grid is None:
             self.map_grid = grid.Grid(atlas, places.TUNING['grid'])
         line = self.lines[self.at] if self.lines and not self.helping else None
-        found = (atlas.named(self.raw(line), line.get('source'), reading.words_table())
+        found = (atlas.named(self.raw(line), line.get('source'), labels.words_table())
                  or self.tooltip_places(line)) if line else []
         home = atlas.home()
         capital = atlas.world.where(home) if home else None
@@ -873,7 +877,7 @@ class Reader:
     def groups(self, raw: str, source: str | None) -> list[str]:
         """What the place key says of the faiths, rites and cultures this line names; where the
         counties are not derived for this build of the game it says so once and goes on."""
-        words = reading.words_table()
+        words = labels.words_table()
         if not tallies.mentions(raw, source, words) or self.atlas is None:
             return []
         if counties.layout() is None:
@@ -907,7 +911,7 @@ class Reader:
         place = (self.window, self.at)
         if self.explaining == place:
             while self.heard < len(self.terms):
-                found = concepts.explained(self.terms[self.heard], reading.words_table())
+                found = concepts.explained(self.terms[self.heard], labels.words_table())
                 self.heard += 1
                 if found:
                     speech.output(wording.say('concept', name=found[0],
@@ -933,7 +937,7 @@ class Reader:
         decision, 13 December 2026); from 12 December it was the reader's while the help stood.
 
         **The keys of the game are those of the buttons that are drawn now**, each by the name
-        of its button (`reading.keyed_buttons`): the game holds the shortcut in the button, and a
+        of its button (`buttons.keyed_buttons`): the game holds the shortcut in the button, and a
         key works only where its widget is drawn. So a window a patch brings has its help too,
         and nothing is looked up in a report of a key round. On the bare screen they are the keys
         of the main screen (`main_screen_keys`). **The keys of the reader come from
@@ -948,7 +952,7 @@ class Reader:
             game, self.ground = main_screen_keys(self.game, self.tables)
         else:
             title = self.lines[0]['say'] if self.lines else self.window
-            game = reading.keyed_buttons(self.window, self.tables, self.record, onscreen.drawing_area())
+            game = buttons.keyed_buttons(self.window, self.tables, self.record, onscreen.drawing_area())
         if self.cursor is not None:     # the map grid lies over what was read; the help leaves it
             title, self.cursor = wording.say('help_map_grid'), None
         lines: list[reading.Line] = [{'say': wording.say('help_for', title=title), 'explain': None}]
@@ -999,7 +1003,7 @@ def loop(reader: Reader) -> None:
     layer counts are for, and they cost one question a round.
 
     **The key arrives before the game has acted on it**, so what is read right away is a window
-    in the middle of its layout: `reading.live` waits until the window on top stands still
+    in the middle of its layout: `topwindow.live` waits until the window on top stands still
     (`livewindow.record`). Two things that wait does not cover, both measured 9 December 2026 on
     Ghur played: a window can take a quarter of a second to be drawn at all (`trade_window`, its
     first opening), which the walk of the whole tree before the flag read outlasts today; and

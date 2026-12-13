@@ -2,7 +2,7 @@
 widget carries it unsaid, and when nothing in the window carries it."""
 from typing import cast
 
-from product import pairing, reading
+from product import pairing, units
 from tools.ck3 import harvest, witness
 
 
@@ -12,7 +12,7 @@ def widget(address: str, text: str | None, rect: list[float], parent: str = 'w')
             'state': 0, 'clipped': False}
 
 
-def unit(address: str, text: str) -> reading.Unit:
+def unit(address: str, text: str) -> units.Unit:
     return {'text': text, 'model': None, 'models': (), 'rows': (), 'fills': None, 'name': address,
             'state': None, 'explain': None, 'address': address, 'parent': 'w'}
 

@@ -12,7 +12,7 @@ import struct
 
 import pytest
 
-from product import channel, counties, mapdata, paths, places, reader, reading, speech, tooltip
+from product import channel, counties, labels, mapdata, paths, places, reader, speech, tooltip
 
 
 @pytest.fixture(scope='module')
@@ -233,7 +233,7 @@ def test_the_place_key_pressed_again_goes_on_and_stops_after_the_last(monkeypatc
     monkeypatch.setattr(places.Places, 'named', lambda _self, _raw, _source, _words: [oxford])
     monkeypatch.setattr(places.Places, 'said', lambda _self, found: list(told) if found else [])
     monkeypatch.setattr(reader.Reader, 'raw', lambda _self, _line: 'Oxford')
-    monkeypatch.setattr(reading, 'words_table', dict)
+    monkeypatch.setattr(labels, 'words_table', dict)
     found = reader.Reader.__new__(reader.Reader)
     found.lines, found.at, found.window, found.ground = [{'say': 'Oxford', 'explain': None}], 0, 'layer_window', None
     found.atlas = places.Places.__new__(places.Places)
@@ -283,7 +283,7 @@ def test_a_line_that_names_no_place_asks_the_tooltip_on_it_and_then_on_its_portr
         return tooltip.Tip(['Located in Middle Seaxe'], [], QUEEN) if address == '0x2' else tooltip.NONE
     monkeypatch.setattr(reader.Reader, 'tip_on', tip_on)
     monkeypatch.setattr(reader.Reader, 'raw', lambda _self, _line: 'Hereberht Godwineson Cornwall')
-    monkeypatch.setattr(reading, 'words_table', dict)
+    monkeypatch.setattr(labels, 'words_table', dict)
     found = reader.Reader.__new__(reader.Reader)
     found.lines = [{'say': 'Hereberht Godwineson Cornwall', 'explain': None, 'address': '0x1', 'right': '0x2'}]
     found.at, found.window, found.ground, found.atlas = 0, 'marriage_interaction_window', None, atlas

@@ -5,7 +5,7 @@ The rule is the shape and not the name: a widget without text, with a `visible` 
 in a button and covering it. Decoration covers a corner, a widget that holds the text is a part of
 the button, and the glow of the open tab says selected already.
 """
-from product import guimap, onscreen, pairing, reading
+from product import buttons, guimap, onscreen, pairing, reading, units
 
 
 def _widget(address: str, parent: str, kind: str, rect: list[float], name: str = '', text: str | None = None,
@@ -28,7 +28,7 @@ def _marks(*inside: tuple[pairing.Harvested, guimap.Node], down: str | None = No
     by_address = {node['address']: node for node in tree}
     source_of: dict[int, guimap.Node | None] = {id(node): source for node, source in inside}
     source_of[id(button)] = _source(**({'down': down} if down else {}))
-    return reading.marks({'tree': tree}, by_address, source_of, (1920, 1200)).get('button', [])
+    return buttons.marks({'tree': tree}, by_address, source_of, (1920, 1200)).get('button', [])
 
 
 def test_a_glow_over_the_whole_button_says_its_name() -> None:
@@ -60,7 +60,7 @@ def test_the_glow_of_the_open_tab_and_a_part_that_holds_text_are_no_mark() -> No
 
 
 def test_a_mark_is_said_in_front_of_the_text_and_after_unavailable() -> None:
-    unit: reading.Unit = {'text': 'Scary book', 'model': None, 'models': (), 'rows': (), 'fills': None, 'name': '',
+    unit: units.Unit = {'text': 'Scary book', 'model': None, 'models': (), 'rows': (), 'fills': None, 'name': '',
                           'state': 'unavailable', 'explain': None, 'address': 'a', 'parent': 'p',
                           'marks': ['dangerous option'], 'keys': ''}
     assert reading.spoken(unit) == 'unavailable, dangerous option, Scary book'

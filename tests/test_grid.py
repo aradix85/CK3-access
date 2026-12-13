@@ -11,7 +11,7 @@ import types
 
 import pytest
 
-from product import grid, places, reader, reading, speech
+from product import grid, labels, places, reader, reading, speech, topwindow
 
 
 @pytest.fixture(scope='module')
@@ -105,7 +105,7 @@ def walker(monkeypatch: pytest.MonkeyPatch, atlas: places.Places, world_grid: gr
     monkeypatch.setattr(reader.Reader, 'tooltip_places', lambda _self, _line: [])
     monkeypatch.setattr(places.Places, 'home', lambda _self: 'c_middlesex')
     monkeypatch.setattr(places.Places, 'realms', realms)
-    monkeypatch.setattr(reading, 'words_table', dict)
+    monkeypatch.setattr(labels, 'words_table', dict)
     found = reader.Reader.__new__(reader.Reader)
     found.lines, found.at, found.window, found.ground = [line], 0, reader.MAP, None
     found.atlas, found.map_grid, found.helping = atlas, world_grid, False
@@ -167,7 +167,7 @@ def test_leaving_the_grid_or_the_help_comes_back_to_the_line_it_was_opened_from(
     council: list[reading.Line] = [{'say': name, 'explain': None} for name in ('Council', 'Queen', 'Stigand')]
     found = walker(monkeypatch, atlas, world_grid, council[2])
     found.lines, found.at, found.window, found.pid, found.game, found.tables = list(council), 2, 'council_window', 0, None, None   # type: ignore[assignment]
-    monkeypatch.setattr(reading, 'live', lambda *_what, **_how: ('council_window', list(council), None, None))
+    monkeypatch.setattr(topwindow, 'live', lambda *_what, **_how: ('council_window', list(council), None, None))
     monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(0, 'council_window')]))
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     found.watch = types.SimpleNamespace(rebase=lambda: None)    # type: ignore[assignment]
@@ -175,7 +175,7 @@ def test_leaving_the_grid_or_the_help_comes_back_to_the_line_it_was_opened_from(
     found.walk([1, 0])
     found.explore()
     assert found.at == 2 and found.cursor is None and heard.spoken[-1] == 'Stigand'
-    monkeypatch.setattr(reading, 'live', lambda *_what, **_how: ('council_window', [{'say': 'Other', 'explain': None}] * 3,
+    monkeypatch.setattr(topwindow, 'live', lambda *_what, **_how: ('council_window', [{'say': 'Other', 'explain': None}] * 3,
                                                                  None, None))
     found.explore()
     found.explore()                     # another window on top now: from its top

@@ -362,7 +362,7 @@ def is_visible(nodes: widgettree.Nodes, address: int, hover: bool = False) -> bo
     after the walk, and counts as not shown, as in `shown`.
 
     **With `hover` the widget's own alpha of zero does not count**: its gui file raises it when the
-    mouse enters (`reading.appears`), so it is there for the mouse, and the mouse reaches it. The
+    mouse enters (`widgets.appears`), so it is there for the mouse, and the mouse reaches it. The
     months of the income chart of a trade route are such buttons, each with a tooltip; the pointer
     on one showed its tooltip (measured 4 December 2026 on Vitale Faliero, 1.21.1)."""
     own = address

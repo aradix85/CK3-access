@@ -6,7 +6,7 @@ every ctrl, the reader started the window anew each time NVDA was silenced.
 """
 import pytest
 
-from product import channel, hotkeys, onscreen, reader, reading, speech, tooltip
+from product import buttons, channel, hotkeys, onscreen, reader, reading, speech, tooltip
 
 
 class Quiet:
@@ -223,10 +223,10 @@ def test_every_key_of_the_file_is_one_the_reader_can_spell_and_call() -> None:
 def test_the_help_says_the_window_the_keys_of_its_buttons_and_the_keys_of_the_reader(monkeypatch: pytest.MonkeyPatch,
                                                                                  heard: speech.Recorder) -> None:
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
-    keys: list[reading.Keyed] = [
+    keys: list[buttons.Keyed] = [
         {'keys': 'Escape', 'count': 1, 'what': 'closes the window', 'address': 'a1', 'named': False},
         {'keys': 'Ctrl+2', 'count': 1, 'what': 'Succession', 'address': 'a2', 'named': True}]
-    monkeypatch.setattr(reading, 'keyed_buttons', lambda *_what: keys)
+    monkeypatch.setattr(buttons, 'keyed_buttons', lambda *_what: keys)
     monkeypatch.setattr(onscreen, 'drawing_area', lambda: (1920, 1200))
     found = reader.Reader.__new__(reader.Reader)
     found.window, found.at, found.lines = 'council_window', 3, [{'say': 'Council', 'explain': None}] * 5
@@ -249,7 +249,7 @@ def test_the_help_says_the_window_the_keys_of_its_buttons_and_the_keys_of_the_re
 def test_the_help_of_the_bare_screen_says_the_keys_of_the_main_screen(monkeypatch: pytest.MonkeyPatch,
                                                                      heard: speech.Recorder) -> None:
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
-    keys: list[reading.Keyed] = [{'keys': 'F4', 'count': 1, 'what': 'council window', 'address': 'a', 'named': True}]
+    keys: list[buttons.Keyed] = [{'keys': 'F4', 'count': 1, 'what': 'council window', 'address': 'a', 'named': True}]
     monkeypatch.setattr(reader, 'main_screen_keys', lambda _game, _tables: (keys, ({}, {}, {})))
     found = reader.Reader.__new__(reader.Reader)
     found.window, found.at, found.lines = reader.MAP, 0, [{'say': 'Oxford', 'explain': None}]

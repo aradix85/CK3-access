@@ -6,7 +6,7 @@ and Skilled Tactician, and a portrait the name of its character, once the toolti
 order of the screen and its title was its first line that is not a bare number."""
 import pytest
 
-from product import guimap, pairing, reader, reading, speech, tooltip
+from product import filetips, guimap, pairing, reader, speech, tooltip, widgets
 
 
 def _widget(address: str, parent: str, kind: str, name: str = '', text: str | None = None,
@@ -32,8 +32,8 @@ def _words(node: pairing.Harvested, source: guimap.Node, *more: pairing.Harveste
     tree = [_widget('top', '', 'Window'), *more, node]
     by_address = {one['address']: one for one in tree}
     source_of: dict[int, guimap.Node | None] = {id(node): source}
-    texted = reading.holding_text({'tree': tree}, by_address)
-    return reading.tip_words(node, by_address, source_of, texted, set(tipped), WORDS)
+    texted = widgets.holding_text({'tree': tree}, by_address)
+    return filetips.tip_words(node, by_address, source_of, texted, set(tipped), WORDS)
 
 
 def test_a_picture_with_a_tooltip_of_its_own_is_a_unit() -> None:

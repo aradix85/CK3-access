@@ -9,7 +9,7 @@ from typing import cast
 
 import pytest
 
-from product import guimap, onscreen, pairing, reading
+from product import guimap, labels, onscreen, pairing, reading, screenrules, units, widgets
 
 
 @pytest.mark.parametrize(('call', 'name'), [
@@ -27,7 +27,7 @@ from product import guimap, onscreen, pairing, reading
     ('[Faith.GetIssueCount]', 'issue count'),
 ])
 def test_a_number_is_named_after_what_it_is_and_not_after_how_it_is_chosen(call: str, name: str) -> None:
-    assert reading.name_of(call) == name
+    assert labels.name_of(call) == name
 
 
 @pytest.mark.parametrize(('call', 'name'), [
@@ -47,22 +47,22 @@ def test_a_number_is_named_after_what_it_is_and_not_after_how_it_is_chosen(call:
     ("[GetTabItemsCount('family')]", 'family'),
 ])
 def test_the_value_is_what_an_object_gives_and_its_own_key_says_which(call: str, name: str) -> None:
-    assert reading.name_of(call) == name
+    assert labels.name_of(call) == name
 
 
 def test_a_value_is_named_by_the_concept_of_the_game_in_its_language(monkeypatch: pytest.MonkeyPatch) -> None:
     """Where the words of a data function name a concept of the game, the concept says it, in the
     language the game is set to; elsewhere the words themselves."""
-    assert reading.label_of('[Character.GetGold|0]') == 'Gold'
-    assert reading.label_of('[WarItem.GetWarScore]') == 'War Score'
-    assert reading.label_of("[Character.GetSkill( 'prowess' )]") == 'Prowess'
-    assert reading.label_of('[Character.GetMilitaryStrengthText]') == 'military strength'      # no concept
-    words = {**reading.words_table(), 'game_concept_gold': 'Oro'}
-    monkeypatch.setattr(reading, 'words_table', lambda: words)
-    assert reading.label_of('[Character.GetGold|0]') == 'Oro'
+    assert labels.label_of('[Character.GetGold|0]') == 'Gold'
+    assert labels.label_of('[WarItem.GetWarScore]') == 'War Score'
+    assert labels.label_of("[Character.GetSkill( 'prowess' )]") == 'Prowess'
+    assert labels.label_of('[Character.GetMilitaryStrengthText]') == 'military strength'      # no concept
+    words = {**labels.words_table(), 'game_concept_gold': 'Oro'}
+    monkeypatch.setattr(labels, 'words_table', lambda: words)
+    assert labels.label_of('[Character.GetGold|0]') == 'Oro'
 
 
-def unit(text: str, lists: tuple[str, ...], rows: tuple[str, ...], fills: str | None = None) -> reading.Unit:
+def unit(text: str, lists: tuple[str, ...], rows: tuple[str, ...], fills: str | None = None) -> units.Unit:
     return {'text': text, 'model': lists[-1], 'models': lists, 'rows': rows, 'fills': fills, 'name': '',
             'state': None, 'explain': None, 'address': 'unit ' + text, 'parent': rows[-1]}
 
@@ -108,9 +108,9 @@ def test_a_widget_that_appears_under_the_mouse_is_there_at_alpha_zero() -> None:
     state stays hidden, and so does one under a parent at zero."""
     enter: guimap.Node = {'type': 'state', 'attrs': [('name', '_mouse_enter'), ('alpha', '1')], 'children': []}
     month: guimap.Node = {'type': 'button', 'attrs': [('alpha', '0')], 'children': [enter]}
-    assert reading.appears(month)
-    assert not reading.appears({'type': 'button', 'attrs': [('alpha', '0')], 'children': []})
-    assert not reading.appears(None)
+    assert widgets.appears(month)
+    assert not widgets.appears({'type': 'button', 'attrs': [('alpha', '0')], 'children': []})
+    assert not widgets.appears(None)
     chart = cast(pairing.Harvested, {'address': 'c', 'parent': '', 'state': 0, 'alpha': 1.0})
     button = cast(pairing.Harvested, {'address': 'b', 'parent': 'c', 'state': 0, 'alpha': 0.0})
     by_address = {'c': chart, 'b': button}
@@ -131,5 +131,5 @@ def test_the_end_of_a_list_is_silent_but_under_the_options_of_an_event() -> None
     said = [line['say'] for line in reading.sentences(
         [unit('Fight', (options,), ('a',)), unit('Flee', (options,), ('b',))], 'big_event_window')]
     assert said == ['2 options:', 'Fight', 'Flee', 'end of the options']
-    assert reading.closes("[DataModelSkipLast(EventWindowData.GetOptions, '(int32)1')]")
-    assert not reading.closes('[EventWindowData.GetOptionsCount]') and not reading.closes(candidates)
+    assert screenrules.closes("[DataModelSkipLast(EventWindowData.GetOptions, '(int32)1')]")
+    assert not screenrules.closes('[EventWindowData.GetOptionsCount]') and not screenrules.closes(candidates)

@@ -9,7 +9,7 @@ line; the C++ reader is held to the same file later (`BRIEF.md`, TE DOEN, de cod
 
 **What a window writes.** A line `window <name>`, then one row per thing the reader takes from
 the record, in the reader's order: `kept` for each sentence on what the record does not keep
-(`reading.not_kept`), then `stop` or `line` for each line it says, `stop` where a jump lands
+(`readout.not_kept`), then `stop` or `line` for each line it says, `stop` where a jump lands
 (`reading.stops`), with every field of the line as JSON. A record the harvest could not open has no
 window and writes nothing. The shortcuts the help names are left out: no record keeps them
 (measured 13 December 2026, 0 over the 271 windows).
@@ -21,15 +21,16 @@ import os
 import pathlib
 import sys
 
-from product import guimap, paths, reading, terminal
+from product import guimap, paths, reading, terminal, units
+from tools.ck3 import readout
 
 
-def rows(record: reading.Harvest, window: str, tables: guimap.Tables) -> list[str]:
+def rows(record: readout.Harvest, window: str, tables: guimap.Tables) -> list[str]:
     """The rows one harvested window writes, in the reader's order."""
     area = (record['size'][0], record['size'][1])
-    lines = reading.sentences(reading.units(window, tables, record, area), window)
+    lines = reading.sentences(units.units(window, tables, record, area), window)
     stops = set(reading.stops(lines, record))
-    out = [f'kept {sentence}' for sentence in reading.not_kept(record)]
+    out = [f'kept {sentence}' for sentence in readout.not_kept(record)]
     return out + [('stop ' if index in stops else 'line ') + json.dumps(line, sort_keys=True, ensure_ascii=False)
                   for index, line in enumerate(lines)]
 

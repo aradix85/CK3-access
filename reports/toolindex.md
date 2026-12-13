@@ -19,6 +19,21 @@ returns a pair, passed on as one thing, costs a run.
 | `object_of(pid, name=CLASS, valid=is_ref_database)` | value | The object, from the stored offset or else derived again. |
 | `database(pid)` | value | The character database. |
 
+## product\buttons.py
+*Buttons: their shortcuts, whether one is down, and what the game draws over one.*
+
+| call | returns | does |
+|---|---|---|
+| `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words: a |
+| `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |
+| `switched(source)` | value | What a click on this widget switches, in the game's own name for it, when every `onclick` |
+| `lender(button, by_address, by_parent, source_of)` | NoneType of value | The button whose shortcut this one answers to while it holds none itself: a drawn button |
+| `shortcuts(button, by_address, by_parent, source_of)` | list of value | The shortcuts of a button by name: the one the game holds in it or in a button beside it |
+| `own_keys(record, area)` | value | Shortcut -> the first button that holds it, for the drawn buttons of this window that the |
+| `keyed_buttons(window, tables, record, area)` | value | Every shortcut a drawn button of this window answers to, in the order of the window, |
+| `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
+| `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down as its gui file means it with `down`: its frame is one of the down |
+
 ## product\channel.py
 *Talks to the channel inside the DLL.*
 
@@ -52,6 +67,14 @@ returns a pair, passed on as one thing, costs a run.
 | `aliases()` | value | Alias -> the concept it stands for, from common\game_concepts; a concept stands for itself. |
 | `plain(sentence, words, depth=0)` | NoneType of value | A sentence of the files as a player reads it, or None when the game has to fill it in. |
 | `explained(key, words)` | NoneType of 2-tuple | (the name of the concept, its explanation or None when only the game can give it) for a |
+
+## product\controls.py
+*Controls: the slider or dropdown a text is the value of, and the entries of an open dropdown.*
+
+| call | returns | does |
+|---|---|---|
+| `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of: the slider beside it under the same parent, or the |
+| `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom; a shut |
 
 ## product\conversion.py
 *Which counties councils are converting now: the court chaplain's conversion of a county to his*
@@ -128,6 +151,15 @@ returns a pair, passed on as one thing, costs a run.
 | `configure_channel(fields)` | nothing | Hands the derived offsets to the DLL. The DLL knows nothing about CK3; all knowledge about |
 | `regions(pid)` | value | The memory regions of the game, asked for from the outside. |
 | `seed_batches(pid)` | iterator | Per piece of memory the addresses found, and what the scan of that piece left out, until |
+
+## product\filetips.py
+*Tooltips as the gui files write them: the explanation of a line, and the words for a picture*
+
+| call | returns | does |
+|---|---|---|
+| `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict for a line: the nearest one up the chain, when its |
+| `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
+| `tip_words(node, by_address, source_of, texted, tipped, words)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
 
 ## product\gamewindow.py
 *The window of the game as Windows holds it: which one it is, and the drawing area inside it.*
@@ -217,6 +249,17 @@ returns a pair, passed on as one thing, costs a run.
 | `near(said, before, after)` | value | Does the text say this word already, among the last three words before the icon or the |
 | `spoken(raw, words)` | value | A text as it is said: every icon its word (`word`), then the markup taken off. |
 | `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.json` names; the concept of the |
+
+## product\labels.py
+*Words for a value: a data function of the game as the concept or the words a player hears.*
+
+| call | returns | does |
+|---|---|---|
+| `words_of(word)` | value | A name in the game's spelling as words, a run of capitals kept: GetSoldierCount -> soldier |
+| `keys_taken(call, head)` | list of value | The quoted keys a call takes inside its own brackets, not those of a call nested in them, |
+| `name_of(model)` | value | A data function as words for the player, GetOptions -> options: the first call on an |
+| `label_of(model)` | value | What names a value or a list: the concept of the game that the words of its data function |
+| `words_table()` | value | The localisation, which `guimap.localization` reads once a run. |
 
 ## product\livewindow.py
 *A window of the running game as a record: the game as a reader holds it, and the widgets of*
@@ -364,57 +407,15 @@ returns a pair, passed on as one thing, costs a run.
 | `main()` | nothing | python -m product.reader <pid> [--echo] [--mute] |
 
 ## product\reading.py
-*The generic reading rule: a window as the sentences that come out of it.*
+*The reading rule: the units of a window as the lines a player hears, a list said once with*
 
 | call | returns | does |
 |---|---|---|
-| `models(node, chain=(), out=None)` | value | Per widget on disk, the data models of the repeated containers above it, outermost first. |
-| `live_order(by_parent, top)` | value | The live widgets depth first in child order - the order the game draws them in. |
-| `words_of(word)` | value | A name in the game's spelling as words: GetSoldierCount -> soldier count, MAACap -> MAA cap. |
-| `keys_taken(call, head)` | list of value | The keys a call takes itself: the quoted arguments right inside its own brackets, not those |
-| `name_of(model)` | value | A data function as a word for the player: GetOptions -> options, GetGold|0 -> gold. |
-| `label_of(model)` | value | What names a value or a list as the player hears it: the concept of the game that the words |
-| `fills(source)` | NoneType of value | The data function the gui file puts in this widget, if it puts one there. |
-| `appears(source)` | value | Does the gui file raise this widget's alpha when the mouse enters it? Then it is there for |
-| `on_screen(node, by_address, area, hover=False)` | bool of value | Is this widget there for a player, or only present in the tree? `hover`: its gui file |
-| `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept. |
-| `words_table()` | value | The localisation, which `guimap.localization` reads once a run. |
-| `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict here: the nearest one up the chain. |
-| `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
-| `rows_of(node, by_address, source_of)` | value | The row this unit stands in, per list around it, outermost first, as live addresses. |
-| `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
-| `holding_text(record, by_address)` | value | Every widget that holds text, itself or below it. |
-| `tip_words(node, by_address, source_of, texted, tipped, words)` | NoneType of 2-tuple | (the words that stand for a drawn widget that shows no text but carries a tooltip of its |
-| `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words. |
-| `sources(window, tables, record)` | 2-tuple | (per widget on disk the lists around it, per live widget of the record its source on disk): |
-| `right_targets(record, by_address, source_of, area, addresses, words)` | value | Widget -> the widget a right click on it goes to: in the smallest holder around it that |
-| `button_of(node, by_address)` | value of NoneType | The button a widget stands on: itself, or the nearest button at most `BUTTON_ABOVE` layouts |
-| `around(button, by_address)` | value | Where a widget that belongs to a button hangs: under the button itself, under its parent, |
-| `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |
-| `switched(source)` | value | What a click on this widget switches, in the game's own name for it, when the interface is |
-| `lender(button, by_address, by_parent, source_of)` | NoneType of value | The button whose shortcut this one answers to while it holds none itself: a drawn button |
-| `shortcuts(button, by_address, by_parent, source_of)` | list of value | The shortcuts of a button by name: the one the game holds in the button itself, or in a |
-| `own_keys(record, area)` | value | Shortcut -> the button that holds it, for the buttons of this window that are drawn and |
-| `keyed_buttons(window, tables, record, area)` | value | Every shortcut of the game that a drawn button of this window answers to, with what it is, |
-| `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of - the choice a dropdown shows, the number beside a |
-| `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom. |
-| `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
-| `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down, as its gui file means it with `down`? Two witnesses, either is enough. |
-| `screen_rules()` | value | Per window, what a screen file adds on top of the reading rule. |
-| `closes(model)` | value | Does a list filled from this data function say its end: one a screen file closes, or a |
-| `in_order(window, found)` | value | The units with what a screen file names first, first. Stable, so the rest keeps its order. |
-| `state_word(state)` | value | `unavailable` in front of a line whose button the game has switched off, or nothing. |
-| `spoken(unit)` | value | One unit as it is said. |
-| `labelled(found)` | value | The value of a control and its label on the same line of the screen are one unit, the label |
-| `joined(found)` | value | A bare number and the label beside it under the same parent are one unit, label first. |
-| `sentences(found, window)` | value | The units as the lines a player hears: each one what it says, and what explains it. |
-| `stops(lines, record)` | value | Where each group of lines starts: the lines a jump lands on, in order. |
-| `not_kept(record)` | list | What this record does not carry that the game says, as sentences. The lines read from an |
-| `read(window, tables=None)` | 2-tuple | One harvested window as the lines it says, and what its record does not keep |
-| `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it; |
-| `stack(pid, game, nodes)` | list | Every window a player sees now, as (address, name), the one lying on top first: the stack |
-| `live(pid, window=None, game=None, tables=None, nodes=None, here=None)` | 4-tuple | The window that is on top in the running game, as the lines it says; and with them the |
-| `main()` | nothing | - |
+| `spoken(unit)` | value | One unit as it is said: its state and marks first, a bare number with the label of its data |
+| `labelled(found)` | value | The value of a control and the nearest text on its line, its label, as one unit, label |
+| `joined(found)` | value | A bare number and the text beside it under the same parent as one unit, label first: |
+| `sentences(found, window)` | value | The units as the lines a player hears: a list said once with its count, a list inside a |
+| `stops(lines, record)` | value | Where each group of lines starts, the lines a jump lands on: a group is the largest container |
 
 ## product\records.py
 *The game's databases as the product reads them: a record by its handle, a name, a character, the*
@@ -431,6 +432,22 @@ returns a pair, passed on as one thing, costs a run.
 | `fields_of(pid, handles)` | dict | The fields that stand in the record itself - culture, rite, house - of many characters at |
 | `character(pid, handle)` | value | Every field of one character: the scalars from the record, the rest through the pointers. |
 | `player(pid)` | 2-tuple | The handle of the character being played, and the name that goes with it. |
+
+## product\rightclick.py
+*Where a right click on a line goes.*
+
+| call | returns | does |
+|---|---|---|
+| `right_targets(record, by_address, source_of, area, addresses, words)` | value | Widget -> the widget a right click on it goes to: up from it, the first holder with a |
+
+## product\screenrules.py
+*What a screen file adds on top of the reading rule: the lines it puts first, and the lists*
+
+| call | returns | does |
+|---|---|---|
+| `screen_rules()` | value | Per window, the lines a screen file puts first (`order`), collecting on the way the lists |
+| `closes(model)` | value | Does a list filled from this data function say its end: one a screen file closes, or a |
+| `in_order(window, found)` | value | The units with what a screen file names first, first, by the data function of their list |
 
 ## product\screens.py
 *The screen files: what the product says about a screen, and in which order.*
@@ -481,6 +498,22 @@ returns a pair, passed on as one thing, costs a run.
 | `texts(game, top)` | value | The tooltip that is drawn now, line by line as the screen shows it; empty when none is. |
 | `at(game, x, y)` | value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
 
+## product\topwindow.py
+*Which windows the running game shows, the one on top first, and that window as its lines.*
+
+| call | returns | does |
+|---|---|---|
+| `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it, |
+| `stack(pid, game, nodes)` | list | Every window a player sees now as (address, name), the one on top first by the draw order, a |
+| `live(pid, window=None, game=None, tables=None, nodes=None, here=None)` | 4-tuple | The window on top in the running game, or the one named, as its lines, with the record and |
+
+## product\units.py
+*The units of a window: every text a player has on it, in the order the game draws, with what*
+
+| call | returns | does |
+|---|---|---|
+| `units(window, tables, record, area)` | value | Every unit this window says, in order, on the drawing area the record was taken on, a |
+
 ## product\vtablemap.py
 *Hands the vtables of the widget classes to the channel, where the game has loaded them.*
 
@@ -496,6 +529,24 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `holy(pid)` | list | Every holy war fought now, great or not. |
+
+## product\widgets.py
+*The widgets of a window beside their source in the gui files, and which of them a player has.*
+
+| call | returns | does |
+|---|---|---|
+| `models(node, chain=(), out=None)` | value | Per widget on disk, the data models of the repeated containers above it, outermost first, |
+| `live_order(by_parent, top)` | value | The live widgets depth first in child order - the order the game draws them in. |
+| `fills(source)` | NoneType of value | The data function the gui file puts in this widget, if it puts one there. |
+| `appears(source)` | value | Does the gui file raise this widget's alpha when the mouse enters it, so that it is there |
+| `on_screen(node, by_address, area, hover=False)` | bool of value | Is this widget there for a player: in the drawing area by itself or by its scroll area, |
+| `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept, since the files do |
+| `rows_of(node, by_address, source_of)` | value | The row this unit stands in per list around it, outermost first, as live addresses, a list |
+| `holding_text(record, by_address)` | value | Every widget that holds text, itself or below it. |
+| `sources(window, tables, record)` | 2-tuple | (per widget on disk the lists around it, per live widget of the record its source on disk): |
+| `button_of(node, by_address)` | value of NoneType | The button a widget stands on: itself, or the nearest button at most `BUTTON_ABOVE` layouts |
+| `around(button, by_address)` | value | Where a widget that belongs to a button hangs: under the button itself, under its parent, |
+| `state_word(state)` | value | `unavailable` in front of a line whose button the game has switched off, 0x02 in the |
 
 ## product\widgettree.py
 *The widget tree of the running game, as the channel walks it: every widget with its place, its*
@@ -880,6 +931,15 @@ returns a pair, passed on as one thing, costs a run.
 | `gone()` | bool | Wait until the channel stops answering, which is the game being gone. It asks `alive`, |
 | `shut_console(root)` | nothing | The console draws the developers' toolbar, and over the pause menu that toolbar covers Exit |
 | `quit_game(pid)` | nothing | - |
+
+## tools\ck3\readout.py
+*Prints the lines a harvested window says, or those of the window on top of the running game.*
+
+| call | returns | does |
+|---|---|---|
+| `not_kept(record)` | list | What this record does not carry that the game says, as sentences for whoever listens. |
+| `read(window, tables=None)` | 2-tuple | One harvested window as the lines it says, and what its record does not keep (`not_kept`), |
+| `main()` | nothing | - |
 
 ## tools\ck3\savegame.py
 *Reads the game state from a save file - the answer key for searching in memory.*

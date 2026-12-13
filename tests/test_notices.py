@@ -9,7 +9,18 @@ import types
 
 import pytest
 
-from product import channel, hud, notices, onscreen, reader, reading, speech, tooltip, widgettree
+from product import (
+    channel,
+    hud,
+    notices,
+    onscreen,
+    reader,
+    reading,
+    speech,
+    tooltip,
+    topwindow,
+    widgettree,
+)
 
 
 class Game:
@@ -166,7 +177,7 @@ def stacked(monkeypatch: pytest.MonkeyPatch, *windows: str) -> None:
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
     monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, list(enumerate(windows))))
-    monkeypatch.setattr(reading, 'live', lambda _pid, window, **_how: (
+    monkeypatch.setattr(topwindow, 'live', lambda _pid, window, **_how: (
         window, [{'say': say, 'explain': None} for say in SAY[window]], {'window': window}, ({}, {}, {})))
     monkeypatch.setattr(reading, 'stops', lambda _lines, _record: [0])
     monkeypatch.setattr(reader.Reader, 'shared', lambda _self: {})
@@ -221,7 +232,7 @@ def test_the_place_is_kept_only_under_the_same_first_line(monkeypatch: pytest.Mo
     shown = [['Enemy Ally Joins War', '22nd of September', 'Confirm']]
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
-    monkeypatch.setattr(reading, 'live', lambda *_args, **_how: (
+    monkeypatch.setattr(topwindow, 'live', lambda *_args, **_how: (
         notices.MESSAGE, [{'say': say, 'explain': None} for say in shown[0]], None, None))
     monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(0, notices.MESSAGE)]))
     found = standing(notices.MESSAGE, 'New Heir', '16th of September', 'Confirm')
@@ -239,7 +250,7 @@ def test_on_the_bare_screen_the_top_bar_stands_before_the_labels_of_the_map(monk
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
     monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(['Heir Unmarried'], []))
     monkeypatch.setattr(reader.Reader, 'top_bar', lambda _self: (bar, ({}, {}, {})))
-    monkeypatch.setattr(reading, 'live', lambda *_args, **_how: (reader.MAP, labels, {'window': reader.MAP}, ({}, {}, {})))
+    monkeypatch.setattr(topwindow, 'live', lambda *_args, **_how: (reader.MAP, labels, {'window': reader.MAP}, ({}, {}, {})))
     monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(0, reader.MAP)]))
     monkeypatch.setattr(reading, 'stops', lambda _lines, _record: [0])
     found = standing(None)

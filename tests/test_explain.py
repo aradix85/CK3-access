@@ -10,7 +10,17 @@ the 921 explanations the files give whole stood word for word in the harvested e
 """
 import pytest
 
-from product import channel, concepts, gamewindow, reader, reading, speech, tooltip, widgettree
+from product import (
+    channel,
+    concepts,
+    gamewindow,
+    labels,
+    reader,
+    reading,
+    speech,
+    tooltip,
+    widgettree,
+)
 
 WORDS = {'game_concept_vassal': 'Vassal', 'game_concept_liege': 'Liege', 'game_concept_ruler': 'Ruler',
          'game_concept_obligations': 'Obligations',
@@ -26,7 +36,7 @@ def standing(monkeypatch: pytest.MonkeyPatch, line: reading.Line, shown: list[st
     """A reader on one line whose widget shows this tooltip in the game, naming these concepts."""
     monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(shown, list(named)))
     monkeypatch.setattr(reader.Reader, 'links', lambda _self, _line: [])
-    monkeypatch.setattr(reading, 'words_table', lambda: WORDS)
+    monkeypatch.setattr(labels, 'words_table', lambda: WORDS)
     monkeypatch.setattr(concepts, 'ALIASES', ALIASES)
     found = reader.Reader.__new__(reader.Reader)
     found.lines, found.at, found.window = [line], 0, 'council_window'

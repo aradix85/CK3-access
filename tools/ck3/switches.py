@@ -20,7 +20,7 @@ import sys
 import time
 from collections.abc import Callable
 
-from product import channel, derive, guimap, livewindow, onscreen, pairing, reading, widgettree
+from product import channel, derive, guimap, livewindow, onscreen, pairing, widgets, widgettree
 
 SPAN = 1024         # how far into an icon the pointer is looked for
 FAR = 512           # and how far behind a pointer the frame
@@ -106,7 +106,7 @@ def derive_places(game: livewindow.Game) -> tuple[int, int, int, int]:
     record, nodes, _, _ = livewindow.record(game, derive.SUBJECT, None, nodes)
     table, local, known, root = guimap.tables()
     paired = pairing.pairs(derive.SUBJECT, table, local, known, root, record,
-                           reading.expansion(derive.SUBJECT, table, local, known))
+                           widgets.expansion(derive.SUBJECT, table, local, known))
     literal = literal_frames(paired)
     picture, icon_frame = anchor(literal, channel.readmany(literal, SPAN),
                                  lambda addresses: channel.readmany(addresses, FAR))

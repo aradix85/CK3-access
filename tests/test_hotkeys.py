@@ -6,7 +6,19 @@ a key the reader keeps from the game is not said, because pressing it does not r
 """
 import pytest
 
-from product import channel, derive, guimap, hotkeys, onscreen, pairing, reading, widgettree
+from product import (
+    buttons,
+    channel,
+    derive,
+    guimap,
+    hotkeys,
+    onscreen,
+    pairing,
+    reading,
+    units,
+    widgets,
+    widgettree,
+)
 
 BOUND = {'confirm': 'RETURN', 'confirm_2': 'alt+c', 'go_back': 'B', 'go_back_2': 'BACKSPACE', 'go_back_3': 'mb4',
          'tab_2': 'ctrl+2', 'tab_14': '', 'increase_speed': 'KP_PLUS', 'increase_speed_3': '+',
@@ -89,9 +101,9 @@ def test_a_text_stands_on_the_nearest_button_above_it() -> None:
     tree = [_widget('button', 'top', 'PushButton'), _widget('layout', 'button', 'HBoxLayout'),
             _widget('text', 'layout', 'Textbox'), _widget('loose', 'top', 'Textbox')]
     by_address = {node['address']: node for node in tree}
-    assert reading.button_of(by_address['text'], by_address) is by_address['button']
-    assert reading.button_of(by_address['button'], by_address) is by_address['button']
-    assert reading.button_of(by_address['loose'], by_address) is None
+    assert widgets.button_of(by_address['text'], by_address) is by_address['button']
+    assert widgets.button_of(by_address['button'], by_address) is by_address['button']
+    assert widgets.button_of(by_address['loose'], by_address) is None
 
 
 def test_the_game_names_the_first_shortcut_and_the_gui_file_the_others() -> None:
@@ -99,11 +111,11 @@ def test_the_game_names_the_first_shortcut_and_the_gui_file_the_others() -> None
     source: guimap.Node = {'type': 'button', 'attrs': [('shortcut', 'confirm'), ('shortcut', 'confirm_2')],
                            'children': []}
     by_address = {'button': button}
-    assert reading.shortcuts(button, by_address, {}, {id(button): source}) == ['confirm', 'confirm_2']
-    assert reading.shortcuts(button, by_address, {}, {}) == ['confirm']
+    assert buttons.shortcuts(button, by_address, {}, {id(button): source}) == ['confirm', 'confirm_2']
+    assert buttons.shortcuts(button, by_address, {}, {}) == ['confirm']
     # a button that holds none says none, whatever its file declares
     other = _widget('other', 'top', 'PushButton')
-    assert reading.shortcuts(other, {'other': other}, {}, {id(other): source}) == []
+    assert buttons.shortcuts(other, {'other': other}, {}, {id(other): source}) == []
 
 
 def test_a_button_answers_to_the_shortcut_of_a_button_beside_it_that_does_the_same() -> None:
@@ -124,18 +136,18 @@ def test_a_button_answers_to_the_shortcut_of_a_button_beside_it_that_does_the_sa
                  id(select): node('button', '[EventOption.Select]', "[GetVariableSystem.Clear('event_tooltip')]"),
                  id(preview): node('button', "[GetVariableSystem.Set('event_tooltip', EventOption.GetText)]",
                                    '[PdxGuiFoldOut.Unfold]')}
-    assert reading.lender(option, by_address, by_parent, source_of) is select
+    assert buttons.lender(option, by_address, by_parent, source_of) is select
     # what the button on Alt+1 does is what it switches, not the name of its shortcut
-    assert reading.switched(source_of[id(preview)]) == 'event tooltip'
-    assert reading.switched(source_of[id(select)]) is None      # it also selects: not only a switch
-    assert reading.switched(source_of[id(option)]) is None
-    assert reading.shortcuts(option, by_address, by_parent, source_of) == ['event_option_1']
+    assert buttons.switched(source_of[id(preview)]) == 'event tooltip'
+    assert buttons.switched(source_of[id(select)]) is None      # it also selects: not only a switch
+    assert buttons.switched(source_of[id(option)]) is None
+    assert buttons.shortcuts(option, by_address, by_parent, source_of) == ['event_option_1']
     select['state'] = onscreen.HIDDEN
-    assert reading.shortcuts(option, by_address, by_parent, source_of) == []
+    assert buttons.shortcuts(option, by_address, by_parent, source_of) == []
 
 
 def test_a_unit_says_its_key_after_its_text_and_its_state() -> None:
-    unit: reading.Unit = {'text': 'Succession', 'model': None, 'models': (), 'rows': (), 'fills': None, 'name': '',
+    unit: units.Unit = {'text': 'Succession', 'model': None, 'models': (), 'rows': (), 'fills': None, 'name': '',
                           'state': None, 'explain': None, 'address': 'a', 'parent': 'p', 'chosen': True,
                           'keys': 'Ctrl+4'}
     assert reading.spoken(unit) == 'Succession, selected, Ctrl+4'

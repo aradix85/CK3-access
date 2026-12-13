@@ -260,11 +260,11 @@ def unseen_texts(what: str) -> int:
     """Texts in the harvest that are in the tree but not on the screen.
 
     `texts` counts what the text boxes hold once the markup is stripped, `all` how many of those the
-    reading rule skips (`reading.on_screen`): outside the drawing area the record was taken at - for
+    reading rule skips (`widgets.on_screen`): outside the drawing area the record was taken at - for
     a widget in a scroll area, that scroll area - under an ancestor at alpha zero, or under one
     carrying 0x08 in its state byte. That decides how much a window says to nobody.
     """
-    from product import reading, widgettree
+    from product import widgets, widgettree
     texts = unseen = 0
     for name in sorted(glob.glob(os.path.join(paths.HARVEST, '*.json'))):
         record = json.loads(pathlib.Path(name).read_text(encoding='utf-8'))
@@ -274,7 +274,7 @@ def unseen_texts(what: str) -> int:
         for node in record['tree']:
             if widgettree.strip_markup(node['text'] or '').strip():
                 texts += 1
-                unseen += not reading.on_screen(node, by_address, record['size'])
+                unseen += not widgets.on_screen(node, by_address, record['size'])
     return {'texts': texts, 'all': unseen}[what]
 
 

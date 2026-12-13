@@ -9,7 +9,7 @@ which units the reader says that the recogniser does not read back at their plac
 (`unseen`).
 
 The harvest keeps, per window, the tree and what the recogniser read in the capture. This lays the
-lines of the reading rule (`reading.units`, `reading.sentences`) beside the recognised lines of
+lines of the reading rule (`units.units`, `reading.sentences`) beside the recognised lines of
 every record a player's route made on this build, or of the windows named, and prints per window
 and in total where each recognised line went. `--lines` spells out what the reader does not say.
 
@@ -40,7 +40,7 @@ import re
 import sys
 from typing import TypedDict
 
-from product import derive, guimap, onscreen, pairing, reading, widgettree
+from product import derive, guimap, onscreen, pairing, reading, units, widgets, widgettree
 from tools.ck3 import harvest
 
 SWAP = str.maketrans({'0': 'o', '1': 'l', 'i': 'l', '|': 'l', '5': 's', '8': 'b'})
@@ -104,11 +104,11 @@ def carried(line: str, texts: list[str]) -> bool:
     return sum(covered) / len(line) >= ENOUGH or any(partial(line, text) >= ENOUGH for text in texts)
 
 
-def judged(record: harvest.Record, found: list[reading.Unit], says: list[str]) -> Verdict:
+def judged(record: harvest.Record, found: list[units.Unit], says: list[str]) -> Verdict:
     """The recognised lines of one record, sorted by the counting rule above."""
     width, height = record['size']
     by_address = {node['address']: node for node in record['tree']}
-    units = [(flat(unit['text']), by_address[unit['address']]['screen_rect']) for unit in found]
+    placed = [(flat(unit['text']), by_address[unit['address']]['screen_rect']) for unit in found]
     spoken = {unit['address'] for unit in found}
     silent = [(flat(widgettree.strip_markup(node['text'] or '')), node) for node in record['tree']
               if node['address'] not in spoken]
@@ -124,7 +124,7 @@ def judged(record: harvest.Record, found: list[reading.Unit], says: list[str]) -
                 or not any(x <= left + wide / 2 <= x + w and y <= top + high / 2 <= y + h for x, y, w, h in boxes)):
             continue
         out['seen'] += 1
-        if carried(line, [text for text, rect in units if overlaps(seen['rect'], rect)]):
+        if carried(line, [text for text, rect in placed if overlaps(seen['rect'], rect)]):
             out['said'] += 1
             continue
         here = [node for text, node in silent
@@ -147,7 +147,7 @@ class Unseen(TypedDict):
     reason: str
 
 
-def unseen(record: harvest.Record, found: list[reading.Unit]) -> tuple[int, int, list[Unseen]]:
+def unseen(record: harvest.Record, found: list[units.Unit]) -> tuple[int, int, list[Unseen]]:
     """(units the recogniser reads back at their place, units too short to judge, the others): the
     other direction, whether the reader says what is not there to see. A unit is read back when
     the recognised lines that lie over its rectangle carry its text, by the same rule as `judged`
@@ -211,7 +211,7 @@ def unseen(record: harvest.Record, found: list[reading.Unit]) -> tuple[int, int,
 def _why(node: pairing.Harvested, by_address: dict[str, pairing.Harvested], area: tuple[int, int]) -> str:
     if node['state'] is None:
         return 'its state byte was not read'
-    if not reading.on_screen(node, by_address, area):
+    if not widgets.on_screen(node, by_address, area):
         return 'the reading rule calls it hidden'
     return 'the reading rule calls it on screen and drops it later'
 
@@ -233,7 +233,7 @@ def said_not_seen(wanted: list[str], tables: guimap.Tables) -> None:
     for window, record in sorted(harvest.records_on_disk().items()):
         if not record['opened'] or (wanted and window not in wanted) or (not wanted and not harvest.player_route(record)):
             continue
-        found = reading.units(window, tables, record, (record['size'][0], record['size'][1]))
+        found = units.units(window, tables, record, (record['size'][0], record['size'][1]))
         back, short, others = unseen(record, found)
         reasons = collections.Counter(miss['reason'] for miss in others)
         totals.update(reasons)
@@ -263,7 +263,7 @@ def main() -> None:
             continue
         if not wanted and (not harvest.player_route(record) or record['exe'] != build):
             continue
-        found = reading.units(window, tables, record, (record['size'][0], record['size'][1]))
+        found = units.units(window, tables, record, (record['size'][0], record['size'][1]))
         verdict = judged(record, found, [line['say'] for line in reading.sentences(found, window)])
         verdicts[window] = verdict
         print(f"{window:<52} seen {verdict['seen']:>4}  said {verdict['said']:>4}  unsaid {len(verdict['unsaid']):>3}"

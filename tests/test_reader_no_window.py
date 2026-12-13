@@ -11,12 +11,12 @@ from typing import NoReturn
 
 import pytest
 
-from product import guimap, reader, reading, speech
+from product import guimap, reader, speech, topwindow
 
 
 @pytest.fixture(autouse=True)
 def no_window(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(reading, 'live', lambda *_args, **_kwargs: (None, [], None, None))
+    monkeypatch.setattr(topwindow, 'live', lambda *_args, **_kwargs: (None, [], None, None))
     monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, []))
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
@@ -55,7 +55,7 @@ def test_a_window_it_cannot_read_is_said_once(monkeypatch: pytest.MonkeyPatch,
                                               heard: speech.Recorder) -> None:
     def unknown(*_args: object, **_kwargs: object) -> NoReturn:
         raise guimap.GuiError('no expansion for this window')
-    monkeypatch.setattr(reading, 'live', unknown)
+    monkeypatch.setattr(topwindow, 'live', unknown)
     monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(1, 'character_filter')]))
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {1: 3})
     found = bare()

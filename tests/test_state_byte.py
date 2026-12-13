@@ -15,7 +15,7 @@ from collections.abc import Callable, Iterable
 
 import pytest
 
-from product import onscreen, pairing, reader, reading, widgettree
+from product import onscreen, pairing, reader, widgets, widgettree
 
 # address -> (vtable, x, y, width, height, parent, name, text), as `widgettree.widgets` returns it
 NODES: widgettree.Nodes = {
@@ -74,9 +74,9 @@ def test_only_0x08_along_the_chain_hides(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_switched_off_is_read_on_the_widget_itself() -> None:
-    assert reading.state_word(0x06) == 'unavailable'      # where `enabled = no` sits
-    assert reading.state_word(0x02) == 'unavailable'      # inherited by the text inside
-    assert reading.state_word(0x20) is None
+    assert widgets.state_word(0x06) == 'unavailable'      # where `enabled = no` sits
+    assert widgets.state_word(0x02) == 'unavailable'      # inherited by the text inside
+    assert widgets.state_word(0x20) is None
 
 
 def record_widget(address: str, parent: str, state: int | None, alpha: float | None) -> pairing.Harvested:
@@ -118,7 +118,7 @@ def test_everything_in_a_scroll_area_on_screen_is_read() -> None:
             'past': at('past', 's', 'Textbox', [435, 1300, 480, 40]),
             'p': at('p', 'w', 'ScrollArea', [435, 1250, 480, 170]),
             'parked': at('parked', 'p', 'Textbox', [435, 1260, 480, 40])}
-    said = [a for a in ('long', 'half', 'past', 'parked') if reading.on_screen(tree[a], tree, (1920, 1200))]
+    said = [a for a in ('long', 'half', 'past', 'parked') if widgets.on_screen(tree[a], tree, (1920, 1200))]
     assert said == ['long', 'half', 'past'], 'all in a scroll area on screen is read; a parked scroll area is not'
 
 

@@ -450,7 +450,7 @@ def sweep() -> tuple[collections.Counter[str], collections.Counter[str], collect
     for want of the score per window before (24 November 2026). After the next patch, run this
     on the old harvest and compare with the report in git: a window the patch rebuilt drops.
     """
-    from product import reading  # it imports this module
+    from product import widgets  # it imports this module
     table, local, known, root = guimap.tables()
     localization = guimap.localization()
 
@@ -481,7 +481,7 @@ def sweep() -> tuple[collections.Counter[str], collections.Counter[str], collect
                     scored[0] += 1
             if not built['text']:
                 continue
-            drawn = reading.on_screen(built, live, record['size'])
+            drawn = widgets.on_screen(built, live, record['size'])
             count['texts'] += 1
             if source is None:
                 # A button carries its caption itself and the engine hangs a text box under it to

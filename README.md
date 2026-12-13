@@ -96,7 +96,7 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 | 6.3 | **Visibility** — `product/widgettree.py`, `product/onscreen.py`, `product/livewindow.py` | the widget tree, what of it is really on screen, and which window lies on top |
 | 6.4 | **Input** | keys taken before the game sees them; clicks and keys posted inward |
 | 6.5 | **Reading the game** | five independent sources; their disagreement is the test |
-| 6.6 | **Presentation** — `screens/`, `product/reading.py`, `product/reader.py` | what gets said, in what order, on which key |
+| 6.6 | **Presentation** — `screens/`, `product/units.py`, `product/reading.py`, `product/reader.py` | what gets said, in what order, on which key |
 | 6.7 | **Speech** — `product/speech.py` | one seam to NVDA, speech and braille together |
 
 **Direction:** installing should end up as one DLL with the NVDA controller client and the screen files
@@ -345,7 +345,8 @@ its console route needs `-debug_mode`).
 ### 7.5 Layout
 
     dll/        the injected channel (C++ source and build script)
-    tools/      derivation, memory reading, gui parsing, input, speech, measurement
+    product/    what a player gets: the reader and all it loads, from memory reading to speech
+    tools/      the measuring tools: harvest, window map, rounds, checks
     reports/    generated, machine-checked facts about this build
     screens/    screen files: what the reader says first
     tests/      pytest, including the DLL driven through its real pipe without the game

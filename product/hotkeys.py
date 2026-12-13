@@ -11,7 +11,7 @@ reader; the words a key and a shortcut of the game are said with stand in the la
 
 **A button holds its first shortcut only.** One that declares several - `confirm` and
 `confirm_2`, Enter and Alt+C - keeps the others nowhere in its object, nor within two pointers of
-it; the gui file of a window says them (`reading.units`).
+it; the gui file of a window says them (`units.units`).
 """
 import json
 import os

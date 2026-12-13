@@ -229,7 +229,7 @@
  },
  {
   "name": "files that go into the repo",
-  "claimed": 159,
+  "claimed": 169,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },
@@ -798,14 +798,14 @@
  },
  {
   "name": "files of code longer than 400 lines",
-  "claimed": 17,
+  "claimed": 16,
   "measure": "long_files",
-  "counting_rule": "check.code_files - the Python of tools and tests and the C++ of dll that .gitignore does not exclude - with more than check.LONGEST lines; may only fall, to zero",
+  "counting_rule": "check.code_files - the Python of product, tools and tests and the C++ of dll that .gitignore does not exclude - with more than check.LONGEST lines; may only fall, to zero",
   "falls_only": true
  },
  {
   "name": "docstrings whose first paragraph is more than one sentence",
-  "claimed": 235,
+  "claimed": 225,
   "measure": "long_docstrings",
   "counting_rule": "module, class and function docstrings of the Python in check.code_files whose first paragraph, up to the first empty line, holds check.SENTENCE_END: a full stop, question or exclamation mark, then space and a capital, backtick, quote, bracket or asterisk; may only fall, to zero",
   "falls_only": true
