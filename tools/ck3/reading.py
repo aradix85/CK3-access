@@ -85,6 +85,8 @@ class Unit(TypedDict):
     keys: NotRequired[str]              # the keys of the button it stands on, as they are said
     right: NotRequired[str]             # the widget a right click on it goes to (`right_targets`)
     marks: NotRequired[list[str]]       # what the game draws over the whole button, in words (`marks`)
+    tip: NotRequired[bool]              # its widget shows no text, and the game's tooltip names it (`tip_words`)
+    shown: NotRequired[str]             # for `tip`: the words that stand in its text until that tooltip is read
 
 
 class Line(TypedDict):
@@ -95,8 +97,8 @@ class Line(TypedDict):
     address: NotRequired[str]
     act: NotRequired[Act | None]
     opens: NotRequired[bool]            # the line that counts a list, before its rows
-    tip: NotRequired[bool]              # its widget shows no text: what it says is its tooltip
-    lead: NotRequired[str]              # the keys of a line of the help, said with the title of that tooltip
+    tip: NotRequired[bool]              # its widget shows no text: the title of its tooltip says it
+    shown: NotRequired[str]             # for `tip`: the words of `say` that title takes the place of, else all of it
     source: NotRequired[str | None]     # what the gui file writes into its text: where a place comes from
     right: NotRequired[str]             # the widget a right click on this line goes to (`right_targets`)
     inner: NotRequired[list['Line']]    # the items of the list folded into this row, one line each
@@ -429,14 +431,23 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
     out: list[Unit] = []
     keyed: set[str] = set()
     marked = marks(record, by_address, source_of, area)
+    texted = holding_text(record, by_address)
+    tipped: set[str] = set()
     for node in live_order(by_parent, top):
         text = icons.spoken(node['text'] or '', words)
         checked = node.get('checked')
         if checked is not None:
             text = wording.say('line_checked' if checked else 'line_not_checked')
         state = node['state']
-        if not text or state is None or not on_screen(node, by_address, area):
+        if state is None or not on_screen(node, by_address, area):
             continue
+        tip: tuple[str, str | None] | None = None
+        if not text:
+            tip = tip_words(node, by_address, source_of, texted, tipped, words)
+            if tip is None:
+                continue
+            tipped.add(node['address'])
+            text = tip[0]
         source = source_of.get(id(node))
         chain = model_of.get(id(source), ()) if source else ()
         act: Act | None = {'press': node['address']} if checked is not None else control(node, by_address, by_parent)
@@ -449,23 +460,87 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
             keyed.add(button['address'])
             said = hotkeys.said(shortcuts(button, by_address, by_parent, source_of))
             drawn_over = marked.get(button['address'], [])
-        out.append({'text': text, 'model': chain[-1] if chain else None, 'models': chain,
-                    'rows': rows_of(node, by_address, source_of),
-                    'fills': fills(source),
-                    'source': guimap.written(source) if source else None,
-                    'name': node['name'],
-                    'state': state_word(state),
-                    'explain': explanation(node['address'], by_address, source_of, words),
-                    'address': node['address'], 'parent': node['parent'],
-                    'rect': node['screen_rect'],
-                    'label_side': EITHER if checked is not None else LEFT if act else None,
-                    'chosen': checked is None and is_down(node, by_address, by_parent, source_of),
-                    'act': act, 'keys': said, 'marks': drawn_over})
+        unit: Unit = {'text': text, 'model': chain[-1] if chain else None, 'models': chain,
+                      'rows': rows_of(node, by_address, source_of),
+                      'fills': None if tip else fills(source),
+                      'source': None if tip else guimap.written(source) if source else None,
+                      'name': node['name'],
+                      'state': state_word(state),
+                      'explain': (tip[1] if tip else None) or explanation(node['address'], by_address, source_of, words),
+                      'address': node['address'], 'parent': node['parent'],
+                      'rect': node['screen_rect'],
+                      'label_side': EITHER if checked is not None else LEFT if act and not tip else None,
+                      'chosen': checked is None and is_down(node, by_address, by_parent, source_of),
+                      'act': None if tip else act, 'keys': said, 'marks': drawn_over}
+        if tip and tip[1] is None:
+            unit['tip'], unit['shown'] = True, text
+        out.append(unit)
+    # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
+    # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
+    # a row of the same list, which moving would cut in two.
+    first = next((index for index, unit in enumerate(out) if unit['address'] not in tipped), 0)
+    if not out[first:] or not any(unit['models'][:1] == out[first]['models'][:1] != () for unit in out[:first]):
+        out = out[first:first + 1] + out[:first] + out[first + 1:]
     targets = right_targets(record, by_address, source_of, area, [unit['address'] for unit in out], words)
     for unit in out:
         if unit['address'] in targets:
             unit['right'] = targets[unit['address']]
     return out
+
+
+def holding_text(record: pairing.Record, by_address: dict[str, pairing.Harvested]) -> set[str]:
+    """Every widget that holds text, itself or below it."""
+    out: set[str] = set()
+    for node in record['tree']:
+        if widgettree.strip_markup(node['text'] or '').strip():
+            above = node['address']
+            while above in by_address and above not in out:
+                out.add(above)
+                above = by_address[above]['parent']
+    return out
+
+
+TIP_KEYS = ('tooltip', 'tooltip_text')
+
+
+def tip_words(node: pairing.Harvested, by_address: dict[str, pairing.Harvested],
+              source_of: dict[int, guimap.Node | None], texted: set[str], tipped: set[str],
+              words: dict[str, str]) -> tuple[str, str | None] | None:
+    """(the words that stand for a drawn widget that shows no text but carries a tooltip of its
+    own, the whole sentence of that tooltip where its gui file gives one), or None for any other.
+
+    **A picture whose meaning is only in its tooltip is a unit**: a trait is an icon, and so are
+    a relation, a hook and death on a portrait, a skill beside its number, and the button of the
+    income chart of a trade route, whose months are invisible buttons with a tooltip each. Counted
+    13 December 2026 over the 271 harvested windows: 4231 such widgets in 243 windows, 380 of them
+    `normal_trait`, 452 portraits, 129 `relation_icon`, 22 `is_dead`, 15 `hook`; 261 have a
+    whole sentence in their file, the rest a tooltip the game fills in, which the reader asks the
+    game when it stands on the line (`tip`). Left out are a picture on a button with words, whose
+    words say it (135), and one inside another such widget (55), whose tooltip is the outer one's.
+    **And a button with a shortcut is said in the help and not as a line** (`keyed_buttons`): the
+    close button of nearly every window stands before its title, and would have made "button
+    close" the first line of 210 windows. The stand-in words are its name, `normal trait`, or for
+    one without a name `tip_unnamed`."""
+    source = source_of.get(id(node))
+    if source is None or node['address'] in texted or node.get('shortcut'):
+        return None
+    if any(key == 'shortcut' and value for key, value in source['attrs']):
+        return None
+    if not (any(key in TIP_KEYS and value for key, value in source['attrs'])
+            or any(child['type'] == 'tooltipwidget' for child in source['children'])):
+        return None
+    button = button_of(node, by_address)
+    if button is not None and button['address'] in texted:
+        return None
+    above = node['parent']
+    while above in by_address:
+        if above in tipped:
+            return None
+        above = by_address[above]['parent']
+    _, sentence = tooltip_of(node, source_of, words)
+    if sentence:
+        return sentence.split('\n')[0].strip(), sentence
+    return node['name'].replace('_', ' ') if node['name'] else wording.say('tip_unnamed'), None
 
 
 MARK_COVERS = 0.9       # a mark lies over at least this share of its button
@@ -489,13 +564,7 @@ def marks(record: pairing.Record, by_address: dict[str, pairing.Harvested],
     that holds text is no mark but a part of the button, and one whose condition is the button's
     own `down` is the open tab, which says selected already (`button_down`).
     """
-    holds_text: set[str] = set()
-    for node in record['tree']:
-        if widgettree.strip_markup(node['text'] or '').strip():
-            above = node['parent']
-            while above in by_address and above not in holds_text:
-                holds_text.add(above)
-                above = by_address[above]['parent']
+    holds_text = holding_text(record, by_address)
     found: dict[str, list[str]] = {}
     for node in record['tree']:
         source = source_of.get(id(node))
@@ -1105,6 +1174,8 @@ def _line(say: str, unit: Unit) -> Line:
                   'source': unit.get('source')}
     if 'right' in unit:
         line['right'] = unit['right']
+    if unit.get('tip'):
+        line['tip'], line['shown'] = True, unit['shown']
     return line
 
 

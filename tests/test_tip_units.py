@@ -1,0 +1,86 @@
+"""A picture whose meaning is only in its tooltip is a unit, said by the title of the game's tooltip
+when the reader stands on it, the title being what the screen shows on top of that tooltip.
+
+Measured 13 December 2026 on Harold: the traits of the character window said their names, Arbitrary
+and Skilled Tactician, and a portrait the name of its character, once the tooltip was read in the
+order of the screen and its title was its first line that is not a bare number."""
+import pytest
+
+from tools.ck3 import guimap, pairing, reader, reading, tooltip
+from tools.nvda import speech
+
+
+def _widget(address: str, parent: str, kind: str, name: str = '', text: str | None = None,
+            shortcut: str | None = None) -> pairing.Harvested:
+    rect = [100.0, 100.0, 40.0, 40.0]
+    node: pairing.Harvested = {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': name,
+                               'text': text, 'own_rect': rect, 'screen_rect': rect, 'scale': [1, 1], 'alpha': 1.0,
+                               'state': 0, 'clipped': False}
+    if shortcut:
+        node['shortcut'] = shortcut
+    return node
+
+
+def _source(*children: guimap.Node, **attrs: str) -> guimap.Node:
+    return {'type': 'icon', 'attrs': list(attrs.items()), 'children': list(children)}
+
+
+WORDS = {'TRAIT_TT': 'Trait: $NAME$', 'TOGGLE_CHART': "Toggle the chart\nShows this route's income"}
+
+
+def _words(node: pairing.Harvested, source: guimap.Node, *more: pairing.Harvested,
+           tipped: frozenset[str] = frozenset()) -> tuple[str, str | None] | None:
+    tree = [_widget('top', '', 'Window'), *more, node]
+    by_address = {one['address']: one for one in tree}
+    source_of: dict[int, guimap.Node | None] = {id(node): source}
+    texted = reading.holding_text({'tree': tree}, by_address)
+    return reading.tip_words(node, by_address, source_of, texted, set(tipped), WORDS)
+
+
+def test_a_picture_with_a_tooltip_of_its_own_is_a_unit() -> None:
+    trait = _widget('trait', 'top', 'Icon', name='normal_trait')
+    assert _words(trait, _source(tooltip='TRAIT_TT')) == ('normal trait', None)        # the game fills it in
+    assert _words(trait, _source(tooltip='TOGGLE_CHART')) == ('Toggle the chart', "Toggle the chart\nShows this route's income")
+    unnamed = _widget('portrait', 'top', '.?AVCGuiPortraitButton')
+    widget: guimap.Node = {'type': 'tooltipwidget', 'attrs': [], 'children': []}
+    assert _words(unnamed, _source(widget)) == ('icon', None)
+    assert _words(unnamed, _source()) is None                                           # no tooltip: nothing
+
+
+def test_a_picture_the_words_of_its_button_or_a_shortcut_or_an_outer_tooltip_say_is_no_unit() -> None:
+    button = _widget('button', 'top', 'PushButton')
+    words = _widget('words', 'button', 'Textbox', text='Gift Artifact')
+    icon = _widget('icon', 'button', 'Icon')
+    assert _words(icon, _source(tooltip='TRAIT_TT'), button, words) is None
+    close = _widget('close', 'top', 'PushButton', name='button_close', shortcut='close_window')
+    assert _words(close, _source(tooltip='TRAIT_TT')) is None                           # in the help
+    assert _words(_widget('back', 'top', 'PushButton'), _source(tooltip='TRAIT_TT', shortcut='go_back')) is None
+    inner = _widget('inner', 'outer', 'Icon')
+    assert _words(inner, _source(tooltip='TRAIT_TT'), _widget('outer', 'top', 'Icon'), tipped=frozenset({'outer'})) is None
+
+
+def test_a_tooltip_reads_as_the_screen_shows_it() -> None:
+    """The tooltip of a trait keeps its name last in the tree and shows it on top."""
+    rects = {1: (25.0, 505.0, 300.0, 60.0), 2: (298.0, 454.0, 120.0, 20.0), 3: (83.0, 444.0, 150.0, 30.0)}
+    assert tooltip.screen_order(rects) == [3, 2, 1]
+    row = {1: (200.0, 100.0, 50.0, 20.0), 2: (40.0, 104.0, 100.0, 20.0), 3: (40.0, 140.0, 100.0, 20.0)}
+    assert tooltip.screen_order(row) == [2, 1, 3]       # one row from the left, though 1 stands higher
+    assert tooltip.title(tooltip.Tip(['+42', 'Queen Ældgyth Ælfgarsdohtor of England', '30'], [])) == (
+        'Queen Ældgyth Ælfgarsdohtor of England')
+    assert tooltip.title(tooltip.Tip(['+42'], [])) is None
+
+
+def test_a_line_says_the_title_of_the_tooltip_in_the_place_of_its_stand_in(monkeypatch: pytest.MonkeyPatch,
+                                                                          heard: speech.Recorder) -> None:
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(['Arbitrary', 'Personality Trait'], []))
+    found = reader.Reader.__new__(reader.Reader)
+    found.lines = [{'say': 'unavailable, normal trait', 'explain': None, 'address': 'a', 'tip': True,
+                    'shown': 'normal trait'},
+                   {'say': 'warning in the top bar', 'explain': None, 'address': 'b', 'tip': True}]
+    found.at = 0
+    assert found.said() == 'unavailable, Arbitrary'
+    found.at = 1
+    assert found.said() == 'Arbitrary'           # no stand-in named: the whole line
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.NONE)
+    assert found.said() == 'warning in the top bar'
+    assert heard.spoken == []

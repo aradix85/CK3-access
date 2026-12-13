@@ -119,6 +119,9 @@ l_english:
  line_selected: "selected"
  line_unavailable: "unavailable"
  list_count: "$count$ $items$:"
+ # A picture without words whose tooltip the game fills in, without a name of its own: said until
+ # the reader stands on it and reads the title of that tooltip.
+ tip_unnamed: "icon"
  list_end: "end of the $items$"
 
  # Icons the game draws in a text for a state, in front of a sentence: the red mark before a

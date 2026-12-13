@@ -7,12 +7,12 @@ Outcomes, newest day first. No release yet.
 - Ctrl+M and the grid say the realm that holds a county, read from the game; a title of definite form is said by its name alone, Holy Roman Empire, as the game does.
 - Ctrl+M on a faith, rite or culture: its counties, nearest and furthest, those others hold, conversions both ways, holy sites and wars, a culture's prosperity. Heard in the game.
 - An icon says the concept the game gives it, Cost: Gold 500, Piety 1000; a red mark says warning, a box in a list of requirements met or not met. Heard in the game.
-- Ctrl+M says where the place a line names lies from your capital: bearing, kilometres, days, de jure titles, regions, neighbours, crossings, water, rings 2 and 3.
+- Ctrl+M says where the place a line names lies from your capital, a character where it is: bearing, kilometres, days, de jure titles, regions, neighbours, water, rings.
 - Travel days follow the game's rule over the fastest route for the median traveller, 11.8% from its estimate; the lists in default.map count, 681 impassable provinces among them.
 - A bare number is named after what an object gives, by the game's concept in its language where it has one: Gold 92, War Score +83, total unmet -30, where it said (int32)0.
 - A window that opens under the one on top is said, behind this window: Constructions, and Ctrl+Tab goes through the windows open. Escape stays the game's, also in the help.
 - Shift+F10 or Applications right-clicks what beside the line is handed its object; Right opens the items of a row such as a category of interactions, Left folds them.
-- Ctrl+M on a character says where it is: by a link its realm's capital or no land of its own, else from the game's tooltip, Located in Kent, about 17 days. Heard in the game.
+- A picture whose meaning is only in its tooltip is a line, said by the title of that tooltip: a trait, Arbitrary; a portrait, its character. Heard in the game.
 - What the reader looks up follows the game's language, also Japanese, where a name and its tier are one word; its own sentences stand in one file per language. Heard in the game.
 - The end of a list is silent but under the options of an event, as decided: 148 closing lines over the harvested windows became 4. A count of one is singular, about 1 day.
 

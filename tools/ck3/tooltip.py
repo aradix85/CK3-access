@@ -8,6 +8,7 @@ the text of its last tooltip.
 
 Product side: the explain key and the top bar ask this, so nothing here loads a measuring tool.
 """
+import re
 import time
 from typing import NamedTuple
 
@@ -29,33 +30,61 @@ class Tip(NamedTuple):
 
 
 NONE = Tip([], [])
+NUMBER = re.compile(r'^[\d+\-.,%/ ]+$')
+
+
+def title(tip: Tip) -> str | None:
+    """What names a tooltip: its first line that is not a bare number, which names nothing. The
+    tooltip of a portrait has the opinion left of the name on its first row: "+42, Queen
+    Ældgyth Ælfgarsdohtor of England" (13 December 2026, Harold)."""
+    return next((line for line in tip.lines if not NUMBER.match(line)), None)
 
 
 def root(game: livewindow.Game) -> int:
     return derive.tooltip_root(game.pid, game.fields, game.root)
 
 
+def screen_order(rects: dict[int, tuple[float, float, float, float]]) -> list[int]:
+    """Boxes as the screen shows them: rows from the top, a row being boxes whose heights
+    overlap, and in a row from the left. Each rect is x, y, width, height."""
+    rows: list[list[int]] = []
+    bottom = -1.0
+    for address in sorted(rects, key=lambda one: (rects[one][1], rects[one][0])):
+        _, y, _, height = rects[address]
+        if rows and y < bottom:
+            rows[-1].append(address)
+            bottom = max(bottom, y + height)
+        else:
+            rows.append([address])
+            bottom = y + height
+    return [address for row in rows for address in sorted(row, key=lambda one: rects[one][0])]
+
+
 def texts(game: livewindow.Game, top: int) -> Tip:
-    """The tooltip that is drawn now, line by line in the order of its tree; empty when none is.
+    """The tooltip that is drawn now, line by line as the screen shows it; empty when none is.
 
     **A line is a line of the game's own text**, read from memory with its line ends
     (`widgettree.strings`): the first is the title, the rest the body, a bullet or the hint at
     the bottom. The walk of the tree gives the whole text as one run, and so an icon said its
     title and three sentences in one breath (measured 12 December 2026). An icon in a line says
-    its word (`icons.spoken`): the red mark before a requirement not met says warning."""
+    its word (`icons.spoken`): the red mark before a requirement not met says warning.
+    **The texts come in the order of the screen, not of the tree** (`screen_order`): the tooltip
+    of a trait keeps its name last in the tree and shows it on top, so the reader said "Martial:
+    +6" for Skilled Tactician, and the name Arbitrary stood at y 444 over its effects at 505
+    (measured 13 December 2026 on Harold)."""
     below = widgettree.widgets(top)
     kinds = widgettree.class_map(game.pid, {a: k[0] for a, k in below.items()})
     boxes = [a for a, k in below.items()
              if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(k[7])]
     drawn = onscreen.shown(below, boxes)
     raw = widgettree.strings([a for a in boxes if a in drawn], game.fields['text'])
+    spots = onscreen.scales_for(list(below))
+    rects = {a: (*onscreen.screen_pos(below, a, spots), *onscreen.screen_size(below, a, spots)) for a in boxes if a in drawn}
     words = guimap.localization()
     said: list[str] = []
     named: list[str] = []
     wholes: list[str] = []
-    for address in boxes:
-        if address not in drawn:
-            continue
+    for address in screen_order(rects):
         whole = raw.get(address, below[address][7])
         wholes.append(whole)
         named += [key for key in concepts.named(whole) if key not in named]

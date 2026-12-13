@@ -740,6 +740,8 @@ returns a pair, passed on as one thing, costs a run.
 | `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
 | `rows_of(node, by_address, source_of)` | value | The row this unit stands in, per list around it, outermost first, as live addresses. |
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
+| `holding_text(record, by_address)` | value | Every widget that holds text, itself or below it. |
+| `tip_words(node, by_address, source_of, texted, tipped, words)` | NoneType of 2-tuple | (the words that stand for a drawn widget that shows no text but carries a tooltip of its |
 | `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words. |
 | `sources(window, tables, record)` | 2-tuple | (per widget on disk the lists around it, per live widget of the record its source on disk): |
 | `right_targets(record, by_address, source_of, area, addresses, words)` | value | Widget -> the widget a right click on it goes to: in the smallest holder around it that |
@@ -854,8 +856,10 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
+| `title(tip)` | value | What names a tooltip: its first line that is not a bare number, which names nothing. The |
 | `root(game)` | value | - |
-| `texts(game, top)` | value | The tooltip that is drawn now, line by line in the order of its tree; empty when none is. |
+| `screen_order(rects)` | list | Boxes as the screen shows them: rows from the top, a row being boxes whose heights |
+| `texts(game, top)` | value | The tooltip that is drawn now, line by line as the screen shows it; empty when none is. |
 | `at(game, x, y)` | value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
 
 ## ck3\unsolicited.py

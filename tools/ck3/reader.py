@@ -567,8 +567,8 @@ class Reader:
                 speech.failure(wording.say('where_clock'), wording.say('clock_not_stopped'),
                                wording.say('clock_not_stopped_remedy'))
             # The icon carries no text: what the request is, only its tooltip says.
-            found = self.tip_at(notice.address, self.watch.nodes).lines if notice.address else []
-            said = wording.say('notice_request_tip', request=notice.text, tip=found[0]) if found else notice.text
+            named = tooltip.title(self.tip_at(notice.address, self.watch.nodes)) if notice.address else None
+            said = wording.say('notice_request_tip', request=notice.text, tip=named) if named else notice.text
             if notice.hidden:
                 said = f"{said}, {wording.say('notice_out_of_view', count=notice.hidden)}"
             speech.output(said, speech.QUEUE)
@@ -749,11 +749,11 @@ class Reader:
         self.locating = None        # and so does the place key
         line = self.lines[self.at]
         if line.get('tip'):
-            found = self.tip(line)
-            if found.lines:
-                # its title, after the keys of a line of the help; the rest waits for the explain key
-                lead = line.get('lead')
-                return wording.say('help_key', keys=lead, does=found.lines[0]) if lead else found.lines[0]
+            named = tooltip.title(self.tip(line))
+            if named:
+                # its title in the place of the words that stood in for it; the rest waits for the
+                # explain key
+                return line['say'].replace(line.get('shown', line['say']), named, 1)
         return line['say']
 
     def raw(self, line: reading.Line) -> str:
@@ -963,7 +963,7 @@ class Reader:
                 line: reading.Line = {'say': wording.say('help_key', keys=entry['keys'], does=entry['what']),
                                       'explain': None, 'address': entry['address']}
                 if not entry['named']:
-                    line['tip'], line['lead'] = True, entry['keys']
+                    line['tip'], line['shown'] = True, entry['what']
                 lines.append(line)
         stops.append(len(lines))
         lines.append({'say': wording.say('help_reader_keys'), 'explain': None})
