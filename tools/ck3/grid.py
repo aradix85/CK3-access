@@ -2,7 +2,8 @@
 1 north of your capital", and what lies in it, as a sighted player reads it off the map.
 
 The cells are Agami's, from a map explorer she drew up for her OCR mod and never shipped (her
-dev/map_explorer.txt; her code is not taken): 100 pixels of the map, and in each the county
+dev/map_explorer.txt, and its code left commented out in sgui_map_explorer_todo.txt; her code is
+not taken): 100 pixels of the map, and in each the county
 capitals, the seas and the rivers whose middle lies in it. Here a lake counts as water too, and a
 cell where nothing has its middle says what lies at its own middle, "within Kola". The side of a
 cell is tuning (`places.json`, with what other sides gave). **A cell is counted from the cell of the
