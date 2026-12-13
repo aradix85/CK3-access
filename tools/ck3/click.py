@@ -146,11 +146,12 @@ def middle(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales) -> tu
 
 
 def press(address: int, nodes: widgettree.Nodes, scales: onscreen.Scales,
-          classes: dict[int, str | None]) -> str | None:
-    """Click the middle of a widget, but only if it is really on screen. None, or why not."""
+          classes: dict[int, str | None], right: bool = False) -> str | None:
+    """Click the middle of a widget, with the right button when `right`, but only if it is really
+    on screen. None, or why not."""
     reason = on_screen(address, nodes, scales, classes)
     if reason:
         return reason
     x, y = middle(address, nodes, scales)
-    channel.ask(f'mouse {int(x)} {int(y)}')
+    channel.ask(f"{'rmouse' if right else 'mouse'} {int(x)} {int(y)}")
     return None

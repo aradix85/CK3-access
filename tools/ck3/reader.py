@@ -117,12 +117,14 @@ EXPLAIN, BACK, TOGGLE, HELP, WHERE = (codes_of(action)[0] for action in ('explai
 # click posted meanwhile counts as one with it (measured 10 December 2026, `brief\invoer.md`).
 PRESS = codes_of('press')
 ENTER = PRESS[0]
+CONTEXT = codes_of('context')       # Shift+F10 and the Applications key, the right click of Windows
 OPENS = 0.6         # seconds a dropdown takes to draw its entries after the click on its button
 # Shift, ctrl and alt themselves, either side. None of the 927 bindings of the game is a modifier
 # alone (read in its shortcut file, 11 December 2026), and ctrl is what silences NVDA.
 MODIFIER_KEYS = (16, 17, 18)
 POLL = 400          # milliseconds the DLL waits for a key before answering with nothing
 NO_TOOLTIP = 'no tooltip here'
+NO_RIGHT_CLICK = 'nothing to right-click here'
 ONLY_IN_GAME = 'its explanation is only in the game'
 MAP = 'layer_window'        # the labels on the map: the window that is drawn when no other is
 
@@ -339,8 +341,12 @@ class Reader:
         """
         codes = [code for code, key in BOUND.items() if key.get('always')]
         if self.on:
-            act = self.lines[self.at].get('act') if self.lines else None
-            stepping = bool(act and ('lower' in act or 'dropdown' in act))
+            line = self.lines[self.at] if self.lines else None
+            act = line.get('act') if line else None
+            # A value to step, or a row whose items open under it and their items, which fold
+            # back with Left (`fold`).
+            stepping = bool(act and ('lower' in act or 'dropdown' in act)) or bool(
+                line and ('inner' in line or 'within' in line))
             codes += [code for code, key in BOUND.items()
                       if not key.get('always') and (stepping or not key.get('value'))]
             if not self.helping:
@@ -527,9 +533,9 @@ class Reader:
         if self.lines:
             speech.output(self.said())
 
-    def click(self, address: str, ground: reading.Ground) -> bool:
-        """Click a widget of the window that was read, with the questions a click asks first; a
-        click that cannot land says why and is not made.
+    def click(self, address: str, ground: reading.Ground, right: bool = False) -> bool:
+        """Click a widget of the window that was read, with the right button when `right`, with
+        the questions a click asks first; a click that cannot land says why and is not made.
 
         **The hover point is left where the click put it.** Measured 11 December 2026 on Ghur
         played with the game in front, as a player has it: two seconds after a posted click on a
@@ -539,7 +545,7 @@ class Reader:
         behind another window a posted click has left the tooltip of the clicked point standing
         over the next button (`brief\\invoer.md`), so this is not settled for every widget.
         """
-        why = click.press(int(address, 16), *ground)
+        why = click.press(int(address, 16), *ground, right=right)
         if why:
             speech.failure('the click', f'this cannot be clicked now: {why}',
                            'step to another line, or close what lies over it')
@@ -558,7 +564,22 @@ class Reader:
             return
         line = self.lines[self.at]
         address = (line.get('act') or {}).get('press') or line.get('address')
+        # An item opened under its row is not there after the window is read again: the row is.
         if address and self.click(address, self.ground):
+            self.refresh(asked=False, stay=line.get('within', self.at))
+
+    def context(self) -> None:
+        """Shift+F10 or the Applications key: a right click, as in Windows, on what the gui files
+        give a right click nearest to the line (`reading.right_target`) - the portrait beside a
+        name, whose right click opens the interactions of that character, or a coat of arms. The
+        window it opens is read from its top, as after Enter."""
+        if not self.lines or self.ground is None:
+            return
+        address = self.lines[self.at].get('right')
+        if not address:
+            speech.output(NO_RIGHT_CLICK)
+            return
+        if self.click(address, self.ground, right=True):
             self.refresh(asked=False, stay=self.at)
 
     def adjust(self, step: int) -> None:
@@ -569,6 +590,9 @@ class Reader:
         after the choice is clicked, which sets it and shuts the list; at either end the choice
         itself is clicked, which only shuts it, and nothing is said.
         """
+        if self.lines and ('inner' in self.lines[self.at] or 'within' in self.lines[self.at]):
+            self.fold(step)
+            return
         act = self.lines[self.at].get('act') if self.lines else None
         if not act or self.ground is None or self.window is None:
             return
@@ -589,6 +613,36 @@ class Reader:
         goal = min(max(at + step, 0), len(found) - 1)
         if self.click(found[goal][1], (nodes, scales, classes)):
             self.refresh(asked=False, stay=self.at, quiet=goal == at)
+
+    def fold(self, step: int) -> None:
+        """Right on a row that holds a list - a category of the menu of interactions, "Diplomacy, 4
+        interactions" - puts its items under it as lines and says the first; Left on such a row or
+        one of its items takes them away again and says the row. As a tree view in Windows; one
+        row is open at a time, so opening another closes the one before."""
+        line = self.lines[self.at]
+        if step > 0 and 'within' in line:
+            return          # Right on an item: its row is open already
+        row = self.at if 'inner' in line else line['within']
+        opened = [at for at, other in enumerate(self.lines) if 'within' in other]
+        open_row = opened[0] - 1 if opened else None      # its items stand just after it
+        if step < 0 and open_row != row:
+            return          # Left on a row that is not open
+        if step > 0 and open_row == row:
+            self.at = row + 1           # Right on an open row: to its first item
+        else:
+            if open_row is not None:
+                del self.lines[opened[0]:opened[-1] + 1]
+                self.stops = [stop - len(opened) if stop > open_row else stop for stop in self.stops]
+                if row > open_row:
+                    row -= len(opened)
+            self.at = row
+            if step > 0:
+                items: list[reading.Line] = [{**item, 'within': row} for item in self.lines[row]['inner']]
+                self.lines[row + 1:row + 1] = items
+                self.stops = [stop + len(items) if stop > row else stop for stop in self.stops]
+                self.at = row + 1
+        self.claim()
+        speech.output(self.said())
 
     def tip(self, line: reading.Line) -> tooltip.Tip:
         """The tooltip the game itself shows for the widget of this line, or nothing: the line

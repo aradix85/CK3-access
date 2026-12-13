@@ -60,6 +60,12 @@ def test_a_row_folds_each_of_its_lists_by_itself() -> None:
              unit('Martial', (candidates, skills), ('a', 'a2')),
              unit('854', (candidates, allies), ('a', 'a3'), '[Character.GetMilitaryStrengthText]'),
              unit('Bea', (candidates,), ('b',))]
-    said = [line['say'] for line in reading.sentences(found, 'no such window')]
+    lines = reading.sentences(found, 'no such window')
+    said = [line['say'] for line in lines]
     assert 'Anna, 2 skills, military strength 854' in said
     assert 'Bea' in said
+    # The items of a counted list go with the row, for the reader to open under it; one said in
+    # full needs none.
+    anna = next(line for line in lines if line['say'].startswith('Anna'))
+    assert [item['say'] for item in anna.get('inner', [])] == ['Diplomacy', 'Martial']
+    assert [item['address'] for item in anna.get('inner', [])] == ['unit Diplomacy', 'unit Martial']

@@ -72,6 +72,7 @@ class Unit(TypedDict):
     chosen: NotRequired[bool]           # a text on a button that is down: the tab that is open
     act: NotRequired[Act | None]        # the control this unit is the value of
     keys: NotRequired[str]              # the keys of the button it stands on, as they are said
+    right: NotRequired[str]             # the widget a right click on it goes to (`right_targets`)
     marks: NotRequired[list[str]]       # what the game draws over the whole button, in words (`marks`)
 
 
@@ -86,6 +87,9 @@ class Line(TypedDict):
     tip: NotRequired[bool]              # its widget shows no text: what it says is its tooltip
     lead: NotRequired[str]              # said in front of that tooltip: the key of a line of the help
     source: NotRequired[str | None]     # what the gui file writes into its text: where a place comes from
+    right: NotRequired[str]             # the widget a right click on this line goes to (`right_targets`)
+    inner: NotRequired[list['Line']]    # the items of the list folded into this row, one line each
+    within: NotRequired[int]            # an item the reader opened: the line of its row
 
 
 class Harvest(pairing.Record):
@@ -439,6 +443,10 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
                     'label_side': EITHER if checked is not None else LEFT if act else None,
                     'chosen': checked is None and is_down(node, by_address, by_parent, source_of),
                     'act': act, 'keys': said, 'marks': drawn_over})
+    targets = right_targets(record, by_address, source_of, area, [unit['address'] for unit in out])
+    for unit in out:
+        if unit['address'] in targets:
+            unit['right'] = targets[unit['address']]
     return out
 
 
@@ -505,6 +513,35 @@ def sources(window: str, tables: guimap.Tables,
     tree = expansion(window, table, local, known)
     return models(tree), {id(built): source
                           for source, built, _ in pairing.pairs(window, table, local, known, root, record, tree)}
+
+
+def right_targets(record: pairing.Record, by_address: dict[str, pairing.Harvested],
+                  source_of: dict[int, guimap.Node | None], area: tuple[int, int],
+                  addresses: list[str]) -> dict[str, str]:
+    """Widget -> the widget a right click on it goes to: in the smallest holder around it that
+    holds a drawn widget whose gui file gives it an `onrightclick`, that one, when it is the only
+    one there. Measured 13 December 2026 on Harold in the council window: the portrait of each
+    councillor, `councillor_realm`, meets its name three levels up and its opinion two, while the
+    holder of the window's title "Council" holds all ten portraits, and so says none."""
+    under: dict[str, list[str]] = {}
+    for node in record['tree']:
+        source = source_of.get(id(node))
+        if source is None or not any(key == 'onrightclick' and value for key, value in source['attrs']):
+            continue
+        if not on_screen(node, by_address, area):
+            continue
+        walk = node['address']
+        while walk in by_address:
+            under.setdefault(walk, []).append(node['address'])
+            walk = by_address[walk]['parent']
+    out: dict[str, str] = {}
+    for address in addresses:
+        walk = address
+        while walk in by_address and walk not in under:
+            walk = by_address[walk]['parent']
+        if walk in under and len(under[walk]) == 1:
+            out[address] = under[walk][0]
+    return out
 
 
 def button_of(node: pairing.Harvested, by_address: dict[str, pairing.Harvested]) -> pairing.Harvested | None:
@@ -993,10 +1030,13 @@ def joined(found: list[Unit]) -> list[Unit]:
 
 
 def _line(say: str, unit: Unit) -> Line:
-    """A line that stands for one unit: what explains it, where a click on it goes, what it carries,
-    and what its gui file writes into it."""
-    return {'say': say, 'explain': unit['explain'], 'address': unit['address'], 'act': unit.get('act'),
-            'source': unit.get('source')}
+    """A line that stands for one unit: what explains it, where a click and a right click on it
+    go, what it carries, and what its gui file writes into it."""
+    line: Line = {'say': say, 'explain': unit['explain'], 'address': unit['address'], 'act': unit.get('act'),
+                  'source': unit.get('source')}
+    if 'right' in unit:
+        line['right'] = unit['right']
+    return line
 
 
 def sentences(found: list[Unit], window: str) -> list[Line]:
@@ -1012,8 +1052,9 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
     list cut the outer list at each inner one - 56 of that window's 94 lines were announcements, and
     over the 25 windows with a player route 124 of 723. Now the outer list is said once with its
     real count, and a row carries its inner list: the one item when there is one - the chosen entry
-    of a dropdown, "New Heir, Toast" - and how many when there are more, the items themselves waiting
-    for a way to step into a row. The rows are the units at the shallowest depth of the group. A unit of an inner list belongs to the row before it, which is how the
+    of a dropdown, "New Heir, Toast" - and how many when there are more, with the items themselves
+    as lines of their own under `inner`, which the reader opens beneath the row (`Reader.fold`).
+    The rows are the units at the shallowest depth of the group. A unit of an inner list belongs to the row before it, which is how the
     tree orders them; one that comes before any row becomes a row itself. A list of one row is that
     row.
     """
@@ -1058,6 +1099,7 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
             lists: dict[str, list[Unit]] = {}
             for one in inner:
                 lists.setdefault(one['models'][base], []).append(one)
+            folded: list[Line] = []
             for model_inner, members in lists.items():
                 inner_rows = {row_at(one, base + 1) for one in members}
                 if len(inner_rows) == 1:
@@ -1067,10 +1109,17 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
                     said_here[-1] += ', ' + ', '.join(spoken(one) for one in members)
                 else:
                     said_here[-1] += f', {len(inner_rows)} {name_of(model_inner)}'
+                    # The items go with the row, one line each, for the reader to open there.
+                    items: dict[str, list[Unit]] = {}
+                    for one in members:
+                        items.setdefault(row_at(one, base + 1), []).append(one)
+                    folded += [_line(', '.join(spoken(one) for one in item), item[0]) for item in items.values()]
             first = own[0] if own else None
             for index, say in enumerate(said_here):
                 owner = own[index] if index < len(own) else first
                 lines.append(_line(say, owner) if owner else {'say': say, 'explain': None})
+            if folded:
+                lines[-1]['inner'] = folded
         model = firsts[0]['models'][-1]
         word = name_of(model)
         if len(firsts) == 1:
@@ -1225,12 +1274,15 @@ def live(pid: int, window: str | None = None, game: livewindow.Game | None = Non
     if window is None:
         # A window that lets the mouse through is drawn without being a panel: `layer_window` and
         # `achievement_popup_window` stand on every screen that way, and the activity planner is
-        # one too. So a panel goes first, and one of those counts only while it shows text.
+        # one too. So one of those counts only while it shows text, and then by the draw order
+        # like a panel: the menu of interactions a right click opens lets clicks through, in the
+        # layer `top` over the council window, and was passed over for it while panels went
+        # first (measured 13 December 2026 on Harold).
         solid = [a for a, flag in drawn.items() if not flag & onscreen.PASSES_CLICKS]
         clear = [a for a in drawn if a not in solid and shows_text(a)]
         if not solid and not clear:
             return None, [], None, None
-        here = owner(nodes, max(solid or clear, key=path), game.window_classes)
+        here = owner(nodes, max(solid + clear, key=path), game.window_classes)
         window = nodes[here][6]
 
     record, nodes, scales, classes = livewindow.record(game, window, here, nodes)

@@ -159,10 +159,38 @@ def test_left_and_right_are_claimed_only_on_a_line_with_a_value_to_step(monkeypa
     slider = claims(monkeypatch, {'say': 'Pan Speed, 50%', 'explain': None, 'act': {'lower': 'a', 'higher': 'b'}})
     # In the order of keys.json, the key that works while the reader is off first.
     always = {reader.TOGGLE, reader.HELP, reader.UP, reader.DOWN, *reader.PRESS, reader.EXPLAIN, reader.BACK,
-              reader.WHERE, reader.JUMP_UP, reader.JUMP_DOWN}
+              reader.WHERE, *reader.CONTEXT, reader.JUMP_UP, reader.JUMP_DOWN}
     assert plain[0].startswith(f'swallow {reader.TOGGLE} ') and len(plain) == 1
     assert {int(code) for code in plain[0].split()[1:]} == always
     assert {int(code) for code in slider[0].split()[1:]} == always | {reader.LEFT, reader.RIGHT}
+
+
+def test_right_opens_the_items_of_a_row_under_it_and_left_folds_them_away(monkeypatch: pytest.MonkeyPatch,
+                                                                           heard: speech.Recorder) -> None:
+    """The menu of interactions folds each category's interactions into its row: "Diplomacy, 4
+    interactions" (measured 13 December 2026 on Harold). One row is open at a time."""
+    monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
+    found = reader.Reader.__new__(reader.Reader)
+    diplomacy: reading.Line = {'say': 'Diplomacy, 2 interactions', 'explain': None, 'inner': [
+        {'say': 'Declare War', 'explain': None, 'address': 'a1'},
+        {'say': 'Arrange Marriage', 'explain': None, 'address': 'a2'}]}
+    personal: reading.Line = {'say': 'Personal, 2 interactions', 'explain': None, 'inner': [
+        {'say': 'Sway', 'explain': None, 'address': 'b1'}, {'say': 'Send Gift', 'explain': None, 'address': 'b2'}]}
+    found.lines, found.at, found.stops = [{'say': 'Stigand', 'explain': None}, diplomacy, personal], 1, [0, 1, 2]
+    found.fold(1)
+    assert [line['say'] for line in found.lines][1:4] == ['Diplomacy, 2 interactions', 'Declare War', 'Arrange Marriage']
+    assert found.at == 2 and found.stops == [0, 1, 4]
+    found.fold(1)                       # Right on an item: nothing
+    found.at = 4
+    found.fold(1)                       # Personal opens, and Diplomacy closes
+    assert [line['say'] for line in found.lines] == ['Stigand', 'Diplomacy, 2 interactions',
+                                                     'Personal, 2 interactions', 'Sway', 'Send Gift']
+    assert found.at == 3 and found.stops == [0, 1, 2]
+    found.at = 4
+    found.fold(-1)                      # Left on an item: back to its row, closed
+    assert len(found.lines) == 3 and found.at == 2
+    found.fold(-1)                      # Left on a closed row: nothing
+    assert heard.spoken == ['Declare War', 'Sway', 'Personal, 2 interactions']
 
 
 def test_every_key_of_the_file_is_one_the_reader_can_spell_and_call() -> None:

@@ -10,6 +10,10 @@ Outcomes, newest day first. No release yet.
 - A bare number is named after what an object gives: total unmet -30, prowess 9, damage 10, piety 2000, where it said (int32)0, prowess_i, stat and cost.
 - The word for the tier in front of a name picks the title: Duchy of Moldavia is the duchy, where Ctrl+M said the kingdom of that name first. Heard in the game.
 - Escape is always the game's, also in the help, which any key of the game leaves: the pause menu needs it. The help calls Ctrl+M quick info on the place a line names.
+- Shift+F10 or the Applications key right-clicks what the gui files give a right click beside the line, a portrait: the menu of interactions opens and is read.
+- Right opens the items under a row that holds a list, a category of interactions; Left folds them away, Enter picks one.
+- A link names the words up to its own close: every one of the 207 harvested links wraps its word in codes of its own, so Ctrl+M heard no name on any of them.
+- Ctrl+M on a character a link names says the capital of its realm, or that the character holds no land: King Harold of England, capital Middlesex. Heard in the game.
 
 ## 2026-12-12
 - A button says its own key after its text, read from the button in memory: Ctrl+1 on a tab, Alt+C where Enter is the reader's, Shift and its number on an event option.

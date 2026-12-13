@@ -163,7 +163,7 @@ returns a pair, passed on as one thing, costs a run.
 | `on_screen(address, nodes, scales, classes)` | str of value of NoneType | Why this widget cannot be clicked, or None when it can. |
 | `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
 | `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
-| `press(address, nodes, scales, classes)` | value of NoneType | Click the middle of a widget, but only if it is really on screen. None, or why not. |
+| `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, but only if it is really |
 
 ## ck3\clock.py
 *Let the clock run, and record what the game shows of its own accord.*
@@ -583,6 +583,7 @@ returns a pair, passed on as one thing, costs a run.
 | `promotes_from(folder)` | value | Type.Call -> the type it gives, and a global call -> its type, from the dump of the data |
 | `kind_of(chain)` | NoneType of value | The type of the object whose name a chain of data functions gives, or None when the chain |
 | `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
+| `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
 | `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction, the straight line in kilometres, and the |
 | `de_jure(chain, names)` | NoneType of value | The de jure titles above a title, nearest first, each with its tier: "de jure in the duchy |
@@ -653,6 +654,7 @@ returns a pair, passed on as one thing, costs a run.
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, each with the list it belongs to. |
 | `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words. |
 | `sources(window, tables, record)` | 2-tuple | (per widget on disk the lists around it, per live widget of the record its source on disk): |
+| `right_targets(record, by_address, source_of, area, addresses)` | value | Widget -> the widget a right click on it goes to: in the smallest holder around it that |
 | `button_of(node, by_address)` | value of NoneType | The button a widget stands on: itself, or the nearest button at most `BUTTON_ABOVE` layouts |
 | `around(button, by_address)` | value | Where a widget that belongs to a button hangs: under the button itself, under its parent, |
 | `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |

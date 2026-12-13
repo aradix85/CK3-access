@@ -90,7 +90,8 @@ HELD = {'CTRL': CTRL, 'SHIFT': SHIFT, 'ALT': ALT}
 # to F24 follow from their spelling; these do not.
 NAMED_KEYS = {'TAB': 9, 'BACKSPACE': 8, 'RETURN': 13, 'ENTER': 13, 'ESCAPE': 27, 'SPACE': 32, 'HOME': 36,
               'END': 35, 'PAGE_UP': 33, 'PAGE_DOWN': 34, 'LEFT': 37, 'UP': 38, 'RIGHT': 39,
-              'DOWN': 40, '-': 0xBD, '=': 0xBB, 'COMMA': 0xBC, 'KP_PLUS': 0x6B, 'KP_MINUS': 0x6D}
+              'DOWN': 40, '-': 0xBD, '=': 0xBB, 'COMMA': 0xBC, 'KP_PLUS': 0x6B, 'KP_MINUS': 0x6D,
+              'APPLICATIONS': 0x5D}
 
 
 def key_of(key: str) -> int:

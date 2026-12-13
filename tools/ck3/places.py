@@ -3,8 +3,10 @@
 **Which place a line names comes from the game and its files, never from a guess** (measured
 12 December 2026 over the harvest, 1.21.1.1, and on Harold):
 - **A link in the text names its object exactly.** The game writes `TOOLTIP:LANDED_TITLE,<number>`,
-  `TOOLTIP:PROVINCE,<number>` or `TOOLTIP:CHARACTER,<number>` in front of the word it shows; 176 of
-  the 10405 harvested texts carry one.
+  `TOOLTIP:PROVINCE,<number>` or `TOOLTIP:CHARACTER,<number>` in front of the word it shows, and
+  closes the link after it; 167 harvested texts carry 207 links (13 December 2026), and every one
+  wraps the word in codes of its own, so the word runs to the link's own close (`links`).
+  A character is placed by the capital of its realm; one without land says so.
 - **Otherwise the gui file says what fills the text**, and only the name of a title, a province or
   a holding is a place: a chain of data functions that ends in a name call, whose object before
   that call the game's data types name (`promotes.json`, from `naslag\\data_types`). The name of the
@@ -32,9 +34,10 @@ import os
 import pathlib
 import re
 import sys
+from typing import NamedTuple
 
 from tools import paths
-from tools.ck3 import guimap, mapdata, numbering, records
+from tools.ck3 import guimap, mapdata, numbering, records, widgettree
 
 PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.json')
 # A call that gives the name of its object: GetName, GetNameNoTooltip, GetNameNoTierNoTooltip,
@@ -42,7 +45,9 @@ PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.json')
 NAME_CALL = re.compile(r'^Get(Base)?Name\w*$')
 CHAIN = re.compile(r'\[([A-Za-z_][\w.]*)')
 SENTENCE = re.compile(r'\$(\w+)\$')
-LINK = re.compile('\x15TOOLTIP:(LANDED_TITLE|PROVINCE|CHARACTER),(\\d+) ([^\x15]*)')
+LINK = re.compile('\x15TOOLTIP:(LANDED_TITLE|PROVINCE|CHARACTER),(\\d+) ')
+# A code of the game's markup: one that opens runs to a space, and \x15! closes the last one open.
+CODE = re.compile('\x15(!|[^ !]* )')
 BARONY_KINDS = ('Province', 'Holding')
 PLACE_KINDS = ('Title', *BARONY_KINDS)
 
@@ -54,6 +59,7 @@ AT_HOME = '{}: in the county of your capital'
 CAPITAL = '{}, capital {}'
 SEVERAL = '{}, {}'
 NO_LAND = '{}: no land, so no place on the map'
+NO_SEAT = '{}: holds no land of their own'
 NO_HOME = '{}: you hold no capital to count from'
 NO_NAME = '{}: no title in the files of the game has this name, so its place is not known'
 DE_JURE = 'de jure in {}'
@@ -116,6 +122,34 @@ def chains(source: str | None, words: dict[str, str], depth: int = 0) -> list[st
 TIER_KEY = re.compile(r'^(barony|county|duchy|kingdom|empire|hegemony)(_\w+)?$')
 TIER_NAME = re.compile(r'^[^\W\d_]+( [^\W\d_]+)?$')
 OF_THE = re.compile(r'\s+of(\s+the)?$')
+
+
+class Named(NamedTuple):
+    """A place a line names: the words it is shown as, county -> the title that stands on it ('' for
+    a province or a character's capital), and whether a character is named."""
+    shown: str
+    counties: dict[str, str]
+    person: bool
+
+
+def links(raw: str) -> list[tuple[str, int, str]]:
+    """(kind, number, the words it is shown as) for every link in a raw text. The words run to the
+    close of the link's own code, codes inside it taken out: the marriage window wraps the name in
+    codes of its own, "\\x15TOOLTIP:CHARACTER,44355 \\x15L \\x15high Hereberht\\x15! \\x15high
+    Cornwall\\x15!\\x15!\\x15!" (Harold, 13 December 2026). A link that shows no words is left out:
+    the house list links its empty head to character 4294967295, none."""
+    out = []
+    for found in LINK.finditer(raw):
+        depth, end = 1, len(raw)
+        for code in CODE.finditer(raw, found.end()):
+            depth += -1 if code.group(1) == '!' else 1
+            if depth == 0:
+                end = code.start()
+                break
+        shown = widgettree.strip_markup(raw[found.end():end])
+        if shown:
+            out.append((found.group(1), int(found.group(2)), shown))
+    return out
 
 
 def tier_words(words: dict[str, str]) -> dict[str, set[str]]:
@@ -197,50 +231,49 @@ class Places:
         key = None if capital is None else numbering.key(self.pid, 'title', int(capital))
         return self.world.county_for(key) if key else None
 
-    def named(self, raw: str, source: str | None, words: dict[str, str]) -> list[tuple[str, dict[str, str]]]:
-        """Every place the line names, in order: (the words it is shown as, county -> the title
-        that stands on it, or '' for a character's seat or a province). A title without land, or
-        a name no file carries, comes with no county."""
-        out: list[tuple[str, dict[str, str]]] = []
-        for kind, number, shown in LINK.findall(raw):
-            shown = ' '.join(shown.split())
+    def named(self, raw: str, source: str | None, words: dict[str, str]) -> list[Named]:
+        """Every place the line names, in order. A link names it exactly, a character too; else a
+        name the gui file fills with a title, a province or a holding. A title without land, a
+        name no file carries and a character without a capital come with no county."""
+        out: list[Named] = []
+        for kind, number, shown in links(raw):
             if kind == 'LANDED_TITLE':
-                key = numbering.key(self.pid, 'title', int(number))
+                key = numbering.key(self.pid, 'title', number)
                 county = self.world.county_for(key) if key else None
-                out.append((shown, {county: key} if county and key else {}))
+                out.append(Named(shown, {county: key} if county and key else {}, False))
             elif kind == 'PROVINCE':
-                county = self.world.county_of.get(int(number))
-                out.append((shown, {county: ''} if county else {}))
+                county = self.world.county_of.get(number)
+                out.append(Named(shown, {county: ''} if county else {}, False))
             else:
-                county = self.seat(int(number))
-                out.append((shown, {county: ''} if county else {}))
-        plain = ' '.join(re.sub('\x15[^ ]* |\x15!|\x16[^ ]* ', '', raw).split())
+                county = self.seat(number)
+                out.append(Named(shown, {county: ''} if county else {}, True))
+        plain = ' '.join(widgettree.strip_markup(raw).split())
         if out or not plain:
             return out
-        for chain in chains(source, words):
-            kind = kind_of(chain)
-            if kind in PLACE_KINDS:
-                titles = self.titles_named(plain, kind)
+        for called in chains(source, words):
+            filled = kind_of(called)
+            if filled in PLACE_KINDS:
+                titles = self.titles_named(plain, filled)
                 counties: dict[str, str] = {}
                 for key in sorted(titles, key=lambda one: 'hekdcb'.index(one[0])):
                     county = self.world.county_for(key)
                     if county and county not in counties:
                         counties[county] = key
-                out.append((plain, counties if titles else {'': ''}))
-                break
+                return [Named(plain, counties if titles else {'': ''}, False)]
         return out
 
     def told(self, raw: str, source: str | None, words: dict[str, str]) -> list[str]:
         """What the key says of the places a line names, one sentence a press: per place where it
-        lies from the capital, its de jure titles, its land neighbours and the water it borders."""
+        lies from the capital, its de jure titles, its land neighbours and the water it borders.
+        A character is placed by its capital, which it says."""
         found = self.named(raw, source, words)
         if not found:
             return []
         home = self.home()
         out: list[str] = []
-        for shown, counties in found:
+        for shown, counties, person in found:
             if not counties:
-                out.append(NO_LAND.format(shown))
+                out.append((NO_SEAT if person else NO_LAND).format(shown))
                 continue
             if '' in counties:
                 out.append(NO_NAME.format(shown))
@@ -249,7 +282,7 @@ class Places:
                 head = shown
                 if len(counties) > 1:
                     head = SEVERAL.format(head, mapdata.TIERS[key[0]])
-                if key and key != county and not key.startswith('b_'):
+                if person or (key and key != county and not key.startswith('b_')):
                     head = CAPITAL.format(head, self.world.name(county))
                 far = self.world.apart(home, county) if home else None
                 if home is None:

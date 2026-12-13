@@ -104,6 +104,23 @@ def test_a_name_on_more_than_one_county_is_said_for_each_unless_its_tier_says_wh
     assert atlas.told('Save', 'SAVE', {'SAVE': 'Save'}) == []
 
 
+def test_a_character_a_link_names_is_placed_by_its_capital_or_said_to_hold_none(
+        atlas: places.Places, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The marriage window says "Choose someone for Hereberht Cornwall to marry" with a link to the
+    courtier, 44355, who holds no land (Harold, 13 December 2026)."""
+    monkeypatch.setattr(places.Places, 'home', lambda _self: 'c_middlesex')
+    monkeypatch.setattr(places.Places, 'seat', lambda _self, handle: 'c_kent' if handle == 1 else None)
+    courtier = ('\x15I Choose someone for \x15ONCLICK:CHARACTER,44355 \x15TOOLTIP:CHARACTER,44355 \x15L '
+                '\x15high Hereberht\x15! \x15high Cornwall\x15!\x15!\x15!\x15! to marry\x15!')
+    assert atlas.told(courtier, None, {}) == [places.NO_SEAT.format('Hereberht Cornwall')]
+    earl = atlas.told('\x15ONCLICK:CHARACTER,1 \x15TOOLTIP:CHARACTER,1 \x15L Earl Leofwine\x15!\x15!\x15!', None, {})
+    assert earl[0].startswith('Earl Leofwine, capital Kent: ')
+    # The house list links its empty head to no one: nothing on screen, so no place.
+    assert places.links('\x15ONCLICK:CHARACTER,4294967295 \x15TOOLTIP:CHARACTER,4294967295 \x15L \x15!\x15!\x15!') == []
+    assert places.links('\x15TOOLTIP:LANDED_TITLE,7 \x15high Kent\x15!\x15! and \x15TOOLTIP:PROVINCE,3 Dover\x15!') == [
+        ('LANDED_TITLE', 7, 'Kent'), ('PROVINCE', 3, 'Dover')]
+
+
 def test_the_place_key_pressed_again_goes_on_and_stops_after_the_last(monkeypatch: pytest.MonkeyPatch,
                                                                      heard: speech.Recorder) -> None:
     told = ['Oxford: west of your capital, 120 kilometres, about 15 days', 'de jure in the county of Oxfordshire']
@@ -111,7 +128,7 @@ def test_the_place_key_pressed_again_goes_on_and_stops_after_the_last(monkeypatc
     monkeypatch.setattr(reader.Reader, 'raw', lambda _self, _line: 'Oxford')
     monkeypatch.setattr(reading, 'words_table', dict)
     found = reader.Reader.__new__(reader.Reader)
-    found.lines, found.at, found.window = [{'say': 'Oxford', 'explain': None}], 0, 'layer_window'
+    found.lines, found.at, found.window, found.ground = [{'say': 'Oxford', 'explain': None}], 0, 'layer_window', None
     found.atlas = places.Places.__new__(places.Places)
     for _ in range(3):
         found.where()
