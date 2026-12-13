@@ -263,13 +263,17 @@ class Places:
         return out
 
     def told(self, raw: str, source: str | None, words: dict[str, str]) -> list[str]:
-        """What the key says of the places a line names, one sentence a press: per place where it
-        lies from the capital, its de jure titles, its land neighbours and the water it borders.
-        A character is placed by its capital, which it says."""
-        found = self.named(raw, source, words)
+        """What the key says of the places a line names (`named`, `said`)."""
+        return self.said(self.named(raw, source, words))
+
+    def said(self, found: list[Named]) -> list[str]:
+        """What the key says of these places, one sentence a press: per place where it lies from
+        the capital, its de jure titles, its land neighbours and the water it borders. A
+        character is placed by its capital, which it says."""
         if not found:
             return []
         home = self.home()
+        start = self.world.capital(home) if home else None
         out: list[str] = []
         for shown, counties, person in found:
             if not counties:
@@ -284,13 +288,14 @@ class Places:
                     head = SEVERAL.format(head, mapdata.TIERS[key[0]])
                 if person or (key and key != county and not key.startswith('b_')):
                     head = CAPITAL.format(head, self.world.name(county))
-                far = self.world.apart(home, county) if home else None
+                goal = self.world.capital(county)
+                far = self.world.apart(start, goal) if start is not None and goal is not None else None
                 if home is None:
                     out.append(NO_HOME.format(head))
-                elif county == home or far is None:
+                elif county == home or far is None or start is None or goal is None:
                     out.append(AT_HOME.format(head))
                 else:
-                    out.append(position(head, self.world.bearing(home, county) or '', far[1], far[2]))
+                    out.append(position(head, self.world.bearing(start, goal) or '', far[1], far[2]))
                 row = self.world.titles[key or county]
                 said = de_jure(row.get('chain', []), row.get('chain_names', []))
                 if said:

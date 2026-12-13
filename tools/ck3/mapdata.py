@@ -429,32 +429,31 @@ class Map:
             return title
         return row.get('capital')
 
-    def where(self, county: str) -> tuple[float, float] | None:
-        """The point of a county: the mean of its capital barony's province."""
+    def capital(self, county: str) -> int | None:
+        """The province that stands for a county: its capital barony's, when the map has it."""
         row = self.counties.get(county)
         provinces = row.get('provinces') if row else None
-        if not provinces or provinces[0] not in self.centres:
+        return provinces[0] if provinces and provinces[0] in self.centres else None
+
+    def where(self, county: str) -> tuple[float, float] | None:
+        """The point of a county: the mean of its capital barony's province."""
+        province = self.capital(county)
+        if province is None:
             return None
-        x, y = self.centres[provinces[0]]
+        x, y = self.centres[province]
         return float(x), float(y)          # plain floats: numpy booleans do not subtract
 
-    def apart(self, one: str, two: str) -> tuple[float, float, float | None] | None:
-        """(pixels, kilometres, days) between two counties: the straight line between their capital
-        baronies, and the days of the median traveller along the fastest route between them, or
+    def apart(self, start: int, goal: int) -> tuple[float, float, float | None]:
+        """(pixels, kilometres, days) between two provinces: the straight line between their
+        middles, and the days of the median traveller along the fastest route between them, or
         None for the days when no route leads there."""
-        here, there = self.where(one), self.where(two)
-        if here is None or there is None:
-            return None
-        pixels = math.dist(here, there)
-        start, goal = self.counties[one]['provinces'][0], self.counties[two]['provinces'][0]
+        pixels = math.dist(self.centres[start], self.centres[goal])
         return pixels, pixels * self.km_per_pixel, self.fastest(start, goal, self.land, self.water_speed)
 
-    def bearing(self, one: str, two: str) -> str | None:
-        """Eight points. North is up, so y runs the other way round."""
-        here, there = self.where(one), self.where(two)
-        if here is None or there is None:
-            return None
-        east, north = there[0] - here[0], here[1] - there[1]
+    def bearing(self, start: int, goal: int) -> str | None:
+        """Eight points from one province to another. North is up, so y runs the other way round."""
+        here, there = self.centres[start], self.centres[goal]
+        east, north = float(there[0] - here[0]), float(here[1] - there[1])
         if abs(east) < DIAGONAL_MARGIN * abs(north):
             east = 0
         elif abs(north) < DIAGONAL_MARGIN * abs(east):
@@ -473,12 +472,12 @@ def main() -> None:
     for title in ('b_praha', 'd_bohemia', 'k_bohemia', 'e_west_slavia', 'k_ottoman'):
         print(f'   {title} sits on {world.county_for(title)}')
     for one, two in (('c_praha', 'c_roma'), ('c_praha', 'c_middlesex'), ('c_roma', 'c_toledo')):
-        far = world.apart(one, two)
-        if far is None:
+        start, goal = world.capital(one), world.capital(two)
+        if start is None or goal is None:
             print(f'   {one} or {two} has no place on the map')
             continue
-        _pixels, km, days = far
-        print(f'   {world.name(two)} lies {world.bearing(one, two)} of {world.name(one)}, {int(round(km, -1))} km, '
+        _pixels, km, days = world.apart(start, goal)
+        print(f'   {world.name(two)} lies {world.bearing(start, goal)} of {world.name(one)}, {int(round(km, -1))} km, '
               f'{"no route" if days is None else f"{round(days)} days"}')
 
 
