@@ -145,10 +145,43 @@ def test_the_tier_word_picks_the_title_in_any_language_of_the_game() -> None:
     little.longest = ['Moldavia']
     little.tiers = {'Ducado': {'d'}, 'Gran Ducado': {'k'}, 'Duchy': {'d'}, 'Reino': {'k'}}
     little.tier_order = sorted(little.tiers, key=len, reverse=True)
+    little.order = places.title_order({'TITLE_TIERED_NAME': '$TIER|U$ de $NAME$',
+                                       'TITLE_DEFINITIVE_NAME': 'el $TIER|U$ de $NAME$'})
     assert little.titles_named('Ducado de Moldavia', 'Title') == {'d_moldavia'}
     assert little.titles_named('Gran Ducado de Moldavia', 'Title') == {'k_moldavia'}
     assert little.titles_named('Duchy of Moldavia', 'Title') == {'d_moldavia'}
     assert little.titles_named('Moldavia', 'Title') == {'d_moldavia', 'k_moldavia'}     # no tier word: each
+
+
+def test_a_name_first_language_and_one_that_writes_name_and_tier_together() -> None:
+    """Japanese and Chinese write the name and its tier together, the name first, and Korean the
+    name first with a space or its particle 의 (the game's templates, 13 December 2026)."""
+    english = places.title_order({'TITLE_TIERED_NAME': '$TIER|U$ of $NAME$',
+                                  'TITLE_DEFINITIVE_NAME': 'the $TIER|U$ of $NAME$'})
+    japanese = places.title_order({'TITLE_TIERED_NAME': '$NAME$$TIER|U$', 'TITLE_DEFINITIVE_NAME': '$NAME$$TIER|U$'})
+    korean = places.title_order({'TITLE_TIERED_NAME': '$NAME$ $TIER|U$', 'TITLE_DEFINITIVE_NAME': '$NAME$의 $TIER|U$'})
+    assert english == places.Order(False, frozenset({' '}))
+    assert japanese == places.Order(True, frozenset({''})) and korean == places.Order(True, frozenset({' ', '의'}))
+    with pytest.raises(ValueError, match='both sides'):
+        places.title_order({'TITLE_TIERED_NAME': '$TIER|U$ $NAME$', 'TITLE_DEFINITIVE_NAME': '$NAME$$TIER|U$'})
+    little = places.Places.__new__(places.Places)
+    little.by_name = collections.defaultdict(set, {'イングランド': {'k_england'}, 'モルダヴィア': {'d_moldavia', 'k_moldavia'},
+                                                   '몰다비아': {'d_moldavia', 'k_moldavia'}})
+    little.longest = sorted(little.by_name, key=len, reverse=True)
+    little.tiers = {'王国': {'k'}, '公爵領': {'d'}, '왕국': {'k'}, '공작령': {'d'}}
+    little.tier_order = sorted(little.tiers, key=len, reverse=True)
+    little.order = japanese
+    assert little.titles_named('モルダヴィア公爵領', 'Title') == {'d_moldavia'}
+    assert little.titles_named('イングランド王国', 'Title') == {'k_england'}
+    assert little.titles_named('イングランド', 'Title') == {'k_england'}
+    assert little.titles_named('イングランド人の国', 'Title') == set()      # a longer word, not a tier
+    assert little.stands_in('イングランド', '摂政イングランド王国') and not little.stands_in('英国', 'イングランド')
+    little.order = korean
+    assert little.titles_named('몰다비아 공작령', 'Title') == {'d_moldavia'}
+    assert little.titles_named('몰다비아의 왕국', 'Title') == {'k_moldavia'}
+    assert not little.stands_in('몰다비아', '몰다비아의')
+    little.order = english
+    assert little.stands_in('Roman Rite', 'Head of the Roman Rite') and not little.stands_in('Roman', 'Romania')
 
 
 def test_a_name_on_more_than_one_county_is_said_for_each_unless_its_tier_says_which(

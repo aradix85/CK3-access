@@ -56,6 +56,39 @@ TUNING = json.loads(pathlib.Path(__file__).with_name('places.json').read_text(en
 # (`county_feudal_english` is Earldom), and a value that is one or two words.
 TIER_KEY = re.compile(r'^(barony|county|duchy|kingdom|empire|hegemony)(_\w+)?$')
 TIER_NAME = re.compile(r'^[^\W\d_]+( [^\W\d_]+)?$')
+# The game's templates for a title with its tier, which say on which side of the name the tier
+# stands and what stands between them, in the language of the game (`title_order`).
+TEMPLATES = ('TITLE_TIERED_NAME', 'TITLE_DEFINITIVE_NAME')
+TEMPLATE = re.compile(r'(.*)\$NAME\$(.*)')
+
+
+class Order(NamedTuple):
+    """How the game writes a title with its tier: whether the name comes first, and what may stand
+    right beside the name on the side of the tier, '' where the two are written together."""
+    name_first: bool
+    beside: frozenset[str]
+
+
+def title_order(words: dict[str, str]) -> Order:
+    """How the language of the game writes a title with its tier, from its own templates: "$TIER|U$
+    of $NAME$" in English puts the name last with a space before it, "$NAME$$TIER|U$" in Japanese
+    and Chinese the name first with nothing after it, and Korean the name first with a space or
+    its particle 의 after it, "$NAME$ $TIER|U$" and "$NAME$의 $TIER|U$" (read in all nine
+    languages, 13 December 2026, 1.21.1.1). The two templates of one language put the name on the
+    same side; one that did not would stop here."""
+    sides: set[bool] = set()
+    beside: set[str] = set()
+    for key in TEMPLATES:
+        found = TEMPLATE.fullmatch(words[key])
+        if found is None:
+            raise ValueError(f'{key} holds no $NAME$: {words[key]!r}')
+        before, after = found.groups()
+        name_first = '$TIER' in after
+        sides.add(name_first)
+        beside.add(after[:after.index('$')][:1] if name_first else before[before.rindex('$') + 1:][-1:])
+    if len(sides) != 1:
+        raise ValueError(f'the templates of a title put the name on both sides: {[words[key] for key in TEMPLATES]}')
+    return Order(sides.pop(), frozenset(beside))
 
 
 class Named(NamedTuple):
@@ -169,6 +202,7 @@ class Places:
         self.words = guimap.localization()
         self.tiers = tier_words(self.words)
         self.tier_order = sorted(self.tiers, key=len, reverse=True)     # Grand Duchy before Duchy
+        self.order = title_order(self.words)
         self.realm_of: counties.Realms | None = None    # read at the first realm asked
 
     def water(self, number: int) -> str:
@@ -215,25 +249,45 @@ class Places:
         return out
 
     def titles_named(self, text: str, kind: str) -> set[str]:
-        """The titles whose name ends the text, by the longest name that does: "Earldom of Middle
-        Seaxe" is c_middlesex by its English name. A province and a holding are baronies. **The
-        word for the tier in front of the name says which tier**, where the localisation knows
-        it (`tier_words`, read when the map is built): "Duchy of Moldavia" is the duchy and not
-        the kingdom of that name,
-        which the reader said first until 13 December 2026, heard on Harold. The tier word is the
-        longest the text before the name starts with, whatever stands between, so the rule holds
-        in every language of the game: "Ducado de Moldavia" as much as "Duchy of Moldavia"."""
+        """The titles whose name stands at the end of the text where the language puts it, by the
+        longest name that does: "Earldom of Middle Seaxe" is c_middlesex by its English name, and
+        "ミドルセックス伯爵領" by its Japanese one (`title_order`). A province and a holding are
+        baronies. **The word for the tier beside the name says which tier**, where the
+        localisation knows it (`tier_words`, read when the map is built): "Duchy of Moldavia" is the
+        duchy and not the kingdom of that name, which the reader said first until 13 December 2026,
+        heard on Harold. The tier word is the longest the rest of the text starts with, or ends
+        with where the name comes first, whatever stands between, so "Ducado de Moldavia" is the
+        duchy as much as "Duchy of Moldavia". **Where a language writes the name and its tier
+        together**, as Japanese and Chinese do, a name at the start counts only before a tier word
+        or alone: there no space says where the name ends."""
+        name_first, beside = self.order
         for name in self.longest:
-            if text == name or text.endswith(' ' + name):
-                found = self.by_name[name]
-                if kind in BARONY_KINDS:
-                    found = {key for key in found if key.startswith('b_')}
-                if found:
-                    before = text[:len(text) - len(name)].strip()
-                    tiers = next((self.tiers[word] for word in self.tier_order
-                                  if before == word or before.startswith(word + ' ')), set())
-                    return {key for key in found if key[0] in tiers} or found
+            if text == name:
+                rest = ''
+            elif name_first and any(text.startswith(name + mark) for mark in beside):
+                rest = text[len(name):].strip()
+            elif not name_first and any(text.endswith(mark + name) for mark in beside):
+                rest = text[:len(text) - len(name)].strip()
+            else:
+                continue
+            tiers = next((self.tiers[word] for word in self.tier_order
+                          if (rest.endswith(word) if name_first else rest == word or rest.startswith(word + ' '))), None)
+            if rest and tiers is None and '' in beside:
+                continue        # written together, and what follows the name is no tier: a longer word
+            found = self.by_name[name]
+            if kind in BARONY_KINDS:
+                found = {key for key in found if key.startswith('b_')}
+            if found:
+                return {key for key in found if key[0] in (tiers or set())} or found
         return set()
+
+    def stands_in(self, name: str, text: str) -> bool:
+        """Does a name stand in a text as a whole word: between spaces or at an edge, or anywhere
+        where the language writes its words together, as its template for a title says
+        (`title_order`), since there no space bounds a word."""
+        if '' in self.order.beside:
+            return name in text
+        return re.search(rf'(?<!\S){re.escape(name)}(?!\S)', text) is not None
 
     def realms(self, keys: list[str]) -> dict[str, str] | None:
         """County -> the realm that holds it now, as the realm map of the game shows it: the title

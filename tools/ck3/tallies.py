@@ -15,7 +15,6 @@ is which county, and which holy site lies in which county, once a run.
 Product side: nothing here loads a measuring tool.
 """
 import math
-import re
 import statistics
 from collections.abc import Callable
 
@@ -65,16 +64,17 @@ class Tallies:
     def named(self, raw: str, source: str | None, words: dict[str, str]) -> list[tuple[str, int, str]]:
         """(kind, number, as shown) for every faith, rite and culture the line names: by its links,
         else by the name the gui file fills in, looked up by its name in the localisation, the
-        longest that stands in the text as whole words. The faith window heads itself "Roman
-        Rite" so, from the name of a rite; a faith shown by another name than its key's, Catholic
-        for Catholicism, has a link in its line."""
+        longest that stands in the text as whole words, or anywhere in a language that writes its
+        words together (`places.Places.stands_in`). The faith window heads itself "Roman Rite" so,
+        from the name of a rite; a faith shown by another name than its key's, Catholic for
+        Catholicism, has a link in its line."""
         found = [(kind, number, shown) for kind, number, shown in places.links(raw) if kind in GROUPS]
         if found:
             return found
         plain = ' '.join(widgettree.strip_markup(raw).split())
         for chain in datatypes.chains(source, words):
             kind = KINDS.get(datatypes.kind_of(chain) or '')
-            hits = [name for name in self.names.get(kind or '', {}) if re.search(rf'(?<!\S){re.escape(name)}(?!\S)', plain)]
+            hits = [name for name in self.names.get(kind or '', {}) if self.atlas.stands_in(name, plain)]
             if kind and hits:
                 name = max(hits, key=len)
                 return [(kind, self.names[kind][name], name)]

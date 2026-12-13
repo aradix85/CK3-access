@@ -667,6 +667,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
+| `title_order(words)` | value | How the language of the game writes a title with its tier, from its own templates: "$TIER|U$ |
 | `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
 | `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction (`mapdata.Map.bearing`), the straight |
