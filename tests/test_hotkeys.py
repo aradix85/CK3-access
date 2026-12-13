@@ -9,7 +9,7 @@ import pytest
 from product import (
     buttons,
     channel,
-    derive,
+    checking,
     guimap,
     hotkeys,
     onscreen,
@@ -85,10 +85,10 @@ def test_the_place_of_a_shortcut_is_the_one_where_every_string_is_a_binding(monk
                                             {0: f'button_{index}'})
                for index in range(60)}
     monkeypatch.setattr(channel, 'readmany', lambda addresses, _size: {a: objects[a] for a in addresses})
-    assert derive._shortcut_field(list(objects), set(bindings)) == 32
+    assert checking.shortcut_field(list(objects), set(bindings)) == 32
     # a name that is no binding at that place, and no place holds: nothing is said rather than guessed
     objects[0x1000 + 96] = _button({0: 'button_1', 32: 'button_back'})
-    assert derive._shortcut_field(list(objects), set(bindings)) is None
+    assert checking.shortcut_field(list(objects), set(bindings)) is None
 
 
 def _widget(address: str, parent: str, kind: str, shortcut: str | None = None) -> pairing.Harvested:

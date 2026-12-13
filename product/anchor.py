@@ -32,7 +32,7 @@ import sys
 from collections.abc import Callable
 from typing import TypedDict
 
-from product import channel, derive, memory, paths, terminal, vtablemap
+from product import channel, memory, offsets, paths, search, terminal, vtablemap
 
 MODEL = os.path.join(paths.REPORTS, 'model.json')
 CLASS = '.?AV?$TPdxRefDatabase@VCCharacter@@$07@@'
@@ -123,11 +123,11 @@ def find_objects(pid: int, name: str = CLASS,
     """
     found: list[int] = []
     carrying = 0
-    left_out: list[derive.Skips] = []
+    left_out: list[search.Skips] = []
     for vt in vtables(pid, name):
         pattern = struct.pack('<Q', vt)[1:].hex()
         answer = channel.ask('find ' + pattern, timeout=600)
-        left_out.append(derive.skips(answer))
+        left_out.append(search.skips(answer))
         for line in answer.split('\n'):
             if not line.startswith('t\t'):
                 continue
@@ -141,7 +141,7 @@ def find_objects(pid: int, name: str = CLASS,
     if not found:
         raise SystemExit(f'no object of {name} found in memory: {carrying} places carry its vtable and none '
                          'reads as the object, so if there are more than its copies on a stack, its head '
-                         f'changed; the search {derive.skipped(*left_out) or "skipped nothing"}')
+                         f'changed; the search {search.skipped(*left_out) or "skipped nothing"}')
     return found
 
 
@@ -160,10 +160,10 @@ def derive_global(pid: int, name: str = CLASS, valid: Callable[[int], bool] = is
     tries: int = 4
     base = vtablemap.module_base(pid)
     end = base + memory.image_size()
-    left_out: list[derive.Skips] = []
+    left_out: list[search.Skips] = []
     for address in find_objects(pid, name, valid)[:tries]:
         answer = channel.ask('find ' + struct.pack('<Q', address)[1:].hex(), timeout=900)
-        left_out.append(derive.skips(answer))
+        left_out.append(search.skips(answer))
         for line in answer.split('\n'):
             if not line.startswith('t\t'):
                 continue
@@ -174,7 +174,7 @@ def derive_global(pid: int, name: str = CLASS, valid: Callable[[int], bool] = is
             if held is not None and struct.unpack('<Q', held)[0] == address:
                 return where - base, address
     raise SystemExit(f'no global pointing at {name}; only heap and stack copies, and the search '
-                     f'{derive.skipped(*left_out) or "skipped nothing"}')
+                     f'{search.skipped(*left_out) or "skipped nothing"}')
 
 
 def object_of(pid: int, name: str = CLASS, valid: Callable[[int], bool] = is_ref_database) -> int:
@@ -186,7 +186,7 @@ def object_of(pid: int, name: str = CLASS, valid: Callable[[int], bool] = is_ref
     """
     model = load_model()
     base = vtablemap.module_base(pid)
-    known = model.get('globals', {}) if model.get('key') == derive.build_key() else {}
+    known = model.get('globals', {}) if model.get('key') == offsets.build_key() else {}
     rva = known.get(name)
     if rva:
         b = channel.read(base + rva, 8)
@@ -195,7 +195,7 @@ def object_of(pid: int, name: str = CLASS, valid: Callable[[int], bool] = is_ref
             if valid(address):
                 return address
     rva, address = derive_global(pid, name, valid)
-    model['key'] = derive.build_key()
+    model['key'] = offsets.build_key()
     model.setdefault('globals', {})[name] = rva
     store_model(model)
     return address

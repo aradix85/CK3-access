@@ -12,7 +12,7 @@ import struct
 import numpy
 import pytest
 
-from product import anchor, channel, derive, mapdata, records, widgettree
+from product import anchor, channel, layout, mapdata, records, search, widgettree
 
 VTABLE, F_PARENT = 0x7FF700001000, 0xE8
 DB, TABLE, FIRST, SECOND = 0x20100000000, 0x20100001000, 0x20100100000, 0x20100300000
@@ -32,7 +32,7 @@ def use(monkeypatch: pytest.MonkeyPatch, laid_out: dict[int, bytes]) -> None:
 def test_a_chain_of_parents_ends_however_deep_and_a_circle_does_not() -> None:
     deep = {n: n - 1 for n in range(1, 101)}                   # a hundred under one another
     circle = {200: 201, 201: 202, 202: 200, 203: 200}           # three in a circle, one running into it
-    assert derive._ending_at_a_root(deep | circle) == 100
+    assert layout.ending_at_a_root(deep | circle) == 100
 
 
 def test_the_climb_to_the_root_is_as_long_as_the_tree_is_deep(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -45,8 +45,8 @@ def test_the_climb_to_the_root_is_as_long_as_the_tree_is_deep(monkeypatch: pytes
         return (VTABLE if field == 0 else widget - step if widget > top else 0).to_bytes(8, 'little')
 
     monkeypatch.setattr(channel, 'read', read)
-    monkeypatch.setattr(derive, 'tree', lambda root: {root: VTABLE})
-    assert derive.to_root(top + 59 * step, F_PARENT, {VTABLE}) == (top, {top: VTABLE})
+    monkeypatch.setattr(search, 'tree', lambda root: {root: VTABLE})
+    assert search.to_root(top + 59 * step, F_PARENT, {VTABLE}) == (top, {top: VTABLE})
 
 
 def test_a_parent_chain_that_comes_back_on_itself_stops(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -58,21 +58,21 @@ def test_a_parent_chain_that_comes_back_on_itself_stops(monkeypatch: pytest.Monk
 
     monkeypatch.setattr(channel, 'read', read)
     with pytest.raises(SystemExit, match='comes back on itself'):
-        derive.to_root(one, F_PARENT, {VTABLE})
+        search.to_root(one, F_PARENT, {VTABLE})
 
 
 def test_objects_come_back_in_the_order_asked_and_the_unreadable_are_counted(monkeypatch: pytest.MonkeyPatch) -> None:
     """`readmany` answers in order of address; the position proof takes the first families it meets."""
     monkeypatch.setattr(channel, 'readmany',
                         lambda addresses, size: {a: bytes(size) for a in sorted(addresses) if a != 5})
-    chunks, failed = derive.chunks_of([9, 5, 3, 7], 4)
+    chunks, failed = search.chunks_of([9, 5, 3, 7], 4)
     assert (list(chunks), failed) == ([9, 3, 7], 1)
 
 
 def test_the_size_of_an_object_is_the_commonest_distance_between_neighbours() -> None:
     pool = [0x1000 + n * 0x3C0 for n in range(10)] + [0x90000]
-    assert derive.object_size(pool) == (0x3C0, 0.9)
-    assert derive.object_size([0x1000]) == (0, 0.0)
+    assert search.object_size(pool) == (0x3C0, 0.9)
+    assert search.object_size([0x1000]) == (0, 0.0)
 
 
 def test_a_field_of_every_widget_lies_within_the_smallest_class(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -81,9 +81,9 @@ def test_a_field_of_every_widget_lies_within_the_smallest_class(monkeypatch: pyt
     few = {0x5000 + n * 0x100: 3 for n in range(20)}            # smaller, and too few to count
     monkeypatch.setattr(widgettree, 'class_map',
                         lambda _pid, objects: {address: str(kind) for address, kind in objects.items()})
-    assert derive._base_size(1, icons | buttons | few) == 0x3C0
+    assert layout.base_size(1, icons | buttons | few) == 0x3C0
     with pytest.raises(SystemExit, match='cannot be measured'):
-        derive._base_size(1, few)
+        layout.base_size(1, few)
 
 
 def widget(parent: int, own: float, above: float) -> bytes:
@@ -98,9 +98,9 @@ def widget(parent: int, own: float, above: float) -> bytes:
 def test_the_scale_is_the_pair_a_scaled_parent_proves() -> None:
     plain = {1: widget(0, 1.0, 1.0)} | {n: widget(1, 1.0, 1.0) for n in range(10, 60)}
     scaled = plain | {2: widget(1, 0.8, 1.0), 3: widget(2, 1.0, 0.8)}
-    assert derive._scale_field(scaled, 0) == 0x20
+    assert layout.scale_field(scaled, 0) == 0x20
     with pytest.raises(SystemExit, match='nothing is scaled'):
-        derive._scale_field(plain, 0)                           # two pairs hold 1.0 twice: no telling
+        layout.scale_field(plain, 0)                           # two pairs hold 1.0 twice: no telling
 
 
 def head(blocks: int, filled: int) -> bytes:

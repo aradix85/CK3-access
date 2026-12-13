@@ -227,7 +227,7 @@ def scales_for(addresses: Iterable[int]) -> Scales:
     Measured 23 August 2026 across all 2437 nodes of the main menu: the second is exactly the
     product of the own scales of every ancestor, no exceptions. So the engine already works that
     out for us and the parent chain does not need multiplying. Where the pair sits is derived
-    (`derive._scale_field`): +0x110 from 1.19 through 1.21.0.3.
+    (`layout.scale_field`): +0x110 from 1.19 through 1.21.0.3.
     """
     at = _offset('scale')
     out: Scales = {}

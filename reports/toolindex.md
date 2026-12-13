@@ -47,6 +47,17 @@ returns a pair, passed on as one thing, costs a run.
 | `readmany(addresses, count)` | value | Raw bytes per address, in as few questions as both limits allow; an address where the game |
 | `field_for(addresses, offset, width=1)` | dict | One field of many objects, as a whole number, keyed by the object. |
 
+## product\checking.py
+*Checking a stored derivation against the running game, and finding again alone the fields*
+
+| call | returns | does |
+|---|---|---|
+| `verify(fields, root, nodes, pid)` | value | The defects of the stored derivation against the running game, on a sample, each found by a |
+| `shortcut_field(buttons, bindings)` | value | Where a button holds the name of its shortcut: the one place where every string over |
+| `shortcut_place(fields, nodes, pid)` | str of value | Checks where a button keeps its shortcut, finds it again alone when the stored place |
+| `switch_defect(fields, nodes, pid)` | NoneType of value | Why the places of a switch do not hold on this game, or None: every check button holds |
+| `found_alone(fields, root, nodes, pid)` | value | Finds again alone, in seconds, the text of a text box and the scale where they moved; what |
+
 ## product\click.py
 *A click on a widget of the running game, and the questions it asks first.*
 
@@ -120,37 +131,14 @@ returns a pair, passed on as one thing, costs a run.
 | `main()` | nothing | python -m product.datatypes promotes: write `promotes.json` from `naslag\data_types`. |
 
 ## product\derive.py
-*Derives the field offsets of a widget object from the running game, through the channel.*
+*Derives the field offsets of a widget object from the running game, and rechecks the stored*
 
 | call | returns | does |
 |---|---|---|
-| `build_key()` | value | How you tell it is still the same build. If the exe changes, everything lapses. |
-| `scan(from_address, to_address)` | 2-tuple | Address -> vtable, and what the scan left out. Both come from the vtable comparison and do |
-| `skips(answer)` | value | What a scan or find left out. The DLL skips the stacks of its own threads, where copies of |
-| `skipped(*searches)` | value | What one or more searches left out, summed, as a clause; empty when nothing was. |
-| `tree(root)` | dict of value | Widget -> vtable under `root`, or nothing when the walk met a widget twice: then `root` was |
-| `chunks_of(addresses, size)` | 2-tuple | The first `size` bytes of each object, in the order asked: the position proof takes the first |
-| `object_size(addresses)` | 2-tuple | The size of one object of a class, measured, and the share of neighbours that showed it. |
-| `children_from_parents(chunks, f_parent, addresses)` | value | - |
-| `gui_text()` | value | Every gui file the engine loads, as one text: what the name prediction looks names up in. |
-| `localization_text()` | value | Every sentence the localization gives, as one text: what the text prediction looks in. |
-| `window_classes_of(pid)` | set | Where the vtables of every class with Window in its name are loaded in this run. |
-| `derive_all(pid)` | 2-tuple | Derive every field from a full scan. Expensive, so once per build. The widgets the scan found |
-| `all_in_scan(nodes, scanned, left_out)` | nothing | Every widget of the tree has to be in the full scan, or the scan missed some. |
-| `visibility_fields(fields, named, player, size)` | value | Derive the two visibility offsets by toggling a window and watching what moves, in the |
-| `position_from_tree(pid, fields)` | 3-tuple | Derive the position field a second time, from the live tree instead of the scan. |
-| `store(fields)` | nothing | - |
-| `kept()` | NoneType of value | The derivation on disk, of whichever build it was made on. |
-| `stored()` | value | The derivation of this build, or None when the one on disk is of another. |
-| `tooltip_root(pid, fields, root)` | value | The root outside the tree that holds the tooltip being shown, found without a scan. |
-| `to_root(address, f_parent, widget_vtables)` | 2-tuple | Up until the parent carries no widget vtable, and the tree from there. The climb is as long |
-| `quick_root(fields, pid)` | 2-tuple | From seed widgets up to the roots, then return the largest tree. |
-| `verify(fields, root, nodes, pid)` | value | Recheck the stored derivation against the game running right now, with predictions that are |
-| `switch_defect(fields, nodes, pid)` | NoneType of value | Why the places of a switch do not hold on this game, or None when they hold or were never |
-| `fields_for(pid, recheck=True, player=False)` | 3-tuple | The path walked at every start: the derivation, the root of the tree, and what happened. |
-| `configure_channel(fields)` | nothing | Hands the derived offsets to the DLL. The DLL knows nothing about CK3; all knowledge about |
-| `regions(pid)` | value | The memory regions of the game, asked for from the outside. |
-| `seed_batches(pid)` | iterator | Per piece of memory the addresses found, and what the scan of that piece left out, until |
+| `derive_all(pid)` | 2-tuple | Every field derived from a full scan, once per build, with the widgets the scan found to |
+| `all_in_scan(nodes, scanned, left_out)` | nothing | Stops when a widget of the tree is missing from the full scan, which skips the channel's |
+| `position_from_tree(pid, fields)` | 3-tuple | The position field derived again from the live tree, which decides over the scan, |
+| `fields_for(pid, recheck=True, player=False)` | 3-tuple | The path walked at every start, returning the fields, the root of the tree and what |
 
 ## product\filetips.py
 *Tooltips as the gui files write them: the explanation of a line, and the words for a picture*
@@ -261,6 +249,26 @@ returns a pair, passed on as one thing, costs a run.
 | `label_of(model)` | value | What names a value or a list: the concept of the game that the words of its data function |
 | `words_table()` | value | The localisation, which `guimap.localization` reads once a run. |
 
+## product\layout.py
+*Deriving the fields of the tree from the scan, parent, children, count, size, position and*
+
+| call | returns | does |
+|---|---|---|
+| `base_size(pid, objects)` | value | How far a field every widget carries can lie: the size of the smallest widget class with a |
+| `reach(chunks)` | value | How many bytes of each object were read, which is how far a field is looked for. |
+| `pair(chunk, offset)` | 2-tuple | - |
+| `ending_at_a_root(parent)` | value | How many objects have a chain of parents that ends, each looked at once, however deep |
+| `parent_field(chunks, addresses)` | value | The parent field: where nearly every chain of parents ends at a root without a cycle, |
+| `children_from_parents(chunks, f_parent, addresses)` | value | - |
+| `count_field(chunks, children_of)` | value | The child count: a 32-bit number equal to the number of children for an overwhelming |
+| `child_field(chunks, children_of)` | value | The child list: a pointer to a block that holds exactly the children naming this object as |
+| `in_proportion(width, height, window_width, window_height)` | bool of value | Does a root of this size span the whole gui space: the same scale on both axes against the |
+| `position_like(chunks, f_parent, offset)` | 3-tuple | (does it hold, distinct places, share of families spread) for a candidate position field. |
+| `size_field(chunks, roots, window_width, window_height)` | value | The size field: the pair of floats on a root that gives the same scale on both axes against |
+| `pos_field(chunks, f_parent, f_size)` | value | The position field: of the offsets that fit their parents and spread their siblings, the one |
+| `scale_field(chunks, f_parent)` | value | The scale field: a widget's own scale and the scale from above side by side, the second |
+| `scale_from_tree(fields, nodes, pid)` | value | The scale offset, from every widget of the tree read as far as the smallest one goes: five |
+
 ## product\livewindow.py
 *A window of the running game as a record: the game as a reader holds it, and the widgets of*
 
@@ -316,6 +324,18 @@ returns a pair, passed on as one thing, costs a run.
 | `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone: a few reads where |
 | `derive_layout(pid, kind)` | value | Where the key sits in a record of this database, kept under the key of this exe. |
 | `main(pid)` | nothing | - |
+
+## product\offsets.py
+*The derived offsets: their shape, the file that keeps them under a key of the exe, and*
+
+| call | returns | does |
+|---|---|---|
+| `build_key()` | value | The key of this build of the exe, from its size and time: when the exe changes, a derivation lapses. |
+| `store(fields)` | nothing | - |
+| `kept()` | NoneType of value | The derivation on disk, of whichever build it was made on. |
+| `stored()` | value | The derivation of this build, or None when the one on disk is of another. |
+| `publish(fields)` | nothing | Hand `onscreen` the offsets it reads by. |
+| `configure_channel(fields)` | nothing | Hands the derived offsets to the DLL, which walks nothing until then and knows nothing of CK3. |
 
 ## product\onscreen.py
 *What of the widget tree is on screen, and where: the state byte and alpha that decide whether a*
@@ -460,6 +480,22 @@ returns a pair, passed on as one thing, costs a run.
 | `check(folder=SCREENS)` | value | Every screen file against the gui files as they are on disk right now. |
 | `main()` | nothing | - |
 
+## product\search.py
+*Finding widgets in memory: the scan, the tree under a root, and the root of the interface.*
+
+| call | returns | does |
+|---|---|---|
+| `scan(from_address, to_address)` | 2-tuple | Address -> vtable for every widget-shaped object between two addresses, the whole memory when |
+| `skips(answer)` | value | What a scan or find left out, per kind with regions and bytes: the stacks of the DLL's own |
+| `skipped(*searches)` | value | What one or more searches left out, summed, as a clause, empty when nothing was, so that "not |
+| `tree(root)` | dict of value | Widget -> vtable under `root`, or nothing when the walk met a widget twice and `root` was a |
+| `chunks_of(addresses, size)` | 2-tuple | The first `size` bytes of each object, in the order asked, and how many could not be read. |
+| `object_size(addresses)` | 2-tuple | The size of one object of a class, as the commonest distance between neighbours from one |
+| `to_root(address, f_parent, widget_vtables)` | 2-tuple | Up until the parent carries no widget vtable, as far as the tree is deep, and the tree from |
+| `quick_root(fields, pid)` | 2-tuple | The root of the interface: up from seed widgets to their roots, the first tree of 1500 |
+| `regions(pid)` | value | The committed private memory regions of the game, asked from outside, so that a scan can be |
+| `seed_batches(pid)` | iterator | Per piece of memory of about 64 MB the widget addresses found and what the scan of it left |
+
 ## product\speech.py
 *Thin seam to NVDA. Everything the user needs to hear passes through here.*
 
@@ -487,6 +523,19 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `utf8()` | nothing | UTF-8 out, an unprintable character replaced rather than fatal, and a line at a time. |
 
+## product\textfields.py
+*Where a widget keeps its name and a text box its text, and how a string of the game is read.*
+
+| call | returns | does |
+|---|---|---|
+| `gui_names(names, gui)` | value | How many of these names stand in the gui files, or 0 when that is not most of at least |
+| `cstring(chunk, offset)` | NoneType of value | A string in the 32-byte layout of MSVC, in the object itself at a capacity of 15 and behind |
+| `gui_text()` | value | Every gui file the engine loads, as one text: what the name prediction looks names up in. |
+| `localization_text()` | value | Every sentence the localization gives, as one text: what the text prediction looks in. |
+| `name_field(chunks, gui)` | value | The name field: where most names stand literally in the gui files of the game. |
+| `text_field(text_boxes, translation, f_name)` | value | The text field: where most texts of the text boxes, read to the measured size of a text |
+| `text_boxes_of(nodes, pid)` | list | - |
+
 ## product\tooltip.py
 *The tooltip the game itself shows, asked by moving the game's hover point and read from its root.*
 
@@ -497,6 +546,14 @@ returns a pair, passed on as one thing, costs a run.
 | `screen_order(rects)` | list | Boxes as the screen shows them: rows from the top, a row being boxes whose heights |
 | `texts(game, top)` | value | The tooltip that is drawn now, line by line as the screen shows it; empty when none is. |
 | `at(game, x, y)` | value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
+
+## product\tooltiproot.py
+*The root outside the tree that holds the tooltip of now, reached from a global of the exe.*
+
+| call | returns | does |
+|---|---|---|
+| `tooltip_root(pid, fields, root)` | value | The root outside the tree that holds the tooltip being shown, two reads from a global of |
+| `tooltip_through(global_address, slot, root, f_name)` | NoneType of value | The tooltip root along a stored route, or None when the route no longer leads there. |
 
 ## product\topwindow.py
 *Which windows the running game shows, the one on top first, and that window as its lines.*
@@ -561,6 +618,15 @@ returns a pair, passed on as one thing, costs a run.
 | `strip_markup(text)` | value | Strips the game's markup codes; those do not appear in the localization files. |
 | `strings(addresses, field)` | value | The string each widget holds at `field`, as memory holds it, line ends included; a widget |
 | `class_map(pid, addresses)` | dict | Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list. |
+
+## product\windowflags.py
+*Deriving the window flag and alpha by opening and closing a window, and which classes are*
+
+| call | returns | does |
+|---|---|---|
+| `window_classes_of(pid)` | set | Where the vtables of every class with Window in its name are loaded in this run. |
+| `visibility_fields(fields, named, player, size)` | value | The window flag and alpha in the `size` bytes of a window object, derived by opening |
+| `with_visibility(pid, fields, root, player)` | 2-tuple | Adds the two visibility offsets where this game state has the windows to derive them |
 
 ## product\wording.py
 *The reader's own sentences, in the language the game shows.*

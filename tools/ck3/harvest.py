@@ -50,10 +50,10 @@ from typing import TYPE_CHECKING, Literal, TypedDict
 from product import (
     channel,
     click,
-    derive,
     guimap,
     hotkeys,
     hud,
+    offsets,
     onscreen,
     pairing,
     paths,
@@ -204,7 +204,7 @@ def header(game: windowmap.Game, baseline: set[str]) -> Header:
     """What every record of one round shares, read now: when, the build, the date, the bare
     screen, the player and the derivation."""
     player, player_name = records.player(game.pid)
-    return {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': derive.build_key(),
+    return {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': offsets.build_key(),
             'game_date': game_date(game.tree()), 'baseline': sorted(baseline),
             'player': player, 'player_name': player_name,
             'fields': {k: v for k, v in game.fields.items() if isinstance(v, int)}}

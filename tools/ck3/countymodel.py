@@ -23,8 +23,8 @@ from product import (
     channel,
     conversion,
     counties,
-    derive,
     numbering,
+    offsets,
     records,
     terminal,
     wars,
@@ -346,7 +346,7 @@ def derive_layout(pid: int, save: str) -> dict[str, int]:
     places.update(find_records(pid, conversion.CLASS, 'task', tasks))
     places.update(find_records(pid, wars.CLASS, 'war', fought))
     stored = anchor.load_model()
-    if stored.get('key') != derive.build_key():
+    if stored.get('key') != offsets.build_key():
         raise SystemExit('the stored model is of another build: derive the character record first, '
                          'python -m tools.ck3.model <pid> <save>')
     stored['counties'] = places

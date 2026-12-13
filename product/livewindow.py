@@ -5,7 +5,7 @@ This is the product side of the live tree. The reader stands on it, and so does 
 looks into an open window; the actions on the game - the console, the bare screen - are
 `windowmap.Game`, which builds on the `Game` here.
 """
-from product import derive, hotkeys, onscreen, pairing, widgettree
+from product import derive, hotkeys, onscreen, pairing, widgettree, windowflags
 
 # A live window is read once two walks of it this many seconds apart are the same, and after this
 # many walks as it stands (`record`).
@@ -19,10 +19,10 @@ class Game:
 
     def __init__(self, pid: int, player: bool = False) -> None:
         """`player` is the reader starting: a derivation asks the player for F1 instead of
-        pressing it (`derive.visibility_fields`)."""
+        pressing it (`windowflags.visibility_fields`)."""
         self.pid = pid
         self.fields, self.root, self.why = derive.fields_for(pid, player=player)
-        self.window_classes = derive.window_classes_of(pid)
+        self.window_classes = windowflags.window_classes_of(pid)
 
     def tree(self) -> widgettree.Nodes:
         """The root is looked up once. Looking it up every round cost fifty seconds per window

@@ -7,7 +7,7 @@ dictionary here, laid out the way the game laid it out on 21 October 2026.
 """
 import pytest
 
-from product import channel, derive, vtablemap
+from product import channel, offsets, tooltiproot, vtablemap
 
 BASE, HOLDER, ROOT, TIP, OTHER = 0x7FF700000000, 0x25A6F1B27B0, 0x25A6F22AD30, 0x25A6F1B2C90, 0x25A7425F460
 GLOBAL, SLOT, F_NAME = 0x5C7E3E8, 0xD0, 0x1B8
@@ -25,18 +25,18 @@ def memory(beside: int) -> dict[int, bytes]:
             OTHER: bytes(F_NAME) + name_block('_root_')}
 
 
-def fields() -> derive.Fields:
+def fields() -> offsets.Fields:
     return {'key': 'build', 'parent': 0xE8, 'children': 0xF0, 'count': 0xFC, 'position': 0x118,
             'size': 0x128, 'name': F_NAME, 'text': 0x390, 'objects': 0, 'unreadable': 0, 'roots': 0,
             'gui_global': GLOBAL, 'root_slot': SLOT}
 
 
 @pytest.fixture
-def game(monkeypatch: pytest.MonkeyPatch) -> list[derive.Fields]:
+def game(monkeypatch: pytest.MonkeyPatch) -> list[offsets.Fields]:
     """A running game in a dictionary; what gets stored lands in the list it returns."""
-    stored: list[derive.Fields] = []
+    stored: list[offsets.Fields] = []
     monkeypatch.setattr(vtablemap, 'module_base', lambda _pid: BASE)
-    monkeypatch.setattr(derive, 'store', lambda found: stored.append(found.copy()))
+    monkeypatch.setattr(offsets, 'store', lambda found: stored.append(found.copy()))
     return stored
 
 
@@ -50,32 +50,32 @@ def use(monkeypatch: pytest.MonkeyPatch, laid_out: dict[int, bytes]) -> None:
 
 
 def test_a_route_that_still_holds_is_used_without_deriving(
-        monkeypatch: pytest.MonkeyPatch, game: list[derive.Fields]) -> None:
+        monkeypatch: pytest.MonkeyPatch, game: list[offsets.Fields]) -> None:
     use(monkeypatch, memory(beside=TIP))
 
     def no_derivation(*_: int) -> tuple[int, int]:
         raise AssertionError('derived although the stored route still holds')
 
-    monkeypatch.setattr(derive, '_tooltip_route', no_derivation)
-    assert derive.tooltip_root(1, fields(), ROOT) == TIP
+    monkeypatch.setattr(tooltiproot, '_tooltip_route', no_derivation)
+    assert tooltiproot.tooltip_root(1, fields(), ROOT) == TIP
     assert game == []
 
 
 def test_a_route_to_another_widget_is_derived_again(
-        monkeypatch: pytest.MonkeyPatch, game: list[derive.Fields]) -> None:
+        monkeypatch: pytest.MonkeyPatch, game: list[offsets.Fields]) -> None:
     laid_out = memory(beside=OTHER)                  # the old place now holds a widget of another name
     laid_out[HOLDER + 0x40 + SLOT] = ROOT.to_bytes(8, 'little') + TIP.to_bytes(8, 'little')
     laid_out[BASE + GLOBAL + 0x10] = (HOLDER + 0x40).to_bytes(8, 'little')
     use(monkeypatch, laid_out)
-    monkeypatch.setattr(derive, '_tooltip_route', lambda _pid, _root, _base, _name: (GLOBAL + 0x10, SLOT))
+    monkeypatch.setattr(tooltiproot, '_tooltip_route', lambda _pid, _root, _base, _name: (GLOBAL + 0x10, SLOT))
 
-    assert derive.tooltip_root(1, fields(), ROOT) == TIP
+    assert tooltiproot.tooltip_root(1, fields(), ROOT) == TIP
     assert [(f['gui_global'], f['root_slot']) for f in game] == [(GLOBAL + 0x10, SLOT)]
 
 
 def test_a_route_that_misses_the_root_of_the_tree_is_not_believed(
-        monkeypatch: pytest.MonkeyPatch, game: list[derive.Fields]) -> None:
+        monkeypatch: pytest.MonkeyPatch, game: list[offsets.Fields]) -> None:
     use(monkeypatch, memory(beside=TIP))
-    assert derive._tooltip_through(BASE + GLOBAL, SLOT, ROOT + 8, F_NAME) is None
-    assert derive._tooltip_through(BASE + GLOBAL, SLOT + 8, ROOT, F_NAME) is None
+    assert tooltiproot.tooltip_through(BASE + GLOBAL, SLOT, ROOT + 8, F_NAME) is None
+    assert tooltiproot.tooltip_through(BASE + GLOBAL, SLOT + 8, ROOT, F_NAME) is None
     assert game == []

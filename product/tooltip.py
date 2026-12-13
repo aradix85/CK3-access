@@ -15,12 +15,12 @@ from typing import NamedTuple
 from product import (
     channel,
     concepts,
-    derive,
     gamewindow,
     guimap,
     icons,
     livewindow,
     onscreen,
+    tooltiproot,
     widgettree,
 )
 
@@ -50,7 +50,7 @@ def title(tip: Tip) -> str | None:
 
 
 def root(game: livewindow.Game) -> int:
-    return derive.tooltip_root(game.pid, game.fields, game.root)
+    return tooltiproot.tooltip_root(game.pid, game.fields, game.root)
 
 
 def screen_order(rects: dict[int, tuple[float, float, float, float]]) -> list[int]:

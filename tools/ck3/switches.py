@@ -10,7 +10,7 @@ Without the first step the second is not unique: another byte runs together with
 four other pointers, and it is not the state.
 
 The places go into `reports\fields.json` beside the others; every start rechecks them with the
-predictions of step two (`derive.switch_defect`). This module is the research side and is not on
+predictions of step two (`checking.switch_defect`). This module is the research side and is not on
 the reader's route.
 
 Usage:  python -m tools.ck3.switches <pid>     with a game loaded; it opens the character window
@@ -20,7 +20,19 @@ import sys
 import time
 from collections.abc import Callable
 
-from product import channel, derive, guimap, livewindow, onscreen, pairing, widgets, widgettree
+from product import (
+    channel,
+    checking,
+    guimap,
+    livewindow,
+    offsets,
+    onscreen,
+    pairing,
+    search,
+    widgets,
+    widgettree,
+    windowflags,
+)
 
 SPAN = 1024         # how far into an icon the pointer is looked for
 FAR = 512           # and how far behind a pointer the frame
@@ -94,19 +106,19 @@ def switch_place(own: dict[int, bytes], far: dict[int, bytes]) -> tuple[int, int
 def derive_places(game: livewindow.Game) -> tuple[int, int, int, int]:
     """(picture, icon frame, button frame, checked) of the running game, with the character window
     opened for its icons and shut again."""
-    channel.ask(f'sendkey {derive.KEY}')
+    channel.ask(f'sendkey {windowflags.KEY}')
     for _ in range(20):
         time.sleep(0.5)
         nodes = game.tree()
-        windows = [a for a, k in nodes.items() if k[0] in game.window_classes and k[6] == derive.SUBJECT]
+        windows = [a for a, k in nodes.items() if k[0] in game.window_classes and k[6] == windowflags.SUBJECT]
         if onscreen.shown(nodes, windows):
             break
     else:
-        raise SystemExit(f'{derive.SUBJECT} did not open on its key, so there are no icons to anchor on')
-    record, nodes, _, _ = livewindow.record(game, derive.SUBJECT, None, nodes)
+        raise SystemExit(f'{windowflags.SUBJECT} did not open on its key, so there are no icons to anchor on')
+    record, nodes, _, _ = livewindow.record(game, windowflags.SUBJECT, None, nodes)
     table, local, known, root = guimap.tables()
-    paired = pairing.pairs(derive.SUBJECT, table, local, known, root, record,
-                           widgets.expansion(derive.SUBJECT, table, local, known))
+    paired = pairing.pairs(windowflags.SUBJECT, table, local, known, root, record,
+                           widgets.expansion(windowflags.SUBJECT, table, local, known))
     literal = literal_frames(paired)
     picture, icon_frame = anchor(literal, channel.readmany(literal, SPAN),
                                  lambda addresses: channel.readmany(addresses, FAR))
@@ -115,7 +127,7 @@ def derive_places(game: livewindow.Game) -> tuple[int, int, int, int]:
 
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
     checks = [a for a, kind in classes.items() if kind == onscreen.CHECK_BUTTON]
-    size, _ = derive.object_size(checks)
+    size, _ = search.object_size(checks)
     own = channel.readmany(checks, size)
     pictures = {a: int.from_bytes(chunk[picture:picture + 8], 'little') for a, chunk in own.items()}
     behind = channel.readmany(set(pictures.values()), FAR)
@@ -133,10 +145,10 @@ def renew(game: livewindow.Game) -> str:
     before = (fields.get('picture'), fields.get('icon_frame'), fields.get('button_frame'), fields.get('checked'))
     now = derive_places(game)
     fields['picture'], fields['icon_frame'], fields['button_frame'], fields['checked'] = now
-    defect = derive.switch_defect(fields, {a: k[0] for a, k in game.tree().items()}, game.pid)
+    defect = checking.switch_defect(fields, {a: k[0] for a, k in game.tree().items()}, game.pid)
     if defect:
         raise SystemExit(f'derived, and the check of every start turns it down: {defect}')
-    derive.store(fields)
+    offsets.store(fields)
     return ('the four places of a switch stand where they stood' if now == before else
             f'the places of a switch are {now}, where they were {before}') + ', and the check of every start holds'
 

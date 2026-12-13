@@ -5,6 +5,7 @@ Outcomes, newest day first. No release yet.
 ## 2026-12-14
 - What a player gets stands in product/, the measuring tools in tools/; a test holds the reader to exactly product/ and product/ to nothing of tools/. The reader says the same.
 - The reading rule is ten files of one subject each, the longest 247 lines, and reading a harvested window by hand is python -m tools.ck3.readout. The reader says the same.
+- The derivation is eight files of one subject each, the longest 277 lines; python -m tools.ck3.showfields prints what a start derives. It derives the same offsets.
 
 ## 2026-12-13
 - A yardstick for refactoring: what the reader says over every harvested window, written to one file and compared line for line; two counters of the code rules may only fall.
@@ -359,7 +360,7 @@ Outcomes, newest day first. No release yet.
 - Paths come from the registry and Steam alone, and the build finds MSVC through vswhere: no path of one machine is written anywhere. The DLL is two source files.
 - `derive.py` is three layers without a cycle, and `guimap` expands every window without a silent hole, a window declared as a type only once.
 - A click and a shortcut fire every onclick of a block, in order; the holding view opens with Alt+S.
-- `derive.tooltip_root` finds the game's tooltip in milliseconds instead of a 21-second scan; the move-camp planner opens from the camp's map icon.
+- `tooltiproot.tooltip_root` finds the game's tooltip in milliseconds instead of a 21-second scan; the move-camp planner opens from the camp's map icon.
 - ruff and clang-tidy enforce the rules against silent or blind catches and dead code; `tests/test_loading.py` fails on a script that does work when it is loaded.
 
 ## 2026-10-06

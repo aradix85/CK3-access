@@ -17,7 +17,7 @@ import os
 from collections.abc import Callable
 from typing import NoReturn
 
-from product import channel, derive, onscreen, paths, speech, terminal
+from product import channel, derive, offsets, onscreen, paths, speech, terminal
 
 # Takes the place of the NVDA client once `main` runs; importing this module changes nothing.
 heard = speech.Recorder()
@@ -62,7 +62,7 @@ def _raises(call: Callable[[], object], expected: type[BaseException]) -> bool:
     return False
 
 
-def field_moved(pid: int, fields: derive.Fields) -> None:
+def field_moved(pid: int, fields: offsets.Fields) -> None:
     """Move an offset in a copy of the derivation and let the ordinary start path trip over it.
 
     The copy is what keeps this safe to run: `reports\\fields.json` is never touched, so a proof
@@ -80,16 +80,16 @@ def field_moved(pid: int, fields: derive.Fields) -> None:
     def enough(pid: int) -> NoReturn:
         raise _Enough(pid)
 
-    stored_at, derive_all = derive.STORED, derive.derive_all
-    derive.STORED = copy
+    stored_at, derive_all = offsets.STORED, derive.derive_all
+    offsets.STORED = copy
     derive.derive_all = enough
     try:
         if not _raises(lambda: derive.fields_for(pid), _Enough):
             raise SystemExit('a moved offset passed the check; the check is broken, not the offset')
     finally:
-        derive.STORED, derive.derive_all = stored_at, derive_all
+        offsets.STORED, derive.derive_all = stored_at, derive_all
         onscreen.use_fields(fields.get('alpha'), fields.get('flag'), fields.get('scale'))
-        derive.configure_channel(fields)        # the moved copy reached the DLL too; put it back
+        offsets.configure_channel(fields)        # the moved copy reached the DLL too; put it back
         os.remove(copy)
 
 
@@ -101,7 +101,7 @@ def main() -> None:
                          'run this again.')
     speech._client = heard
     pid = int(channel.ask('hello').split('\t')[1])
-    fields = derive.stored()
+    fields = offsets.stored()
     if not fields:
         raise SystemExit('There is no stored derivation to move an offset in. Let the game start '
                          'once and run this again.')

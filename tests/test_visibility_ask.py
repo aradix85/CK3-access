@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from product import channel, derive, speech
+from product import channel, speech, windowflags
 
 SUBJECT, CONTROL = 0x1000, 0x2000
 FLAG, ALPHA, COUNTER, SIZE = 0x0D0, 0x108, 0x3AC, 0x3F0
@@ -47,9 +47,9 @@ def test_the_player_is_asked_and_no_key_is_sent(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(channel, 'ask', refused)
     monkeypatch.setattr(channel, 'read', read)
     monkeypatch.setattr(time, 'sleep', lambda _seconds: None)
-    named = {derive.SUBJECT: SUBJECT, derive.CONTROL: CONTROL}
-    fields = derive.visibility_fields({}, named, player=True, size=SIZE)  # type: ignore[typeddict-item]
+    named = {windowflags.SUBJECT: SUBJECT, windowflags.CONTROL: CONTROL}
+    fields = windowflags.visibility_fields({}, named, player=True, size=SIZE)  # type: ignore[typeddict-item]
     assert (fields['flag'], fields['alpha']) == (FLAG, ALPHA)
     assert len(asked) == 2 and all('F1' in text for text in asked)
     with pytest.raises(AssertionError, match='sendkey 112'):
-        derive.visibility_fields({}, named, player=False, size=SIZE)  # type: ignore[typeddict-item]
+        windowflags.visibility_fields({}, named, player=False, size=SIZE)  # type: ignore[typeddict-item]

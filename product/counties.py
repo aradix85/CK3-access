@@ -13,7 +13,7 @@ Product side: nothing here loads a measuring tool.
 import struct
 from typing import NamedTuple
 
-from product import anchor, channel, derive, numbering, records
+from product import anchor, channel, numbering, offsets, records
 
 MANAGER = '.?AVCCountyManager@@'
 COUNTY = '.?AVCCountyData@@'
@@ -38,7 +38,7 @@ class Keyed(NamedTuple):
 def layout() -> dict[str, int] | None:
     """Where the counties stand for this build of the game, or None when not derived for it."""
     model = anchor.load_model()
-    return model.get('counties') if model.get('key') == derive.build_key() else None
+    return model.get('counties') if model.get('key') == offsets.build_key() else None
 
 
 def manager(pid: int, places: dict[str, int]) -> int:

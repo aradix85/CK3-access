@@ -26,7 +26,7 @@ import struct
 import sys
 from typing import TypeVar
 
-from product import anchor, channel, database, derive, mapdata, records, terminal
+from product import anchor, channel, database, mapdata, offsets, records, terminal
 
 # Where the key sits in a record of one database: `record`, `key`, and `array` or `pointer`.
 Layout = dict[str, int]
@@ -482,7 +482,7 @@ def _one_reading(readings: dict[tuple[int, int, int], dict[int, str]]) -> tuple[
 
 def _stored(kind: str) -> Layout | None:
     stored = anchor.load_model()
-    if stored.get('key') != derive.build_key():
+    if stored.get('key') != offsets.build_key():
         return None
     return stored.get('databases', {}).get(kind)
 
@@ -498,7 +498,7 @@ def derive_layout(pid: int, kind: str) -> Layout:
     else:
         layout = _derive_array(address, known)
     stored = anchor.load_model()
-    stored['key'] = derive.build_key()
+    stored['key'] = offsets.build_key()
     stored.setdefault('databases', {})[kind] = layout
     anchor.store_model(stored)
     return layout

@@ -20,7 +20,7 @@ The field offsets live in `reports\\model.json` and are derived by `model.py`, n
 import os
 import sys
 
-from product import derive, onscreen, records, terminal, widgettree
+from product import derive, onscreen, records, terminal, textfields, widgettree
 from tools.ck3 import model, savegame
 
 
@@ -31,7 +31,7 @@ def text_boxes(nodes: widgettree.Nodes) -> list[int]:
     the neighbour from the same pool - shader names and fragments of shader code. Which vtable it
     is differs per build, so it is determined here and not written down.
     """
-    translation = derive.localization_text()
+    translation = textfields.localization_text()
     hit: dict[int, int] = {}
     for vtable, *_, text in nodes.values():
         clean = widgettree.strip_markup(text)

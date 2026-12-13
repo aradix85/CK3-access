@@ -36,6 +36,7 @@ from product import (
     records,
     screens,
     terminal,
+    tooltiproot,
 )
 from tools import restore_launcher
 from tools.ck3 import harvest, model, place, savegame, states, switches, windowmap
@@ -152,7 +153,7 @@ def seat(pid: int) -> str:
 def windows(pid: int) -> str:
     game = windowmap.Game(pid)
     missing, live, _ = windowmap.unmapped(pid, game)
-    root = derive.tooltip_root(pid, game.fields, game.root)
+    root = tooltiproot.tooltip_root(pid, game.fields, game.root)
     return 'the game builds {} window objects under {} names, {}; the tooltip root is at {:x}'.format(
         sum(live.values()), len(live),
         f"and the files declare none of these: {', '.join(missing)}" if missing else 'all of them declared in the files', root)

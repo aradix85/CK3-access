@@ -8,7 +8,7 @@ stored places on what it reads, and stops with a sentence that names them where 
 """
 import struct
 
-from product import anchor, channel, derive, vtablemap
+from product import anchor, channel, offsets, vtablemap
 
 STRING_IN_PLACE = 15
 
@@ -43,7 +43,7 @@ def value_of(chunk: bytes, offset: int, form: str) -> int | float:
 
 def stored() -> anchor.Model | None:
     model = anchor.load_model()
-    return model if model.get('key') == derive.build_key() else None
+    return model if model.get('key') == offsets.build_key() else None
 
 
 def _own_numbers(data: bytes, stride: int, model: anchor.Model, first: int) -> int:
@@ -236,7 +236,7 @@ def player(pid: int) -> tuple[int, str | None]:
     the windows are there - and everything measured after it is about somebody else.
     """
     model = stored()
-    if model is None or model.get('player_key') != derive.build_key() or not model.get('player_spots'):
+    if model is None or model.get('player_key') != offsets.build_key() or not model.get('player_spots'):
         raise SystemExit('there is no derivation of where the player is kept for this build; '
                          'run `python -m tools.ck3.model <pid> --player <save>` on the state '
                          'that save belongs to')

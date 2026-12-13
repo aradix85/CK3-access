@@ -43,7 +43,7 @@ import subprocess
 import sys
 from collections.abc import Callable, Mapping
 
-from product import click, derive, guimap, paths, records, terminal
+from product import click, guimap, offsets, paths, records, terminal
 from tools.ck3 import hand, harvest, windowmap
 
 REPORT = os.path.join(paths.REPORTS, 'compare.json')
@@ -173,7 +173,7 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
     round spent a minute of every eighty seconds loading (24 November 2026)."""
     mapped = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
     player = records.player(pid)[1]
-    build = derive.build_key()
+    build = offsets.build_key()
     left = []
     for window, old in sorted(harvest.records_on_disk().items()):
         if not harvest.player_route(old) or old['player_name'] != player:  # type: ignore[typeddict-item]

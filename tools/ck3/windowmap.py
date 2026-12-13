@@ -34,15 +34,16 @@ from typing import TypedDict
 from product import (
     channel,
     click,
-    derive,
     guimap,
     hotkeys,
     livewindow,
     memory,
+    offsets,
     onscreen,
     paths,
     records,
     terminal,
+    textfields,
     vtablemap,
     widgettree,
 )
@@ -731,7 +732,7 @@ class Game(livewindow.Game):
         The writing test first did this with a full tree walk, and at 83,000 nodes that cost over
         two seconds per attempt, four times per window. This way it is one read.
         """
-        return derive._cstring(channel.read_known(address + self.fields['text'], 32), 0) or ''
+        return textfields.cstring(channel.read_known(address + self.fields['text'], 32), 0) or ''
 
     def set_console(self, on: bool, nodes: widgettree.Nodes | None = None) -> widgettree.Nodes:
         """Open or close the console, and prove it with the flag byte before typing anything.
@@ -952,7 +953,7 @@ def store_window_keys(pid: int, found: dict[str, str | list[tuple[str, str, str]
     1.21, kept one until 4 December 2026, and after a patch it read as a window whose keys moved.
     """
     _, player = records.player(pid)
-    stand = {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': derive.build_key(), 'player': player}
+    stand = {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': offsets.build_key(), 'player': player}
     report = json.loads(pathlib.Path(WINDOW_KEYS).read_text(encoding='utf-8')) if os.path.exists(WINDOW_KEYS) else {}
     declared = guimap.windows()
     report = {window: entry for window, entry in report.items() if window in declared}
@@ -1065,7 +1066,7 @@ def main() -> None:
             out['reason'] = ('declared as a {} inside a types block, where GUI.CreateWidget '
                              'does not look'.format(row['shape']))
         mapped[name] = out
-    result: WindowMap = {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': derive.build_key(), 'windows': mapped}
+    result: WindowMap = {'measured': time.strftime('%Y-%m-%d %H:%M'), 'exe': offsets.build_key(), 'windows': mapped}
     target = os.path.abspath(OUT if not (chosen or limit) else os.path.join(paths.WORK, 'windows_trial.json'))
     if chosen or limit:
         print('a trial run does not overwrite the map; writing the trial beside it')

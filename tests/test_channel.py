@@ -24,7 +24,7 @@ from typing import NoReturn
 
 import pytest
 
-from product import channel, derive
+from product import channel, search
 
 # What the target hands the test: its process number, the addresses of its objects, the key log, and
 # which build of the DLL it runs.
@@ -256,7 +256,7 @@ def test_every_command(host: Host) -> None:
     check(f'scan {h(COMBINED + 1024)} {h(COMBINED + 3072)}', 'only the part inside the stretch counts',
           lambda ls: kind(ls, 'uncached') == [['uncached', '1', '2048']])
     check(f'scan {h(COMBINED)} {h(COMBINED + 4096)}', 'and Python reads it as the DLL says it',
-          lambda ls: derive.skipped(derive.skips('\n'.join(ls))) == 'skipped 1 region of memory without a cache, 4 kB')
+          lambda ls: search.skipped(search.skips('\n'.join(ls))) == 'skipped 1 region of memory without a cache, 4 kB')
 
     check('count', 'hung in, all four counted', lambda ls: [row[2] for row in counts(ls).values()] == ['counted'] * 4)
     wait_then(1.5, 'count', 'every counter moved', lambda ls: all(int(row[3]) >= 10 for row in counts(ls).values()))

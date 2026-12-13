@@ -92,7 +92,7 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 | | Part | What it is for |
 |---|---|---|
 | 6.1 | **The channel** — `dll/channel.cpp`, `dll/input.cpp`, `dll/channel.h`, `product/channel.py` | a few primitives over a pipe; knows nothing about the game |
-| 6.2 | **Derivation** — `product/derive.py` | derives the memory offsets and rechecks them at each start |
+| 6.2 | **Derivation** — `product/derive.py`, `product/checking.py` | derives the memory offsets and rechecks them at each start |
 | 6.3 | **Visibility** — `product/widgettree.py`, `product/onscreen.py`, `product/livewindow.py` | the widget tree, what of it is really on screen, and which window lies on top |
 | 6.4 | **Input** | keys taken before the game sees them; clicks and keys posted inward |
 | 6.5 | **Reading the game** | five independent sources; their disagreement is the test |
@@ -162,7 +162,7 @@ whatever lies underneath.
   game is in front a posted move sets that point, with no click and without the real pointer;
   behind another window the real pointer rules. A click on the map takes what lies under the hover
   point, so: hover, read the tooltip, then click. The text stands in `_tooltip_root_`, a root
-  outside the widget tree (`derive.tooltip_root`) that keeps its last text, so `onscreen.shown`
+  outside the widget tree (`tooltiproot.tooltip_root`) that keeps its last text, so `onscreen.shown`
   decides which text is current. The explain key reads that text (6.6).
 - **Dragging:** where the game offers only a drag, as for the order of the build queue, a posted
   button down, one move and button up, with a pause between each, move the item, with the game in

@@ -30,7 +30,7 @@ import sys
 import time
 from typing import TypeVar
 
-from product import anchor, channel, derive, memory, records, terminal, vtablemap
+from product import anchor, channel, memory, offsets, records, search, terminal, vtablemap
 from product.records import BEHIND, BLOCK, POINTER, names_of, records_for, string_at, value_of
 from tools.ck3 import savegame
 
@@ -251,7 +251,7 @@ def build(pid: int, rows: dict[int, Row], against: str) -> anchor.Model:
         places[field] = {'pointer': pointer, 'offset': offset, 'form': form}
         evidence[field] = f'{int(hits)} of {int(asked[field])} through the pointer at +0x{pointer:03x}'
 
-    model['key'] = derive.build_key()
+    model['key'] = offsets.build_key()
     model['name'] = {'offset': name[0], 'form': 'string'}
     model['fields'] = fields
     model['indirect'] = places
@@ -394,7 +394,7 @@ def derive_player(pid: int, number: int) -> list[int]:
     if not spots:
         raise SystemExit(f'no place in the module holds {int(number)}; either this is not the player of the '
                          'state that is loaded, or the game keeps him somewhere else now; the search '
-                         f'{derive.skipped(derive.skips(answer)) or "skipped nothing"}')
+                         f'{search.skipped(search.skips(answer)) or "skipped nothing"}')
     model = anchor.load_model()
     # One state leaves coincidences in: on 1.20.0.3 the 1066 player, 32769, sat in 27 places and the
     # 867 player in 8, and only 6 held both. So a second derivation on the same build keeps the
@@ -402,15 +402,15 @@ def derive_player(pid: int, number: int) -> list[int]:
     # The spots carry their own build key. The file's `key` moves whenever `anchor` derives one
     # global again, and on 21 October 2026 it had moved to 1.20.1.1 over the spots of 1.20.0.3,
     # which this would have taken for an earlier derivation on the same build.
-    earlier = (model.get('player_spots') if model.get('player_key') == derive.build_key() else None) or []
+    earlier = (model.get('player_spots') if model.get('player_key') == offsets.build_key() else None) or []
     if earlier:
         both = sorted(set(spots) & {int(spot, 16) for spot in earlier})
         if not both:
             raise SystemExit('no place held the player in this state and in the one before; '
                              'the player is kept somewhere else, or one of the two was not loaded')
         spots = both
-    model['key'] = derive.build_key()
-    model['player_key'] = derive.build_key()
+    model['key'] = offsets.build_key()
+    model['player_key'] = offsets.build_key()
     model['player_spots'] = [f'{spot:x}' for spot in sorted(spots)]
     model['player_derived_on'] = time.strftime('%Y-%m-%d %H:%M') + f' against character {int(number)}' \
         + (', keeping the places that also held the player before ({})'.format(model.get('player_derived_on', '?')) if earlier else '')
@@ -499,11 +499,11 @@ def main() -> None:
         raise SystemExit(USAGE)
     pid = int(sys.argv[1])
     vtablemap.configure(pid)
-    fields = derive.stored()
+    fields = offsets.stored()
     if fields is None:
         raise SystemExit('no stored derivation for this build of the game: derive it first with '
-                         'python -m product.derive <pid>')
-    derive.configure_channel(fields)
+                         'python -m tools.ck3.showfields <pid>')
+    offsets.configure_channel(fields)
 
     if len(sys.argv) > 3 and sys.argv[2] == '--player':
         path = savegame.named(sys.argv[3])

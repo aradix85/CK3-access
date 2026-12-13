@@ -20,7 +20,7 @@ import os
 import sys
 import time
 
-from product import channel, click, derive, onscreen, paths, widgettree
+from product import channel, click, derive, onscreen, paths, widgettree, windowflags
 from tools.ck3 import windowmap
 
 PAUSE_MENU, CONFIRMATION = 'ingame_pausemenu', 'ingame_resign_confirmation'
@@ -39,7 +39,7 @@ def ready(pid: int) -> tuple[int, set[int]]:
     game has to work there. Only a build without one derives it, and that needs a loaded game.
     """
     _, root, _ = derive.fields_for(pid, recheck=False)
-    window_classes = derive.window_classes_of(pid)
+    window_classes = windowflags.window_classes_of(pid)
     click.game_classes = window_classes
     return root, window_classes
 

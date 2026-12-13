@@ -40,7 +40,7 @@ import re
 import sys
 from typing import TypedDict
 
-from product import derive, guimap, onscreen, pairing, reading, units, widgets, widgettree
+from product import guimap, offsets, onscreen, pairing, reading, units, widgets, widgettree
 from tools.ck3 import harvest
 
 SWAP = str.maketrans({'0': 'o', '1': 'l', 'i': 'l', '|': 'l', '5': 's', '8': 'b'})
@@ -248,7 +248,7 @@ def said_not_seen(wanted: list[str], tables: guimap.Tables) -> None:
 
 def main() -> None:
     wanted = [name for name in sys.argv[1:] if not name.startswith('--')]
-    build = derive.build_key()
+    build = offsets.build_key()
     tables = guimap.tables()
     if '--unseen' in sys.argv:
         said_not_seen(wanted, tables)

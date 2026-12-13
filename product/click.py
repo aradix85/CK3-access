@@ -6,7 +6,7 @@ the drawing area, not hidden by the game anywhere up its chain, and not under a 
 it. This is the product side of clicking: the reader presses with it, and so does every round of
 the measuring tools.
 
-`game_classes` is where the window classes of this run are loaded (`derive.window_classes_of`); a
+`game_classes` is where the window classes of this run are loaded (`windowflags.window_classes_of`); a
 caller sets it once before it asks, as it sets the offsets through `derive.fields_for`, and a
 question asked before that stops.
 """
@@ -18,7 +18,7 @@ game_classes: set[int] | None = None
 def window_classes() -> set[int]:
     if game_classes is None:
         raise SystemExit('the window classes are not known yet: set click.game_classes first, '
-                         'from derive.window_classes_of(pid)')
+                         'from windowflags.window_classes_of(pid)')
     return game_classes
 
 
