@@ -94,10 +94,10 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 | 6.7 | **Speech** — `tools/nvda/speech.py` | one seam to NVDA, speech and braille together |
 
 **Direction:** installing should end up as one DLL with the NVDA controller client and the screen files
-beside it — no Python, no paths to fill in. So logic moves into the DLL when a measurement says it
-pays. Speech and braille stay outside; receiving keys stays inside. What moves is what the reader
-can import: `tests/test_lean_route.py` holds that list, and no measuring tool is on it. Beyond the
-standard library it needs numpy and PIL alone, to read the province map.
+beside it — no Python, no paths to fill in. So what a player needs moves into the DLL in one go,
+speech and braille included, once it is complete in Python; the measuring tools stay in Python. What
+moves is what the reader can import: `tests/test_lean_route.py` holds that list, and no measuring
+tool is on it. Beyond the standard library it needs numpy and PIL alone, to read the province map.
 
 ### 6.1 The channel
 
@@ -290,7 +290,11 @@ The same for Python and C++:
 - **KISS, lean, DRY, YAGNI.** No boilerplate, no fallbacks, no backwards compatibility.
 - **No defensive programming:** let it break where the fault is. The exceptions are the boundaries
   where outside input enters, and code that runs inside the game process.
-- **Modular:** what belongs together stays together, one file per group of functions.
+- **Modular:** what belongs together stays together, one file per group of functions, at most 400
+  lines; what a player gets stays apart from the measuring tools, which may use it and never the
+  other way round.
+- **A docstring starts with one sentence on what the function does;** the measurement behind a
+  choice gets one sentence at most, the rest of the story is in git.
 - **A script only defines when it is loaded;** its work starts under `if __name__ == '__main__':`.
 
 ### 7.3 Before you open a pull request
@@ -316,8 +320,9 @@ changelog stays short, then recomputes every number in `reports/claims.json`; `t
 reports a script that does work when it is loaded. A number that carries a decision belongs in
 `claims.json` with its counting rule.
 
-Don't name a script `test_*.py` unless pytest should collect it: scripts under `tools/` that are run by
-hand may speak through NVDA.
+Don't name a script `test_*.py` unless pytest should collect it. Only what a player hears reaches
+NVDA: the reader without `--mute` and a tool given `--speak` call `speech.aloud`; every test and
+every other script speaks into a recorder.
 
 The claims stop at the first input your machine lacks: the game on disk, its Documents folder, a
 built DLL, the save one claim names, or a harvest of your own (`python -m tools.ck3.harvest <pid>`;
