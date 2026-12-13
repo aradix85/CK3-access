@@ -9,6 +9,12 @@ The game keeps its interface in memory as a widget tree and ships full MSVC RTTI
 found and read directly. An injected DLL reads it; Python turns it into speech and braille through
 NVDA. No game files are copied or redistributed.
 
+**The documents of this repository**, one line each:
+- `README.md` — this file: what the mod does, how to run it, how it works.
+- `CHANGELOG.md` — what changed, one line per change and day.
+- `reports/toolindex.md` — every function of the tools, with what it returns.
+- `LICENSE` — the MIT licence; the NVDA controller client carries its own (section 8).
+
 ## 1. What works
 
 - **An injected research channel** reads the widget tree and posts mouse and key input, combinations
