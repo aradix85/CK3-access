@@ -324,7 +324,14 @@ The same for Python and C++:
 checks that every path, channel command and script start named in the documents exists and that the
 changelog stays short, then recomputes every number in `reports/claims.json`; `tests/test_loading.py`
 reports a script that does work when it is loaded. A number that carries a decision belongs in
-`claims.json` with its counting rule.
+`claims.json` with its counting rule. Two of them count what breaks the rules of 7.2, files over 400
+lines and docstrings whose first paragraph is more than one sentence: they may only fall, and `check.py`
+refuses one claimed higher than at the last commit.
+
+A refactor must not change what the reader says. `python -m tools.ck3.yardstick write <file>` reads
+every harvested window the way the reader does, each line with all its fields and where a jump lands;
+write one file before the change and one after, and `python -m tools.ck3.yardstick compare <old> <new>`
+must find no difference.
 
 Don't name a script `test_*.py` unless pytest should collect it. Only what a player hears reaches
 NVDA: the reader without `--mute` and a tool given `--speak` call `speech.aloud`; every test and

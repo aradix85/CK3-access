@@ -42,10 +42,14 @@ returns a pair, passed on as one thing, costs a run.
 | `map_layer(what)` | value | A count of the static map layer, recomputed from the game files. |
 | `shortcuts(what)` | value | How many key bindings the game defines, counted by kind. |
 | `shortcut_words(what)` | value | How far a shortcut can be given a meaning from disk alone. |
+| `code_files()` | list | Every file of code the repository holds: the Python of the tools and the tests, and the C++ of the DLL. |
+| `long_files()` | value | How many files of code are longer than `LONGEST` lines. |
+| `long_docstrings()` | value | How many docstrings of the Python code have a first paragraph of more than one sentence. |
 | `quoted_numbers(claims, measured)` | 3-tuple | Claims that a document repeats, checked against the file that repeats them. |
 | `script_runs()` | 2-tuple | How the documents and the scripts themselves say to start a script, checked against the package. |
 | `scripts()` | value | Every Python file of the tools and the tests. |
 | `loading_work(files)` | value | Every statement at the top level of these files that does work as the file is loaded. |
+| `raised(claims)` | list | The counters that may only fall and stand higher than in the last commit of `reports\claims.json`. |
 | `changelog_size()` | value | Entries of CHANGELOG.md that are too long, lines that are not one entry, and days with too many. |
 | `stale_reports()` | list of value | A report drawn from the harvest that describes another harvest than the one on disk. |
 | `main(all_of_them)` | value | The checks that need nothing but this repository first, then the claims, which stop at the |
@@ -965,6 +969,17 @@ returns a pair, passed on as one thing, costs a run.
 | `say(key, count=None, **values)` | value | The sentence for a key in the language of the game, its values in place; `count` picks |
 | `has(key)` | value | Does the file hold a sentence for this key: for the keys the game names, such as the words |
 | `decimal(number, places)` | value | A number with a fraction, written with the decimal point of the language. |
+
+## ck3\yardstick.py
+*Writes what the reading rule says over every harvested window to one file, and compares two such files.*
+
+| call | returns | does |
+|---|---|---|
+| `rows(record, window, tables)` | value | The rows one harvested window writes, in the reader's order. |
+| `write(path)` | value | Write the rows of every opened record of the harvest to `path`, and return how many windows. |
+| `windows(path)` | value | The rows of a written file, by window. |
+| `compare(old, new)` | value | Print every window and row the two files differ in, then the totals; return how many windows differ. |
+| `main()` | nothing | - |
 
 ## nvda\check_speech_by_ear.py
 *Speech layer checked by ear. It announces itself; you need not read along.*

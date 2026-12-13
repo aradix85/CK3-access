@@ -18,6 +18,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 from collections.abc import Callable
 from typing import NotRequired, TypedDict
@@ -35,6 +36,7 @@ class Claim(TypedDict):
     claimed: int
     counting_rule: str
     quoted_in: NotRequired[list[str]]
+    falls_only: NotRequired[bool]       # a counter of what breaks a rule: it may only fall, to zero
 
 
 def _path(part: str) -> str:
@@ -493,6 +495,35 @@ def shortcut_words(what: str) -> int:
     raise KeyError(f'no such shortcut word count: {what!r}')
 
 
+LONGEST = 400           # lines in one file of code: one group of functions (`BRIEF.md`, regels)
+# Where a sentence ends inside a paragraph: a full stop, question or exclamation mark, then space and
+# what starts a sentence.
+SENTENCE_END = re.compile(r'[.!?]["\')`*]*\s+[A-Z`"(\'*]')
+
+
+def code_files() -> list[str]:
+    """Every file of code the repository holds: the Python of the tools and the tests, and the C++ of the DLL."""
+    found = scripts() + sorted(glob.glob(os.path.join(PROJ, 'dll', '*.cpp')) + glob.glob(os.path.join(PROJ, 'dll', '*.h')))
+    return [path for path in found if not ignored(os.path.relpath(path, PROJ))]
+
+
+def long_files() -> int:
+    """How many files of code are longer than `LONGEST` lines."""
+    return sum(1 for path in code_files() if lines_of(path) > LONGEST)
+
+
+def long_docstrings() -> int:
+    """How many docstrings of the Python code have a first paragraph of more than one sentence."""
+    count = 0
+    for path in code_files():
+        if path.endswith('.py'):
+            for node in ast.walk(ast.parse(pathlib.Path(path).read_text(encoding='utf-8'))):
+                if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                    first = re.split(r'\n\s*\n', ast.get_docstring(node) or '', maxsplit=1)[0]
+                    count += bool(SENTENCE_END.search(' '.join(first.split())))
+    return count
+
+
 # Each takes its own arguments, from the claim's `arguments`.
 MEASURES: dict[str, Callable[..., object]] = {
             'bytes': bytes_of, 'lines': lines_of, 'files': files_in,
@@ -504,7 +535,7 @@ MEASURES: dict[str, Callable[..., object]] = {
             'gui_windows': gui_windows, 'gui_dlc': gui_dlc,
                     'database_entries': database_entries, 'cultures_numbered': cultures_numbered, 'map_layer': map_layer,
             'shortcuts': shortcuts, 'shortcut_words': shortcut_words,
-            'unseen_texts': unseen_texts}
+            'unseen_texts': unseen_texts, 'long_files': long_files, 'long_docstrings': long_docstrings}
 
 
 
@@ -612,6 +643,15 @@ def loading_work(files: list[str]) -> list[str]:
     return found
 
 
+def raised(claims: list[Claim]) -> list[str]:
+    """The counters that may only fall and stand higher than in the last commit of `reports\\claims.json`."""
+    shown = subprocess.run(['git', 'show', 'HEAD:reports/claims.json'], cwd=PROJ, capture_output=True,
+                           encoding='utf-8', check=True).stdout
+    before = {claim['name']: claim['claimed'] for claim in json.loads(shown)}
+    return [f"{claim['name']} is claimed as {claim['claimed']} and was {before[claim['name']]} at the last commit"
+            for claim in claims if claim.get('falls_only') and claim['claimed'] > before.get(claim['name'], claim['claimed'])]
+
+
 CHANGELOG_LINE = 180    # characters in one entry of CHANGELOG.md: one change, said as its outcome
 CHANGELOG_DAY = 12      # entries under one date; a day with more is a day not yet summed up
 
@@ -701,6 +741,8 @@ def main(all_of_them: bool) -> int:
                      claim['claimed'], value))
             if not matches:
                 print('        counting rule: {}'.format(claim['counting_rule']))
+            if claim.get('falls_only') and int(str(value)) > claim['claimed']:
+                print('        it may only fall: make the code keep the rule rather than raise the number')
         if not matches:
             drifted.append(claim['name'])
     print()
@@ -713,7 +755,10 @@ def main(all_of_them: bool) -> int:
     for problem in quotes:
         print(f'QUOTED  {problem}')
     print(f"{int(counted - len(quotes))} of the {int(counted)} numbers a document quotes are still the measured ones.{'' if not absent else f' {int(absent)} more are quoted only in documents that are not in this repository, so they cannot be checked here.'}")
-    return 1 if drifted or missing or wrong or quotes or runs or stale or long else 0
+    rose = raised(claims)
+    for problem in rose:
+        print(f'RAISED  {problem}; it may only fall')
+    return 1 if drifted or missing or wrong or quotes or runs or stale or long or rose else 0
 
 
 if __name__ == '__main__':

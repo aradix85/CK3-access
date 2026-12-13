@@ -3,11 +3,11 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-13
+- A yardstick for refactoring: what the reader says over every harvested window, written to one file and compared line for line; two counters of the code rules may only fall.
 - Ctrl+Shift+M opens the map as a grid: Shift with an arrow walks a cell, Ctrl+Shift five; a cell says where it lies from your capital, its counties with their realm, and water.
 - The reader stays when a play ends for the main menu or the desktop, where it stopped with a sentence of failure; you can quit with it: Escape, Exit Game, Exit to Desktop.
-- Ctrl+M on a faith, rite or culture: its counties, nearest and furthest, those others hold, conversions both ways, holy sites and wars, a culture's prosperity. Heard in the game.
 - An icon says the concept the game gives it, Cost: Gold 500, Piety 1000; a red mark says warning, a box in a list of requirements met or not met. Heard in the game.
-- Ctrl+M says where the place a line names lies from your capital, a character where it is: bearing, km, days, the realm that holds it, de jure titles, regions, neighbours, water.
+- Ctrl+M says where a line's place or character lies: bearing, km, days, realm, de jure titles, regions, water; on a faith or culture its counties, conversions, holy sites, wars.
 - Travel days follow the game's rule over the fastest route for the median traveller, 11.8% from its estimate; the lists in default.map count, 681 impassable provinces among them.
 - A bare number is named after what an object gives, by the game's concept in its language where it has one: Gold 92, War Score +83, total unmet -30, where it said (int32)0.
 - A window that opens under the one on top is said, behind this window: Constructions, and Ctrl+Tab goes through the windows open. Escape stays the game's, also in the help.
