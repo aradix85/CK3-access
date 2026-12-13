@@ -7,9 +7,11 @@ Measured 12 December 2026 on Harold (1.21.1.1) with real keys: on the holding vi
 1620 kilometres, about 200 days"; on the bare screen "Oxford: west of your capital".
 """
 import collections
+import pathlib
 
 import pytest
 
+from tools import paths
 from tools.ck3 import mapdata, places, reader, reading, tooltip
 from tools.nvda import speech
 
@@ -33,7 +35,7 @@ def little_map() -> mapdata.Map:
 
 
 def test_a_step_is_the_distance_over_the_speed_slowed_by_the_terrain_left() -> None:
-    """The rule of the game, measured against its own estimates: 6.5 percent on its routes."""
+    """The rule of the game, measured against its own estimates: 6.3 percent on its routes."""
     little = little_map()
     assert little.step_days(1, 2, 5.0, 7.0) == 2.0
     assert little.step_days(2, 1, 5.0, 7.0) == 4.0                  # off the hill at half speed
@@ -70,6 +72,19 @@ def test_a_county_is_told_with_its_regions_the_water_by_name_crossings_apart_and
     two = atlas.world.ring('c_middlesex', 2)
     assert 'c_kent' in two and 'c_surrey' not in two and 'c_middlesex' not in two
     assert [said.split(':')[0] for said in atlas.rings('c_middlesex')] == ['ring 2', 'ring 3']
+
+
+def test_every_kind_of_province_default_map_names_is_read_from_a_list_and_from_a_range(atlas: places.Places) -> None:
+    """Until 13 December 2026 only a range was read, so the Siberian Wastes (1464) and the Eastern
+    Sahara (730), each in a list, were land a route could cross; a kind the file brings that the
+    map layer does not know would be the same silence."""
+    text = (pathlib.Path(paths.require('GAME')) / 'game' / 'map_data' / 'default.map').read_text(
+        encoding='utf-8', errors='replace')
+    named = {found.group(1) for found in mapdata.KIND_LINE.finditer(text)}
+    assert named == set(mapdata.KINDS)
+    assert atlas.world.kinds[1464] == atlas.world.kinds[730] == 'impassable_mountains'
+    assert atlas.world.kinds[632] == 'sea_zones'                 # `sea_zones = RANGE { 632 641 }`
+    assert atlas.water(730) == 'impassable terrain' and atlas.water(632)
 
 
 def test_every_region_the_place_key_names_is_still_a_named_region_of_the_game(atlas: places.Places) -> None:

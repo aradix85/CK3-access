@@ -5,9 +5,10 @@ passed and those still ahead), the speed of the traveller from land and from wat
 destination the arrival the game estimated and its place in the route (read 12 December 2026 in
 Ghur played, 1.21.0.3). **Only a first leg not yet arrived is measured.** Before a later destination
 the stay at the one before counts; and once a traveller has arrived, the speed the plan holds is no
-longer the one of the road: over all 579 first legs of three saves the rule lay a median 8.5
-percent off, over the 153 not arrived 6.5. The game estimates at departure: counted from the day of
-the save along what is still ahead, the same legs lay 14.5 percent off.
+longer the one of the road: over all 579 first legs of three saves the rule lay a median 8.4
+percent off, over the 153 not arrived 6.3. The game estimates at departure: counted from the day of
+the save along the rest of the route, from the province last passed, the same legs lay 12.4
+percent off (13 December 2026, with every kind of province `default.map` names).
 
 Three answers are laid beside the game's: the rule on the game's own route at the traveller's own
 speed (`Map.step_days`), the fastest route over our neighbours at that speed (`Map.fastest`), and

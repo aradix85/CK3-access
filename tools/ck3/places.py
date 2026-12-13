@@ -66,10 +66,11 @@ RING = ('ring {}: {} county: {}', 'ring {}: {} counties: {}')
 REGIONS = 'in {}'
 # What else than a county a county can border, as `mapdata.province_kinds` names it and as it is
 # said where the game gives that province no name: how many provinces of a river it touches is
-# nothing to a player, that it lies on one is.
+# nothing to a player, that it lies on one is. Impassable mountains are deserts and wastes too, the
+# Eastern Sahara and the Siberian Wastes, and the game's own tooltip on one says "Impassable
+# terrain" (`IMPASSIBLE_PROVINCE_TOOLTIP`).
 EDGE_WORDS = {'sea_zones': 'the sea', 'river_provinces': 'a river', 'lakes': 'a lake',
-              'impassable_seas': 'impassable sea', 'impassable_mountains': 'impassable mountains',
-              'wasteland': 'wasteland'}
+              'impassable_seas': 'impassable sea', 'impassable_mountains': 'impassable terrain'}
 # What a crossing in `adjacencies.csv` goes over, by its type there.
 CROSSING_WORDS = {'sea': 'the sea', 'river_large': 'a river'}
 TUNING = json.loads(pathlib.Path(__file__).with_name('places.json').read_text(encoding='utf-8'))
@@ -171,7 +172,7 @@ class Places:
         self.tiers = tier_words(self.words)
 
     def water(self, number: int) -> str:
-        """The name of a province that is no county - a sea, a river, a lake, a wasteland - where
+        """The name of a province that is no county - a sea, a river, a lake, impassable land - where
         the game gives one: none of a title, but a key the localisation names, `river_thames` is
         "River Thames"; else what it is, "the sea", or '' for ordinary land."""
         return self.words.get(self.world.keys.get(number, ''), EDGE_WORDS.get(self.world.kinds.get(number, ''), ''))
@@ -310,7 +311,7 @@ class Places:
         out: list[str] = []
         for shown, counties, person, province in found:
             on_map = province in self.world.centres
-            if not counties and on_map:         # a province in no county: the sea, a wasteland
+            if not counties and on_map:         # a province in no county: the sea, impassable land
                 out.append(self.lies(shown, start, province, False))
                 continue
             if not counties:

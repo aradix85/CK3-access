@@ -14,8 +14,8 @@ estimated, in the travel plans of three saves, `journeys.py`): per step of the f
 neighbouring provinces, the distance between their middles over the traveller's speed from a land
 or a water province, slowed by the terrain left, plus the days to embark and to disembark - the
 speeds and days from NTravel in common/defines, the terrain from common/province_terrain and
-common/terrain_types. On a traveller's own speed that lies a median 6.5 percent from the game; at
-the median traveller, which is what the reader can know, 11.5.
+common/terrain_types. On a traveller's own speed that lies a median 6.3 percent from the game; at
+the median traveller, which is what the reader can know, 11.8 (13 December 2026).
 
 Kilometres follow the map, not the globe: one scale for all of it, so that a distance keeps step
 with the travel days the game counts in pixels and with what a sighted player sees (her decision,
@@ -216,22 +216,33 @@ def special_links() -> list[tuple[int, int, str]]:
     return out
 
 
+KINDS = ('sea_zones', 'river_provinces', 'lakes', 'impassable_mountains', 'impassable_seas')
+# A line of `default.map` that gives provinces a kind: `sea_zones = RANGE { 632 641 }` from one
+# number to the other, `lakes = LIST { 1080 1088 }` or `list` each one named.
+KIND_LINE = re.compile(r'^\s*(\w+)\s*=\s*(RANGE|LIST)\s*\{([^}]*)\}', re.MULTILINE | re.IGNORECASE)
+
+
 def province_kinds() -> dict[int, str]:
     """Province number -> what it is, from `default.map`: sea, lake, river, impassable.
 
     Only the kinds `default.map` names are in here. A province it does not name is ordinary land,
-    and that is an absence rather than a finding.
+    and that is an absence rather than a finding. **A list counts as much as a range:** until
+    13 December 2026 only a range was read, and 793 provinces had no kind on 1.21.1.1 - 681
+    impassable mountains and wastes, the Siberian Wastes and the Eastern Sahara among them, 46
+    rivers, 34 lakes, 21 seas and 11 impassable seas - so a route could cross them. A province
+    the file names twice takes the later line, as it is read: 1080, 1088 and 13158 are lakes and
+    then impassable mountains.
     """
     out: dict[int, str] = {}
     text = pathlib.Path(_map_file('default.map')).read_text(encoding='utf-8', errors='replace')
-    for kind in ('sea_zones', 'river_provinces', 'lakes', 'impassable_mountains',
-                 'impassable_seas', 'wasteland'):
-        for found in re.finditer(rf'{kind}\s*=\s*(RANGE\s*)?\{{([^}}]*)\}}', text):
-            numbers = [int(n) for n in found.group(2).split() if n.isdigit()]
-            if found.group(1) and len(numbers) == 2:
-                numbers = list(range(numbers[0], numbers[1] + 1))
-            for number in numbers:
-                out[number] = kind
+    for found in KIND_LINE.finditer(text):
+        if found.group(1) not in KINDS:
+            continue
+        numbers = [int(n) for n in found.group(3).split() if n.isdigit()]
+        if found.group(2).upper() == 'RANGE':
+            numbers = list(range(numbers[0], numbers[1] + 1))
+        for number in numbers:
+            out[number] = found.group(1)
     return out
 
 
