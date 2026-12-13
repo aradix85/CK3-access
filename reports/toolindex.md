@@ -731,6 +731,7 @@ returns a pair, passed on as one thing, costs a run.
 | `words_of(word)` | value | A name in the game's spelling as words: GetSoldierCount -> soldier count, MAACap -> MAA cap. |
 | `keys_taken(call, head)` | list of value | The keys a call takes itself: the quoted arguments right inside its own brackets, not those |
 | `name_of(model)` | value | A data function as a word for the player: GetOptions -> options, GetGold|0 -> gold. |
+| `label_of(model)` | value | What names a value or a list as the player hears it: the concept of the game that the words |
 | `fills(source)` | NoneType of value | The data function the gui file puts in this widget, if it puts one there. |
 | `on_screen(node, by_address, area)` | bool of value | Is this widget there for a player, or only present in the tree? |
 | `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept. |

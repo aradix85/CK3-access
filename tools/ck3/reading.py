@@ -37,6 +37,7 @@ from typing import NotRequired, TypedDict
 
 from tools import paths
 from tools.ck3 import (
+    concepts,
     datatypes,
     guimap,
     hotkeys,
@@ -266,6 +267,19 @@ def name_of(model: str) -> str:
                 word = word[:-len(suffix)]
         spelled = words_of(word)
     return spelled.strip()
+
+
+def label_of(model: str) -> str:
+    """What names a value or a list as the player hears it: the concept of the game that the words
+    of its data function name, in the language of the game - `GetGold` is Gold, Oro in Spanish,
+    `GetWarScore` War Score - and where the game has no such concept those words themselves
+    (`name_of`). Counted 13 December 2026 over the 271 harvested windows: 25 of the 135 names of a
+    number have a concept, said 59 of 936 times, and 20 of the 128 names of a list; the rest are
+    the English words of the game's own data functions, in every language. A mark has none: 0 of
+    the 5, and `core_tenet` is only an alias of the concept tenet, whose name would drop "core"."""
+    said = name_of(model)
+    found = concepts.explained(said.replace(' ', '_').lower(), words_table()) if said else None
+    return found[0] if found else said
 
 
 NUMBER = re.compile(r'^[\d+\-.,%/ ]+$')
@@ -984,7 +998,7 @@ def spoken(unit: Unit) -> str:
     """
     said = unit['text']
     if unit['fills'] and NUMBER.match(said):
-        label = name_of(unit['fills'])
+        label = label_of(unit['fills'])
         if label:
             said = f'{label} {said}'
     if unit.get('chosen'):
@@ -1164,7 +1178,7 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
                     # what the row is about.
                     said_here[-1] += ', ' + ', '.join(spoken(one) for one in members)
                 else:
-                    said_here[-1] += f', {len(inner_rows)} {name_of(model_inner)}'
+                    said_here[-1] += f', {len(inner_rows)} {label_of(model_inner)}'
                     # The items go with the row, one line each, for the reader to open there.
                     items: dict[str, list[Unit]] = {}
                     for one in members:
@@ -1177,7 +1191,7 @@ def sentences(found: list[Unit], window: str) -> list[Line]:
             if folded:
                 lines[-1]['inner'] = folded
         model = firsts[0]['models'][-1]
-        word = name_of(model)
+        word = label_of(model)
         if len(firsts) == 1:
             out += lines
             continue

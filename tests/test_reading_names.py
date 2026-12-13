@@ -48,6 +48,18 @@ def test_the_value_is_what_an_object_gives_and_its_own_key_says_which(call: str,
     assert reading.name_of(call) == name
 
 
+def test_a_value_is_named_by_the_concept_of_the_game_in_its_language(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Where the words of a data function name a concept of the game, the concept says it, in the
+    language the game is set to; elsewhere the words themselves."""
+    assert reading.label_of('[Character.GetGold|0]') == 'Gold'
+    assert reading.label_of('[WarItem.GetWarScore]') == 'War Score'
+    assert reading.label_of("[Character.GetSkill( 'prowess' )]") == 'Prowess'
+    assert reading.label_of('[Character.GetMilitaryStrengthText]') == 'military strength'      # no concept
+    words = {**reading.words_table(), 'game_concept_gold': 'Oro'}
+    monkeypatch.setattr(reading, 'words_table', lambda: words)
+    assert reading.label_of('[Character.GetGold|0]') == 'Oro'
+
+
 def unit(text: str, lists: tuple[str, ...], rows: tuple[str, ...], fills: str | None = None) -> reading.Unit:
     return {'text': text, 'model': lists[-1], 'models': lists, 'rows': rows, 'fills': fills, 'name': '',
             'state': None, 'explain': None, 'address': 'unit ' + text, 'parent': rows[-1]}
@@ -62,7 +74,7 @@ def test_a_row_folds_each_of_its_lists_by_itself() -> None:
              unit('Bea', (candidates,), ('b',))]
     lines = reading.sentences(found, 'no such window')
     said = [line['say'] for line in lines]
-    assert 'Anna, 2 skills, military strength 854' in said
+    assert 'Anna, 2 Skills, military strength 854' in said     # skills is a concept of the game, the rest not
     assert 'Bea' in said
     # The items of a counted list go with the row, for the reader to open under it; one said in
     # full needs none.

@@ -9,7 +9,7 @@ Outcomes, newest day first. No release yet.
 - An icon says the concept the game gives it, Cost: Gold 500, Piety 1000; a red mark says warning, a box in a list of requirements met or not met. Heard in the game.
 - Ctrl+M says where the place a line names lies from your capital: bearing, kilometres, days, de jure titles, regions, neighbours, crossings, water, rings 2 and 3.
 - Travel days follow the game's rule over the fastest route for the median traveller, 11.8% from its estimate; the lists in default.map count, 681 impassable provinces among them.
-- A bare number is named after what an object gives: total unmet -30, prowess 9, damage 10, piety 2000, where it said (int32)0, prowess_i, stat and cost.
+- A bare number is named after what an object gives, by the game's concept in its language where it has one: Gold 92, War Score +83, total unmet -30, where it said (int32)0.
 - Escape is always the game's, also in the help. Leaving the help or the grid with its own key goes back to the line it was opened from.
 - Shift+F10 or Applications right-clicks what beside the line is handed its object; Right opens the items of a row such as a category of interactions, Left folds them.
 - Ctrl+M on a character says where it is: by a link its realm's capital or no land of its own, else from the game's tooltip, Located in Kent, about 17 days. Heard in the game.
