@@ -29,7 +29,9 @@ NVDA. No game files are copied or redistributed.
   cell with its counties and water a step.
 - **The game state is readable** without searching, checked against a save.
 
-Runs on Crusader Kings III 1.21.1.1 without mods, and NVDA 2026.2.
+Runs on Crusader Kings III 1.21.1.1 without mods, and NVDA 2026.2. The game's text, and what the
+reader looks up in it, come in the language the game is set to; the reader's own sentences are
+English for now.
 
 ## 2. Requirements
 
