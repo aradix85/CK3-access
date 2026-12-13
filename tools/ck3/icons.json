@@ -1,0 +1,11 @@
+{
+ "about": "The words for icons the game draws in a text that name no concept of the game: a state in front of a sentence. Every other icon is said by the concept it stands for (tools/ck3/icons.py). warning_icon is the red mark before a requirement that is not met, and in an event tooltip before a consequence; trigger_pass and trigger_fail are the ticked and the empty box of a list of requirements, grey with _inactive. Chosen 13 December 2026; the words are hers to judge after listening.",
+ "words": {
+  "warning_icon": "warning:",
+  "alert_icon": "alert:",
+  "trigger_pass": "met:",
+  "trigger_fail": "not met:",
+  "trigger_pass_inactive": "met:",
+  "trigger_fail_inactive": "not met:"
+ }
+}

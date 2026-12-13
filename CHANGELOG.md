@@ -7,9 +7,9 @@ Outcomes, newest day first. No release yet.
 - Ctrl+M and the grid say the realm that holds a county, read from the game; a title of definite form is said by its name alone, Holy Roman Empire, as the game does.
 - Ctrl+M on a faith, rite or culture: its counties, nearest and furthest, those others hold, conversions both ways, holy sites and wars, a culture's prosperity. Heard in the game.
 - Ctrl+M goes on with the lands a player thinks in, the game's regions, crossings apart, the water by name, rings 2 and 3; a tier word before a name picks the title.
-- Ctrl+M says where the place a line names lies from your capital, by a link up to its own close or by the gui file and the name: bearing, kilometres, days, de jure titles.
+- An icon says the concept the game gives it, Cost: Gold 500, Piety 1000; a red mark says warning, a box in a list of requirements met or not met. Heard in the game.
+- Ctrl+M says where the place a line or a label on the map names lies from your capital, by a link or by the gui file and the name: bearing, kilometres, days, de jure titles.
 - Travel days follow the game's rule over the fastest route for the median traveller, 11.8% from its estimate; the lists in default.map count, 681 impassable provinces among them.
-- The names on the map carry their source, an icon per province from map_icon_layer.gui, so Ctrl+M works on them too.
 - A bare number is named after what an object gives: total unmet -30, prowess 9, damage 10, piety 2000, where it said (int32)0, prowess_i, stat and cost.
 - Escape is always the game's, also in the help. Leaving the help or the grid with its own key goes back to the line it was opened from.
 - Shift+F10 or Applications right-clicks what beside the line is handed its object; Right opens the items of a row such as a category of interactions, Left folds them.

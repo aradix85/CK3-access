@@ -36,7 +36,7 @@ import time
 from typing import NotRequired, TypedDict
 
 from tools import paths
-from tools.ck3 import datatypes, guimap, hotkeys, livewindow, onscreen, pairing, widgettree
+from tools.ck3 import datatypes, guimap, hotkeys, icons, livewindow, onscreen, pairing, widgettree
 from tools.nvda import speech
 
 
@@ -406,7 +406,7 @@ def units(window: str, tables: guimap.Tables, record: pairing.Record,
     keyed: set[str] = set()
     marked = marks(record, by_address, source_of, area)
     for node in live_order(by_parent, top):
-        text = widgettree.strip_markup(node['text'] or '').strip()
+        text = icons.spoken(node['text'] or '', words)
         checked = node.get('checked')
         if checked is not None:
             text = CHECKED if checked else UNCHECKED
@@ -701,7 +701,7 @@ def keyed_buttons(window: str, tables: guimap.Tables, record: pairing.Record, ar
     order = live_order(by_parent, top)
     text_on: dict[str, str] = {}
     for node in order:
-        text = widgettree.strip_markup(node['text'] or '').strip()
+        text = icons.spoken(node['text'] or '', words)
         if text and node['state'] is not None and on_screen(node, by_address, area):
             button = button_of(node, by_address)
             if button is not None and button['address'] not in text_on:
@@ -773,8 +773,9 @@ def entries(record: pairing.Record, dropdown: str) -> list[tuple[str, str]]:
     """
     by_address = {node['address']: node for node in record['tree']}
     found: list[tuple[float, str, str]] = []
+    words = words_table()
     for node in record['tree']:
-        text = widgettree.strip_markup(node['text'] or '').strip()
+        text = icons.spoken(node['text'] or '', words)
         if not text or not onscreen.shown_in_record(node, by_address):
             continue
         button: str | None = None

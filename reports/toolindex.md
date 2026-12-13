@@ -413,6 +413,18 @@ returns a pair, passed on as one thing, costs a run.
 | `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `REQUESTS` for the |
 | `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
 
+## ck3\icons.py
+*The word for an icon the game draws in a text, as the game itself gives it.*
+
+| call | returns | does |
+|---|---|---|
+| `link_around(raw, at)` | value | The key of the innermost concept link that is open at this place of a text. |
+| `concept_name(concept, words)` | value | The name the localisation gives a concept, as a player reads it; '' for none. |
+| `own_concept(name)` | value | The concept an icon is the icon of, by the files: named as the icon less `_icon`, with an |
+| `near(said, before, after)` | value | Does the text say this word already, among the last three words before the icon or the |
+| `spoken(raw, words)` | value | A text as it is said: every icon its word (`word`), then the markup taken off. |
+| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state from `icons.json`; the concept of the |
+
 ## ck3\inject.py
 *Starts a program suspended and loads our DLL into it before it runs its first line of code.*
 

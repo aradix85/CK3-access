@@ -12,7 +12,7 @@ import time
 from typing import NamedTuple
 
 from tools import gamewindow
-from tools.ck3 import channel, concepts, derive, livewindow, onscreen, widgettree
+from tools.ck3 import channel, concepts, derive, guimap, icons, livewindow, onscreen, widgettree
 
 WAIT = 1.0      # seconds a tooltip is given to stand; an icon's stood after 0.13 (12 December 2026)
 STEP = 0.05
@@ -41,13 +41,15 @@ def texts(game: livewindow.Game, top: int) -> Tip:
     **A line is a line of the game's own text**, read from memory with its line ends
     (`widgettree.strings`): the first is the title, the rest the body, a bullet or the hint at
     the bottom. The walk of the tree gives the whole text as one run, and so an icon said its
-    title and three sentences in one breath (measured 12 December 2026)."""
+    title and three sentences in one breath (measured 12 December 2026). An icon in a line says
+    its word (`icons.spoken`): the red mark before a requirement not met says warning."""
     below = widgettree.widgets(top)
     kinds = widgettree.class_map(game.pid, {a: k[0] for a, k in below.items()})
     boxes = [a for a, k in below.items()
              if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(k[7])]
     drawn = onscreen.shown(below, boxes)
     raw = widgettree.strings([a for a in boxes if a in drawn], game.fields['text'])
+    words = guimap.localization()
     said: list[str] = []
     named: list[str] = []
     wholes: list[str] = []
@@ -58,7 +60,7 @@ def texts(game: livewindow.Game, top: int) -> Tip:
         wholes.append(whole)
         named += [key for key in concepts.named(whole) if key not in named]
         for line in whole.split('\n'):
-            line = widgettree.strip_markup(line)
+            line = icons.spoken(line, words)
             if line and line not in said:
                 said.append(line)
     return Tip(said, named, tuple(wholes))

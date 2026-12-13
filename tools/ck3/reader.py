@@ -73,6 +73,7 @@ from tools.ck3 import (
     grid,
     guimap,
     hotkeys,
+    icons,
     livewindow,
     memory,
     notices,
@@ -269,7 +270,7 @@ def toast_text(pid: int, containers: list[int], above: widgettree.Nodes) -> str 
                       if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(n[7]).strip()]
         drawn = onscreen.shown({**above, **below}, candidates)
         for address in candidates:
-            text = widgettree.strip_markup(below[address][7]).strip()
+            text = icons.spoken(below[address][7], reading.words_table())
             if address in drawn and text not in texts:
                 texts.append(text)
     return ', '.join(texts) or None

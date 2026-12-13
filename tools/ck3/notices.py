@@ -24,7 +24,7 @@ one place, so that wording and translation touch one file.
 import time
 from typing import NamedTuple
 
-from tools.ck3 import channel, hud, livewindow, onscreen, widgettree
+from tools.ck3 import channel, guimap, hud, icons, livewindow, onscreen, widgettree
 
 REQUEST = 'request in the top bar'
 WARNING = 'warning in the top bar'
@@ -90,7 +90,7 @@ class Watch:
             below = widgettree.widgets(feed)
             kinds = widgettree.class_map(self.game.pid, {a: k[0] for a, k in below.items()})
             for address, node in below.items():
-                text = widgettree.strip_markup(node[7]).strip()
+                text = icons.spoken(node[7], guimap.localization())
                 if node[6] in ('title', 'text') and kinds[address] in widgettree.TEXT_CLASSES and text:
                     texts.append(text)
         return texts
