@@ -116,7 +116,8 @@
   ".?AVCTraitDatabase@@": 110215448,
   ".?AV?$TPdxRefDatabase@VCCharacter@@$07@@": 110186312,
   ".?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@": 112012704,
-  ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 112015920
+  ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 112015920,
+  ".?AV?$TPdxRefDatabase@VCHolySite@@$07@@": 112013688
  },
  "databases": {
   "culture": {
@@ -144,6 +145,11 @@
   "rite": {
    "record": 3200,
    "key": 1336
+  },
+  "holy_site": {
+   "record": 184,
+   "pointer": 32,
+   "key": 24
   }
  },
  "player_spots": [
@@ -164,6 +170,9 @@
   "rite": 924,
   "culture": 928,
   "prosperity": 932,
-  "rite_faith": 1240
+  "holder": 360,
+  "rite_faith": 1240,
+  "holy_faiths": 152,
+  "holy_count": 164
  }
 }

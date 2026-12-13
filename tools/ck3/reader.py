@@ -721,7 +721,7 @@ class Reader:
             line = self.lines[self.at]
             raw = self.raw(line)
             found = self.atlas.named(raw, line.get('source'), reading.words_table())
-            groups = self.groups(raw)
+            groups = self.groups(raw, line.get('source'))
             for address in (line.get('address'), line.get('right')):
                 if not found and not groups and address:
                     found = self.atlas.in_tooltip(self.tip_on(address).raw)
@@ -734,10 +734,11 @@ class Reader:
             speech.output(self.located[self.heard_where])
             self.heard_where += 1
 
-    def groups(self, raw: str) -> list[str]:
-        """What the place key says of the faiths, rites and cultures this text links to; where the
+    def groups(self, raw: str, source: str | None) -> list[str]:
+        """What the place key says of the faiths, rites and cultures this line names; where the
         counties are not derived for this build of the game it says so once and goes on."""
-        if not any(kind in tallies.GROUPS for kind, _, _ in places.links(raw)) or self.atlas is None:
+        words = reading.words_table()
+        if not tallies.mentions(raw, source, words) or self.atlas is None:
             return []
         if counties.layout() is None:
             speech.failure('the place key', 'the counties of this version of the game are not known to it',
@@ -745,7 +746,7 @@ class Reader:
             return []
         if self.tally is None:
             self.tally = tallies.Tallies(self.atlas)
-        return self.tally.told(raw)
+        return self.tally.told(raw, source, words)
 
     def explain(self) -> None:
         """Ctrl+right: the tooltip the game itself shows for this line; where it shows none, the

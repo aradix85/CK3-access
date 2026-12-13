@@ -26,6 +26,12 @@ class County(NamedTuple):
     rite: int
     culture: int
     prosperity: int
+    holder: int         # the handle of the character holding its title, generation included
+
+
+class Keyed(NamedTuple):
+    key: str            # the county's title key
+    record: int         # the record of its title, which holds the holder
 
 
 def layout() -> dict[str, int] | None:
@@ -59,27 +65,52 @@ def stored() -> dict[str, int]:
     return places
 
 
-def keyed(pid: int) -> dict[int, str]:
-    """County object -> its county key, through its title. The objects and their titles stay
-    while a game runs, so a caller keeps this and reads the values with it."""
+def keyed(pid: int) -> dict[int, Keyed]:
+    """County object -> its county key and the record of its title. The objects and their titles
+    stay while a game runs, so a caller keeps this and reads the values with it. A county points
+    at its title object, and the record of the title database points at that object too, so
+    every record is read once to find the county's own."""
     places = stored()
     found = objects(pid, places)
     pointers = channel.readmany([one + places['title'] for one in found], 8)
     titles = {one: struct.unpack('<Q', pointers[one + places['title']])[0] for one in found
               if one + places['title'] in pointers}
     texts = channel.readmany([title + places['title_key'] for title in titles.values()], numbering.STRING)
-    return records.names_of({one: texts[title + places['title_key']] for one, title in titles.items()
-                             if title + places['title_key'] in texts}, 0)
+    names = records.names_of({one: texts[title + places['title_key']] for one, title in titles.items()
+                              if title + places['title_key'] in texts}, 0)
+    record_of = {title: row for row, title in numbering.records_and_objects(pid, 'title').values()}
+    return {one: Keyed(name, record_of[titles[one]]) for one, name in names.items() if titles[one] in record_of}
 
 
-def read(keys: dict[int, str]) -> dict[str, County]:
-    """County key -> its rite, culture and prosperity as the game holds them now."""
+def read(keys: dict[int, Keyed]) -> dict[str, County]:
+    """County key -> its rite, culture and prosperity, and who holds it, as the game holds them now."""
     places = stored()
     low = min(places[field] for field in FIELDS)
     span = max(places[field] for field in FIELDS) + 4 - low
     values = channel.readmany([one + low for one in keys], span)
-    return {key: County(*(struct.unpack_from('<i', values[one + low], places[field] - low)[0] for field in FIELDS))
-            for one, key in keys.items() if one + low in values}
+    holders = channel.readmany([held.record + places['holder'] for held in keys.values()], 4)
+    out: dict[str, County] = {}
+    for one, held in keys.items():
+        chunk, holder = values.get(one + low), holders.get(held.record + places['holder'])
+        if chunk and holder:
+            rite, culture, prosperity = (struct.unpack_from('<i', chunk, places[field] - low)[0] for field in FIELDS)
+            out[held.key] = County(rite, culture, prosperity, struct.unpack('<I', holder)[0])
+    return out
+
+
+def holy_faiths(pid: int) -> dict[int, list[int]]:
+    """Holy site number -> the numbers of the faiths that hold it holy, from the holy site records."""
+    places = stored()
+    rows = numbering.rows(pid, 'holy_site')
+    head = channel.readmany(list(rows.values()), places['holy_count'] + 4)
+    lists = {n: (struct.unpack_from('<Q', head[row], places['holy_faiths'])[0],
+                 struct.unpack_from('<I', head[row], places['holy_count'])[0]) for n, row in rows.items() if row in head}
+    out: dict[int, list[int]] = {}
+    for count in {count for _, count in lists.values()}:
+        same = {pointer: n for n, (pointer, many) in lists.items() if many == count}
+        for pointer, raw in channel.readmany(list(same), 4 * count).items() if count else []:
+            out[same[pointer]] = list(struct.unpack(f'<{count}I', raw))
+    return out
 
 
 def faiths_of_rites(pid: int) -> dict[int, int]:

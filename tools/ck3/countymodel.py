@@ -32,6 +32,28 @@ def save_counties(text: str) -> dict[str, dict[str, int]]:
             for key, body in re.findall(r'\n\t\t(c_\S+)=\{([^{}]*)\}', block)}
 
 
+def save_holders(text: str) -> dict[str, int]:
+    """County key -> the number of the character holding it, from the titles of the save."""
+    block = savegame.block(text, 'landed_titles') or ''
+    out: dict[str, int] = {}
+    for entry in re.split(r'\n(?=\d+=\{\n)', block):
+        key, holder = re.search(r'\bkey=(c_\S+)', entry), re.search(r'\n\tholder=(\d+)', entry)
+        if key and holder:
+            out[key.group(1)] = int(holder.group(1))
+    return out
+
+
+def save_holy_sites(text: str) -> dict[int, list[int]]:
+    """Holy site number -> the numbers of the faiths that hold it holy, from the save."""
+    sites = savegame.block(savegame.block(text, 'religion') or '', '\tholy_sites') or ''
+    out: dict[int, list[int]] = {}
+    for entry in re.split(r'\n\t\t(?=\d+=\{)', sites):
+        number, faiths = re.match(r'(\d+)=\{', entry), re.search(r'\n\t\t\tfaiths=\{([\d ]*)\}', entry)
+        if number:
+            out[int(number.group(1))] = [int(n) for n in faiths.group(1).split()] if faiths else []
+    return out
+
+
 def save_rites(text: str) -> dict[int, int]:
     """Rite number -> the number of its faith, from the rite database of the save."""
     block = savegame.block(text, 'rites') or ''
@@ -105,6 +127,30 @@ def find_field(chunks: dict[str, bytes], wanted: dict[str, int]) -> int:
     return best
 
 
+def find_holy_faiths(pid: int, wanted: dict[int, list[int]]) -> tuple[int, int]:
+    """(offset of the pointer, offset of the count) in a holy site record where the numbers of the
+    faiths that hold it holy stand, as the save gives them, at every holy site."""
+    rows = numbering.rows(pid, 'holy_site')
+    span = numbering.layout_of(pid, 'holy_site')['record']
+    held = channel.readmany([rows[n] for n in wanted if n in rows], span)
+    best, hits = (-1, -1), -1
+    for at in range(0, span - 15, 8):
+        for count_at in (at + 8, at + 12):
+            count = 0
+            for number, faiths in wanted.items():
+                chunk = held.get(rows.get(number, -1))
+                if not chunk or struct.unpack_from('<I', chunk, count_at)[0] != len(faiths):
+                    continue
+                items = channel.read(struct.unpack_from('<Q', chunk, at)[0], 4 * len(faiths)) if faiths else b''
+                if items is not None and list(struct.unpack(f'<{len(faiths)}I', items)) == faiths:
+                    count += 1
+            if count > hits:
+                best, hits = (at, count_at), count
+            if hits == len(wanted):
+                return best
+    raise SystemExit(f'no list in a holy site record reads its faiths for every holy site: {best} at {hits} of {len(wanted)}')
+
+
 def derive_layout(pid: int, save: str) -> dict[str, int]:
     text = savegame.unpack(savegame.named(save))
     held, rites = save_counties(text), save_rites(text)
@@ -121,6 +167,24 @@ def derive_layout(pid: int, save: str) -> dict[str, int]:
               if named.get(one) in held}
     for field in counties.FIELDS:
         places[field] = find_field(chunks, {key: held[key][field] for key in chunks})
+    # The holder sits in the record of the title database, not in the title object the county
+    # points at (the record points at that object): a handle, its generation in the top byte, its
+    # number, the save's, under the mask of the character database. Measured on Harold, 13 December
+    # 2026: Harold's handle at +360 of the record of c_middlesex, and in no byte of its object.
+    holders, mask = save_holders(text), anchor.load_model()['number_mask']
+    record_of = {title: row for row, title in numbering.records_and_objects(pid, 'title').values()}
+    of_key = {key: record_of[titles[one]] for one, key in named.items() if key in holders and titles[one] in record_of}
+    span = numbering.layout_of(pid, 'title')['record']
+    rows_of = channel.readmany(list(of_key.values()), span)
+    best, hits = -1, -1
+    for at in range(0, span - 3, 4):
+        count = sum(1 for key, row in of_key.items()
+                    if row in rows_of and struct.unpack_from('<I', rows_of[row], at)[0] & mask == holders[key])
+        if count > hits:
+            best, hits = at, count
+    if hits < len(of_key):
+        raise SystemExit(f'no offset in a title record reads its holder for every county: +{best} at {hits} of {len(of_key)}')
+    places['holder'] = best
     rows = numbering.rows(pid, 'rite')
     records_of = channel.readmany([rows[n] for n in rites if n in rows], RITE)
     best, hits = -1, -1
@@ -132,13 +196,15 @@ def derive_layout(pid: int, save: str) -> dict[str, int]:
     if hits < len(rites):
         raise SystemExit(f'no offset in a rite record reads its faith for every rite: +{best} at {hits} of {len(rites)}')
     places['rite_faith'] = best
+    places['holy_faiths'], places['holy_count'] = find_holy_faiths(pid, save_holy_sites(text))
     model = anchor.load_model()
     if model.get('key') != derive.build_key():
         raise SystemExit('the stored model is of another build: derive the character record first, '
                          'python -m tools.ck3.model <pid> <save>')
     model['counties'] = places
     anchor.store_model(model)
-    print(f'read the save at all {len(chunks)} counties and {len(rites)} rites of {os.path.basename(savegame.named(save))}')
+    print(f'read the save at all {len(chunks)} counties, {len(of_key)} holders and {len(rites)} rites of '
+          f'{os.path.basename(savegame.named(save))}')
     return places
 
 

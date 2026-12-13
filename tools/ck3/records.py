@@ -196,6 +196,15 @@ def names_of(records: dict[int, bytes], offset: int) -> dict[int, str]:
     return out
 
 
+def fields_of(pid: int, handles: list[int]) -> dict[int, dict[str, int]]:
+    """The fields that stand in the record itself - culture, rite, house - of many characters at
+    once, keyed by handle; a handle whose slot another character took is left out."""
+    model = anchor.load_model()
+    good, _ = records_for(pid, handles)
+    return {handle: {field: struct.unpack_from('<i', chunk, offset)[0] for field, offset in model['fields'].items()}
+            for handle, chunk in good.items()}
+
+
 def character(pid: int, handle: int) -> Character:
     """Every field of one character: the scalars from the record, the rest through the pointers."""
     model = anchor.load_model()

@@ -44,6 +44,9 @@ CLASSES = {
     'rite': ('.?AV?$TPdxRefDatabase@VCRite@@$07@@', 'blocks'),
     'trait': ('.?AVCTraitDatabase@@', 'array'),
     'title': ('.?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@', 'indirect'),
+    # A holy site record holds no key, only a pointer to its type, which the save calls
+    # holy_site_type and which carries it.
+    'holy_site': ('.?AV?$TPdxRefDatabase@VCHolySite@@$07@@', 'indirect'),
 }
 CHUNK = channel.READ_MOST   # of the first block, and a block is longer: 1024 records
 STRING = 32
@@ -159,17 +162,33 @@ def _places(pid: int, kind: str, layout: Layout) -> dict[int, int]:
     return out
 
 
-def rows(pid: int, kind: str) -> dict[int, int]:
-    """Number -> the address of its record, in a block database whose layout is known: the record
-    holds more than the key, the faith of a rite for one (`counties`)."""
+def layout_of(pid: int, kind: str) -> Layout:
+    """The layout of a database for this build, derived first where it is not stored yet."""
     layout = _stored(kind)
     if layout is None:
         keys(pid, kind)
         layout = _stored(kind)
     if layout is None:
         raise SystemExit(f'the layout of the {kind} database was derived but not stored')
+    return layout
+
+
+def rows(pid: int, kind: str) -> dict[int, int]:
+    """Number -> the address of its record, in a block database whose layout is known: the record
+    holds more than the key, the faith of a rite for one (`counties`)."""
+    layout = layout_of(pid, kind)
     starts, count = records.block_table(_object(pid, kind)[0])
     return {n: starts[n // records.BLOCK] + (n % records.BLOCK) * layout['record'] for n in range(count)}
+
+
+def records_and_objects(pid: int, kind: str) -> dict[int, tuple[int, int]]:
+    """Number -> (its record, the object the record points at), in a database of the indirect
+    shape: a title record holds who holds the title, its object the key (`counties`)."""
+    at = rows(pid, kind)
+    layout = layout_of(pid, kind)
+    held = channel.readmany([row + layout['pointer'] for row in at.values()], 8)
+    return {n: (row, struct.unpack('<Q', held[row + layout['pointer']])[0]) for n, row in at.items()
+            if row + layout['pointer'] in held}
 
 
 def _read(pid: int, kind: str, layout: Layout) -> tuple[int, dict[int, str]]:

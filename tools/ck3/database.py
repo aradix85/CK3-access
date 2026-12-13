@@ -25,6 +25,7 @@ PLACES = {
     'rite': 'religion/rite_types',
     'trait': 'traits',
     'government': 'governments',
+    'holy_site': 'religion/holy_site_types',
 }
 
 

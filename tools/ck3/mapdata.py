@@ -122,6 +122,18 @@ def regions() -> dict[str, dict[str, list[str]]]:
     return out
 
 
+def holy_site_counties() -> dict[str, str]:
+    """Holy site key -> the county it lies in, from `common/religion/holy_site_types`; the game
+    calls a holy site a county, held by whoever holds that county."""
+    out: dict[str, str] = {}
+    for _, _, full in database.files('religion/holy_site_types'):
+        for entry in guimap.read(full):
+            county = _value(entry, 'county') if entry['key'] and entry['body'] is not None else None
+            if entry['key'] and county:
+                out[entry['key']] = county
+    return out
+
+
 def province_image() -> NDArray[numpy.int32]:
     """The map as province numbers, one per pixel.
 

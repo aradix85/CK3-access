@@ -215,8 +215,9 @@ returns a pair, passed on as one thing, costs a run.
 | `manager(pid, places)` | value | The county manager, a fixed distance from the faith database; it proves itself by its class. |
 | `objects(pid, places)` | list | The address of every county object, from the manager's table. |
 | `stored()` | value | - |
-| `keyed(pid)` | value | County object -> its county key, through its title. The objects and their titles stay |
-| `read(keys)` | dict | County key -> its rite, culture and prosperity as the game holds them now. |
+| `keyed(pid)` | dict | County object -> its county key and the record of its title. The objects and their titles |
+| `read(keys)` | value | County key -> its rite, culture and prosperity, and who holds it, as the game holds them now. |
+| `holy_faiths(pid)` | value | Holy site number -> the numbers of the faiths that hold it holy, from the holy site records. |
 | `faiths_of_rites(pid)` | dict | Rite number -> the number of its faith, from the rite records. |
 
 ## ck3\countymodel.py
@@ -225,11 +226,14 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `save_counties(text)` | dict | County key -> its numbers in the save: culture, rite, prosperity and the rest. |
+| `save_holders(text)` | value | County key -> the number of the character holding it, from the titles of the save. |
+| `save_holy_sites(text)` | value | Holy site number -> the numbers of the faiths that hold it holy, from the save. |
 | `save_rites(text)` | dict | Rite number -> the number of its faith, from the rite database of the save. |
 | `find_manager(pid)` | value | The offset of the county manager from the faith database: where its vtable stands. |
 | `find_table(address, marks)` | 2-tuple | (offset of the table pointer, offset of the count) in the manager: a pointer to pointers at |
 | `find_title(found, keys)` | value | (offset of the title pointer in a county, offset of the key in the title object): the pair |
 | `find_field(chunks, wanted)` | value | The offset where every county reads the number the save gives it. |
+| `find_holy_faiths(pid, wanted)` | value | (offset of the pointer, offset of the count) in a holy site record where the numbers of the |
 | `derive_layout(pid, save)` | value | - |
 | `main()` | nothing | - |
 
@@ -436,6 +440,7 @@ returns a pair, passed on as one thing, costs a run.
 | `province_colours()` | value | Colour -> province number, from `definition.csv`. The colour is the only link between the |
 | `province_keys()` | value | Province number -> its key in `definition.csv`, which the localisation names: a river or a |
 | `regions()` | value | Region key -> what `map_data/geographical_regions` puts in it, by kind: titles per tier, |
+| `holy_site_counties()` | value | Holy site key -> the county it lies in, from `common/religion/holy_site_types`; the game |
 | `province_image()` | value | The map as province numbers, one per pixel. |
 | `centres(numbers=None)` | dict | Province number -> (x, y), the mean of its pixels. |
 | `touching(numbers=None)` | value | Every pair of provinces whose pixels lie next to each other. |
@@ -504,7 +509,9 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `on_disk(kind)` | value of set | Every key of this database as the files give it, mods merged in the engine's own order. |
+| `layout_of(pid, kind)` | value | The layout of a database for this build, derived first where it is not stored yet. |
 | `rows(pid, kind)` | dict | Number -> the address of its record, in a block database whose layout is known: the record |
+| `records_and_objects(pid, kind)` | dict | Number -> (its record, the object the record points at), in a database of the indirect |
 | `keys(pid, kind)` | dict | Number -> key, from the running game. Disk is used to prove the reading, never to make it. |
 | `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone: a few reads where |
 | `derive_layout(pid, kind)` | value | Where the key sits in a record of this database, kept under the key of this exe. |
@@ -730,6 +737,7 @@ returns a pair, passed on as one thing, costs a run.
 | `string_at(chunk, offset)` | NoneType of value | An MSVC string laid out in place: characters, then length, then capacity. |
 | `long_string_at(chunk, offset)` | NoneType of 2-tuple | (address, length) of a string too long to sit in the record, or None. |
 | `names_of(records, offset)` | value | The name of every record, following the pointer for the long ones, one bulk read per length. |
+| `fields_of(pid, handles)` | dict | The fields that stand in the record itself - culture, rite, house - of many characters at |
 | `character(pid, handle)` | value | Every field of one character: the scalars from the record, the rest through the pointers. |
 | `player(pid)` | 2-tuple | The handle of the character being played, and the name that goes with it. |
 
@@ -786,6 +794,13 @@ returns a pair, passed on as one thing, costs a run.
 | `switch_place(own, far)` | value | (the byte of a check button that says checked, where a button keeps its frame behind its |
 | `derive_places(game)` | 4-tuple | (picture, icon frame, button frame, checked) of the running game, with the character window |
 | `renew(game)` | value | Derive the four places on the running game, store them, and say whether they moved. |
+
+## ck3\tallies.py
+*What a sighted player reads off the faith and the culture map: how many counties a faith, a rite*
+
+| call | returns | does |
+|---|---|---|
+| `mentions(raw, source, words)` | value | Does this line name a faith, a rite or a culture: by a link, or by the gui file filling it |
 
 ## ck3\tooltip.py
 *The tooltip the game itself shows, asked by moving the game's hover point and read from its root.*
