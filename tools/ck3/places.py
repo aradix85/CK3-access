@@ -126,10 +126,12 @@ OF_THE = re.compile(r'\s+of(\s+the)?$')
 
 class Named(NamedTuple):
     """A place a line names: the words it is shown as, county -> the title that stands on it ('' for
-    a province or a character's capital), and whether a character is named."""
+    a province or a character's capital), whether a character is named, and the province itself
+    when a province is named, which is measured where it lies, at sea too."""
     shown: str
     counties: dict[str, str]
     person: bool
+    province: int | None = None
 
 
 def links(raw: str) -> list[tuple[str, int, str]]:
@@ -242,8 +244,7 @@ class Places:
                 county = self.world.county_for(key) if key else None
                 out.append(Named(shown, {county: key} if county and key else {}, False))
             elif kind == 'PROVINCE':
-                county = self.world.county_of.get(number)
-                out.append(Named(shown, {county: ''} if county else {}, False))
+                out.append(self.province(shown, number))
             else:
                 county = self.seat(number)
                 out.append(Named(shown, {county: ''} if county else {}, True))
@@ -262,6 +263,35 @@ class Places:
                 return [Named(plain, counties if titles else {'': ''}, False)]
         return out
 
+    def province(self, shown: str, number: int) -> Named:
+        county = self.world.county_of.get(number)
+        return Named(shown, {county: ''} if county else {}, False, number)
+
+    def in_tooltip(self, texts: tuple[str, ...]) -> list[Named]:
+        """The provinces a tooltip of the game links to, each said by the sentence it stands in.
+        On a character that is where the character is now: "Located in Middle Seaxe" (measured
+        13 December 2026 on Harold: one province link in each of the five tooltips of the council,
+        landed or not). Its titles and characters are left out, for there they are the titles it
+        is heir to and its spouse, not where it is."""
+        out: list[Named] = []
+        for text in texts:
+            for line in text.split('\n'):
+                sentence = ' '.join(widgettree.strip_markup(line).split())
+                out += [self.province(sentence, number) for kind, number, _ in links(line) if kind == 'PROVINCE']
+        return out
+
+    def lies(self, head: str, start: int | None, goal: int | None, at_home: bool) -> str:
+        """Where a province lies from the province of the capital: in the county of the capital, or
+        its direction, distance and days."""
+        if start is None:
+            return NO_HOME.format(head)
+        if goal is None:
+            return NO_LAND.format(head)
+        if at_home:
+            return AT_HOME.format(head)
+        _, kilometres, days = self.world.apart(start, goal)
+        return position(head, self.world.bearing(start, goal) or '', kilometres, days)
+
     def told(self, raw: str, source: str | None, words: dict[str, str]) -> list[str]:
         """What the key says of the places a line names (`named`, `said`)."""
         return self.said(self.named(raw, source, words))
@@ -275,7 +305,11 @@ class Places:
         home = self.home()
         start = self.world.capital(home) if home else None
         out: list[str] = []
-        for shown, counties, person in found:
+        for shown, counties, person, province in found:
+            on_map = province in self.world.centres
+            if not counties and on_map:         # a province in no county: the sea, a wasteland
+                out.append(self.lies(shown, start, province, False))
+                continue
             if not counties:
                 out.append((NO_SEAT if person else NO_LAND).format(shown))
                 continue
@@ -288,14 +322,7 @@ class Places:
                     head = SEVERAL.format(head, mapdata.TIERS[key[0]])
                 if person or (key and key != county and not key.startswith('b_')):
                     head = CAPITAL.format(head, self.world.name(county))
-                goal = self.world.capital(county)
-                far = self.world.apart(start, goal) if start is not None and goal is not None else None
-                if home is None:
-                    out.append(NO_HOME.format(head))
-                elif county == home or far is None or start is None or goal is None:
-                    out.append(AT_HOME.format(head))
-                else:
-                    out.append(position(head, self.world.bearing(start, goal) or '', far[1], far[2]))
+                out.append(self.lies(head, start, province if on_map else self.world.capital(county), county == home))
                 row = self.world.titles[key or county]
                 said = de_jure(row.get('chain', []), row.get('chain_names', []))
                 if said:

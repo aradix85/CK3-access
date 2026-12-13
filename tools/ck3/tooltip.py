@@ -25,6 +25,7 @@ STEP = 0.05
 class Tip(NamedTuple):
     lines: list[str]        # the tooltip as the game breaks it: its title first
     named: list[str]        # the concepts its text links to, by key, in the order it names them
+    raw: tuple[str, ...] = ()   # its texts as memory holds them, links and line ends in them
 
 
 NONE = Tip([], [])
@@ -49,16 +50,18 @@ def texts(game: livewindow.Game, top: int) -> Tip:
     raw = widgettree.strings([a for a in boxes if a in drawn], game.fields['text'])
     said: list[str] = []
     named: list[str] = []
+    wholes: list[str] = []
     for address in boxes:
         if address not in drawn:
             continue
         whole = raw.get(address, below[address][7])
+        wholes.append(whole)
         named += [key for key in concepts.named(whole) if key not in named]
         for line in whole.split('\n'):
             line = widgettree.strip_markup(line)
             if line and line not in said:
                 said.append(line)
-    return Tip(said, named)
+    return Tip(said, named, tuple(wholes))
 
 
 def at(game: livewindow.Game, x: int, y: int) -> Tip:

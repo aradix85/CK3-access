@@ -10,7 +10,7 @@ import collections
 
 import pytest
 
-from tools.ck3 import mapdata, places, reader, reading
+from tools.ck3 import mapdata, places, reader, reading, tooltip
 from tools.nvda import speech
 
 
@@ -124,7 +124,9 @@ def test_a_character_a_link_names_is_placed_by_its_capital_or_said_to_hold_none(
 def test_the_place_key_pressed_again_goes_on_and_stops_after_the_last(monkeypatch: pytest.MonkeyPatch,
                                                                      heard: speech.Recorder) -> None:
     told = ['Oxford: west of your capital, 120 kilometres, about 15 days', 'de jure in the county of Oxfordshire']
-    monkeypatch.setattr(places.Places, 'told', lambda _self, _raw, _source, _words: list(told))
+    oxford = places.Named('Oxford', {'c_oxford': ''}, False)
+    monkeypatch.setattr(places.Places, 'named', lambda _self, _raw, _source, _words: [oxford])
+    monkeypatch.setattr(places.Places, 'said', lambda _self, found: list(told) if found else [])
     monkeypatch.setattr(reader.Reader, 'raw', lambda _self, _line: 'Oxford')
     monkeypatch.setattr(reading, 'words_table', dict)
     found = reader.Reader.__new__(reader.Reader)
@@ -136,8 +138,50 @@ def test_the_place_key_pressed_again_goes_on_and_stops_after_the_last(monkeypatc
     found.said()        # the line said again, as after a step: the key starts over
     found.where()
     assert heard.spoken[-1] == told[0]
-    monkeypatch.setattr(places.Places, 'told', lambda _self, _raw, _source, _words: [])
+    monkeypatch.setattr(places.Places, 'named', lambda _self, _raw, _source, _words: [])
     found.at = 0
     found.said()
     found.where()
     assert heard.spoken[-1] == places.NO_PLACE
+
+
+# The tooltip of the queen's name in the council, as memory held it (Harold, 13 December 2026).
+QUEEN = ('\x15I Click to view\nRight-click to interact\x15!', 'Your Wife and Queen',
+         'Located in \x15ONCLICK:PROVINCE,1527 \x15TOOLTIP:PROVINCE,1527 \x15L; Middle Seaxe\x15!\x15!\x15!',
+         ('\x15E; \x15TOOLTIP:GAME_CONCEPT,spouse Spouse\x15!\x15!: \x15ONCLICK:CHARACTER,37773 '
+          '\x15TOOLTIP:CHARACTER,37773 \x15L King Harold of England\x15!\x15!\x15!'))
+# Of a duke: the titles he is heir to are no place he is in.
+EADWIN = ('Heir to:\n\x15TOOLTIP:LANDED_TITLE,262 Duchy of Deira\x15!',
+          'Located in \x15ONCLICK:PROVINCE,1615 \x15TOOLTIP:PROVINCE,1615 \x15L; Leicestershire\x15!\x15!\x15!')
+
+
+def test_a_tooltip_places_a_character_where_it_is_by_the_sentence_of_the_game(
+        atlas: places.Places, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(places.Places, 'home', lambda _self: 'c_middlesex')
+    county = atlas.world.county_of[1527]
+    assert atlas.in_tooltip(QUEEN) == [places.Named('Located in Middle Seaxe', {county: ''}, False, 1527)]
+    assert atlas.said(atlas.in_tooltip(QUEEN))[0] == places.AT_HOME.format('Located in Middle Seaxe')
+    duke = atlas.said(atlas.in_tooltip(EADWIN))
+    assert duke[0].startswith('Located in Leicestershire: north') and 'of your capital' in duke[0]
+    # At sea a traveller is still somewhere: measured from the province itself.
+    sea = next(p for p, kind in atlas.world.kinds.items() if kind == 'sea_zones' and p in atlas.world.centres)
+    assert ' of your capital, ' in atlas.said([places.Named('Located in the sea', {}, False, sea)])[0]
+
+
+def test_a_line_that_names_no_place_asks_the_tooltip_on_it_and_then_on_its_portrait(
+        atlas: places.Places, monkeypatch: pytest.MonkeyPatch, heard: speech.Recorder) -> None:
+    monkeypatch.setattr(places.Places, 'home', lambda _self: 'c_middlesex')
+    asked: list[str] = []
+
+    def tip_on(_self: reader.Reader, address: str | None) -> tooltip.Tip:
+        asked.append(str(address))
+        return tooltip.Tip(['Located in Middle Seaxe'], [], QUEEN) if address == '0x2' else tooltip.NONE
+    monkeypatch.setattr(reader.Reader, 'tip_on', tip_on)
+    monkeypatch.setattr(reader.Reader, 'raw', lambda _self, _line: 'Hereberht Godwineson Cornwall')
+    monkeypatch.setattr(reading, 'words_table', dict)
+    found = reader.Reader.__new__(reader.Reader)
+    found.lines = [{'say': 'Hereberht Godwineson Cornwall', 'explain': None, 'address': '0x1', 'right': '0x2'}]
+    found.at, found.window, found.ground, found.atlas = 0, 'marriage_interaction_window', None, atlas
+    found.where()
+    assert asked == ['0x1', '0x2']
+    assert heard.spoken == [places.AT_HOME.format('Located in Middle Seaxe')]

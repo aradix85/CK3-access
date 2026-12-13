@@ -645,10 +645,13 @@ class Reader:
         speech.output(self.said())
 
     def tip(self, line: reading.Line) -> tooltip.Tip:
-        """The tooltip the game itself shows for the widget of this line, or nothing: the line
-        names no widget, a click would not reach it, so neither does the hover point, or the
-        game is not in front (`tooltip.at`)."""
-        address = line.get('address')
+        """The tooltip the game itself shows for the widget of this line (`tip_on`)."""
+        return self.tip_on(line.get('address'))
+
+    def tip_on(self, address: str | None) -> tooltip.Tip:
+        """The tooltip the game itself shows for this widget of the window, or nothing: no widget,
+        a click would not reach it, so neither does the hover point, or the game is not in front
+        (`tooltip.at`)."""
         if not address or self.ground is None:
             return tooltip.NONE
         nodes, scales, classes = self.ground
@@ -698,7 +701,12 @@ class Reader:
         through what else the map says of it**, one sentence a press - its de jure titles, its
         land neighbours, the water it borders - and through the next place the line names.
         Nothing after the last, as with the concepts of the explain key. The map is built at the
-        first press, which takes seconds."""
+        first press, which takes seconds.
+
+        **Where the line names no place itself, the game's tooltip may:** on a character it says
+        where the character is, "Located in Middle Seaxe", for a courtier in a list as much as for a
+        lord. So the tooltip of the line is asked, and then that of what takes a right click beside
+        it, the portrait of a name whose own text lets the mouse through (`Places.in_tooltip`)."""
         if not self.lines:
             return
         spot = (self.window, self.at)
@@ -706,7 +714,11 @@ class Reader:
             if self.atlas is None:
                 self.atlas = places.Places(self.pid)
             line = self.lines[self.at]
-            self.located = tuple(self.atlas.told(self.raw(line), line.get('source'), reading.words_table()))
+            found = self.atlas.named(self.raw(line), line.get('source'), reading.words_table())
+            for address in (line.get('address'), line.get('right')):
+                if not found and address:
+                    found = self.atlas.in_tooltip(self.tip_on(address).raw)
+            self.located = tuple(self.atlas.said(found))
             self.locating, self.heard_where = spot, 0
             if not self.located:
                 speech.output(places.NO_PLACE)
