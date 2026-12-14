@@ -558,6 +558,14 @@ returns a pair, passed on as one thing, costs a run.
 | `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
 | `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down as its gui file means it with `down`: its frame is one of the down |
 
+## product\reading\conditions.py
+*What a condition of the gui files comes to in a window, by the widgets the game shows or hides*
+
+| call | returns | does |
+|---|---|---|
+| `holds(condition, witnessed)` | value of NoneType | Does this condition hold in the window, by what `witnessed` says of its parts joined with And, |
+| `witnessed(tree, source_of, by_address)` | value | Each condition the window shows the value of: the `visible` of a widget under a drawn parent, |
+
 ## product\reading\controls.py
 *Controls: the slider or dropdown a text is the value of, and the entries of an open dropdown.*
 
@@ -574,7 +582,7 @@ returns a pair, passed on as one thing, costs a run.
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict for a line: the nearest one up the chain, when its |
 | `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
 | `at_times(node, button, by_address, source_of)` | bool | Does a `visible` condition hang on this widget or on one between it and its button: is it a |
-| `tip_words(node, by_address, source_of, texted, tipped, words)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
+| `tip_words(node, by_address, source_of, texted, tipped, words, witnessed)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
 
 ## product\reading\icons.py
 *The word for an icon the game draws in a text, as the game itself gives it.*

@@ -5,7 +5,7 @@ import re
 
 from product.disk import gamewords, guibuild
 from product.engine import recorded
-from product.reading import icons, widgets
+from product.reading import conditions, icons, widgets
 from product.voice import wording
 
 GAP = re.compile(r'\[[^\]]*\]|\$[^$]*\$')
@@ -56,10 +56,11 @@ def at_times(node: recorded.Harvested, button: recorded.Harvested, by_address: d
 
 def tip_words(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
               source_of: dict[int, guibuild.Node | None], texted: set[str], tipped: set[str],
-              words: dict[str, str]) -> tuple[str, str | None] | None:
+              words: dict[str, str], witnessed: dict[str, bool | None]) -> tuple[str, str | None] | None:
     """(the words for a drawn widget that shows no text but carries a tooltip of its own, the
     whole sentence of that tooltip where its gui file gives one), or None for any other, one with a
-    shortcut, one inside another such and one the game puts on a button with words always among them.
+    shortcut, one inside another such, one the game puts on a button with words always and one whose
+    tooltip the window shows to be off (`conditions.holds`, `witnessed`) among them.
 
     Of the 87 such pictures on a button with words in the 271 harvested windows, 61 stand there only
     at times, as the mark of a save of another version, and the 26 others say the button again, as
@@ -71,6 +72,11 @@ def tip_words(node: recorded.Harvested, by_address: dict[str, recorded.Harvested
         return None
     if not (any(key in TIP_KEYS and value for key, value in source['attrs'])
             or any(child['type'] == 'tooltipwidget' for child in source['children'])):
+        return None
+    # The last one counts, as with any attribute: a use writes over its type, `no` over a portrait's
+    # own condition and a condition over `no` in the ledger.
+    shows = dict(source['attrs']).get('tooltip_visible')
+    if shows is not None and conditions.holds(str(shows), witnessed) is False:
         return None
     button = widgets.button_of(node, by_address)
     if button is not None and button['address'] in texted and not at_times(node, button, by_address, source_of):

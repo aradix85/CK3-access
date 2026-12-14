@@ -38,7 +38,7 @@ def _words(node: recorded.Harvested, source: guibuild.Node, *more: recorded.Harv
     by_address = {one['address']: one for one in tree}
     source_of: dict[int, guibuild.Node | None] = {id(node): source}
     texted = widgets.holding_text({'tree': tree}, by_address)
-    return filetips.tip_words(node, by_address, source_of, texted, set(tipped), WORDS)
+    return filetips.tip_words(node, by_address, source_of, texted, set(tipped), WORDS, {})
 
 
 def test_a_picture_with_a_tooltip_of_its_own_is_a_unit() -> None:

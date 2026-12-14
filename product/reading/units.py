@@ -5,7 +5,17 @@ from typing import NotRequired, TypedDict
 
 from product.disk import guibuild, guimap
 from product.engine import hotkeys, recorded
-from product.reading import buttons, controls, filetips, icons, labels, pairing, rightclick, widgets
+from product.reading import (
+    buttons,
+    conditions,
+    controls,
+    filetips,
+    icons,
+    labels,
+    pairing,
+    rightclick,
+    widgets,
+)
 from product.voice import wording
 
 
@@ -46,6 +56,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     keyed: set[str] = set()
     marked = buttons.marks(record, by_address, source_of, area)
     texted = widgets.holding_text(record, by_address)
+    witnessed = conditions.witnessed(record['tree'], source_of, by_address)
     tipped: set[str] = set()
     for node in widgets.live_order(by_parent, top):
         text = icons.spoken(node['text'] or '', words)
@@ -59,7 +70,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
             continue
         tip: tuple[str, str | None] | None = None
         if not text:
-            tip = filetips.tip_words(node, by_address, source_of, texted, tipped, words)
+            tip = filetips.tip_words(node, by_address, source_of, texted, tipped, words, witnessed)
             if tip is None:
                 continue
             tipped.add(node['address'])

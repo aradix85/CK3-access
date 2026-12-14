@@ -4,7 +4,7 @@ Outcomes, newest day first. No release yet.
 
 ## 2026-12-14
 - The main menu and Load Game are read, and after a load or an exit the reader waits until the screen stands still, so windows the game builds unseen are not said.
-- A picture says its tooltip where the game puts it on a button with words only at times, as a save of another version, and folded into a line, unless the line says it.
+- A picture says its tooltip also on a button with words or folded into a line, and nothing where the game keeps it off, as the big portraits of an event with name plates.
 - What a player gets stands in product/, the measuring tools in tools/; a test holds the reader to exactly product/ and product/ to nothing of tools/. The reader says the same.
 - Reading rule, pairing, numbering, visibility, derivation, reader, gui reader and map are files of one subject each, none over 341 lines; the reader says the same.
 - The window map, openers round, harvest, check and the tools of the character record are split the same way, each reading and reporting as before.
