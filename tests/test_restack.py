@@ -1,4 +1,4 @@
-"""`pairing.align_children` without the game: a widget that restacks itself is found behind its
+"""`alignment.align_children` without the game: a widget that restacks itself is found behind its
 siblings, and no other widget is.
 
 The holding view of 1.21 declares its building window before its content, and the window calls
@@ -8,7 +8,7 @@ from typing import cast
 
 from product.disk import guibuild
 from product.engine import recorded
-from product.reading import pairing
+from product.reading import alignment
 
 
 def on_disk(kind: str, *states: str) -> guibuild.Node:
@@ -21,16 +21,16 @@ def live(*classes: str) -> list[recorded.Harvested]:
 
 
 def sources(disk: list[guibuild.Node], row: list[recorded.Harvested]) -> list[str | None]:
-    return [source['type'] if source else None for source, _ in pairing.align_children(disk, row, lambda kind: kind)]
+    return [source['type'] if source else None for source, _ in alignment.align_children(disk, row, lambda kind: kind)]
 
 
 def test_a_window_that_restacked_itself_is_found_behind_its_siblings() -> None:
-    disk = [on_disk('window', pairing.RESTACK), on_disk('vbox')]
+    disk = [on_disk('window', alignment.RESTACK), on_disk('vbox')]
     assert sources(disk, live('VBoxLayout', 'Window')) == ['vbox', 'window']
 
 
 def test_file_order_holds_until_the_window_was_shown() -> None:
-    disk = [on_disk('window', pairing.RESTACK), on_disk('vbox')]
+    disk = [on_disk('window', alignment.RESTACK), on_disk('vbox')]
     assert sources(disk, live('Window', 'VBoxLayout')) == ['window', 'vbox']
 
 
@@ -46,13 +46,13 @@ def test_the_row_written_in_an_item_repeats_and_the_header_beside_it_does_not() 
     11 December 2026)."""
     header, row = on_disk('hbox'), on_disk('hbox')
     box: guibuild.Node = {'type': 'vbox', 'attrs': [], 'children': [header, {'type': 'item', 'attrs': [], 'children': [row]}]}
-    items = frozenset(pairing.item_templates(box, lambda kind: kind))
+    items = frozenset(alignment.item_templates(box, lambda kind: kind))
     assert items == {id(row)}
     built = live('HBoxLayout', 'HBoxLayout', 'HBoxLayout', 'HBoxLayout')
-    paired = pairing.align_children(pairing.widget_children(box, lambda kind: kind), built, lambda kind: kind, items)
+    paired = alignment.align_children(alignment.widget_children(box, lambda kind: kind), built, lambda kind: kind, items)
     assert [source is row for source, _ in paired] == [False, True, True, True]
 
 
 def test_two_windows_that_were_shown_both_stand_behind() -> None:
-    disk = [on_disk('window', pairing.RESTACK), on_disk('window', pairing.RESTACK), on_disk('vbox'), on_disk('hbox')]
+    disk = [on_disk('window', alignment.RESTACK), on_disk('window', alignment.RESTACK), on_disk('vbox'), on_disk('hbox')]
     assert sources(disk, live('VBoxLayout', 'HBoxLayout', 'Window', 'Window')) == ['vbox', 'hbox', 'window', 'window']

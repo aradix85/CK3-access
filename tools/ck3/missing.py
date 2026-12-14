@@ -14,7 +14,7 @@ hand, or because the game showed it by itself (`harvestrecord.player_route`). Th
 without its data context, so a record `GUI.CreateWidget` made does not count.
 
 **The group says how a player gets there, read off the files; the first that fits wins.**
-- `developer`: the developers' own tooling (`pairing.developer_window`); nobody plays in it.
+- `developer`: the developers' own tooling (`pairingreport.developer_window`); nobody plays in it.
 - `multiplayer`: multiplayer, the social network and the Paradox account, by their gui folders
   and file names.
 - `decided`: a window with a decision of its own in `DECIDED`, with the reason and its date.
@@ -61,8 +61,7 @@ from typing import TypedDict
 from product import paths, terminal
 from product.disk import guimap
 from product.engine import hotkeys
-from product.reading import pairing
-from tools.ck3 import chaingoals, harvestrecord, windowkeys
+from tools.ck3 import chaingoals, harvestrecord, pairingreport, windowkeys
 
 REPORT = os.path.join(paths.REPORTS, 'missing.json')
 GROUPS = ('developer', 'multiplayer', 'decided', 'event', 'interaction', 'chain', 'no window route on disk')
@@ -138,7 +137,7 @@ def multiplayer_window(path: str) -> bool:
 
 def group_of(window: str, path: str, chained: set[str]) -> str:
     """The first group in `GROUPS` that fits this window."""
-    if pairing.developer_window(window, path):
+    if pairingreport.developer_window(window, path):
         return 'developer'
     if multiplayer_window(path):
         return 'multiplayer'
@@ -237,7 +236,7 @@ def main() -> None:
     total = sum(len(windows) for windows in groups.values())
     to_do = sum(len(windows) for group, windows in groups.items() if group not in FALL_AWAY)
     older = older_than_files(harvestrecord.records_on_disk())
-    report = {'harvest': pairing.harvested_at(), 'without a player record': total,
+    report = {'harvest': pairingreport.harvested_at(), 'without a player record': total,
               'still to do for play': to_do + len(keys),
               'still to do, by reason': {'no player record yet': to_do,
                                          'a player record, but no key round yet': len(keys)},

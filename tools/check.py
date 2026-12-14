@@ -80,13 +80,12 @@ def raised(claims: list[Claim]) -> list[str]:
 def stale_reports() -> list[str]:
     """A report drawn from the harvest that describes another harvest than the one on disk: the
     pairing and the missing windows."""
-    from product.reading import pairing
-    from tools.ck3 import missing
+    from tools.ck3 import missing, pairingreport
     if not glob.glob(os.path.join(paths.HARVEST, '*.json')):
         return []
-    on_disk = pairing.harvested_at()
+    on_disk = pairingreport.harvested_at()
     problems = []
-    for report, tool in ((pairing.REPORT, 'product.reading.pairing'), (missing.REPORT, 'tools.ck3.missing')):
+    for report, tool in ((pairingreport.REPORT, 'tools.ck3.pairingreport'), (missing.REPORT, 'tools.ck3.missing')):
         described = (json.loads(pathlib.Path(report).read_text(encoding='utf-8')).get('harvest')
                      if os.path.exists(report) else None)
         if described != on_disk:

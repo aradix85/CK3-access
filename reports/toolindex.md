@@ -516,6 +516,17 @@ returns a pair, passed on as one thing, costs a run.
 | `main_screen_keys(game, tables)` | 2-tuple | The keys of the game on the bare screen: every drawn button of the main screen with a |
 | `shared_keys(mine, screen)` | value | The keys a button of the window on top shares with a drawn button of the main screen, each |
 
+## product\reading\alignment.py
+*Lines up the children a gui file declares with the children the game built, on class and order*
+
+| call | returns | does |
+|---|---|---|
+| `widget_children(node, root)` | value | The children of a node that can reach the live tree in file order, walking through blocks |
+| `item_templates(node, root)` | value | Which of `widget_children(node)` a data model repeats: the widgets written inside an `item` |
+| `restacks(node)` | value | Does this widget put itself on top of its siblings when one of its states runs? |
+| `align_children(disk, live, root, items=frozenset())` | value | The children of one widget aligned in file order, or with a widget that calls |
+| `align_row(disk, live, root, items=frozenset())` | 2-tuple | Two rows of children laid against each other on class and order alone, with what it cost: |
+
 ## product\reading\buttons.py
 *Buttons: their shortcuts, whether one is down, and what the game draws over one.*
 
@@ -579,25 +590,13 @@ returns a pair, passed on as one thing, costs a run.
 | `record(game, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the harvest writes them and |
 
 ## product\reading\pairing.py
-*Pairs the widget tree on disk with the widget tree the game actually built.*
+*Pairs the widget tree on disk with the widget tree the game built, window by window, with the*
 
 | call | returns | does |
 |---|---|---|
-| `widget_children(node, root)` | value | The children of a node that can reach the live tree, in file order. |
-| `item_templates(node, root)` | value | Which of `widget_children(node)` a data model repeats: the widgets written inside an `item` |
-| `restacks(node)` | value | Does this widget put itself on top of its siblings when one of its states runs? |
-| `align_children(disk, live, root, items=frozenset())` | value | The children of one widget aligned: in file order, or with a widget that restacks itself |
-| `align_row(disk, live, root, items=frozenset())` | 2-tuple | Two rows of children laid against each other on class and order alone, with what it cost. |
 | `live_tree(record)` | 2-tuple | The harvest is a flat list with an address and a parent address; this is it as a tree. |
-| `pairs(window, table, local, known, root, record=None, disk_tree=None)` | value | Every live widget of one window with its source on disk, and the data context it inherits. |
-| `insertion_folders()` | value | Container -> the folder whose widgets the engine puts into it, each under its file's name: |
-| `text_source(source, localization)` | str of value | What fills this widget: a key, a data function, both, a sentence written in the file, or a |
-| `developer_window(name, path)` | value | Is this window the developers' own tooling rather than something a player opens? |
-| `bare_number(text)` | bool of value | A text that is only a number. This is the case the origin question exists for: `150` |
-| `unexplained(count, kind, context, built, developer, drawn)` | nothing | The texts the gui files do not predict, split the way the decision needed them. |
-| `sweep()` | 4-tuple | Every harvested window paired, as one tally. About twenty seconds for 204 windows (measured |
-| `harvested_at()` | value | When the newest record in the harvest was measured: which harvest a report drawn from it |
-| `main()` | nothing | - |
+| `pairs(window, table, local, known, root, record=None, disk_tree=None)` | value | Every live widget of one window with its source on disk, or None, and the data context it |
+| `insertion_folders()` | value | Container -> the folder whose widgets the engine puts into it under their file's name: the |
 
 ## product\reading\reading.py
 *The reading rule: the units of a window as the lines a player hears, a list said once with*
@@ -1084,13 +1083,26 @@ returns a pair, passed on as one thing, costs a run.
 | `main()` | nothing | - |
 | `chain(pid, window, target)` | nothing | One chain step by hand: in `window`, already open, finds what brings `target` up, presses the |
 
+## tools\ck3\pairingreport.py
+*The pairing over the whole harvest as one report: where every text comes from on disk, what the*
+
+| call | returns | does |
+|---|---|---|
+| `text_source(source, localization)` | str of value | What fills this widget: a key, a data function, both, a sentence written in the file |
+| `developer_window(name, path)` | value | Is this window the developers' own tooling, by its gui file in one of `DEVELOPER_FOLDERS` or |
+| `bare_number(text)` | bool of value | A text that is only a number, such as `150` with no word beside it, which cannot be read out |
+| `unexplained(count, kind, context, built, developer, drawn)` | nothing | The texts the gui files do not predict, counted by whether they inherit a data context, sit |
+| `sweep()` | 4-tuple | Every harvested window paired as one tally, with per window [on its own name, named], the |
+| `harvested_at()` | value | When the newest record in the harvest was measured: which harvest a report drawn from it |
+| `main()` | nothing | - |
+
 ## tools\ck3\patchround.py
 *After a game patch: what held and what moved, one sentence per check.*
 
 | call | returns | does |
 |---|---|---|
 | `disk()` | value of str | - |
-| `to_open_again()` | value | The windows a comparison round has to open again, off disk, so that it opens no other: |
+| `to_open_again()` | value | The windows a comparison round has to open again, off disk: the harvested ones whose widgets |
 | `screen_files()` | value | - |
 | `launcher()` | 2-tuple | The version, and a sentence on the launcher file against the copy kept as a safety net. |
 | `record(pid, save)` | value | The character record derived against the save when this build has no derivation that holds, |

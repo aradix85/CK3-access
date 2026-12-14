@@ -31,7 +31,7 @@ from product.derivation import derive, tooltiproot
 from product.disk import screens
 from product.engine import hotkeys
 from product.model import numbering, records
-from product.reading import livewindow, pairing
+from product.reading import livewindow
 from tools import restore_launcher
 from tools.ck3 import (
     answerkey,
@@ -40,6 +40,7 @@ from tools.ck3 import (
     harvestrecord,
     modelcheck,
     modelderive,
+    pairingreport,
     place,
     savegame,
     states,
@@ -62,20 +63,17 @@ def disk() -> str:
 
 
 def to_open_again() -> str:
-    """The windows a comparison round has to open again, off disk, so that it opens no other:
-    the harvested ones whose widgets land on their own names in another number than in the report
-    git keeps (`pairing.sweep`), the ones whose key round pressed other keys than the files give
-    them now (`windowkeys.keys_moved`), and the ones the files declare that the map does not know.
-    On 1.21.1 that was nine windows of 245, the domicile among them for its keys as well, where
-    the round of 1.21 had opened all 159 it could (4 December 2026). **It names too few**: the
-    score moves when widgets a record holds change place or name, not when a window only gains
-    widgets. That patch rewrote 43 gui files declaring 39 windows, by their modification time, 33
-    of them with a record of an older build, so lay the rewritten files beside the map as well. The harvest has to be the one the report in git was drawn from, so run this
-    before a round adds a record."""
+    """The windows a comparison round has to open again, off disk: the harvested ones whose widgets
+    land on their own names in another number than in the report git keeps
+    (`pairingreport.sweep`), the ones whose key round pressed other keys than the files give now
+    (`windowkeys.keys_moved`), and the ones the map does not know; run before a round adds a record.
+
+    It names too few, since the score does not move when a window only gains widgets: on 1.21.1 it
+    named nine of 245 windows where the patch rewrote 43 gui files (4 December 2026)."""
     kept = subprocess.run(['git', 'show', 'HEAD:reports/pairing.json'], capture_output=True, text=True,
                           encoding='utf-8', cwd=paths.PROJECT, check=True).stdout
-    before: dict[str, list[int]] = json.loads(kept)[pairing.OWN_NAME]
-    now = pairing.sweep()[3]
+    before: dict[str, list[int]] = json.loads(kept)[pairingreport.OWN_NAME]
+    now = pairingreport.sweep()[3]
     sank = [f'{window} from {before[window][0]} to {score[0]} of {score[1]}'
             for window, score in sorted(now.items()) if window in before and score != before[window]]
     rounds = json.loads(pathlib.Path(windowkeys.WINDOW_KEYS).read_text(encoding='utf-8'))

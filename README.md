@@ -194,7 +194,7 @@ the values; `python -m tools.ck3.clock` lets the clock run and records what the 
 itself. **Check the window map against the game**, not the files: `windowmap.unmapped` lists what
 the engine built that the map lacks.
 
-**The tree and the files are joined by structure, not by name** (`product/reading/pairing.py`), because most
+**The tree and the files are joined by structure, not by name** (`product/reading/alignment.py`), because most
 widgets that show text have no name. `guiparse` is the only gui reader, and the expansion follows the engine's rules,
 among them that every `onclick` of a block fires, in order, on a click and on a shortcut alike.
 
