@@ -42,6 +42,7 @@ class Unit(TypedDict):
     tip: NotRequired[bool]              # its widget shows no text, and the game's tooltip names it (`tip_words`)
     shown: NotRequired[str]             # for `tip`: the words that stand in its text until that tooltip is read
     hover: NotRequired[bool]            # its widget appears when the mouse enters it (`appears`)
+    value: NotRequired[str]             # a bare number the game's tooltip on it names (`names_number`)
 
 
 def units(window: str, tables: guimap.Tables, record: recorded.Record,
@@ -100,6 +101,9 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
                       'act': None if tip else act, 'keys': said, 'marks': drawn_over}
         if tip and tip[1] is None:
             unit['tip'], unit['shown'] = True, text
+        elif (not tip and labels.NUMBER.match(text) and any(char.isdigit() for char in text)
+              and filetips.names_number(node, unit['fills'], by_address, source_of, witnessed)):
+            unit['value'] = text
         if hover:
             unit['hover'] = True
         out.append(unit)

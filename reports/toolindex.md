@@ -581,6 +581,8 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict for a line: the nearest one up the chain, when its |
 | `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
+| `shows_tip(source, witnessed)` | bool of value | Does the gui file hang a tooltip on this widget that the window does not show to be off |
+| `names_number(node, fills, by_address, source_of, witnessed)` | bool | Is this bare number one the game's tooltip names: no concept names it by its data function, |
 | `at_times(node, button, by_address, source_of)` | bool | Does a `visible` condition hang on this widget or on one between it and its button: is it a |
 | `tip_words(node, by_address, source_of, texted, tipped, words, witnessed)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
 
@@ -606,6 +608,7 @@ returns a pair, passed on as one thing, costs a run.
 | `keys_taken(call, head)` | list of value | The quoted keys a call takes inside its own brackets, not those of a call nested in them, |
 | `name_of(model)` | value | A data function as words for the player, GetOptions -> options: the first call on an |
 | `label_of(model)` | value | What names a value or a list: the concept of the game that the words of its data function |
+| `concept_of(model)` | value | The concept of the game that the words of a data function name, in the language of the game, |
 | `words_table()` | value | The localisation, which `gamewords.localization` reads once a run. |
 
 ## product\reading\livewindow.py
@@ -632,6 +635,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `spoken(unit)` | value | One unit as it is said: its state and marks first, a bare number with the label of its data |
+| `named(unit)` | value | The text of a unit, a bare number with the label of its data function in front. |
 | `labelled(found)` | value | The value of a control and the nearest text on its line, its label, as one unit, label |
 | `joined(found)` | value | A bare number and the text beside it under the same parent as one unit, label first: |
 | `sentences(found, window)` | value | The units as the lines a player hears: a list said once with its count, a list inside a |
@@ -659,6 +663,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `title(tip)` | value | What names a tooltip: its first line that is not a bare number, which names nothing. |
+| `names(heading, value)` | value | Does this title name the number itself, its digits standing in it as a number of their own: |
 | `root(game)` | value | - |
 | `screen_order(rects)` | list | Boxes, each as x, y, width, height, in the order the screen shows them: rows of boxes whose |
 | `texts(game, top)` | value | The tooltip that is drawn now, line by line as the screen shows it; empty when none is. |

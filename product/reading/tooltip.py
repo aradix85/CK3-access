@@ -43,6 +43,13 @@ def title(tip: Tip) -> str | None:
     return next((line for line in tip.lines if not NUMBER.match(line)), None)
 
 
+def names(heading: str, value: str) -> bool:
+    """Does this title name the number itself, its digits standing in it as a number of their own:
+    "Diplomacy: 9 (Average)" names 9 and not 19?"""
+    digits = value.strip('+-−% ')
+    return bool(digits) and re.search(rf'(?<![\d.,]){re.escape(digits)}(?![\d.,]*\d)', heading) is not None
+
+
 def root(game: livewindow.Game) -> int:
     return tooltiproot.tooltip_root(game.pid, game.fields, game.root)
 

@@ -128,6 +128,27 @@ def test_a_picture_folded_into_a_line_says_its_own_title_there(monkeypatch: pyte
     assert found.said() == 'Grain, The Venetian Grain Route, icon, 3 Markets'
 
 
+def test_a_number_without_a_name_says_the_title_that_names_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The skills of the character window said "9, 14, 7, 10, 8", their names only in the tooltip
+    of their holder, and the advantage of a commander "character list 20" (13 December 2026)."""
+    titles = {'skill': ['Diplomacy: 9 (Average)', 'Base: 6'], 'advantage': ['Advantage', 'Leading your own army: +20'],
+              'level': ['Level 19']}
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, line: tooltip.Tip(titles[line['address']], []))
+    found = reader.Reader.__new__(reader.Reader)
+    found.lines = [{'say': '9', 'explain': None, 'address': 'skill', 'value': '9', 'shown': '9'},
+                   {'say': 'unavailable, character list 20', 'explain': None, 'address': 'advantage', 'value': '20',
+                    'shown': 'character list 20'},
+                   {'say': '9', 'explain': None, 'address': 'level', 'value': '9', 'shown': '9'}]
+    said = []
+    for at in range(3):
+        found.at = at
+        said.append(found.said())
+    # the title names the number, or it goes before the number: not 9 for 19
+    assert said == ['Diplomacy: 9 (Average)', 'unavailable, Advantage 20', 'Level 19 9']
+    assert tooltip.names('Advantage: +20', '+20') and tooltip.names('Gold: 2.0', '2.0')
+    assert not tooltip.names('Level 19', '9') and not tooltip.names('Cost 9.5', '9')
+
+
 def test_the_line_of_a_row_carries_the_pictures_said_in_it() -> None:
     """A list of one entry is said in the line of its row, and so is the picture in that entry."""
     def unit(address: str, text: str, models: tuple[str, ...], rows: tuple[str, ...], tip: bool = False) -> units.Unit:

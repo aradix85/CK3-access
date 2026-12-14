@@ -28,6 +28,7 @@ class Line(TypedDict):
     within: NotRequired[int]            # an item the reader opened: the line of its row
     # The pictures folded into this line whose tooltip names them: (address, stand-in, appears on hover).
     folded: NotRequired[list[tuple[str, str, bool]]]
+    value: NotRequired[str]             # a bare number the game's tooltip names, said as `shown` until it is read
 
 
 def spoken(unit: units.Unit) -> str:
@@ -35,16 +36,21 @@ def spoken(unit: units.Unit) -> str:
     function, then selected and its keys.
 
     Of 93 bare numbers in ten windows with data, 83 carry a data function (19 September 2026)."""
-    said = unit['text']
-    if unit['fills'] and labels.NUMBER.match(said):
-        label = labels.label_of(unit['fills'])
-        if label:
-            said = f'{label} {said}'
+    said = named(unit)
     if unit.get('chosen'):
         said = f"{said}, {wording.say('line_selected')}"
     if unit.get('keys'):
         said = f"{said}, {unit['keys']}"
     return ', '.join(part for part in (unit['state'], *unit.get('marks', []), said) if part)
+
+
+def named(unit: units.Unit) -> str:
+    """The text of a unit, a bare number with the label of its data function in front."""
+    if unit['fills'] and labels.NUMBER.match(unit['text']):
+        label = labels.label_of(unit['fills'])
+        if label:
+            return f"{label} {unit['text']}"
+    return unit['text']
 
 
 def labelled(found: list[units.Unit]) -> list[units.Unit]:
@@ -122,6 +128,8 @@ def _line(say: str, unit: units.Unit) -> Line:
         line['right'] = unit['right']
     if unit.get('tip'):
         line['tip'], line['shown'] = True, unit['shown']
+    if 'value' in unit:
+        line['value'], line['shown'] = unit['value'], named(unit)
     if unit.get('hover'):
         line['hover'] = True
     return line

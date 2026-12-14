@@ -5,7 +5,7 @@ import re
 
 from product.disk import gamewords, guibuild
 from product.engine import recorded
-from product.reading import conditions, icons, widgets
+from product.reading import conditions, icons, labels, widgets
 from product.voice import wording
 
 GAP = re.compile(r'\[[^\]]*\]|\$[^$]*\$')
@@ -51,6 +51,27 @@ def shows_tip(source: guibuild.Node, witnessed: dict[str, bool | None]) -> bool:
     # own condition and a condition over `no` in the ledger.
     shows = dict(source['attrs']).get('tooltip_visible')
     return shows is None or conditions.holds(str(shows), witnessed) is not False
+
+
+def names_number(node: recorded.Harvested, fills: str | None, by_address: dict[str, recorded.Harvested],
+                 source_of: dict[int, guibuild.Node | None], witnessed: dict[str, bool | None]) -> bool:
+    """Is this bare number one the game's tooltip names: no concept names it by its data function,
+    and a tooltip hangs on it or on a holder at most `widgets.BUTTON_ABOVE` layouts up?
+
+    Of the 1866 bare numbers in the 271 harvested windows 59 are named by a concept and 1056 others
+    have such a tooltip, 976 of them on a line of their own, as a skill of the character window
+    under "Diplomacy: 9 (Average)" (14 December 2026)."""
+    if fills and labels.concept_of(fills):
+        return False
+    walk: recorded.Harvested | None = node
+    for _ in range(widgets.BUTTON_ABOVE + 1):
+        if walk is None:
+            return False
+        source = source_of.get(id(walk))
+        if source is not None and shows_tip(source, witnessed):
+            return True
+        walk = by_address.get(walk['parent'])
+    return False
 
 
 def at_times(node: recorded.Harvested, button: recorded.Harvested, by_address: dict[str, recorded.Harvested],

@@ -2,6 +2,9 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-15
+- A number no concept names says the title of the game's tooltip on it: the skills as Diplomacy: 9 (Average), the income of the realm window as Vassals 8.5.
+
 ## 2026-12-14
 - The main menu and Load Game are read, and after a load or an exit the reader waits until the screen stands still, so windows the game builds unseen are not said.
 - A picture says its tooltip also on a button with words or folded into a line, and nothing where the game keeps it off, as the big portraits of an event with name plates.
