@@ -10,7 +10,7 @@ import sys
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
 READER = 'product.reader.__main__'      # what python -m product.reader runs
 # The packages of the product from the bottom up: a module uses its own package, the packages below it,
-# and the two modules beside them, `paths` and `terminal`.
+# and the module beside them, `paths`.
 LAYERS = ['disk', 'voice', 'engine', 'derivation', 'model', 'map', 'reading', 'reader']
 # What the product may name from outside itself and the standard library: the province map, read by
 # `mapdata`, until the C++ version reads it without them (`BRIEF.md`, TE DOEN, de spelersversie).
@@ -93,6 +93,15 @@ def test_a_package_uses_only_itself_and_the_packages_below() -> None:
 def test_the_product_imports_no_measuring_tool() -> None:
     _, outside = route(PROJECT, READER)
     assert 'tools' not in outside
+
+
+def test_only_the_reader_runs_by_hand_in_the_product() -> None:
+    """A main run by hand is a measuring tool and stands in `tools\\`; the reader is the one a player
+    starts."""
+    mains = sorted(module for module in product_modules(PROJECT)
+                   if any(isinstance(node, ast.If) and ast.unparse(node.test) == "__name__ == '__main__'"
+                          for node in ast.parse(_file(PROJECT, module).read_text(encoding='utf-8')).body))
+    assert mains == [READER]
 
 
 def test_the_product_needs_nothing_installed_but_what_reads_the_map() -> None:

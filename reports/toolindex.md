@@ -14,13 +14,6 @@ returns a pair, passed on as one thing, costs a run.
 | `mod_folders()` | list of value | The folders of the mods that are switched on, in load order. |
 | `require(name)` | value | Return a path, or stop with a sentence saying what needs to happen. |
 
-## product\terminal.py
-*What a script prints, readable whatever the game holds.*
-
-| call | returns | does |
-|---|---|---|
-| `utf8()` | nothing | UTF-8 out, an unprintable character replaced rather than fatal, and a line at a time. |
-
 ## product\derivation\checking.py
 *Checking a stored derivation against the running game, and finding again alone the fields*
 
@@ -138,7 +131,6 @@ returns a pair, passed on as one thing, costs a run.
 | `files(branch)` | value | Every file of one database the engine has loaded, in load order, as (layer, virtual, full). |
 | `entries(kind)` | list | The keys of one database in the order the files give them, as (key, layer, file). |
 | `named(kind, localization=None)` | value | Key -> the sentence a player sees, for every entry that has one. |
-| `main()` | nothing | - |
 | `culture_numbers(text)` | dict | Number -> culture, as the save of a state gives them. |
 
 ## product\disk\datatypes.py
@@ -146,11 +138,9 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `promotes_from(folder)` | value | Type.Call -> the type it gives, and a global call -> its type, from the dump of the data |
 | `object_of(chain)` | NoneType of value | The type of the object the last call of a chain is made on, or None when the chain passes a |
 | `kind_of(chain)` | value | The type of the object whose name a chain of data functions gives, or None when the chain |
 | `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
-| `main()` | nothing | python -m product.disk.datatypes promotes: write `promotes.json` from `naslag\data_types`. |
 
 ## product\disk\gamewords.py
 *The game's own sentences: the localization of every layer in the language the game shows, and*
@@ -247,9 +237,6 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `read(path)` | value | One screen file, parsed. |
 | `references(nodes)` | 3-tuple | What a screen file points at: its windows, its data functions, its widget names. |
-| `window_contents(node, text, names)` | nothing | Every attribute value and every widget name below this node. |
-| `check(folder=SCREENS)` | value | Every screen file against the gui files as they are on disk right now. |
-| `main()` | nothing | - |
 
 ## product\engine\channel.py
 *Talks to the channel inside the DLL.*
@@ -823,6 +810,20 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `main()` | nothing | - |
 
+## tools\showpaths.py
+*Prints where the project found the game, its documents, the saves and its own folders.*
+
+| call | returns | does |
+|---|---|---|
+| `main()` | nothing | - |
+
+## tools\terminal.py
+*What a script prints, readable whatever the game holds.*
+
+| call | returns | does |
+|---|---|---|
+| `utf8()` | nothing | UTF-8 out, an unprintable character replaced rather than fatal, and a line at a time. |
+
 ## tools\toolindex.py
 *Writes reports\toolindex.md: every call a script needs, read from the source.*
 
@@ -849,6 +850,13 @@ returns a pair, passed on as one thing, costs a run.
 | `to_fixed(text)` | value | A decimal from the save as the whole number the game keeps, the point moved five places |
 | `forms(text)` | value | Every byte form, of six, this value could be kept in, named so that a negative result says |
 | `answer_key(save_path)` | value | What the save says about every landed character, as text, since the byte form is decided |
+
+## tools\ck3\ask.py
+*Asks the channel in the running game one command and prints its answer.*
+
+| call | returns | does |
+|---|---|---|
+| `main()` | nothing | - |
 
 ## tools\ck3\buttonpress.py
 *Pressing in the running game: the widgets that reach a goal, the press itself, and the state*
@@ -902,6 +910,13 @@ returns a pair, passed on as one thing, costs a run.
 | `open_along(game, name, direct, chained, baseline, tables)` | value of 2-tuple | Opens `name` along a player route, its key or click or the chain from a window that opens |
 | `chain_step(game, route, source, direct, chained, windows, baseline, header, tables)` | 2-tuple | One chain route from one of its sources: opens the source, presses what reaches the goal, |
 | `chain_round(game, pid, windows, wanted, baseline, header, player, player_name)` | nothing | Every chain route the files offer from a window this round can open itself, as deep as the |
+
+## tools\ck3\characters.py
+*Reads the character database of the running game, and characters from it, the player by default.*
+
+| call | returns | does |
+|---|---|---|
+| `main()` | nothing | - |
 
 ## tools\ck3\clickmap.py
 *Where a click lands in a recorded window: the buttons that take one, in draw order, and their rows.*
@@ -967,6 +982,13 @@ returns a pair, passed on as one thing, costs a run.
 | `save_wars(text)` | 3-tuple | The active wars of the save: the type of their casus belli, its main attacker and main |
 | `find_records(pid, cls, prefix, saved)` | value | Where a record of a database of game state keeps its own id, a pointer to its type and the |
 | `derive_layout(pid, save)` | value | - |
+| `main()` | nothing | - |
+
+## tools\ck3\databasecounts.py
+*Prints per database of the game's files how many keys it holds, how many of them the localisation*
+
+| call | returns | does |
+|---|---|---|
 | `main()` | nothing | - |
 
 ## tools\ck3\gamecontrol.py
@@ -1156,6 +1178,14 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `main(pid)` | nothing | Walk the chain and let it fail: the player, the coverage, and what memory holds extra. |
 
+## tools\ck3\promotes.py
+*Writes `product\disk\promotes.json` from the dump of the game's data types in `naslag\data_types`,*
+
+| call | returns | does |
+|---|---|---|
+| `promotes_from(folder)` | value | Type.Call -> the type it gives, and a global call -> its type, from the dump of the data |
+| `main()` | nothing | - |
+
 ## tools\ck3\propose.py
 *A first draft of a screen file, from what the gui files alone can already decide.*
 
@@ -1216,6 +1246,15 @@ returns a pair, passed on as one thing, costs a run.
 | `block(text, build_key)` | NoneType of value | The content between the braces of `key={ ... }`, with braces counted so that nested |
 | `character_index(text)` | dict | Character number -> where its block starts, in one pass. |
 | `player(text)` | value | The character number of the player. |
+
+## tools\ck3\screencheck.py
+*Says which data functions and widget names the screen files point at that the gui files no*
+
+| call | returns | does |
+|---|---|---|
+| `window_contents(node, text, names)` | nothing | Every attribute value and every widget name below this node. |
+| `check(folder=screens.SCREENS)` | value | Every screen file against the gui files as they are on disk right now. |
+| `main()` | nothing | - |
 
 ## tools\ck3\shortcutround.py
 *The key round on the bare screen: which key opens which window, with or without a modifier.*
@@ -1278,6 +1317,13 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `buttons_on_disk()` | value | Every widget that opens a window when pressed, by an onclick that only opens a view or a |
+
+## tools\ck3\vtables.py
+*Hands the vtables of the widget classes to the channel of the running game and says how many.*
+
+| call | returns | does |
+|---|---|---|
+| `main()` | nothing | - |
 
 ## tools\ck3\windowkeys.py
 *The keys inside a window as its gui files declare them, which of them only change the view,*

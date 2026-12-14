@@ -16,8 +16,8 @@ import sys
 from collections.abc import Callable
 from typing import NotRequired, TypedDict
 
-from product import paths, terminal
-from tools import codechecks, docchecks, gamemeasures, measures
+from product import paths
+from tools import codechecks, docchecks, gamemeasures, measures, terminal
 
 
 class Claim(TypedDict):

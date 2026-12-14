@@ -14,9 +14,9 @@ import ctypes.wintypes as wt
 import sys
 import time
 
-from product import terminal
 from product.engine import channel, gamewindow
 from product.voice import speech
+from tools import terminal
 from tools.ck3 import gamecontrol, states
 from tools.ck3.roundguard import paused, require_pause
 

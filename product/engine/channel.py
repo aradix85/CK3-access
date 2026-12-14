@@ -15,7 +15,6 @@ process, and that is exactly where handling does belong.
 import ctypes
 import io
 import msvcrt
-import sys
 import time
 from collections.abc import Iterable
 from ctypes import wintypes
@@ -219,7 +218,3 @@ def field_for(addresses: Iterable[int], offset: int, width: int = 1) -> dict[int
     """
     return {address - offset: int.from_bytes(value, 'little')
             for address, value in readmany((a + offset for a in addresses), width).items()}
-
-
-if __name__ == '__main__':
-    print(ask(' '.join(sys.argv[1:])), end='')

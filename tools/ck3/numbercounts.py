@@ -5,9 +5,9 @@ Usage:  python -m tools.ck3.numbercounts <pid>
 """
 import sys
 
-from product import terminal
 from product.model import numbering
 from product.model.numberdb import CLASSES, on_disk
+from tools import terminal
 
 
 def main(pid: int) -> None:

@@ -3,19 +3,14 @@
 A gui file fills a text or acts on a click with a chain of data functions, `HoldingView.GetCountyTitle.GetName`.
 Which object each step gives is in the dump of the game's data types (`naslag\\data_types`): a
 promote is a call that gives an object rather than a value. `promotes.json` keeps them all, 2455 on
-1.21.1.1, written again after a patch with `python -m product.disk.datatypes promotes`.
+1.21.1.1, written again after a patch with `python -m tools.ck3.promotes`.
 
 Product side: the place key and the reading of a window ask this, so nothing here loads a measuring
 tool.
 """
-import glob
 import json
-import os
 import pathlib
 import re
-import sys
-
-from product import paths
 
 PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.json')
 # A call that gives the name of its object: GetName, GetNameNoTooltip, GetNameNoTierNoTooltip,
@@ -23,17 +18,6 @@ PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.json')
 NAME_CALL = re.compile(r'^Get(Base)?Name\w*$')
 CHAIN = re.compile(r'\[([A-Za-z_][\w.]*)')
 SENTENCE = re.compile(r'\$(\w+)\$')
-
-
-def promotes_from(folder: str) -> dict[str, str]:
-    """Type.Call -> the type it gives, and a global call -> its type, from the dump of the data
-    types: every promote, the calls that give an object rather than a value."""
-    out: dict[str, str] = {}
-    for path in sorted(glob.glob(os.path.join(folder, '*.txt'))):
-        text = pathlib.Path(path).read_text(encoding='utf-8', errors='replace')
-        for found in re.finditer(r'^(\S+)\nDefinition type: (Promote|Global promote)\nReturn type: (\w+)$', text, re.MULTILINE):
-            out[found.group(1)] = found.group(3)
-    return out
 
 
 PROMOTES: dict[str, str] = json.loads(PROMOTES_FILE.read_text(encoding='utf-8'))['promotes']
@@ -72,21 +56,3 @@ def chains(source: str | None, words: dict[str, str], depth: int = 0) -> list[st
         return []
     return CHAIN.findall(sentence) + [chain for other in SENTENCE.findall(sentence)
                                       for chain in chains(other, words, depth + 1)]
-
-
-def main() -> None:
-    """python -m product.disk.datatypes promotes: write `promotes.json` from `naslag\\data_types`."""
-    if sys.argv[1:] != ['promotes']:
-        raise SystemExit('usage: python -m product.disk.datatypes promotes')
-    found = promotes_from(os.path.join(paths.PROJECT, 'naslag', 'data_types'))
-    written = {'about': 'Type.Call -> the type of object it gives, and a global call -> its type: every promote '
-                        'in the dump of the data types of the game (naslag\\data_types), which `datatypes` walks '
-                        'to know what a chain of data functions in a gui file gives. Written by '
-                        'python -m product.disk.datatypes promotes.',
-               'promotes': dict(sorted(found.items()))}
-    PROMOTES_FILE.write_text(json.dumps(written, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(f'{len(found)} promotes written')
-
-
-if __name__ == '__main__':
-    main()

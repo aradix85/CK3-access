@@ -28,11 +28,12 @@ import sys
 import time
 from typing import TypedDict
 
-from product import paths, terminal
+from product import paths
 from product.disk import guimap
 from product.engine import channel, click, onscreen, recorded, widgettree
 from product.model import records
 from product.reading import livewindow
+from tools import terminal
 from tools.ck3 import (
     buttonpress,
     chaingoals,

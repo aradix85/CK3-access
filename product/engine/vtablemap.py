@@ -6,7 +6,6 @@ version-bound assumption out of the chain: there is no file with a build number 
 can quietly go stale.
 """
 import ctypes
-import sys
 
 from product.engine import channel, memory
 
@@ -56,8 +55,3 @@ def configure(number: int) -> tuple[int, dict[int, str]]:
     found = vtables()
     channel.ask('vtables ' + ' '.join('%x' % (base + rva) for rva in found))
     return base, found
-
-
-if __name__ == '__main__':
-    base, found = configure(int(sys.argv[1]))
-    print(f'module base 0x{base:x}, {len(found)} vtables of {len(set(found.values()))} classes handed to the channel')

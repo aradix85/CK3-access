@@ -11,10 +11,10 @@ The save has to be written from the loaded state, for the fields of `answerkey.R
 import os
 import sys
 
-from product import terminal
 from product.derivation import offsets
 from product.engine import vtablemap
 from product.model import records
+from tools import terminal
 from tools.ck3 import savegame
 from tools.ck3.answerkey import WANTED, answer_key
 from tools.ck3.modelcheck import check

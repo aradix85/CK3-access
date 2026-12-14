@@ -26,13 +26,12 @@ import sys
 import time
 from collections.abc import Callable
 
-from product import paths, terminal
+from product import paths
 from product.derivation import derive, tooltiproot
-from product.disk import screens
 from product.engine import hotkeys
 from product.model import numberdb, numbering, records
 from product.reading import livewindow
-from tools import restore_launcher
+from tools import restore_launcher, terminal
 from tools.ck3 import (
     answerkey,
     calibrate,
@@ -43,6 +42,7 @@ from tools.ck3 import (
     pairingreport,
     place,
     savegame,
+    screencheck,
     states,
     switches,
     windowkeys,
@@ -88,8 +88,8 @@ def to_open_again() -> str:
 
 
 def screen_files() -> str:
-    gone = screens.check()
-    return (f'{gone} references of the screen files are gone from the gui files: python -m product.disk.screens names them'
+    gone = screencheck.check()
+    return (f'{gone} references of the screen files are gone from the gui files: python -m tools.ck3.screencheck names them'
             if gone else 'every screen file still fits the gui files')
 
 

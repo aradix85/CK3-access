@@ -13,9 +13,9 @@ one `Seats` and asks it many times rather than calling a function per question. 
 """
 import sys
 
-from product import terminal
 from product.disk import mapdata
 from product.model import numberdb, numbering, records
+from tools import terminal
 
 
 class Seats:

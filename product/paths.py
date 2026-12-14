@@ -121,8 +121,3 @@ def require(name: str) -> str:
             f'{name} not found ({value!r}). Set the environment variable CK3_GAME or CK3_DOCS, '
             'or check whether the game and the saves are on this machine.')
     return value
-
-
-if __name__ == '__main__':
-    for name in ('GAME', 'DOCS', 'PROJECT', 'WORK', 'EXE', 'SETTINGS', 'SAVES', 'ERROR_LOG'):
-        print(f'{name!s:<13} {globals()[name]}')

@@ -28,11 +28,10 @@ import json
 import os
 import pathlib
 import struct
-import sys
 from collections.abc import Callable
 from typing import TypedDict
 
-from product import paths, terminal
+from product import paths
 from product.derivation import offsets, search
 from product.engine import channel, memory, vtablemap
 
@@ -206,16 +205,3 @@ def object_of(pid: int, name: str = CLASS, valid: Callable[[int], bool] = is_ref
 def database(pid: int) -> int:
     """The character database."""
     return object_of(pid)
-
-
-if __name__ == '__main__':
-    terminal.utf8()
-    pid = int(sys.argv[1])
-    db = database(pid)
-    # Reading the database and a character is `records.py`: this module's job ends at the database.
-    # Imported here rather than at the top, because records imports this one.
-    from product.model import records
-    starts, filled = records.block_table(db)
-    print(f'database at {db:x}, {len(starts)} blocks, {int(filled)} of {len(starts) * records.BLOCK} slots filled')
-    for number in [int(a) for a in sys.argv[2:]] or [records.player(pid)[0]]:
-        print(f'{int(number)} -> {records.character(pid, number)}')

@@ -78,14 +78,6 @@ def named(kind: str, localization: dict[str, str] | None = None) -> dict[str, st
     return out
 
 
-def main() -> None:
-    localization = gamewords.localization()
-    print(f"{'database'!s:<12} {'keys'!s:>6} {'named'!s:>6} {'files'!s:>6}")
-    for kind, branch in PLACES.items():
-        print(f'{kind:<12} {len(entries(kind)):6d} {len(named(kind, localization)):6d} '
-              f'{len(files(branch)):6d}')
-
-
 CULTURE_ROW = re.compile(r'\n\t\t(\d+)=\{\n\t\t\tculture_template="([^"]+)"')
 
 
@@ -97,7 +89,3 @@ def culture_numbers(text: str) -> dict[int, str]:
     (`numbering.keys`). A save is written by the engine and belongs to the state that wrote it.
     """
     return {int(n): key for n, key in CULTURE_ROW.findall(text)}
-
-
-if __name__ == '__main__':
-    main()

@@ -17,10 +17,11 @@ import os
 from collections.abc import Callable
 from typing import NoReturn
 
-from product import paths, terminal
+from product import paths
 from product.derivation import derive, offsets
 from product.engine import channel, onscreen
 from product.voice import speech
+from tools import terminal
 
 # Takes the place of the NVDA client once `main` runs; importing this module changes nothing.
 heard = speech.Recorder()

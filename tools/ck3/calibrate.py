@@ -13,11 +13,11 @@ import os
 import struct
 import sys
 
-from product import terminal
 from product.derivation import derive, textfields
 from product.engine import channel, geometry, onscreen, widgettree
 from product.model import records
 from product.model.records import BEHIND, BLOCK, names_of, records_for, value_of
+from tools import terminal
 from tools.ck3 import modelcheck, savegame
 from tools.ck3.answerkey import RECOMPUTED_ON_LOAD, REFRESHED_BY_MONTH, answer_key, to_fixed
 

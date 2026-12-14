@@ -8,7 +8,7 @@ Outcomes, newest day first. No release yet.
 - The window map, openers round, harvest, check and the tools of the character record are split the same way, each reading and reporting as before.
 - The DLL is five sources of one subject each, built and checked as one; no file of code is over 400 lines now, and the check refuses one.
 - Every docstring opens with one sentence on what the code does, the measurement behind it in one more; the check refuses one that does not.
-- By hand: tools.ck3.readout reads a harvested window, showfields prints the derivation, mapcounts and numbercounts count, pairingreport reports the pairing.
+- Only the reader starts from product/; what runs by hand is in tools/, from tools.showpaths to tools.ck3.promotes, and a test holds it.
 - product/ has one folder per capability, from disk to reader, and a test holds each folder to the ones below it; every file of code is on LF, also held by a test.
 
 ## 2026-12-13

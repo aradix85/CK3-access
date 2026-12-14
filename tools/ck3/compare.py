@@ -43,11 +43,12 @@ import subprocess
 import sys
 from collections.abc import Callable, Mapping
 
-from product import paths, terminal
+from product import paths
 from product.derivation import offsets
 from product.disk import guimap
 from product.engine import click
 from product.model import records
+from tools import terminal
 from tools.ck3 import gamecontrol, hand, harvestrecord
 
 REPORT = os.path.join(paths.REPORTS, 'compare.json')

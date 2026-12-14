@@ -3,8 +3,8 @@
 Usage:  python -m tools.ck3.mapcounts
 """
 
-from product import terminal
 from product.disk import mapdata
+from tools import terminal
 
 
 def main() -> None:

@@ -63,7 +63,7 @@ From the project folder; `product` and `tools` are packages and start as modules
 
     pip install -r requirements.txt
     dll\build_channel.bat                       compiles dll\channel.dll
-    python -m product.paths                     prints where it found the game and your saves
+    python -m tools.showpaths                   prints where it found the game and your saves
     python -m tools.ck3.start_game              starts CK3 with the channel inside it
     python -m product.reader <pid>              the reader, on the game start_game started
 
@@ -271,7 +271,7 @@ and says per check, in a sentence, what held and what moved. By hand they are, i
    `python -m tools.ck3.harvest <pid>` and run `python -m tools.ck3.missing`.
 6. With `-debug_mode`, `python -m tools.ck3.windowmap <pid>`, then `--modified-keys`, then
    `python -m tools.ck3.openers <pid>`: the window map, its keys and its buttons again. In the same
-   start, `dump_data_types` in the console and `python -m product.disk.datatypes promotes`: which
+   start, `dump_data_types` in the console and `python -m tools.ck3.promotes`: which
    object each data function gives, for Ctrl+M and the right click.
 7. Only for a window whose record is wanted fresh: `python -m tools.ck3.compare <folder for the
    old records> --again <pid> <window> ...`, then the same without `--again`: each window is

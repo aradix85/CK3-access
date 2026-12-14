@@ -13,8 +13,8 @@ import pathlib
 import sys
 import time
 
-from product import terminal
 from product.engine import click
+from tools import terminal
 from tools.ck3 import (
     chainstep,
     gamecontrol,
