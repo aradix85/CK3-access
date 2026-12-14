@@ -112,9 +112,15 @@ def label_of(model: str) -> str:
 
     Over the 271 harvested windows 25 of the 135 names of a number have a concept, and 20 of
     the 128 names of a list (13 December 2026)."""
+    return concept_of(model) or name_of(model)
+
+
+def concept_of(model: str) -> str | None:
+    """The concept of the game that the words of a data function name, in the language of the game,
+    or None."""
     said = name_of(model)
     found = concepts.explained(said.replace(' ', '_').lower(), words_table()) if said else None
-    return found[0] if found else said
+    return found[0] if found else None
 
 
 NUMBER = re.compile(r'^[\d+\-.,%/ ]+$')

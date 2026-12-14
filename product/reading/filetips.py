@@ -41,6 +41,18 @@ def tooltip_of(node: recorded.Harvested, source_of: dict[int, guibuild.Node | No
 TIP_KEYS = ('tooltip', 'tooltip_text')
 
 
+def shows_tip(source: guibuild.Node, witnessed: dict[str, bool | None]) -> bool:
+    """Does the gui file hang a tooltip on this widget that the window does not show to be off
+    (`conditions.holds`, `witnessed`)?"""
+    if not (any(key in TIP_KEYS and value for key, value in source['attrs'])
+            or any(child['type'] == 'tooltipwidget' for child in source['children'])):
+        return False
+    # The last one counts, as with any attribute: a use writes over its type, `no` over a portrait's
+    # own condition and a condition over `no` in the ledger.
+    shows = dict(source['attrs']).get('tooltip_visible')
+    return shows is None or conditions.holds(str(shows), witnessed) is not False
+
+
 def at_times(node: recorded.Harvested, button: recorded.Harvested, by_address: dict[str, recorded.Harvested],
              source_of: dict[int, guibuild.Node | None]) -> bool:
     """Does a `visible` condition hang on this widget or on one between it and its button: is it a
@@ -70,13 +82,7 @@ def tip_words(node: recorded.Harvested, by_address: dict[str, recorded.Harvested
         return None
     if any(key == 'shortcut' and value for key, value in source['attrs']):
         return None
-    if not (any(key in TIP_KEYS and value for key, value in source['attrs'])
-            or any(child['type'] == 'tooltipwidget' for child in source['children'])):
-        return None
-    # The last one counts, as with any attribute: a use writes over its type, `no` over a portrait's
-    # own condition and a condition over `no` in the ledger.
-    shows = dict(source['attrs']).get('tooltip_visible')
-    if shows is not None and conditions.holds(str(shows), witnessed) is False:
+    if not shows_tip(source, witnessed):
         return None
     button = widgets.button_of(node, by_address)
     if button is not None and button['address'] in texted and not at_times(node, button, by_address, source_of):
