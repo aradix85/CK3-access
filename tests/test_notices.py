@@ -15,6 +15,7 @@ from product import (
     notices,
     onscreen,
     reader,
+    readerbase,
     reading,
     speech,
     tooltip,
@@ -169,7 +170,7 @@ def test_a_window_the_game_shows_is_read_from_its_top(monkeypatch: pytest.Monkey
 
 SAY = {'activity_window': ['A Celebration'], notices.MESSAGE: ['Revelry Inspires Abdallah'],
        'domicile_window': ['5 scene items:', 'Move Estate'], 'build_queue_window': ['Constructions', 'Queue'],
-       reader.MAP: ['Oxford']}
+       readerbase.MAP: ['Oxford']}
 
 
 def stacked(monkeypatch: pytest.MonkeyPatch, *windows: str) -> None:
@@ -199,8 +200,8 @@ def test_a_key_that_opens_a_window_under_the_one_on_top_says_it_behind(monkeypat
     on Andronikos); the labels of the map lie under every window and are never said so."""
     found = standing('domicile_window', '5 scene items:', 'Move Estate')
     found.at = 1
-    found.stacked = ((0, 'domicile_window'), (1, reader.MAP))
-    stacked(monkeypatch, 'domicile_window', 'build_queue_window', reader.MAP)
+    found.stacked = ((0, 'domicile_window'), (1, readerbase.MAP))
+    stacked(monkeypatch, 'domicile_window', 'build_queue_window', readerbase.MAP)
     found.game_key()                # a key of the game: the window on top again from its top
     assert heard.spoken == ['5 scene items:', 'behind this window: Constructions']
     assert found.window == 'domicile_window'
@@ -250,8 +251,8 @@ def test_on_the_bare_screen_the_top_bar_stands_before_the_labels_of_the_map(monk
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
     monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(['Heir Unmarried'], []))
     monkeypatch.setattr(reader.Reader, 'top_bar', lambda _self: (bar, ({}, {}, {})))
-    monkeypatch.setattr(topwindow, 'live', lambda *_args, **_how: (reader.MAP, labels, {'window': reader.MAP}, ({}, {}, {})))
-    monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(0, reader.MAP)]))
+    monkeypatch.setattr(topwindow, 'live', lambda *_args, **_how: (readerbase.MAP, labels, {'window': readerbase.MAP}, ({}, {}, {})))
+    monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(0, readerbase.MAP)]))
     monkeypatch.setattr(reading, 'stops', lambda _lines, _record: [0])
     found = standing(None)
     found.refresh(asked=True)

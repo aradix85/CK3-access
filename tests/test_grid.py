@@ -11,7 +11,7 @@ import types
 
 import pytest
 
-from product import grid, labels, places, reader, reading, speech, topwindow
+from product import grid, labels, places, reader, readerbase, reading, speech, topwindow
 
 
 @pytest.fixture(scope='module')
@@ -107,7 +107,7 @@ def walker(monkeypatch: pytest.MonkeyPatch, atlas: places.Places, world_grid: gr
     monkeypatch.setattr(places.Places, 'realms', realms)
     monkeypatch.setattr(labels, 'words_table', dict)
     found = reader.Reader.__new__(reader.Reader)
-    found.lines, found.at, found.window, found.ground = [line], 0, reader.MAP, None
+    found.lines, found.at, found.window, found.ground = [line], 0, readerbase.MAP, None
     found.atlas, found.map_grid, found.helping = atlas, world_grid, False
     return found
 

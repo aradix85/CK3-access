@@ -6,6 +6,7 @@ Outcomes, newest day first. No release yet.
 - What a player gets stands in product/, the measuring tools in tools/; a test holds the reader to exactly product/ and product/ to nothing of tools/. The reader says the same.
 - The reading rule is ten files of one subject each, the longest 247 lines, and reading a harvested window by hand is python -m tools.ck3.readout. The reader says the same.
 - The derivation is eight files of one subject each, the longest 277 lines; python -m tools.ck3.showfields prints what a start derives. It derives the same offsets.
+- The reader is a base class with its state and one subclass per subject of keys, eight files, the longest 341 lines; every key heard in the game as before.
 
 ## 2026-12-13
 - A yardstick for refactoring: what the reader says over every harvested window, written to one file and compared line for line; two counters of the code rules may only fall.

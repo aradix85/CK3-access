@@ -6,7 +6,19 @@ every ctrl, the reader started the window anew each time NVDA was silenced.
 """
 import pytest
 
-from product import buttons, channel, hotkeys, onscreen, reader, reading, speech, tooltip
+from product import (
+    buttons,
+    channel,
+    hotkeys,
+    onscreen,
+    reader,
+    readerbase,
+    readerkeys,
+    reading,
+    screenkeys,
+    speech,
+    tooltip,
+)
 
 
 class Quiet:
@@ -50,27 +62,27 @@ def after(monkeypatch: pytest.MonkeyPatch, *keys: int, helping: bool = False,
 
 
 def test_the_arrows_move(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.DOWN, reader.UP) == ['move 1', 'move -1']
+    assert after(monkeypatch, readerkeys.DOWN, readerkeys.UP) == ['move 1', 'move -1']
 
 
 def test_an_arrow_with_alt_is_a_key_of_the_game(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, hotkeys.ALT | reader.UP) == ['read again']
+    assert after(monkeypatch, hotkeys.ALT | readerkeys.UP) == ['read again']
 
 
 def test_ctrl_with_an_arrow_jumps_explains_and_goes_back(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, hotkeys.CTRL | reader.DOWN, hotkeys.CTRL | reader.UP, hotkeys.CTRL | reader.RIGHT,
-                 hotkeys.CTRL | reader.LEFT) == ['jump 1', 'jump -1', 'explain', 'back']
+    assert after(monkeypatch, hotkeys.CTRL | readerkeys.DOWN, hotkeys.CTRL | readerkeys.UP, hotkeys.CTRL | readerkeys.RIGHT,
+                 hotkeys.CTRL | readerkeys.LEFT) == ['jump 1', 'jump -1', 'explain', 'back']
 
 
 def test_enter_presses_also_with_ctrl_or_shift_and_left_and_right_step(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert after(monkeypatch, reader.ENTER, hotkeys.CTRL | reader.ENTER, hotkeys.SHIFT | reader.ENTER,
-                 reader.LEFT, reader.RIGHT) == ['press', 'press', 'press', 'adjust -1', 'adjust 1']
+    assert after(monkeypatch, readerkeys.ENTER, hotkeys.CTRL | readerkeys.ENTER, hotkeys.SHIFT | readerkeys.ENTER,
+                 readerkeys.LEFT, readerkeys.RIGHT) == ['press', 'press', 'press', 'adjust -1', 'adjust 1']
 
 def test_the_keys_of_the_game_in_one_round_are_read_once_and_before_a_key_of_the_reader(monkeypatch: pytest.MonkeyPatch) -> None:
     """Only the last state is there to read: two keys of the game that came while the reader was
     busy are one read, and it comes before the arrow that followed them."""
     f4 = 115
-    assert after(monkeypatch, f4, hotkeys.ALT | reader.UP, reader.DOWN, f4) == ['read again', 'move 1', 'read again']
+    assert after(monkeypatch, f4, hotkeys.ALT | readerkeys.UP, readerkeys.DOWN, f4) == ['read again', 'move 1', 'read again']
 
 
 def test_escape_is_always_the_games(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -104,8 +116,8 @@ def test_a_key_the_window_shares_with_the_main_screen_presses_the_button_of_the_
                                             'pause': 'SPACE', 'confirm': 'RETURN', 'go_back_3': 'mb4'})
     alt_t = hotkeys.ALT | ord('T')
     mine = {'travel_option': 'a1', 'close_window': 'a2', 'confirm': 'a3', 'go_back_3': 'a4'}
-    assert reader.shared_keys(mine, {'hud_culture', 'pause', 'confirm', 'go_back_3'}) == {alt_t: 'a1'}
-    assert reader.shared_keys(mine, {'pause'}) == {}
+    assert screenkeys.shared_keys(mine, {'hud_culture', 'pause', 'confirm', 'go_back_3'}) == {alt_t: 'a1'}
+    assert screenkeys.shared_keys(mine, {'pause'}) == {}
     assert after(monkeypatch, alt_t, own={alt_t: 'a1'}) == [f'own {alt_t}']
     assert after(monkeypatch, alt_t) == ['read again']
     assert after(monkeypatch, alt_t, own={alt_t: 'a1'}, helping=True) == ['read again']
@@ -157,19 +169,19 @@ def test_left_and_right_are_claimed_only_on_a_line_with_a_value_to_step(monkeypa
     plain = claims(monkeypatch, {'say': 'Show nudity, checked', 'explain': None, 'act': {'press': 'box'}})
     slider = claims(monkeypatch, {'say': 'Pan Speed, 50%', 'explain': None, 'act': {'lower': 'a', 'higher': 'b'}})
     # In the order of keys.json, the key that works while the reader is off first.
-    always = {reader.TOGGLE, reader.HELP, reader.UP, reader.DOWN, *reader.PRESS, reader.EXPLAIN, reader.BACK,
-              reader.WHERE, *reader.CONTEXT, reader.JUMP_UP, reader.JUMP_DOWN, *reader.codes_of('explore'),
-              *reader.codes_of('switch', 1), *reader.codes_of('switch', -1)}
-    assert plain[0].startswith(f'swallow {reader.TOGGLE} ') and len(plain) == 1
+    always = {readerkeys.TOGGLE, readerkeys.HELP, readerkeys.UP, readerkeys.DOWN, *readerkeys.PRESS, readerkeys.EXPLAIN, readerkeys.BACK,
+              readerkeys.WHERE, *readerkeys.CONTEXT, readerkeys.JUMP_UP, readerkeys.JUMP_DOWN, *readerkeys.codes_of('explore'),
+              *readerkeys.codes_of('switch', 1), *readerkeys.codes_of('switch', -1)}
+    assert plain[0].startswith(f'swallow {readerkeys.TOGGLE} ') and len(plain) == 1
     assert {int(code) for code in plain[0].split()[1:]} == always
-    assert {int(code) for code in slider[0].split()[1:]} == always | {reader.LEFT, reader.RIGHT}
+    assert {int(code) for code in slider[0].split()[1:]} == always | {readerkeys.LEFT, readerkeys.RIGHT}
 
 
 def test_shift_with_an_arrow_is_claimed_only_while_the_map_grid_is_open(monkeypatch: pytest.MonkeyPatch) -> None:
     """Elsewhere it is the game's, which may move the map with it."""
-    walking = {code for code, key in reader.BOUND.items() if key.get('grid')}
-    assert walking == {hotkeys.SHIFT | arrow for arrow in (reader.UP, reader.DOWN, reader.LEFT, reader.RIGHT)} | {
-        hotkeys.CTRL | hotkeys.SHIFT | arrow for arrow in (reader.UP, reader.DOWN, reader.LEFT, reader.RIGHT)}
+    walking = {code for code, key in readerkeys.BOUND.items() if key.get('grid')}
+    assert walking == {hotkeys.SHIFT | arrow for arrow in (readerkeys.UP, readerkeys.DOWN, readerkeys.LEFT, readerkeys.RIGHT)} | {
+        hotkeys.CTRL | hotkeys.SHIFT | arrow for arrow in (readerkeys.UP, readerkeys.DOWN, readerkeys.LEFT, readerkeys.RIGHT)}
     asked: list[str] = []
 
     def ask(command: str, **_how: float) -> str:
@@ -215,9 +227,9 @@ def test_right_opens_the_items_of_a_row_under_it_and_left_folds_them_away(monkey
 
 
 def test_every_key_of_the_file_is_one_the_reader_can_spell_and_call() -> None:
-    assert len(reader.BOUND) == len(reader.KEYS)        # no two keys of the file are the same key
-    for key in reader.KEYS:
-        assert callable(getattr(reader.Reader, key['action'])) and reader.does(key)
+    assert len(readerkeys.BOUND) == len(readerkeys.KEYS)        # no two keys of the file are the same key
+    for key in readerkeys.KEYS:
+        assert callable(getattr(reader.Reader, key['action'])) and readerkeys.does(key)
 
 
 def test_the_help_says_the_window_the_keys_of_its_buttons_and_the_keys_of_the_reader(monkeypatch: pytest.MonkeyPatch,
@@ -250,9 +262,9 @@ def test_the_help_of_the_bare_screen_says_the_keys_of_the_main_screen(monkeypatc
                                                                      heard: speech.Recorder) -> None:
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
     keys: list[buttons.Keyed] = [{'keys': 'F4', 'count': 1, 'what': 'council window', 'address': 'a', 'named': True}]
-    monkeypatch.setattr(reader, 'main_screen_keys', lambda _game, _tables: (keys, ({}, {}, {})))
+    monkeypatch.setattr(screenkeys, 'main_screen_keys', lambda _game, _tables: (keys, ({}, {}, {})))
     found = reader.Reader.__new__(reader.Reader)
-    found.window, found.at, found.lines = reader.MAP, 0, [{'say': 'Oxford', 'explain': None}]
+    found.window, found.at, found.lines = readerbase.MAP, 0, [{'say': 'Oxford', 'explain': None}]
     found.game = found.tables = None       # type: ignore[assignment]
     found.help()
     assert [line['say'] for line in found.lines][:4] == ['Help for the map and the top bar', 'Keys of the game here:',

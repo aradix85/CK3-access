@@ -410,21 +410,30 @@ returns a pair, passed on as one thing, costs a run.
 | `neighbours(names)` | value | - |
 
 ## product\reader.py
-*The key loop: one unit per keystroke.*
+*The reader: one unit per keystroke, its keys taken from the game in the game's own window*
+
+| call | returns | does |
+|---|---|---|
+| `keys_waiting(answer)` | list | - |
+| `loop(reader)` | nothing | Reads the keys the hook reported, every key the game receives: the reader's are acted on, one |
+| `give_back()` | nothing | The game gets every key back, before anything is said about why. |
+| `main()` | nothing | python -m product.reader <pid> [--echo] [--mute] |
+
+## product\readerbase.py
+*Where the reader stands and what it reads: the window on top or the one picked, its lines,*
+
+| call | returns | does |
+|---|---|---|
+| `gui_tables()` | value | The templates of every gui file, once, with the localisation and the widget classes warmed, |
+| `toast_text(pid, containers, above)` | value | The text of the toast showing now, from the text classes drawn in its containers, or None |
+
+## product\readerkeys.py
+*The keys of the reader from `keys.json`, by their code as the hook reports them, and what*
 
 | call | returns | does |
 |---|---|---|
 | `codes_of(action, step=None)` | value | The key codes bound to one action of the reader, in the order of the file. |
 | `does(key)` | value | What a key of the reader does, in a sentence of the language file: its key there is the |
-| `screen_buttons(game, nodes)` | value | Button -> its shortcut, for the buttons of the main screen: those that hang in no named |
-| `main_screen_keys(game, tables)` | 2-tuple | The keys of the game on the bare screen: every drawn button of the main screen that carries |
-| `shared_keys(mine, screen)` | value | The keys a button of the window on top shares with a drawn button of the main screen, as |
-| `gui_tables()` | value | The templates of every gui file, once. Three seconds, and they do not change while it runs. |
-| `toast_text(pid, containers, above)` | value | The text of the toast that is showing now, or None when none is. |
-| `keys_waiting(answer)` | list | - |
-| `loop(reader)` | nothing | Every key the game receives comes past here, swallowed or not, because the hook sits in the |
-| `give_back()` | nothing | The game gets every key back. This runs before anything is said about why. |
-| `main()` | nothing | python -m product.reader <pid> [--echo] [--mute] |
 
 ## product\reading.py
 *The reading rule: the units of a window as the lines a player hears, a list said once with*
@@ -459,6 +468,15 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `right_targets(record, by_address, source_of, area, addresses, words)` | value | Widget -> the widget a right click on it goes to: up from it, the first holder with a |
+
+## product\screenkeys.py
+*The keys of the main screen: its drawn buttons with a shortcut, and the keys a window on top*
+
+| call | returns | does |
+|---|---|---|
+| `screen_buttons(game, nodes)` | value | Button -> its shortcut, for the buttons of the main screen, those that hang in no named |
+| `main_screen_keys(game, tables)` | 2-tuple | The keys of the game on the bare screen: every drawn button of the main screen with a |
+| `shared_keys(mine, screen)` | value | The keys a button of the window on top shares with a drawn button of the main screen, each |
 
 ## product\screenrules.py
 *What a screen file adds on top of the reading rule: the lines it puts first, and the lists*

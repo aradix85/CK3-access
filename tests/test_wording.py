@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from product import guimap, icons, mapdata, reader, tallies, wording
+from product import guimap, icons, mapdata, readerkeys, tallies, wording
 
 PRODUCT = pathlib.Path(__file__).resolve().parent.parent / 'product'
 # The keys the code builds from a name: what a key of the reader does, a shortcut and a key of the
@@ -54,7 +54,7 @@ def test_every_english_sentence_is_said_somewhere() -> None:
 
 def test_the_keys_the_code_builds_from_a_name_all_stand_in_the_english_file() -> None:
     keys = {base(key) for key in ENGLISH}
-    assert {reader.does(key) for key in reader.KEYS}         # every key of the reader says what it does
+    assert {readerkeys.does(key) for key in readerkeys.KEYS}         # every key of the reader says what it does
     assert {f'icon_{name}' for name in icons.STATES} <= keys
     assert {f'edge_{kind}' for kind in mapdata.KINDS} <= keys
     assert {f'crossing_{how}' for _, _, how in mapdata.special_links()} <= keys

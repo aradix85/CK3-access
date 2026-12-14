@@ -200,7 +200,8 @@ among them that every `onclick` of a block fires, in order, on a click and on a 
 ### 6.6 Presentation
 
 Not sorted by screen position; one keystroke gives one unit of speech plus braille.
-`product/reader.py` claims its keys (section 4) and gives every one back on the way out; left and
+The reader (`product/reader.py`, its state in `product/readerbase.py`, one file per subject of keys
+beside it) claims its keys (section 4) and gives every one back on the way out; left and
 right it claims only on a line with a value to step. An event
 is noticed through the child counts of the layers under the root, and a toast through its container.
 What grows no layer is asked every round by `product/notices.py`, in 14 to 18 milliseconds: a
