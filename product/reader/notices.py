@@ -32,7 +32,7 @@ from product.reading import icons, livewindow
 from product.voice import wording
 
 MESSAGE = 'window_message_popup'
-FEED, COURT_BUTTON, PAUSE_ICONS = 'message_feed', 'royal_court_button_tutorial_uses_this', 'pause_play_icons'
+FEED, COURT_BUTTON = 'message_feed', 'royal_court_button_tutorial_uses_this'
 SPACE = 32
 SETTLE = 4          # rounds, each a walk of the tree, that a row is looked at again after its count changed
 
@@ -63,7 +63,7 @@ class Watch:
         # The main menu has no HUD and so no clock, and neither has the game while it leaves a
         # play for the menu or the desktop: Exit to Desktop stopped the reader with a sentence of
         # failure as the game let go of the map (13 December 2026, Andronikos).
-        bar = next((a for a, k in nodes.items() if k[6] == PAUSE_ICONS), None)
+        bar = next((a for a, k in nodes.items() if k[6] == hud.CLOCK), None)
         self.pause_icon = next((a for a, k in nodes.items() if k[5] == bar), None) if bar is not None else None
         # The counter is a text box inside the court button, drawn only while a court event waits;
         # the button itself is drawn always (measured 12 December 2026 on Harold).

@@ -1,5 +1,5 @@
-"""The windows of the gui files: every window on disk, a window expanded into its widget tree, and
-the parts of the main screen.
+"""The windows of the gui files: every window on disk, the named blocks the game builds under the
+root, and either expanded into its widget tree.
 """
 
 from product.disk import guibuild, guifiles, guiparse
@@ -68,7 +68,7 @@ _PARTS: Known | None = None
 
 def parts(known: Known) -> Known:
     """Every named block at the top of a gui file that is no window, read once, among them the top bar,
-    the bottom bar and the clock, which the game builds under the root.
+    the bottom bar, the clock and the screens of the main menu, which the game builds under the root.
 
     468 of them on 1.21.1.1, most of them tools of the developers."""
     global _PARTS
@@ -109,8 +109,9 @@ def tables() -> Tables:
 
 def window(name: str, table: guifiles.Table | None = None, local: guifiles.LocalTable | None = None,
            known: Known | None = None) -> guibuild.Node:
-    """A window resolved into a widget tree, built under the key its block was written with; a file that
-    does not fit the grammar raises GuiError.
+    """A window, or a named block the game builds under the root (`parts`), resolved into a widget
+    tree, built under the key its block was written with; a file that does not fit the grammar raises
+    GuiError.
 
     Built as a plain `window`, `scheme_failed_event` came out as two nodes against 283 live ones
     (30 August 2026)."""
@@ -121,7 +122,9 @@ def window(name: str, table: guifiles.Table | None = None, local: guifiles.Local
     if known is None:
         known = windows(rows if rows is not None else guifiles.files())
     if name not in known:
-        raise guiparse.GuiError(f'no window named {name!r} on disk')
+        known = parts(known)
+    if name not in known:
+        raise guiparse.GuiError(f'no window or block named {name!r} on disk')
     virtual, entry = known[name]
     return guibuild.build(entry['key'], entry['body'] or [], virtual, guibuild.Templates(table, local))
 

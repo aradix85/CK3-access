@@ -1,5 +1,6 @@
 """Which windows the running game shows, the one on top first, and that window as its lines."""
 import collections
+from collections.abc import Callable
 
 from product.disk import guimap
 from product.engine import geometry, onscreen, recorded, widgettree
@@ -21,13 +22,21 @@ def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> in
 
 
 def stack(pid: int, game: livewindow.Game, nodes: widgettree.Nodes) -> list[tuple[int, str]]:
-    """Every window a player sees now as (address, name), the one on top first by the draw order, a
-    window that lets the mouse through counting only while it shows text.
+    """Every window a player sees now as (address, name), the one on top first (`seen`), a nameless
+    one read as the named window it hangs in."""
+    return seen(pid, nodes, [a for a, k in nodes.items() if k[0] in game.window_classes],
+                lambda address: owner(nodes, address, game.window_classes))
+
+
+def seen(pid: int, nodes: widgettree.Nodes, candidates: list[int],
+         named_as: Callable[[int], int | None]) -> list[tuple[int, str]]:
+    """Of `candidates`, those a player sees, as (address, name) of what `named_as` reads each as, the
+    one on top first by the draw order, one that lets the mouse through counting only while it shows
+    text.
 
     The menu of interactions lets clicks through over the council window, and was passed over
     while panels went first (13 December 2026, Harold)."""
-    windows = [a for a, k in nodes.items() if k[0] in game.window_classes]
-    drawn = onscreen.shown(nodes, windows)
+    drawn = onscreen.shown(nodes, candidates)
     index: dict[int, int] = {}
     seen: collections.Counter[int] = collections.Counter()
     children: collections.defaultdict[int, list[int]] = collections.defaultdict(list)
@@ -58,7 +67,7 @@ def stack(pid: int, game: livewindow.Game, nodes: widgettree.Nodes) -> list[tupl
     clear = [a for a in drawn if a not in solid and shows_text(a)]
     out: dict[int, tuple[int, ...]] = {}
     for address in solid + clear:
-        named = owner(nodes, address, game.window_classes)
+        named = named_as(address)
         if named is not None:
             out[named] = max(out.get(named, ()), path(address))
     return [(address, nodes[address][6]) for address in sorted(out, key=out.__getitem__, reverse=True)]

@@ -88,16 +88,20 @@ class ReaderBase:
         tree = widgettree.widgets(self.game.root)
         self.layers = {a: (n[6] or '-') for a, n in tree.items() if n[5] == self.game.root}
         self.counted = self.counts()
+        self.find_toasts(tree)
+        self.toast_said: str | None = None
+        self.watch = notices.Watch(self.game)
+
+    def find_toasts(self, tree: widgettree.Nodes) -> None:
+        """Takes the toast containers from this tree, each with its chain up to the root, so
+        `onscreen.shown` can walk it."""
         self.toasts = [a for a, n in tree.items() if n[6] == 'toast_container_widget']
-        # Every toast container with its chain up to the root, so `onscreen.shown` can walk it.
         self.above: widgettree.Nodes = {}
         for container in self.toasts:
             walk = container
             while walk in tree:
                 self.above[walk] = tree[walk]
                 walk = tree[walk][5]
-        self.toast_said: str | None = None
-        self.watch = notices.Watch(self.game)
 
     def counts(self) -> dict[int, int]:
         """How many children each layer holds, one question a round: an event builds a new window

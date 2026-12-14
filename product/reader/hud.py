@@ -9,12 +9,13 @@ from product.engine import click, geometry, onscreen, widgettree
 # The two rows of the top bar that carry `action_icon`s: the requests and results, and in front of
 # them the warnings (read in hud.gui and hud_notification_templates.gui, 4 November 2026).
 REQUESTS, WARNINGS = 'diplomatic_items', 'alert_items'
+CLOCK = 'pause_play_icons'      # the icons of the clock at the bottom, which only a play has
 
 
 def running(nodes: widgettree.Nodes) -> bool:
-    """Is the clock running, by the pause icon, the first child of `pause_play_icons`, drawn only
-    while it runs?"""
-    bar = next(a for a, k in nodes.items() if k[6] == 'pause_play_icons')
+    """Is the clock running, by the pause icon, the first child of `CLOCK`, drawn only while it
+    runs?"""
+    bar = next(a for a, k in nodes.items() if k[6] == CLOCK)
     return bool(onscreen.shown(nodes, [next(a for a, k in nodes.items() if k[5] == bar)]))
 
 
