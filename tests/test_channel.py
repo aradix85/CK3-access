@@ -1,16 +1,12 @@
-"""The DLL through its real pipe, on a target of its own, without the game.
+"""The DLL through its real pipe on a target of its own, without the game, and clang-tidy on its
+sources.
 
-`channel_host.c` loads `dll\\channel.dll`, builds a fake widget tree that holds every case the walk
-must report, asks Windows about the keyboard ten times a second through its own import table, and
-logs every key message its window receives with what GetKeyState said about shift, ctrl and alt.
-Every check below is a prediction that can fail: a command that must be refused, a command that
-must reach its handler, a loss the walk must report, a counter that must move, and a key that must
-arrive with its modifiers held.
-
-**Run it after every change to the DLL, before restarting the game:** building and this test take
-seconds, a restart takes minutes. Skipped while the game runs, because both answer on the same pipe
-name, and without a built DLL or a compiler - except on a machine where `.tools-required` says they
-must be there, where that fails (below).
+`channel_host.c` loads `dll\\channel.dll`, builds a fake widget tree with every case the walk must
+report, asks Windows about the keyboard through its own import table, and logs every key message
+with the shift, ctrl and alt GetKeyState gave; each check below is a prediction that can fail.
+Run it after every change to the DLL, before restarting the game. Skipped while the game runs,
+which answers on the same pipe, and without a built DLL or a compiler, except where
+`.tools-required` says they must be there.
 """
 import ctypes
 import functools
@@ -39,10 +35,8 @@ DLL = os.path.join(ROOT, 'dll', 'channel.dll')
 # Sets up MSVC, found through vswhere; the build calls the same script, so the derivation lives once.
 VCVARS = os.path.join(ROOT, 'dll', 'vcvars.bat')
 SOURCE = os.path.join(ROOT, 'tests', 'channel_host.c')
-# On the maintainer's machine a missing tool fails the run instead of skipping it: a green run must not
-# hide a check that never ran (her decision, 3 October 2026). The marker `.tools-required` is kept out
-# of the repository by .gitignore, so a clone without MSVC or LLVM still skips. A running game stays a
-# skip everywhere: it answers on the same pipe, and that is no missing tool.
+# On the maintainer's machine a missing tool fails the run instead of skipping it (her decision,
+# 3 October 2026); the marker stays out of the repository, so a clone without MSVC or LLVM skips.
 TOOLS_REQUIRED = os.path.exists(os.path.join(ROOT, '.tools-required'))
 
 
@@ -53,9 +47,8 @@ def missing(reason: str) -> NoReturn:
     pytest.skip(reason)
 
 
-# Shift, ctrl and alt, either side. The target asks GetKeyState, and that includes the real keyboard:
-# a person reading along with NVDA holds ctrl, often without noticing. Measured 3 October 2026: in six
-# runs a real modifier was seen around a key five times, and the one failure fell exactly on it.
+# Shift, ctrl and alt, either side, which GetKeyState in the target also takes from the real keyboard,
+# where a person reading along with NVDA holds ctrl: one failure in six runs fell on it (3 October 2026).
 PHYSICAL = {0x10: 'shift', 0x11: 'ctrl', 0x12: 'alt'}
 
 # Two values nothing in the target holds: one handed over as a vtable, one searched for with `find`.
@@ -70,7 +63,7 @@ def physical_modifiers() -> set[str]:
 
 @functools.cache
 def msvc() -> bool:
-    """Does `dll\\vcvars.bat` find a compiler? Asked once: setting it up takes seconds."""
+    """Does `dll\\vcvars.bat` find a compiler, asked once, since setting it up takes seconds?"""
     return subprocess.run(['cmd', '/c', VCVARS], capture_output=True, check=False).returncode == 0
 
 
@@ -167,12 +160,9 @@ def test_every_command(host: Host) -> None:
     watcher.start()
 
     def arrives(command: str, answer: list[str] | Prediction, keys: list[str]) -> None:
-        """The answer - a list, or a test on it - and the key messages the window logged: kind, key,
-        context bit, then shift, ctrl and alt as GetKeyState gave them while the message was
-        handled. ? is either. A real modifier down at any moment from the send to the reading makes
-        the reading worthless - also while the channel is still sending, which a combination takes a
-        fifth of a second to do: wait until none is held, at most thirty seconds, send, and send again
-        if one came down meanwhile, at most ten times. Every disturbed send is listed with its key."""
+        """The answer, a list or a test on it, and the key messages the window logged as kind, key,
+        context bit, shift, ctrl and alt, ? for either; sent again, up to ten times, while a real
+        modifier was held from the send to the reading, which makes the reading worthless."""
         for _ in range(10):
             wait_until = time.monotonic() + 30
             while physical_modifiers() and time.monotonic() < wait_until:
@@ -230,13 +220,10 @@ def test_every_command(host: Host) -> None:
           lambda ls: addresses(ls, 'w') == {A, B, E, F, G, J, K, L, PAGE + 4088} and ls[-1] == 'done\t9\tskipped\t0')
     check('scan 1', 'refused', refused)
 
-    # A search of the game's memory must not find the DLL itself: a session leaves what it handled on
-    # its own stack. Measured 4 October 2026 in the game: the sorted copy of the vtable list that
-    # `vtables` left there came back from the scan as twenty widgets costing seconds each. LISTED and
-    # SOUGHT are in no memory of the target, so wherever a search finds one, it found the DLL.
-    # Plain only: a search over the whole target reads the stacks of its other threads, and under
-    # AddressSanitizer their redzones abort it - a report on reading foreign memory, which is what a
-    # search is for. The ranged scans above run the own-stack test under AddressSanitizer as well.
+    # A search must not find the DLL, which leaves what it handled on its own stack: the vtable list
+    # once came back from a scan as twenty widgets (4 October 2026). LISTED and SOUGHT are in no
+    # memory of the target, so a search that finds one found the DLL. Plain only: under
+    # AddressSanitizer the redzones of the target's other threads abort a search over all of it.
     check(f'vtables 1111 {h(LISTED)}', 'two set', lambda ls: ls == ['vtables set\t2'])
     if variant == 'plain':
         check('scan', 'not the list it was just given',
@@ -247,9 +234,8 @@ def test_every_command(host: Host) -> None:
         check('find ' + pattern, 'says it skipped its own stack', lambda ls: bool(kind(ls, 'own stack')))
     check('vtables 1111', 'one set again', lambda ls: ls == ['vtables set\t1'])
 
-    # Write-combined memory is what the processor hands the graphics card: no object of the game lives
-    # there, and reading it bypasses the cache. Measured 4 October 2026: the piece of the scan holding
-    # one such region of 128 MB, 144 MB in all, took five seconds; pieces of 70 MB without one, 0.13.
+    # Write-combined memory is what the processor hands the graphics card, and reading it bypasses the
+    # cache: a piece of the scan with 128 MB of it took five seconds, one without 0.13 (4 October 2026).
     check(f'scan {h(COMBINED)} {h(COMBINED + 4096)}', 'write-combined memory skipped, and said with its size',
           lambda ls: not kind(ls, 'w') and kind(ls, 'uncached') == [['uncached', '1', '4096']])
     check(f'findin {h(COMBINED)} {h(COMBINED + 4096)} 57 43 57 43', 'by find as well',
@@ -346,9 +332,8 @@ def test_every_command(host: Host) -> None:
     check('keys off', 'puts the window back', lambda ls: ls == ['keys off'])
     check('keys off', 'unchanged', lambda ls: ls == ['keys unchanged'])
 
-    # A number is digits only, and fits its field. Measured on the sscanf reader, 3 October 2026: a
-    # minus came out as the number counted down from the top (`sendkey -1` sent key 4294967295), and
-    # a key code too big for 32 bits wrapped round silently - `combo 50 160 4294967408` sent shift+F1.
+    # A number is digits only and fits its field: the sscanf reader sent key 4294967295 for
+    # `sendkey -1` and shift+F1 for `combo 50 160 4294967408` (3 October 2026).
     for command in ('sendkey -1', 'sendkey +1', 'sendkey 4294967296', f'read {h(PAGE)} -8',
                     'tree 1' + '0' * 16, 'mouse -5 5'):
         check(command, 'refused', refused)
@@ -367,12 +352,11 @@ def test_every_command(host: Host) -> None:
 
 
 def clang_tidy() -> str | None:
-    """Where Windows says LLVM's installer put itself: the InstallLocation of its uninstall entry.
+    """Where LLVM's installer put clang-tidy, by the InstallLocation of its uninstall entry in both
+    registry views.
 
-    The NSIS installer of LLVM 22 also wrote `SOFTWARE\\LLVM\\LLVM`; the MSI of LLVM 23 does not,
-    measured 3 October 2026, and a lookup on that key turned this check into a quiet skip. Both
-    registry views are walked because a 32-bit and a 64-bit installer each write their own.
-    """
+    The MSI of LLVM 23 no longer writes `SOFTWARE\\LLVM\\LLVM`, and a lookup there turned this check
+    into a quiet skip (3 October 2026)."""
     import winreg
 
     from product.paths import registry_value
