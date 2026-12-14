@@ -194,6 +194,7 @@ returns a pair, passed on as one thing, costs a run.
 | `parse(text)` | value | A file as a list of entries, each a key with at most one of a value and a body: an attribute |
 | `read(path)` | value | - |
 | `walk(nodes)` | iterator | Every entry in a parsed file, at any depth. |
+| `data(path)` | value | One data file of the product as JSON would give it, so that the product reads its tuning with |
 
 ## product\disk\mapdata.py
 *The static map layer: where a county is, what it borders, and how far and how many days away*
@@ -292,7 +293,6 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `written()` | value | `keys.json`: every key of the reader, and the keys of the shortcut file that are no key of |
 | `shortcut_file()` | value | Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding |
 | `bound()` | value | The shortcut file, read once: it does not change while the game runs. |
 | `use_place(place)` | nothing | Publish where a button keeps the name of its shortcut, as the derivation holds it, None |
@@ -301,7 +301,7 @@ returns a pair, passed on as one thing, costs a run.
 | `key_of(key)` | value | The virtual key for one key as the shortcut file or the map spells it, F1, c, 0, BACKSPACE, |
 | `code(written_as)` | value | A key with what is held, `Ctrl+Down` or `alt+t`, as the hook reports it, or a KeyError for a |
 | `pressed(name)` | value of NoneType | What the hook reports when the key of this shortcut is pressed, or None for a shortcut |
-| `spelled(written_as)` | NoneType of value | A key as the shortcut file or `keys.json` writes it, as a player reads it, `ctrl+2` as |
+| `spelled(written_as)` | NoneType of value | A key as the shortcut file or `keys.txt` writes it, as a player reads it, `ctrl+2` as |
 | `key_word(part)` | value | One key as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`, a |
 | `keys(names)` | value | The keys a player presses for these shortcuts, each as it is said, `Ctrl+2`: those that |
 | `either(found)` | value | Keys for the same thing, as they are said together: `B or Backspace`. |
@@ -515,7 +515,7 @@ returns a pair, passed on as one thing, costs a run.
 | `toast_text(pid, containers, above)` | value | The text of the toast showing now, from the text classes drawn in its containers, or None |
 
 ## product\reader\readerkeys.py
-*The keys of the reader from `keys.json`, by their code as the hook reports them, and what*
+*The keys of the reader from `keys.txt`, by their code as the hook reports them, and what*
 
 | call | returns | does |
 |---|---|---|
@@ -584,7 +584,7 @@ returns a pair, passed on as one thing, costs a run.
 | `own_concept(name)` | value | The concept an icon is the icon of, by the files: named as the icon less `_icon`, with an |
 | `near(said, before, after)` | value | Does the text say this word already, among the last three words before the icon or the |
 | `spoken(raw, words)` | value | A text as it is said: every icon its word (`word`), then the markup taken off. |
-| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.json` names, the concept of the |
+| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.txt` names, the concept of the |
 
 ## product\reading\labels.py
 *Words for a value: a data function of the game as the concept or the words a player hears.*
@@ -1180,7 +1180,7 @@ returns a pair, passed on as one thing, costs a run.
 | `main(pid)` | nothing | Walk the chain and let it fail: the player, the coverage, and what memory holds extra. |
 
 ## tools\ck3\promotes.py
-*Writes `product\disk\promotes.json` from the dump of the game's data types in `naslag\data_types`,*
+*Writes `product\disk\promotes.txt` from the dump of the game's data types in `naslag\data_types`,*
 
 | call | returns | does |
 |---|---|---|

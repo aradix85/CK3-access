@@ -2,17 +2,18 @@
 
 A gui file fills a text or acts on a click with a chain of data functions, `HoldingView.GetCountyTitle.GetName`.
 Which object each step gives is in the dump of the game's data types (`naslag\\data_types`): a
-promote is a call that gives an object rather than a value. `promotes.json` keeps them all, 2455 on
+promote is a call that gives an object rather than a value. `promotes.txt` keeps them all, 2455 on
 1.21.1.1, written again after a patch with `python -m tools.ck3.promotes`.
 
 Product side: the place key and the reading of a window ask this, so nothing here loads a measuring
 tool.
 """
-import json
 import pathlib
 import re
 
-PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.json')
+from product.disk import guiparse
+
+PROMOTES_FILE = pathlib.Path(__file__).with_name('promotes.txt')
 # A call that gives the name of its object: GetName, GetNameNoTooltip, GetNameNoTierNoTooltip,
 # GetBaseName.
 NAME_CALL = re.compile(r'^Get(Base)?Name\w*$')
@@ -20,7 +21,7 @@ CHAIN = re.compile(r'\[([A-Za-z_][\w.]*)')
 SENTENCE = re.compile(r'\$(\w+)\$')
 
 
-PROMOTES: dict[str, str] = json.loads(PROMOTES_FILE.read_text(encoding='utf-8'))['promotes']
+PROMOTES: dict[str, str] = guiparse.data(PROMOTES_FILE)
 
 
 def object_of(chain: str) -> str | None:

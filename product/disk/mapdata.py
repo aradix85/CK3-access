@@ -7,19 +7,18 @@ own estimate (13 December 2026).
 import collections
 import heapq
 import itertools
-import json
 import math
 import pathlib
 import statistics
 
-from product.disk import mapfiles, mapscripts
+from product.disk import guiparse, mapfiles, mapscripts
 
-ANCHORS = pathlib.Path(__file__).with_name('map_anchors.json')
+ANCHORS = pathlib.Path(__file__).with_name('map_anchors.txt')
 EARTH_RADIUS_KM = 6371.0
 # How much faster than the base speeds of the game the traveller goes, whom the days are counted
 # for: the median of the travellers in the saves, since the reader does not know the player's own
-# speed (`travel.json`, with its measurement).
-TRAVEL = pathlib.Path(__file__).with_name('travel.json')
+# speed (`travel.txt`, with its measurement).
+TRAVEL = pathlib.Path(__file__).with_name('travel.txt')
 # Eight equal sectors: a bearing counts as an axis while the other axis is less than tan 22.5 degrees
 # of it, so every word covers the bearings nearest to it. Measured against the true angle on the map
 # over 20,000 pairs of land provinces (9 November 2026): a mean error of 11.2 degrees and at most
@@ -64,7 +63,7 @@ class Map:
                 self.county_of[province] = key
         # An anchor the map no longer carries drops out; the claim on their number says so.
         places = {key: (place[0], place[1])
-                  for key, place in json.loads(ANCHORS.read_text(encoding='utf-8')).items()}
+                  for key, place in guiparse.data(ANCHORS).items()}
         self.anchor_points = {key: point for key in places if (point := self.where(key))}
         self.km_per_pixel = map_scale(self.anchor_points, places)
         # A county's land neighbours share a border on the image; a strait or a crossing of a great
@@ -107,7 +106,7 @@ class Map:
                 self.adjacent[one].add(two)
                 self.adjacent[two].add(one)
         self.travel = mapscripts.travel_defines()
-        factor = json.loads(TRAVEL.read_text(encoding='utf-8'))['traveller_factor']
+        factor = guiparse.data(TRAVEL)['traveller_factor']
         self.land = self.travel['BASE_TRAVEL_SPEED_LAND'] * factor
         self.water_speed = self.travel['BASE_TRAVEL_SPEED_WATER'] * factor
         named, speeds = mapscripts.province_terrains(), mapscripts.terrain_speeds()

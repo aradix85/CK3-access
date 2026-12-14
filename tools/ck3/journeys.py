@@ -12,8 +12,8 @@ percent off (13 December 2026, with every kind of province `default.map` names).
 
 Three answers are laid beside the game's: the rule on the game's own route at the traveller's own
 speed (`Map.step_days`), the fastest route over our neighbours at that speed (`Map.fastest`), and
-that route at the median traveller (`travel.json`), which is what the reader says. And the median
-factor of the travellers over the base speeds, which `travel.json` keeps.
+that route at the median traveller (`travel.txt`), which is what the reader says. And the median
+factor of the travellers over the base speeds, which `travel.txt` keeps.
 
 Usage: python -m tools.ck3.journeys <save> [<save> ...]
 """

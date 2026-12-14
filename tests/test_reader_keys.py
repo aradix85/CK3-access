@@ -158,7 +158,7 @@ def claims(monkeypatch: pytest.MonkeyPatch, line: reading.Line) -> list[str]:
 def test_left_and_right_are_claimed_only_on_a_line_with_a_value_to_step(monkeypatch: pytest.MonkeyPatch) -> None:
     plain = claims(monkeypatch, {'say': 'Show nudity, checked', 'explain': None, 'act': {'press': 'box'}})
     slider = claims(monkeypatch, {'say': 'Pan Speed, 50%', 'explain': None, 'act': {'lower': 'a', 'higher': 'b'}})
-    # In the order of keys.json, the key that works while the reader is off first.
+    # In the order of keys.txt, the key that works while the reader is off first.
     always = {readerkeys.TOGGLE, readerkeys.HELP, readerkeys.UP, readerkeys.DOWN, *readerkeys.PRESS, readerkeys.EXPLAIN, readerkeys.BACK,
               readerkeys.WHERE, *readerkeys.CONTEXT, readerkeys.JUMP_UP, readerkeys.JUMP_DOWN, *readerkeys.codes_of('explore'),
               *readerkeys.codes_of('switch', 1), *readerkeys.codes_of('switch', -1)}

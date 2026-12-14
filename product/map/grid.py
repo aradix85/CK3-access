@@ -6,7 +6,7 @@ dev/map_explorer.txt, and its code left commented out in sgui_map_explorer_todo.
 not taken): 100 pixels of the map, and in each the county
 capitals, the seas and the rivers whose middle lies in it. Here a lake counts as water too, and a
 cell where nothing has its middle says what lies at its own middle, "within Kola". The side of a
-cell is tuning (`places.json`, with what other sides gave). **A cell is counted from the cell of the
+cell is tuning (`places.txt`, with what other sides gave). **A cell is counted from the cell of the
 player's capital** (her decision, 13 December 2026): what she shipped said everything from the
 player, days and a direction from the capital, and a sighted player judges the map from his own
 realm; the game shows no coordinates anywhere. Counted from the edge of the map, London was

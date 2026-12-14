@@ -3,10 +3,9 @@ and days, the realm that holds it, its de jure titles, its regions, its neighbou
 
 Product side: nothing here loads a measuring tool.
 """
-import json
 import pathlib
 
-from product.disk import mapfiles, mapscripts
+from product.disk import guiparse, mapfiles, mapscripts
 from product.map import placenames
 from product.model import counties, records
 from product.voice import wording
@@ -18,7 +17,7 @@ from product.voice import wording
 # deserts and wastes too, the Eastern Sahara and the Siberian Wastes, and the game's own tooltip on
 # one says "Impassable terrain" (`IMPASSIBLE_PROVINCE_TOOLTIP`). What a crossing in
 # `adjacencies.csv` goes over is `crossing_` and its type there.
-TUNING = json.loads(pathlib.Path(__file__).with_name('places.json').read_text(encoding='utf-8'))
+TUNING = guiparse.data(pathlib.Path(__file__).with_name('places.txt'))
 
 
 def position(shown: str, bearing: str, kilometres: float, days: float | None) -> str:

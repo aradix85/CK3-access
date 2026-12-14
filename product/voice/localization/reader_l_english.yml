@@ -36,7 +36,7 @@ l_english:
  help_reader_keys: "Keys of the reader:"
  help_key: "$keys$: $does$"
 
- # What each key of the reader does, as the help says it. The key is the one keys.json names,
+ # What each key of the reader does, as the help says it. The key is the one keys.txt names,
  # in small letters with _ for +: does_ctrl_f1 is Ctrl+F1.
  does_ctrl_f1: "shows this help, and leaves it again"
  does_down: "goes to the next line"

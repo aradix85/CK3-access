@@ -1,12 +1,12 @@
 """The grammar of the game's files: a gui file, or any file of the game in the same format, as
-entries.
+entries, and the product's own data files in that format as plain values.
 
 Forty-one gui files start with a byte order mark, so every file is read as utf-8-sig.
 """
 import pathlib
 import re
 from collections.abc import Iterator
-from typing import TypedDict
+from typing import Any, TypedDict
 
 # One token: its kind, its text, and the line it starts on.
 Token = tuple[str, str, int]
@@ -171,3 +171,41 @@ def walk(nodes: list[Entry]) -> Iterator[Entry]:
         yield entry
         if entry['body']:
             yield from walk(entry['body'])
+
+
+NUMBER = re.compile(r'-?\d+(?:\.\d+)?')
+
+
+def data(path: pathlib.Path) -> Any:
+    """One data file of the product as JSON would give it, so that the product reads its tuning with
+    the one grammar it needs for the game's files anyway."""
+    return _plain(parse(path.read_text(encoding='utf-8')))
+
+
+def _plain(nodes: list[Entry]) -> Any:
+    """A block as a dict of its keys, or as a list where nothing in it has a key; a key that stands
+    twice, or a key beside a bare value, is a fault in the file."""
+    if all(entry['key'] is None for entry in nodes):
+        return [_value(entry) for entry in nodes]
+    out: dict[str, Any] = {}
+    for entry in nodes:
+        key = entry['key']
+        if key is None or key in out:
+            raise GuiError(f'{key or entry["value"]!r}: a data file holds a key once, and no bare value beside one')
+        out[key] = _value(entry)
+    return out
+
+
+def _value(entry: Entry) -> Any:
+    """The value of one entry: a block by `_plain`, yes and no as a truth, a number as a number, and
+    other text as it stands."""
+    word = entry['value']
+    if entry['body'] is not None and entry['arg'] is None:
+        return _plain(entry['body'])
+    if word is None or entry['arg'] is not None:
+        raise GuiError(f'{entry["key"]!r}: a template or a block has no place in a data file')
+    if word in ('yes', 'no'):
+        return word == 'yes'
+    if NUMBER.fullmatch(word):
+        return float(word) if '.' in word else int(word)
+    return word

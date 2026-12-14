@@ -1,4 +1,4 @@
-"""The keys of the reader from `keys.json`, by their code as the hook reports them, and what
+"""The keys of the reader from `keys.txt`, by their code as the hook reports them, and what
 each does from the language file.
 """
 from typing import TypedDict
@@ -8,7 +8,7 @@ from product.voice import wording
 
 
 class Key(TypedDict, total=False):
-    """One key of the reader as `keys.json` writes it."""
+    """One key of the reader as `keys.txt` writes it."""
     key: str            # as a player reads it: Ctrl+Down
     action: str         # the method of the reader it calls
     step: int | list[int]   # the argument of that method, where it takes one: for walk, cells east and north
@@ -17,7 +17,7 @@ class Key(TypedDict, total=False):
     grid: bool          # claimed only while the map grid is open
 
 
-# **Every key of the reader stands in `keys.json`**: the reader claims from it and Ctrl+F1 reads
+# **Every key of the reader stands in `keys.txt`**: the reader claims from it and Ctrl+F1 reads
 # it out, with what it does from the language file (`does`), so no key is written down twice (her
 # demand of 11 December 2026). Why each of them is free: `brief\invoer.md`, wat er gebonden is.
 KEYS: list[Key] = hotkeys.WRITTEN['keys']
@@ -48,5 +48,5 @@ MODIFIER_KEYS = (16, 17, 18)
 
 def does(key: Key) -> str:
     """What a key of the reader does, in a sentence of the language file: its key there is the
-    key as `keys.json` writes it, in small letters with _ for +, `does_ctrl_f1`."""
+    key as `keys.txt` writes it, in small letters with _ for +, `does_ctrl_f1`."""
     return wording.say('does_' + key['key'].lower().replace('+', '_'))

@@ -1,0 +1,40 @@
+# Every key of the reader, in the order the help says them. The reader claims its keys from this
+# file and Ctrl+F1 reads them out, with what each does from the language file
+# (product/voice/localization, does_ and the key in small letters with _ for +), so a key stands in
+# one place. Escape is never the reader's: the game needs it for its pause menu.
+#   action  the reader's method
+#   step    its argument; for walk the cells east and north
+#   always  claimed while the reader is off
+#   value   claimed only on a line that carries a value to step
+#   grid    claimed only while the map grid is open
+keys = {
+	{ key = Ctrl+F1 action = help }
+	{ key = Down action = move step = 1 }
+	{ key = Up action = move step = -1 }
+	{ key = Ctrl+Down action = jump step = 1 }
+	{ key = Ctrl+Up action = jump step = -1 }
+	{ key = Enter action = press }
+	{ key = Ctrl+Enter action = press }
+	{ key = Shift+Enter action = press }
+	{ key = Left action = adjust step = -1 value = yes }
+	{ key = Right action = adjust step = 1 value = yes }
+	{ key = Ctrl+Right action = explain }
+	{ key = Ctrl+Left action = back }
+	{ key = Ctrl+Tab action = switch step = 1 }
+	{ key = Ctrl+Shift+Tab action = switch step = -1 }
+	{ key = Shift+F10 action = context }
+	{ key = Applications action = context }
+	{ key = Ctrl+M action = where }
+	{ key = Ctrl+Shift+M action = explore }
+	{ key = Shift+Up action = walk step = { 0 1 } grid = yes }
+	{ key = Shift+Down action = walk step = { 0 -1 } grid = yes }
+	{ key = Shift+Right action = walk step = { 1 0 } grid = yes }
+	{ key = Shift+Left action = walk step = { -1 0 } grid = yes }
+	{ key = Ctrl+Shift+Up action = walk step = { 0 5 } grid = yes }
+	{ key = Ctrl+Shift+Down action = walk step = { 0 -5 } grid = yes }
+	{ key = Ctrl+Shift+Right action = walk step = { 5 0 } grid = yes }
+	{ key = Ctrl+Shift+Left action = walk step = { -5 0 } grid = yes }
+	{ key = F12 action = toggle always = yes }
+}
+# The names of the shortcut file of the game that are mouse buttons, not keys.
+no_key = { mb4 mb5 }

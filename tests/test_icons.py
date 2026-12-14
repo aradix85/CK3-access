@@ -1,5 +1,5 @@
 """The word for an icon in a text: by the concept link around it, before a number by the concept it is
-the icon of, a state by `icons.json`, and nothing where the game names it nowhere or the text says
+the icon of, a state by `icons.txt`, and nothing where the game names it nowhere or the text says
 it already.
 
 The texts are those of the harvest, as memory held them (1.21.1.1, 13 December 2026).

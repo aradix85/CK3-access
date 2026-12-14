@@ -16,7 +16,7 @@ carry one (counted 13 December 2026 over the 747 icons in the texts of the 271 h
   `opinion_icon` before "Popup". Looser rules said wrong words: the localisation gives
   `warning_icon` as the icon of the extreme game rule, and the gold coin is the picture of
   Income as much as of Gold.
-- **A state in front of a sentence** is named in `icons.json`, and has its word in the language
+- **A state in front of a sentence** is named in `icons.txt`, and has its word in the language
   file (`wording`): the red warning, the ticked and the empty box of a list of requirements.
 
 The rest says nothing, as before: a picture beside words that say what it is, "|aptitude:1!
@@ -25,15 +25,14 @@ said twice: "Piety: \\x16piety_icon! +5" stays "Piety: +5", "Army Gold Maintenan
 
 Product side: nothing here loads a measuring tool.
 """
-import json
 import pathlib
 import re
 
-from product.disk import concepts
+from product.disk import concepts, guiparse
 from product.engine import widgettree
 from product.voice import wording
 
-STATES: list[str] = json.loads(pathlib.Path(__file__).with_name('icons.json').read_text(encoding='utf-8'))['states']
+STATES: list[str] = guiparse.data(pathlib.Path(__file__).with_name('icons.txt'))['states']
 ICON = re.compile('\x16([^ !\x15\x16]*)!')
 CODE = re.compile('\x15(!|[^ !]* )')
 CONCEPT = 'TOOLTIP:GAME_CONCEPT,'
@@ -95,7 +94,7 @@ def spoken(raw: str, words: dict[str, str]) -> str:
 
 
 def word(name: str, link: str | None, before: str, after: str, words: dict[str, str]) -> str:
-    """The word for one icon between these texts: a state `icons.json` names, the concept of the
+    """The word for one icon between these texts: a state `icons.txt` names, the concept of the
     link around it, or before a number it is the unit of the concept it is the icon of, but not a
     word the text says right beside it, and nothing where the game names the icon nowhere."""
     if name in STATES:

@@ -1,10 +1,9 @@
-r"""Writes `product\disk\promotes.json` from the dump of the game's data types in `naslag\data_types`,
+r"""Writes `product\disk\promotes.txt` from the dump of the game's data types in `naslag\data_types`,
 again after a patch once the dump is fetched again.
 
 Usage:  python -m tools.ck3.promotes
 """
 import glob
-import json
 import os
 import pathlib
 import re
@@ -26,12 +25,12 @@ def promotes_from(folder: str) -> dict[str, str]:
 
 def main() -> None:
     found = promotes_from(os.path.join(paths.PROJECT, 'naslag', 'data_types'))
-    written = {'about': 'Type.Call -> the type of object it gives, and a global call -> its type: every promote '
-                        'in the dump of the data types of the game (naslag\\data_types), which `datatypes` walks '
-                        'to know what a chain of data functions in a gui file gives. Written by '
-                        'python -m tools.ck3.promotes.',
-               'promotes': dict(sorted(found.items()))}
-    datatypes.PROMOTES_FILE.write_text(json.dumps(written, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+    head = ('# Type.Call -> the type of object it gives, and a global call -> its type: every promote in the\n'
+            '# dump of the data types of the game (naslag\\data_types), which product/disk/datatypes.py walks\n'
+            '# to know what a chain of data functions in a gui file gives. Written by\n'
+            '# python -m tools.ck3.promotes.\n')
+    rows = ''.join(f'{call} = {kind}\n' for call, kind in sorted(found.items()))
+    datatypes.PROMOTES_FILE.write_text(head + rows, encoding='utf-8', newline='\n')
     print(f'{len(found)} promotes written')
 
 

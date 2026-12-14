@@ -1,4 +1,4 @@
-"""What the game's data types say a chain of data functions gives, from `promotes.json`."""
+"""What the game's data types say a chain of data functions gives, from `promotes.txt`."""
 from product.disk import datatypes
 
 

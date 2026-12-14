@@ -5,7 +5,7 @@ Two files and one place in memory. `game\gui\shortcuts.shortcuts` binds a name t
 holds the name of its shortcut itself, as a string at one place in its object, computed names
 included: `tab_2`, `event_option_1` (measured 12 December 2026 on Harold, 1.21.1.1: 2977 of 20983
 buttons hold a string there, 160 distinct names, every one a binding of the file). `derive` finds
-that place and checks it at every start. And `keys.json` beside this file holds the keys of the
+that place and checks it at every start. And `keys.txt` beside this file holds the keys of the
 reader; the words a key and a shortcut of the game are said with stand in the language file
 (`wording`).
 
@@ -13,7 +13,6 @@ reader; the words a key and a shortcut of the game are said with stand in the la
 `confirm_2`, Enter and Alt+C - keeps the others nowhere in its object, nor within two pointers of
 it; the gui file of a window says them (`units.units`).
 """
-import json
 import os
 import pathlib
 import re
@@ -21,24 +20,17 @@ from collections.abc import Iterable
 from typing import Any
 
 from product import paths
+from product.disk import guiparse
 from product.engine import widgettree
 from product.voice import wording
 
 # The classes that carry a shortcut: a push button, a check button and a button group.
 BUTTONS = ('PushButton', 'CheckButton', 'ButtonGroup')
 PLACE: int | None = None
-
-
-def written() -> dict[str, Any]:
-    """`keys.json`: every key of the reader, and the keys of the shortcut file that are no key of
-    the keyboard."""
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'keys.json'), encoding='utf-8') as handle:
-        found: dict[str, Any] = json.load(handle)
-    return found
-
-
-WRITTEN = written()
-NO_KEY: list[str] = WRITTEN['no key']
+# `keys.txt`: every key of the reader, and the keys of the shortcut file that are no key of the
+# keyboard.
+WRITTEN: dict[str, Any] = guiparse.data(pathlib.Path(__file__).with_name('keys.txt'))
+NO_KEY: list[str] = WRITTEN['no_key']
 # A key the shortcut file writes as a sign, by the name its word has in the language file.
 SIGNS = {'+': 'PLUS', '-': 'MINUS', '=': 'EQUALS'}
 
@@ -87,7 +79,7 @@ def names_for(addresses: Iterable[int], classes: dict[int, str | None]) -> dict[
 # held with it (`dll\input.cpp`).
 CTRL, SHIFT, ALT = 0x100, 0x200, 0x400
 HELD = {'CTRL': CTRL, 'SHIFT': SHIFT, 'ALT': ALT}
-# Keys the shortcut file and `keys.json` spell by name, as virtual keys. A letter, a digit and F1
+# Keys the shortcut file and `keys.txt` spell by name, as virtual keys. A letter, a digit and F1
 # to F24 follow from their spelling; these do not.
 NAMED_KEYS = {'TAB': 9, 'BACKSPACE': 8, 'RETURN': 13, 'ENTER': 13, 'ESCAPE': 27, 'SPACE': 32, 'HOME': 36,
               'END': 35, 'PAGE_UP': 33, 'PAGE_DOWN': 34, 'LEFT': 37, 'UP': 38, 'RIGHT': 39,
@@ -123,7 +115,7 @@ def pressed(name: str) -> int | None:
 
 
 def spelled(written_as: str) -> str | None:
-    """A key as the shortcut file or `keys.json` writes it, as a player reads it, `ctrl+2` as
+    """A key as the shortcut file or `keys.txt` writes it, as a player reads it, `ctrl+2` as
     Ctrl+2 and `RETURN` as Enter, or None for a binding without a key and for a mouse button."""
     parts = ['+'] if written_as == '+' else written_as.split('+')
     if not written_as or any(part.lower() in NO_KEY for part in parts):

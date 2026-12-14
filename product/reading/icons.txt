@@ -1,0 +1,10 @@
+# The icons the game draws in a text for a state, in front of a sentence, that name no concept of
+# the game: each is said by its word in the language file, icon_ and its name
+# (product/voice/localization). Every other icon is said by the concept it stands for
+# (product/reading/icons.py). warning_icon is the red mark before a requirement that is not met,
+# and in an event tooltip before a consequence; trigger_pass and trigger_fail are the ticked and the
+# empty box of a list of requirements, grey with _inactive. Chosen 13 December 2026; the words are
+# hers to judge after listening.
+states = {
+	warning_icon alert_icon trigger_pass trigger_fail trigger_pass_inactive trigger_fail_inactive
+}

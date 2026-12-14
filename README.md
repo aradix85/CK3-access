@@ -70,7 +70,7 @@ From the project folder; `product` and `tools` are packages and start as modules
 The channel answers within seconds; the game needs minutes more to load. `start_game` passes its
 arguments to the game, so `-loadsave=<save>` loads a save directly, named without `.ck3`. In the
 reader, F12 turns it on and Ctrl+F1 says its keys, with the keys of the game that work in the
-window on top; the keys stand in `product/engine/keys.json`, which the reader claims them from, and
+window on top; the keys stand in `product/engine/keys.txt`, which the reader claims them from, and
 what each does in the language file. With
 `--echo` the reader also prints every line it says and every key it is handed, and `--mute` keeps
 NVDA silent meanwhile: that is how it is tested, in the real game with real keys. Paths come from the registry; override with `CK3_GAME`, `CK3_DOCS` or `CK3_WORK`.
