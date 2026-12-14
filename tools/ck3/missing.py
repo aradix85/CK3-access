@@ -24,7 +24,7 @@ without its data context, so a record `GUI.CreateWidget` made does not count.
 - `event`: declared in `gui/event_windows/` - it opens when the game fires an event.
 - `interaction`: declared in a `gui/interaction_*.gui` file - it opens from a character
   interaction, usually from the menu a right click on a portrait brings up.
-- `chain`: the target of a chain route on disk (`openers.chain_routes`) from a window a player
+- `chain`: the target of a chain route on disk (`chaingoals.chain_routes`) from a window a player
   can open; a chain round on a state that has what the button needs reaches it.
 - `no window route on disk`: no file names a call that opens it - the army, the map, the dynasty
   tree, menus. Some of these sit behind a view (below); for the rest a person has to find the way,
@@ -62,7 +62,7 @@ from product import paths, terminal
 from product.disk import guimap
 from product.engine import hotkeys
 from product.reading import pairing
-from tools.ck3 import harvest, openers, windowkeys
+from tools.ck3 import chaingoals, harvest, windowkeys
 
 REPORT = os.path.join(paths.REPORTS, 'missing.json')
 GROUPS = ('developer', 'multiplayer', 'decided', 'event', 'interaction', 'chain', 'no window route on disk')
@@ -218,7 +218,7 @@ def reckon() -> tuple[dict[str, dict[str, Missing]], dict[str, list[str]], dict[
             baseline.update(record['baseline'])
     played = {w for w, r in records.items() if harvest.player_route(r)}
     keyed = {w for w, m in mapped.items() if m.get('shortcut')}
-    routes = openers.chain_routes(played | keyed, guimap.tables())
+    routes = chaingoals.chain_routes(played | keyed, guimap.tables())
     chained = {row['target'] for row in routes if row['target']}
     on_disk = {row['view']: sorted(row['sources']) for row in routes if row['view'] and not row['target']}
     reached = harvest.reached_views(records, harvest.measured_buttons())

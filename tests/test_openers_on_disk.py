@@ -5,7 +5,7 @@ legends button because its name is written without quotes. Each case here is a s
 in the game's own files.
 """
 from product.disk import guimap
-from tools.ck3 import openers
+from tools.ck3 import chaingoals, viewbuttons
 
 WINDOWS = {'my_realm_window'}
 
@@ -26,10 +26,10 @@ UNDER = '''widget = {
 }'''
 
 
-def rows(text: str) -> tuple[dict[str, openers.Button], dict[str, openers.Button]]:
-    found: dict[str, openers.Button] = {}
-    beneath: dict[str, openers.Button] = {}
-    openers._settle({'key': None, 'arg': None, 'value': None, 'body': guimap.parse(text)},
+def rows(text: str) -> tuple[dict[str, viewbuttons.Button], dict[str, viewbuttons.Button]]:
+    found: dict[str, viewbuttons.Button] = {}
+    beneath: dict[str, viewbuttons.Button] = {}
+    viewbuttons._settle({'key': None, 'arg': None, 'value': None, 'body': guimap.parse(text)},
                     'test.gui', WINDOWS, found, beneath)
     return found, beneath
 
@@ -55,4 +55,4 @@ def test_every_onclick_fires_not_only_the_last() -> None:
     first, second = "[ToggleGameView('ledger')]", "[GetVariableSystem.Clear( 'extra_buttons_expand' )]"
     source: guimap.Node = {'type': 'button_normal', 'children': [],
                            'attrs': [('name', 'ledger_shortcut'), ('onclick', first), ('onclick', second)]}
-    assert openers.fires_for(source, openers.Goal('view', 'ledger'), ()) == ([first], [f'onclick: {second}'])
+    assert chaingoals.fires_for(source, chaingoals.Goal('view', 'ledger'), ()) == ([first], [f'onclick: {second}'])

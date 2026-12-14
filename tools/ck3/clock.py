@@ -50,10 +50,12 @@ from product.engine import channel, click, onscreen, widgettree
 from product.model import records
 from product.reader import hud
 from tools.ck3 import (
+    buttonpress,
+    chaingoals,
+    clickmap,
     gamecontrol,
     harvest,
     keyround,
-    openers,
     shortcutround,
     windowkeys,
     windowroutes,
@@ -210,14 +212,14 @@ def click_request(game: gamecontrol.Game, right: bool = False) -> tuple[widgettr
 
 
 def option(game: gamecontrol.Game, window: str,
-           tables: guimap.Tables) -> tuple[openers.Goal, openers.Spot, tuple[int, int]] | None:
+           tables: guimap.Tables) -> tuple[chaingoals.Goal, clickmap.Spot, tuple[int, int]] | None:
     """The first answer in `window` that a click reaches, or None. An option the game has switched
-    off is no spot (`openers.reachable_spots`): the first option a click reached in "A Vision in
+    off is no spot (`buttonpress.reachable_spots`): the first option a click reached in "A Vision in
     the Night" asked for learning 12, and five presses on it answered nothing (measured 5 November
     2026 on Harold)."""
     for call in ANSWERS:
-        goal = openers.Goal('call', call)
-        reachable = openers.reachable_spots(game, window, goal, tables)[1]
+        goal = chaingoals.Goal('call', call)
+        reachable = buttonpress.reachable_spots(game, window, goal, tables)[1]
         if reachable:
             return goal, *reachable[0]
     return None
@@ -238,7 +240,7 @@ def answer(game: gamecontrol.Game, baseline: set[str], tables: guimap.Tables) ->
         answered = False
         for window in standing:
             found = option(game, window, tables)
-            if found and openers.press_spot(game, *found) is None:
+            if found and buttonpress.press_spot(game, *found) is None:
                 print(f'   {window}: {found[0].name}')
                 answered = True
                 break

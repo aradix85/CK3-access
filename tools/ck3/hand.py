@@ -56,7 +56,16 @@ from product import paths, terminal
 from product.disk import guimap
 from product.engine import click, gamewindow, onscreen, widgettree
 from product.voice import speech
-from tools.ck3 import gamecontrol, harvest, keyround, modifiers, openers, windowkeys, windowroutes
+from tools.ck3 import (
+    buttonpress,
+    chaingoals,
+    gamecontrol,
+    harvest,
+    keyround,
+    modifiers,
+    windowkeys,
+    windowroutes,
+)
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
 user32.GetForegroundWindow.restype = wt.HWND
@@ -138,7 +147,7 @@ class Pointer:
 def hover_point(game: gamecontrol.Game, source: str, name: str) -> tuple[float, float] | str:
     """The middle of the drawn widget `name` in `source`, or why there is none."""
     nodes, _, _ = game.state()
-    named = [a for a in openers.subtree_of(nodes, source) if nodes[a][6] == name]
+    named = [a for a in buttonpress.subtree_of(nodes, source) if nodes[a][6] == name]
     drawn = onscreen.shown(nodes, named)
     address = next((a for a in named if a in drawn), None)
     if address is None:
@@ -159,7 +168,7 @@ def press_named(game: gamecontrol.Game, source: str, name: str) -> tuple[widgett
     when the decision opens, and the lease of baronies and the title selector open from buttons in
     it (measured 17 November 2026 on Harold)."""
     nodes, _, before = game.state()
-    under = openers.subtree_of(nodes, source)
+    under = buttonpress.subtree_of(nodes, source)
     scales = onscreen.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
     refused: list[str] = []
@@ -200,9 +209,9 @@ def walk(game: gamecontrol.Game, source: str, steps: list[Step], route: str, tab
                 pressed = None if why else step[len('button:'):]
             else:
                 call, at, showing = step.partition('@')
-                goal = (openers.goal_of(call[len('goal:'):], tables) if call.startswith('goal:')
-                        else openers.Goal('right', call[len('right:'):]) if call.startswith('right:')
-                        else openers.Goal('call', call))
+                goal = (chaingoals.goal_of(call[len('goal:'):], tables) if call.startswith('goal:')
+                        else chaingoals.Goal('right', call[len('right:'):]) if call.startswith('right:')
+                        else chaingoals.Goal('call', call))
                 nodes, opened, spot, why = harvest.chain_press(game, source, goal, tables, showing if at else None)
                 pressed = (spot['name'] or spot['class']) if spot else None
                 fires = spot['fires'] if spot else []
@@ -213,7 +222,7 @@ def walk(game: gamecontrol.Game, source: str, steps: list[Step], route: str, tab
             route += f', {step} in {source}'
             if target:
                 reached(target, nodes, route, sorted({view for call in fires
-                                                      for view in openers.VIEW_CALL.findall(call) if view not in known}))
+                                                      for view in chaingoals.VIEW_CALL.findall(call) if view not in known}))
                 source = target
     finally:
         if pointer is not None:

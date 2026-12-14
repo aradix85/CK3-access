@@ -6,7 +6,7 @@ row it was after was then not in the tree (29 October 2026, Ghur played). Sortin
 them under the wrong category once a category above them was expanded.
 """
 from product.engine import recorded
-from tools.ck3 import interactions, openers
+from tools.ck3 import clickmap, interactions
 
 
 def widget(address: int, parent: int, text: str | None = None, name: str = '') -> recorded.Harvested:
@@ -30,11 +30,11 @@ EXPANDERS = {21, 31, 42}
 
 
 def test_the_expander_under_the_heading_is_the_one() -> None:
-    assert [a for a in sorted(EXPANDERS) if openers.grouped(MENU, a, 'Vassal', EXPANDERS)] == [42]
+    assert [a for a in sorted(EXPANDERS) if clickmap.grouped(MENU, a, 'Vassal', EXPANDERS)] == [42]
 
 
 def test_a_heading_above_several_of_them_tells_none_apart() -> None:
-    assert not any(openers.grouped(MENU, a, 'Interactions', EXPANDERS) for a in EXPANDERS)
+    assert not any(clickmap.grouped(MENU, a, 'Interactions', EXPANDERS) for a in EXPANDERS)
 
 
 def test_a_row_belongs_to_the_category_in_its_own_group() -> None:

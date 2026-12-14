@@ -716,7 +716,7 @@ def window_attributes(name: str, tables: Tables) -> list[tuple[str | None, str |
     **A window's own entry can be empty.** One declared as a type stands in `windows` as an empty
     instance of that type, and one written as an instance of a window type keeps the type's lines
     in the type: on 22 October 2026 that hid the `visible` rule of `ledger_filter_window` and of the
-    filter windows from `openers.goal_of`, and with it every chain route to them.
+    filter windows from `chaingoals.goal_of`, and with it every chain route to them.
     """
     table, local, known, _root = tables
     virtual, entry = known[name]

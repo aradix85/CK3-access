@@ -751,6 +751,20 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `grab(pid)` | 3-tuple | Returns (image, width, height) of the game window's drawing area. |
 
+## tools\ck3\buttonpress.py
+*Pressing in the running game: the widgets that reach a goal, the press itself, and the state*
+
+| call | returns | does |
+|---|---|---|
+| `spots_for_goal(game, window, goal, tables)` | 6-tuple | Every widget of an open window that the files say reaches `goal`, found by aligning the gui |
+| `reachable_spots(game, window, goal, tables, showing=None)` | 3-tuple | In `window`, open: every widget that reaches `goal`, those a click can reach with their |
+| `press_spot(game, goal, spot, point)` | value of NoneType | Presses one widget `reachable_spots` gave, a named one at its middle through `click.press`, a |
+| `press_toward(game, window, goal, tables, showing=None)` | 3-tuple of value | In `window`, open, presses the first widget that reaches `goal` and a click can reach, the |
+| `trigger_spots(row, named, nodes)` | value of list | Where the click for this row could land: the widget itself, or for a trigger named one |
+| `back_to(game, target)` | value | Shuts whatever opened until `target` is drawn again, with Escape only while more than it is drawn. |
+| `subtree_of(nodes, window)` | value | The addresses under the drawn window object of that name; a name with no object is a fault, |
+| `try_button(game, row, address, nodes, scales, classes, floor, date, number, total, where, fallback=None)` | str of value | Presses one button, records what opened, and puts the state back, a fall back to `fallback` |
+
 ## tools\ck3\calibrate.py
 *Calibration - does what we read out of the game match what the save says?*
 
@@ -759,6 +773,35 @@ returns a pair, passed on as one thing, costs a run.
 | `text_boxes(nodes)` | list | The addresses of the text boxes, found through the vtable that touches the localization files. |
 | `test_ocr(pid, nodes, addresses)` | 4-tuple | Reads every text box actually on screen and puts it beside the widget text. |
 | `main(pid, count=400, *, save=None)` | nothing | - |
+
+## tools\ck3\chaingoals.py
+*What brings a window up from inside another, read off the gui files: its goal, and the calls*
+
+| call | returns | does |
+|---|---|---|
+| `goal_of(target, tables)` | value | What has to happen before `target` is drawn, read from its last `visible` line: a variable, a |
+| `bare(expression)` | value | An expression without its whitespace, so that two spellings of one condition compare equal. |
+| `down_states(down)` | set of value | The states a button's `down` declares: the condition itself, and each term of an `Or`. |
+| `toggles(node, goal, context)` | value | Is this widget the button whose `down` is the state the goal waits on, inside the data context |
+| `reaches(value, goal)` | value of bool | Does this onclick reach the goal: a call by hand, a call that opens on the state's object, a |
+| `opens_state(call, state)` | bool | Does `call` open what `state` asks about: the same object, a verb that opens, and a word after |
+| `names_window(call, window)` | value of NoneType | The piece of `call` that opens on an object and names `window` by its words, every word of |
+| `fires_for(source, goal, context)` | 2-tuple | Every call this block fires, split into those that reach `goal` and the rest, a click and a |
+| `unhiding(source, goal, tables)` | list | The states that show a hidden trigger: every `visible` condition above a block of `source` that |
+| `chain_routes(start, tables)` | value | Which windows can be reached by acting inside a window a player can already open, disk |
+
+## tools\ck3\clickmap.py
+*Where a click lands in a recorded window: the buttons that take one, in draw order, and their rows.*
+
+| call | returns | does |
+|---|---|---|
+| `draw_order(record)` | value | Address -> its path of sibling numbers from the window down, the drawing order, by which a |
+| `clickable_map(record, acting)` | value | The buttons of a window that take a click, drawn and with an onclick of their own, each with |
+| `lands_on(buttons, point)` | value | Which widget handles a click at this point: of the buttons that take one there, the one drawn last. |
+| `reachable_point(buttons, widget_address, rect)` | value of NoneType | The point on this widget nearest its middle that a click reaches, inside the drawing area, |
+| `shows(record, address, text)` | value | Does the widget at `address`, or one below it, show `text`, case and markup aside? |
+| `below(record, address)` | value | The widget at `address` and every widget under it. |
+| `grouped(record, address, group, candidates)` | value of bool | Is the widget at `address` the only one of `candidates` in the nearest group above it that shows |
 
 ## tools\ck3\clock.py
 *Let the clock run, and record what the game shows of its own accord.*
@@ -950,38 +993,12 @@ returns a pair, passed on as one thing, costs a run.
 | `main(pid)` | nothing | - |
 
 ## tools\ck3\openers.py
-*Which button opens which window? Clicks them and writes `reports\openers.json`.*
+*Which button opens which window: presses every button whose onclick only opens a view, or whose*
 
 | call | returns | does |
 |---|---|---|
-| `buttons_on_disk()` | value | Every widget that opens a window when pressed, with how it does it. |
-| `goal_of(target, tables)` | value | What has to happen before `target` is drawn: a view opens, a variable is set, or a state |
-| `bare(expression)` | value | An expression without its whitespace, so that two spellings of one condition compare equal. |
-| `down_states(down)` | set of value | The states a button's `down` declares: the condition itself, and each term of an `Or`. The |
-| `toggles(node, goal, context)` | value | Is this widget the button whose `down` state is the condition the goal waits on, inside the |
-| `reaches(value, goal)` | value of bool | Does this onclick reach the goal? Setting a variable counts, clearing it does not. |
-| `opens_state(call, state)` | bool | Does `call` open what `state` asks about? The same object, a verb that opens - Toggle, Open, |
-| `names_window(call, window)` | value of NoneType | The piece of `call` that opens on an object and names `window` by its words, or None. |
-| `fires_for(source, goal, context)` | 2-tuple | Every call this disk block fires, split into the ones that reach `goal` and the rest; |
-| `unhiding(source, goal, tables)` | list | The states that show a hidden trigger: every `visible` condition above a block of `source` |
-| `chain_routes(start, tables)` | value | Which windows can be reached by acting inside a window a player can already open. Disk only. |
-| `draw_order(record)` | value | Address -> its path of sibling numbers from the window down, which is the drawing order. |
-| `clickable_map(record, acting)` | value | The buttons of a window that can handle a click, with their draw order. |
-| `lands_on(buttons, point)` | value | Which widget handles a click at this point. |
-| `reachable_point(buttons, widget_address, rect)` | value of NoneType | A point on this widget that a click really reaches, or None if it is covered everywhere. |
-| `spots_for_goal(game, window, goal, tables)` | 6-tuple | Every widget of an open window that the files say reaches `goal`, aligned rather than guessed. |
-| `shows(record, address, text)` | value | Does the widget at `address`, or one below it, show `text`? Case and markup do not count. |
-| `below(record, address)` | value | The widget at `address` and every widget under it. |
-| `grouped(record, address, group, candidates)` | value of bool | Is the widget at `address` the only one of `candidates` in the nearest group above it that |
-| `reachable_spots(game, window, goal, tables, showing=None)` | 3-tuple | In `window`, open: every widget that reaches `goal`; of those, in tree order, the ones a click |
-| `press_spot(game, goal, spot, point)` | value of NoneType | Press one widget `reachable_spots` gave, with the right button for a `right` goal; returns |
-| `press_toward(game, window, goal, tables, showing=None)` | 3-tuple of value | In `window`, open, press the first widget that reaches `goal` and a click can reach; with |
-| `trigger_spots(row, named, nodes)` | value of list | Where the click for this row could land: the widget itself, or its nameless children. |
-| `back_to(game, target)` | value | Shut whatever opened, until `target` is drawn again. |
-| `subtree_of(nodes, window)` | value | The addresses under the drawn window object of that name. Every window is built up front, |
-| `try_button(game, row, address, nodes, scales, classes, floor, date, number, total, where, fallback=None)` | str of value | Press one button, record what opened, and put the state back. |
 | `main()` | nothing | - |
-| `chain(pid, window, target)` | nothing | One chain step by hand: in `window`, already open, find what brings `target` up, press the |
+| `chain(pid, window, target)` | nothing | One chain step by hand: in `window`, already open, finds what brings `target` up, presses the |
 
 ## tools\ck3\patchround.py
 *After a game patch: what held and what moved, one sentence per check.*
@@ -1110,6 +1127,13 @@ returns a pair, passed on as one thing, costs a run.
 | `interactions()` | value | What the recipient of an interaction the AI can send gets, -> the interactions. |
 | `warnings()` | value | Important action type -> its actions; an `alert` stands in the top bar, `action` in the list |
 | `main()` | nothing | - |
+
+## tools\ck3\viewbuttons.py
+*The buttons that open a window, read off the gui files: an onclick that only opens a view, or*
+
+| call | returns | does |
+|---|---|---|
+| `buttons_on_disk()` | value | Every widget that opens a window when pressed, by an onclick that only opens a view or a |
 
 ## tools\ck3\windowkeys.py
 *The keys inside a window as its gui files declare them, which of them only change the view,*

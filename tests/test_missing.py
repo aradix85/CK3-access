@@ -5,7 +5,7 @@ nothing opens sends the next session looking for a button that does not exist.
 """
 import json
 
-from tools.ck3 import harvest, missing, openers
+from tools.ck3 import harvest, missing, viewbuttons
 
 
 def test_the_first_group_that_fits_wins() -> None:
@@ -48,7 +48,7 @@ def test_a_view_is_reached_once_its_windows_have_player_records() -> None:
                            'route': 'GUI.CreateWidget gui/window_inventory.gui', 'views': []},
         'kill_list': {'window': 'kill_list', 'opened': False, 'reason': 'did not open in 1 try'},
     }))
-    buttons: list[openers.Button] = [
+    buttons: list[viewbuttons.Button] = [
         {'via': 'onclick', 'target': 'diarchy', 'widget': 'w', 'file': 'f', 'opens': ['diarchy_window']},
         # Its window has only a console record, so a round still has to bring it up along the view.
         {'via': 'onclick', 'target': 'inventory', 'widget': 'w', 'file': 'f', 'opens': ['inventory_view']},

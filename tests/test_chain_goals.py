@@ -11,7 +11,7 @@ import pytest
 
 from product.disk import guimap
 from product.engine import onscreen, recorded, widgettree
-from tools.ck3 import openers
+from tools.ck3 import chaingoals, clickmap
 
 TYPES = ('types T {'
          ' type list_filter = window { name = "list_filter" visible = "[List.FiltersShown]" }'
@@ -59,20 +59,20 @@ def tables(tmp_path: pathlib.Path) -> guimap.Tables:
 def test_an_instance_carries_its_own_name_and_a_type_its_own_rule(tmp_path: pathlib.Path) -> None:
     found = tables(tmp_path)
     assert {'court_filter', 'finder_filter', 'ledger_filter'} <= found[2].keys()
-    assert openers.goal_of('ledger_filter', found) == openers.Goal('variable', 'filters')
-    assert openers.goal_of('editor', found) == openers.Goal('variable', 'editor')
-    assert openers.goal_of('court_filter', found) == openers.Goal('state', '[List.FiltersShown]', 'court_filter')
+    assert chaingoals.goal_of('ledger_filter', found) == chaingoals.Goal('variable', 'filters')
+    assert chaingoals.goal_of('editor', found) == chaingoals.Goal('variable', 'editor')
+    assert chaingoals.goal_of('court_filter', found) == chaingoals.Goal('state', '[List.FiltersShown]', 'court_filter')
 
 
 def test_a_toggle_reaches_only_the_filter_window_inside_its_own_window(tmp_path: pathlib.Path) -> None:
-    routes = {r['target']: r['sources'] for r in openers.chain_routes({'court', 'finder', 'ledger'},
+    routes = {r['target']: r['sources'] for r in chaingoals.chain_routes({'court', 'finder', 'ledger'},
                                                                        tables(tmp_path))}
     assert routes == {'court_filter': ['court'], 'finder_filter': ['finder'], 'ledger_filter': ['ledger']}
 
 
 def test_the_data_context_picks_the_button_where_one_window_holds_two_lists(tmp_path: pathlib.Path) -> None:
     found = tables(tmp_path)
-    goal = openers.goal_of('its_vassal_filter', found)
+    goal = chaingoals.goal_of('its_vassal_filter', found)
     assert goal.context == '[W.GetVassals]'
     tree = guimap.window('character', found[0], found[1], found[2])
     pressed = []
@@ -81,7 +81,7 @@ def test_the_data_context_picks_the_button_where_one_window_holds_two_lists(tmp_
         node, context = stack.pop()
         context = context + guimap.contexts(node)
         stack.extend((child, context) for child in node['children'])
-        if openers.fires_for(node, goal, context)[0]:
+        if chaingoals.fires_for(node, goal, context)[0]:
             pressed.append(guimap.attribute(node, 'name'))
     assert pressed == ['vassal_button']
 
@@ -89,48 +89,48 @@ def test_the_data_context_picks_the_button_where_one_window_holds_two_lists(tmp_
 def test_a_widget_passes_on_every_data_context_it_sets(tmp_path: pathlib.Path) -> None:
     """The candidate list of the marriage window sets the list and then a filter of it, and its
     filter window carries the list: only the first context reaches the button (24 October 2026)."""
-    routes = {r['target']: r['sources'] for r in openers.chain_routes({'matchmaker'}, tables(tmp_path))}
+    routes = {r['target']: r['sources'] for r in chaingoals.chain_routes({'matchmaker'}, tables(tmp_path))}
     assert routes == {'match_filter': ['matchmaker']}
 
 
 def test_a_hidden_trigger_is_shown_by_the_button_whose_down_hides_it(tmp_path: pathlib.Path) -> None:
     found = tables(tmp_path)
-    goal = openers.goal_of('its_b_filter', found)
-    assert openers.unhiding('tabbed', goal, found) == [openers.Goal('state', "[W.IsTabShown('b')]")]
+    goal = chaingoals.goal_of('its_b_filter', found)
+    assert chaingoals.unhiding('tabbed', goal, found) == [chaingoals.Goal('state', "[W.IsTabShown('b')]")]
 
 
 def test_a_button_down_on_either_of_two_states_shows_the_first(tmp_path: pathlib.Path) -> None:
     """The rows of the expanded diplomacy in the character window are shown by the diplomacy
     button, whose `down` is an `Or` of the expanded state and a map mode (read 7 November 2026)."""
     found = tables(tmp_path)
-    hidden = openers.unhiding('expandable', openers.Goal('call', 'Item.OnClick'), found)
-    assert hidden == [openers.Goal('state', '[W.AreExpanded]')]
+    hidden = chaingoals.unhiding('expandable', chaingoals.Goal('call', 'Item.OnClick'), found)
+    assert hidden == [chaingoals.Goal('state', '[W.AreExpanded]')]
     stack = [guimap.window('expandable', found[0], found[1], found[2])]
     named = {}
     while stack:
         node = stack.pop()
         named[guimap.attribute(node, 'name')] = node
         stack.extend(node['children'])
-    assert openers.toggles(named['show'], hidden[0], ())
+    assert chaingoals.toggles(named['show'], hidden[0], ())
 
 
 def test_the_one_use_of_a_window_type_carries_its_condition(tmp_path: pathlib.Path) -> None:
     found = tables(tmp_path)
-    assert openers.goal_of('sub_window', found) == openers.Goal('state', '[Sub.IsVisible]', 'sub_window')
-    routes = {r['target']: r['sources'] for r in openers.chain_routes({'holder'}, found)}
+    assert chaingoals.goal_of('sub_window', found) == chaingoals.Goal('state', '[Sub.IsVisible]', 'sub_window')
+    routes = {r['target']: r['sources'] for r in chaingoals.chain_routes({'holder'}, found)}
     assert routes == {'sub_window': ['holder']}
 
 
 def test_a_call_opens_the_state_its_object_is_asked_about() -> None:
     tenet, doctrine = '[ActivityPlanner.IsSelectingTenet]', '[ActivityPlanner.IsSelectingDoctrine]'
     call = '[ActivityPlanner.OpenSelectionForTenetIndex( (int32)0 )]'
-    assert openers.opens_state(call, tenet) and not openers.opens_state(call, doctrine)
-    assert openers.opens_state('[TenetWindow.Toggle]', '[TenetWindow.IsVisible]')
-    assert not openers.opens_state('[TenetWindow.Close]', '[TenetWindow.IsVisible]')
-    assert not openers.opens_state('[RiteWindow.Toggle]', '[TenetWindow.IsVisible]')
-    by_hand = openers.Goal('call', 'OpenAppointWindow')
-    assert openers.reaches('[CourtPositionType.OpenAppointWindow( CourtPositionsWindow.CourtOwner.Self )]', by_hand)
-    assert not openers.reaches('[CourtPositionType.Close]', by_hand)
+    assert chaingoals.opens_state(call, tenet) and not chaingoals.opens_state(call, doctrine)
+    assert chaingoals.opens_state('[TenetWindow.Toggle]', '[TenetWindow.IsVisible]')
+    assert not chaingoals.opens_state('[TenetWindow.Close]', '[TenetWindow.IsVisible]')
+    assert not chaingoals.opens_state('[RiteWindow.Toggle]', '[TenetWindow.IsVisible]')
+    by_hand = chaingoals.Goal('call', 'OpenAppointWindow')
+    assert chaingoals.reaches('[CourtPositionType.OpenAppointWindow( CourtPositionsWindow.CourtOwner.Self )]', by_hand)
+    assert not chaingoals.reaches('[CourtPositionType.Close]', by_hand)
 
 
 def test_a_row_is_told_from_its_siblings_by_what_it_shows() -> None:
@@ -142,28 +142,28 @@ def test_a_row_is_told_from_its_siblings_by_what_it_shows() -> None:
     tree = [widget('a', '0', None), widget('c', '0', None), widget('b', 'a', 'Grand Wedding'),
             widget('d', 'c', None), widget('e', 'd', 'Ecumenical Council')]
     record: recorded.Record = {'tree': tree}
-    assert openers.shows(record, 0xc, 'council') and not openers.shows(record, 0xa, 'council')
+    assert clickmap.shows(record, 0xc, 'council') and not clickmap.shows(record, 0xa, 'council')
 
 
 def test_a_click_lands_as_near_the_middle_as_it_can(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(onscreen, 'DRAWING_AREA', (1920, 1200))
-    def button(address: str, rect: list[float]) -> openers.Clickable:
+    def button(address: str, rect: list[float]) -> clickmap.Clickable:
         widget: recorded.Harvested = {
             'address': address, 'parent': '0', 'depth': 1, 'index': 0, 'class': 'PushButton',
             'name': '', 'text': None, 'own_rect': rect, 'screen_rect': rect, 'scale': [1.0, 1.0],
             'alpha': 1.0, 'state': 0, 'clipped': False}
         return ((0,), rect[0], rect[1], rect[2], rect[3], widget)
     card = [100.0, 100.0, 168.0, 220.0]
-    point = openers.reachable_point([button('a', card)], 0xa, card)
+    point = clickmap.reachable_point([button('a', card)], 0xa, card)
     assert point is not None and abs(point[0] - 184) <= 6 and abs(point[1] - 210) <= 6
     # A later button over the middle takes it there; the nearest point still the card's own wins.
-    covered = openers.reachable_point([button('a', card), button('b', [150.0, 180.0, 68.0, 60.0])], 0xa, card)
+    covered = clickmap.reachable_point([button('a', card), button('b', [150.0, 180.0, 68.0, 60.0])], 0xa, card)
     assert covered is not None and not (150 <= covered[0] < 218 and 180 <= covered[1] < 240)
     assert abs(covered[0] - 184) + abs(covered[1] - 210) < 60
     # The peace terms tabs of the war overview hang 7 points past the bottom (23 October 2026):
     # with the middle covered, the nearest point below the drawing area would win, and reach nothing.
     tab = [1059.0, 1157.0, 196.0, 50.0]
-    low = openers.reachable_point([button('a', tab), button('b', [1100.0, 1160.0, 120.0, 40.0])], 0xa, tab)
+    low = clickmap.reachable_point([button('a', tab), button('b', [1100.0, 1160.0, 120.0, 40.0])], 0xa, tab)
     assert low is not None and low[1] < 1200
 
 
@@ -178,10 +178,10 @@ def test_a_click_asks_about_the_point_it_lands_on_not_the_whole_button(monkeypat
     record: recorded.Record = {'tree': [widget('a', '0', 'ScrollArea', [1305.0, 150.0, 562.0, 1005.0]),
                                        widget('b', 'a', 'PushButton', [1268.0, 184.0, 286.0, 314.0]),
                                        widget('c', 'a', 'PushButton', [1320.0, 1400.0, 286.0, 314.0])]}
-    buttons = openers.clickable_map(record, {'b', 'c'})
+    buttons = clickmap.clickable_map(record, {'b', 'c'})
     assert [(row[1], row[2], row[3], row[4]) for row in buttons] == [(1305.0, 184.0, 249.0, 314.0)]
     monkeypatch.setattr(onscreen, 'DRAWING_AREA', (1920, 1200))
-    point = openers.reachable_point(buttons, 0xb, [1268.0, 184.0, 286.0, 314.0])
+    point = clickmap.reachable_point(buttons, 0xb, [1268.0, 184.0, 286.0, 314.0])
     assert point is not None and point[0] >= 1305
 
     monkeypatch.setattr(onscreen, '_ANCHORS', {})
@@ -199,16 +199,16 @@ def test_a_click_asks_about_the_point_it_lands_on_not_the_whole_button(monkeypat
 def test_a_call_that_opens_on_an_object_names_its_window_by_its_words() -> None:
     """Which window the engine puts behind `MilitaryView.ShowKnights` is not on disk, but the words
     are; the pairs are measured ones, out of the hand routes of the harvest (4 December 2026)."""
-    assert openers.names_window('[MilitaryView.ShowKnights]', 'knight_view') == 'MilitaryView.ShowKnights'
-    assert openers.names_window('[Culture.OpenDivergenceWindow]', 'diverge_culture_window')
-    assert openers.names_window('[TitleViewWindow.ToggleHistory]', 'title_history_window')
-    assert openers.names_window('[DeclareWarInteractionWindow.ShowAlliesForCharacter( Character.Self )]',
+    assert chaingoals.names_window('[MilitaryView.ShowKnights]', 'knight_view') == 'MilitaryView.ShowKnights'
+    assert chaingoals.names_window('[Culture.OpenDivergenceWindow]', 'diverge_culture_window')
+    assert chaingoals.names_window('[TitleViewWindow.ToggleHistory]', 'title_history_window')
+    assert chaingoals.names_window('[DeclareWarInteractionWindow.ShowAlliesForCharacter( Character.Self )]',
                                 'character_ally_list_subview')
-    assert openers.names_window('[TradeWindow.GetCompetitorsLeaderboard.Toggle]', 'competitors_leaderboard_window')
+    assert chaingoals.names_window('[TradeWindow.GetCompetitorsLeaderboard.Toggle]', 'competitors_leaderboard_window')
     # Every word of the window has to be said, and a word after the verb has to be one of them.
-    assert openers.names_window('[TitleViewWindow.ToggleHistory]', 'situation_catalysts_history_window') is None
-    assert openers.names_window('[Culture.OpenDivergenceWindow]', 'culture_window') is None
-    assert openers.names_window('[SchemeItem.ShowPotentialAgents]', 'potential_faction_member_window') is None
+    assert chaingoals.names_window('[TitleViewWindow.ToggleHistory]', 'situation_catalysts_history_window') is None
+    assert chaingoals.names_window('[Culture.OpenDivergenceWindow]', 'culture_window') is None
+    assert chaingoals.names_window('[SchemeItem.ShowPotentialAgents]', 'potential_faction_member_window') is None
     # Where the words differ, the rule does not find it: a hand route stays the way in.
-    assert openers.names_window('[Culture.OpenReplaceEthosWindow]', 'replace_pillar_window') is None
-    assert openers.names_window('[GuiLaw.Enact]', 'law_change_window') is None
+    assert chaingoals.names_window('[Culture.OpenReplaceEthosWindow]', 'replace_pillar_window') is None
+    assert chaingoals.names_window('[GuiLaw.Enact]', 'law_change_window') is None

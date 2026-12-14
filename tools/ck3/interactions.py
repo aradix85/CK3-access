@@ -33,11 +33,11 @@ from product.disk import guimap
 from product.engine import channel, click, onscreen, recorded, widgettree
 from product.model import records
 from product.reading import livewindow
-from tools.ck3 import gamecontrol, harvest, openers, windowroutes
+from tools.ck3 import buttonpress, chaingoals, clickmap, gamecontrol, harvest, windowroutes
 
 MENU = 'character_interaction_menu_window'
-RIGHT = openers.Goal('right', 'DefaultOnCharacterRightClick')
-ITEM = openers.Goal('call', 'InteractionItem.OnClick')
+RIGHT = chaingoals.Goal('right', 'DefaultOnCharacterRightClick')
+ITEM = chaingoals.Goal('call', 'InteractionItem.OnClick')
 EXPANDER = re.compile(r'^(\d+ more|More)\.\.\.$')
 OUT = os.path.join(paths.REPORTS, 'interactions.json')
 
@@ -66,7 +66,7 @@ def category_of(record: recorded.Record, address: int) -> str | None:
     by_address = {int(w['address'], 16): w for w in record['tree']}
     walk = int(by_address[address]['parent'], 16)
     while walk in by_address:
-        names = [clean(by_address[a]['text']) for a in openers.below(record, walk)
+        names = [clean(by_address[a]['text']) for a in clickmap.below(record, walk)
                  if by_address[a]['name'] == 'category_name' and clean(by_address[a]['text'])]
         if names:
             return names[0] if len(names) == 1 else None
@@ -88,7 +88,7 @@ def rows(record: recorded.Record) -> tuple[str, dict[int, tuple[str | None, str,
         if widget['name'] != 'interaction_button' or not onscreen.shown_in_record(widget, by_address):
             continue
         address = int(widget['address'], 16)
-        under = openers.below(record, address)
+        under = clickmap.below(record, address)
         text = ' '.join(clean(w['text']) for w in record['tree'] if int(w['address'], 16) in under and w['text'])
         out[address] = (category_of(record, address), text, widget['state'])
     return name, out
@@ -102,7 +102,7 @@ def read_menu(game: gamecontrol.Game, tables: guimap.Tables, source: str) -> Cha
     expanders: set[str] = set()
     flyout = ''
     while True:
-        spots, record, acting, _, _, _ = openers.spots_for_goal(game, MENU, ITEM, tables)
+        spots, record, acting, _, _, _ = buttonpress.spots_for_goal(game, MENU, ITEM, tables)
         _, read = rows(record)
         here = {a: (c if c is not None else flyout, t, s) for a, (c, t, s) in read.items()}
         for category, text, state in here.values():
@@ -114,14 +114,14 @@ def read_menu(game: gamecontrol.Game, tables: guimap.Tables, source: str) -> Cha
                 expanders.add(category)
             else:
                 found.setdefault(f'{category}/{text}', (category, state, bool(pressed)))
-        buttons = openers.clickable_map(record, acting)
+        buttons = clickmap.clickable_map(record, acting)
         chosen = None
         for spot in spots:
             if spot['address'] not in here or spot['why_not'] is not None:
                 continue
             category, text, _ = here[spot['address']]
             if EXPANDER.match(text) and 'DEBUG' not in category and category not in pressed:
-                point = openers.reachable_point(buttons, spot['address'], spot['rect'])
+                point = clickmap.reachable_point(buttons, spot['address'], spot['rect'])
                 if point is not None:
                     chosen = (spot, point, category)
                     break
@@ -133,7 +133,7 @@ def read_menu(game: gamecontrol.Game, tables: guimap.Tables, source: str) -> Cha
         spot, point, category = chosen
         pressed.add(category)
         flyout = category
-        refused = openers.press_spot(game, ITEM, spot, point)
+        refused = buttonpress.press_spot(game, ITEM, spot, point)
         if refused is not None:
             raise SystemExit(f'the expander of {category}: {refused}')
         time.sleep(0.8)
@@ -167,15 +167,15 @@ def main() -> None:
         if nodes is None:
             raise SystemExit(f'{source} did not open along {key}')
         if step:
-            why = openers.press_toward(game, source, openers.Goal('call', step[0]), tables)[2]
+            why = buttonpress.press_toward(game, source, chaingoals.Goal('call', step[0]), tables)[2]
             if why is not None:
                 raise SystemExit(f'{step[0]} in {source}: {why}')
             time.sleep(1.4)
         menus = [a for a, k in nodes.items() if k[6] == MENU and k[0] in game.window_classes]
-        _, reachable, _ = openers.reachable_spots(game, source, RIGHT, tables)
+        _, reachable, _ = buttonpress.reachable_spots(game, source, RIGHT, tables)
         print(f'{argument}: {len(reachable)} portraits a right click reaches')
         for spot, point in reachable:
-            openers.press_spot(game, RIGHT, spot, point)
+            buttonpress.press_spot(game, RIGHT, spot, point)
             if not menu_shown(nodes, menus, True, 1.0):
                 continue
             name, _ = rows(livewindow.record(game, MENU)[0])

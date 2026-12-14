@@ -34,7 +34,7 @@ without `-debug_mode`.
 
 Usage:  python -m tools.ck3.harvest <pid> [--click | --chain] [<window or view> ...]
 
-With `--chain` the round takes its routes from `openers.chain_routes`: a window, or a view whose
+With `--chain` the round takes its routes from `chaingoals.chain_routes`: a window, or a view whose
 window is not on disk, reached by pressing a button inside a window this round can open itself.
 """
 import ctypes
@@ -45,7 +45,7 @@ import re
 import sys
 import time
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import Literal, TypedDict
 
 from product import paths, terminal
 from product.derivation import offsets
@@ -54,11 +54,15 @@ from product.engine import channel, click, hotkeys, onscreen, recorded, widgettr
 from product.model import records
 from product.reader import hud
 from tools import ocr, windowgrab
-from tools.ck3 import gamecontrol, shortcutround, windowroutes
-
-if TYPE_CHECKING:
-    # openers imports this module, so only the checker may see it.
-    from tools.ck3 import openers
+from tools.ck3 import (
+    chaingoals,
+    clickmap,
+    gamecontrol,
+    quit_game,
+    shortcutround,
+    viewbuttons,
+    windowroutes,
+)
 
 OUT = paths.HARVEST
 MAP = os.path.join(paths.REPORTS, 'windows.json')
@@ -359,8 +363,6 @@ def open_window(game: gamecontrol.Game, name: str, row: windowroutes.Route,
             # Clicked where the live tree puts the button now, never at the point stored in the
             # openers file: that point belongs to the resolution it was measured at (1600x900 until
             # 1 September 2026), and a posted click lands on whatever lies there today.
-            # Imported here because openers imports this module, and quit_game imports openers.
-            from tools.ck3 import quit_game
             nodes = game.tree()
             classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
             refused = quit_game.press(nodes, onscreen.scales_for(list(nodes)), classes, row['button'])
@@ -400,7 +402,6 @@ def close_window(game: gamecontrol.Game, row: windowroutes.Route, baseline: set[
     23 October 2026; her yes to answering while testing, the same day).
 
     An event shuts only on an answer (`answer_event`)."""
-    from tools.ck3 import quit_game  # it imports openers, which imports this module
     limit: int = 12
     shortcut = row.get('shortcut')
     for attempt in range(limit):
@@ -438,10 +439,10 @@ def answer_event(game: gamecontrol.Game, baseline: set[str]) -> None:
     click would. That answer changes the game, so fire an event whose first option does little,
     such as the game's own `debug.1000` to `debug.1006`, and reload the save after a round.
     """
-    from tools.ck3 import openers  # openers imports this module
+    from tools.ck3 import buttonpress  # it imports this module
     tables = guimap.tables()
     for window in sorted(game.state()[2] - baseline):
-        openers.press_toward(game, window, openers.Goal('call', 'EventOption.Select'), tables)
+        buttonpress.press_toward(game, window, chaingoals.Goal('call', 'EventOption.Select'), tables)
 
 
 def settled(nodes: widgettree.Nodes, address: int) -> widgettree.Nodes:
@@ -548,14 +549,14 @@ def came_up(game: gamecontrol.Game, before: set[str], looks: int) -> tuple[widge
     return nodes, drawn - before
 
 
-def chain_press(game: gamecontrol.Game, source: str, goal: 'openers.Goal', tables: guimap.Tables,
-                showing: str | None = None) -> tuple[widgettree.Nodes, set[str], 'openers.Spot | None', str | None]:
+def chain_press(game: gamecontrol.Game, source: str, goal: 'chaingoals.Goal', tables: guimap.Tables,
+                showing: str | None = None) -> tuple[widgettree.Nodes, set[str], 'clickmap.Spot | None', str | None]:
     """In `source`, standing open, press what reaches `goal` and wait for what comes up: the tree
     then, the windows the press brought up, the widget pressed, and why nothing was pressed. The
     chain round and the key round both take a chain step here; the caller puts the state back.
 
     **When nothing that reaches the goal can be pressed, the states that hide it are shown in
-    turn** (`openers.unhiding`): the button whose `down` is the hiding condition, or one term of
+    turn** (`chaingoals.unhiding`): the button whose `down` is the hiding condition, or one term of
     it, which is what a
     tab is. The tab keys were tried until 22 October 2026, and the subordinates tab of the
     character window has none. A press that shuts the source ends the try.
@@ -570,13 +571,13 @@ def chain_press(game: gamecontrol.Game, source: str, goal: 'openers.Goal', table
     that text in a drawn widget (`window_shows`), shut again with Escape, so a name picks one
     character's menu out of a list.
     """
-    from tools.ck3 import openers  # openers imports this module
+    from tools.ck3 import buttonpress  # it imports this module
     right = goal.kind == 'right'
     rows = None if right else showing       # a right click is told by what comes up, not by its row
     nodes, _, before = game.state()
-    _, reachable, why = openers.reachable_spots(game, source, goal, tables, rows)
-    for hidden in [] if reachable else openers.unhiding(source, goal, tables):
-        if openers.press_toward(game, source, hidden, tables)[1] is None:
+    _, reachable, why = buttonpress.reachable_spots(game, source, goal, tables, rows)
+    for hidden in [] if reachable else chaingoals.unhiding(source, goal, tables):
+        if buttonpress.press_toward(game, source, hidden, tables)[1] is None:
             continue
         # What a press shows can take seconds to become reachable: the rows of the expanded
         # diplomacy in the character window were not 1.4 seconds after its button, and were six
@@ -586,7 +587,7 @@ def chain_press(game: gamecontrol.Game, source: str, goal: 'openers.Goal', table
             nodes, _, before = game.state()
             if source not in before:
                 return nodes, set(), None, f'{why}; showing {hidden.name} shut {source}'
-            _, reachable, why = openers.reachable_spots(game, source, goal, tables, rows)
+            _, reachable, why = buttonpress.reachable_spots(game, source, goal, tables, rows)
             if reachable:
                 break
         if reachable:
@@ -595,7 +596,7 @@ def chain_press(game: gamecontrol.Game, source: str, goal: 'openers.Goal', table
         return nodes, set(), None, why
     tries = reachable if right else reachable[:1]
     for spot, point in tries:
-        refused = openers.press_spot(game, goal, spot, point)
+        refused = buttonpress.press_spot(game, goal, spot, point)
         if refused is not None:
             return nodes, set(), None, refused
         nodes, opened = came_up(game, before, 1 if right else 6)
@@ -630,7 +631,7 @@ def window_shows(game: gamecontrol.Game, nodes: widgettree.Nodes, names: set[str
 
 
 def player_chains(names: list[str], direct: set[str],
-                  tables: guimap.Tables) -> dict[str, 'openers.ChainRoute']:
+                  tables: guimap.Tables) -> dict[str, 'chaingoals.ChainRoute']:
     """Window -> the chain route that opens it, for each of `names` that no key or click opens, as
     many steps deep as the files go: a window a chain opens is a source for the next step. The
     filters of the tax collector and of the tax slot vassals sit in windows that open along a chain
@@ -640,13 +641,12 @@ def player_chains(names: list[str], direct: set[str],
     A view without a window name counts for the window the harvest measured behind it, one of the
     `views` of that window's record: which window the engine puts behind such a view is not on disk.
     """
-    from tools.ck3 import openers  # openers imports this module
-    found: dict[str, openers.ChainRoute] = {}
+    found: dict[str, chaingoals.ChainRoute] = {}
     while True:
-        routes = openers.chain_routes(direct | set(found), tables)
+        routes = chaingoals.chain_routes(direct | set(found), tables)
         by_target = {r['target']: r for r in routes if r['target']}
         by_view = {r['view']: r for r in routes if r['view']}
-        more: dict[str, openers.ChainRoute] = {}
+        more: dict[str, chaingoals.ChainRoute] = {}
         for name in names:
             if name in direct or name in found:
                 continue
@@ -665,7 +665,7 @@ def player_chains(names: list[str], direct: set[str],
 
 
 def open_along(game: gamecontrol.Game, name: str, direct: dict[str, windowroutes.Route],
-               chained: dict[str, 'openers.ChainRoute'], baseline: set[str],
+               chained: dict[str, 'chaingoals.ChainRoute'], baseline: set[str],
                tables: guimap.Tables) -> tuple[widgettree.Nodes | None, int]:
     """Open `name` along a player route: its key or click, or the chain from a window that opens
     along one itself. What stands open is left standing; a source that fails is shut again, and a
@@ -684,8 +684,8 @@ def open_along(game: gamecontrol.Game, name: str, direct: dict[str, windowroutes
     return None, 0
 
 
-def chain_step(game: gamecontrol.Game, route: 'openers.ChainRoute', source: str,
-               direct: dict[str, windowroutes.Route], chained: dict[str, 'openers.ChainRoute'],
+def chain_step(game: gamecontrol.Game, route: 'chaingoals.ChainRoute', source: str,
+               direct: dict[str, windowroutes.Route], chained: dict[str, 'chaingoals.ChainRoute'],
                windows: dict[str, windowroutes.Route], baseline: set[str],
                header: Header, tables: guimap.Tables) -> tuple[list[ChainRecord] | None, str | None]:
     """One chain route from one of its sources: open the source along its own route, press what
@@ -753,18 +753,18 @@ def records_on_disk() -> dict[str, Record | Refused]:
     return records
 
 
-def measured_buttons() -> list['openers.Button']:
+def measured_buttons() -> list['viewbuttons.Button']:
     """The buttons of the click round, as `reports\\openers.json` keeps them."""
-    buttons: list[openers.Button] = json.loads(pathlib.Path(OPENERS).read_text(encoding='utf-8'))['buttons']
+    buttons: list[viewbuttons.Button] = json.loads(pathlib.Path(OPENERS).read_text(encoding='utf-8'))['buttons']
     return buttons
 
 
-def reached_views(records: dict[str, Record | Refused], buttons: list['openers.Button']) -> dict[str, list[str]]:
+def reached_views(records: dict[str, Record | Refused], buttons: list['viewbuttons.Button']) -> dict[str, list[str]]:
     """View -> the windows a press of it brought up, for every view a round pressed whose windows
     all have a record from a player route.
 
     Which window the engine puts behind a view whose name is no window name is not on disk
-    (`openers.chain_routes`), so a press is the only measurement: the `views` of the harvest
+    (`chaingoals.chain_routes`), so a press is the only measurement: the `views` of the harvest
     records, and every view the click round pressed. A view whose window has only a console
     record is not reached: a round still has to bring that window up along it, with its data.
     Until 3 November 2026 a chain round that brought up a window with a player record kept that
@@ -802,7 +802,6 @@ def chain_round(game: gamecontrol.Game, pid: int, windows: dict[str, windowroute
     console record gets a new one, and the console record goes aside into a dated folder rather
     than being written over, so the difference between the routes stays checkable.
     """
-    from tools.ck3 import openers
     # A shortcut goes before a click: it needs no widget the game may hide. On 21 September 2026
     # the click route of the situation list had become a hidden button while its new key 0 opened it.
     direct = click_routes(windows)
@@ -811,7 +810,7 @@ def chain_round(game: gamecontrol.Game, pid: int, windows: dict[str, windowroute
     chained = player_chains(sorted(set(windows) - set(direct)), set(direct), tables)
     # A window a chain opens is a source here and a target too: `chain_routes` leaves out the
     # targets among its sources, so those rows come from `player_chains` itself.
-    rows = {r['target'] or r['view']: r for r in openers.chain_routes(set(direct) | set(chained), tables)}
+    rows = {r['target'] or r['view']: r for r in chaingoals.chain_routes(set(direct) | set(chained), tables)}
     rows.update({r['target'] or r['view']: r for r in chained.values()})
     # A view a round already reached is left alone too: its windows have their player records.
     reached = reached_views(records_on_disk(), measured_buttons())
