@@ -1,7 +1,7 @@
 """The shape of a recorded window: its widgets as the harvest and the live reader write them."""
 from typing import NotRequired, TypedDict
 
-# One widget as the harvest writes it (`harvest.widget_record`): addresses in hex, rectangles as
+# One widget as the harvest writes it (`livewindow.widget_records`): addresses in hex, rectangles as
 # x, y, width, height. `state` and `alpha` are None where they could not be read, which counts as
 # not drawn (`onscreen.shown_in_record`); all 91457 widgets of the harvest of 21 October 2026 carry
 # both. A harvest from before 20 September 2026 has no `state` and is not read. `checked` and

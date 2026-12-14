@@ -59,6 +59,19 @@ def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int,
             'shortcut': shortcuts.get(address)}
 
 
+def widget_records(nodes: widgettree.Nodes, family: list[tuple[int, int, int]], scales: geometry.Scales,
+                   classes: dict[int, str | None]) -> list[recorded.Harvested]:
+    """Every widget of a window's family (`widgettree.subtree`) as a record holds it, its state byte,
+    alpha, switch and shortcut asked of the game in one round each."""
+    addresses = [a for a, _, _ in family]
+    flags = onscreen.flags_for(addresses)      # every widget: it says drawn and it says usable
+    alphas = onscreen.alphas_for(addresses)
+    switches = onscreen.switches_for(addresses, classes)
+    shortcuts = hotkeys.names_for(addresses, classes)
+    return [widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches, shortcuts)
+            for a, d, i in family]
+
+
 def record(game: Game, window: str, address: int | None = None,
            nodes: widgettree.Nodes | None = None) -> tuple[recorded.Record, widgettree.Nodes, geometry.Scales,
                                                         dict[int, str | None]]:
@@ -108,10 +121,4 @@ def record(game: Game, window: str, address: int | None = None,
         walk = nodes[walk][5]
     scales = geometry.scales_for(needed)
     classes = widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed})
-    flags = onscreen.flags_for(addresses)      # every widget: it says drawn and it says usable
-    alphas = onscreen.alphas_for(addresses)
-    switches = onscreen.switches_for(addresses, classes)
-    shortcuts = hotkeys.names_for(addresses, classes)
-    tree = [widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches, shortcuts)
-            for a, d, i in family]
-    return {'tree': tree}, nodes, scales, classes
+    return {'tree': widget_records(nodes, family, scales, classes)}, nodes, scales, classes
