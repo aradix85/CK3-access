@@ -573,6 +573,7 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict for a line: the nearest one up the chain, when its |
 | `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
+| `at_times(node, button, by_address, source_of)` | bool | Does a `visible` condition hang on this widget or on one between it and its button: is it a |
 | `tip_words(node, by_address, source_of, texted, tipped, words)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
 
 ## product\reading\icons.py
@@ -585,6 +586,7 @@ returns a pair, passed on as one thing, costs a run.
 | `own_concept(name)` | value | The concept an icon is the icon of, by the files: named as the icon less `_icon`, with an |
 | `near(said, before, after)` | value | Does the text say this word already, among the last three words before the icon or the |
 | `spoken(raw, words)` | value | A text as it is said: every icon its word (`word`), then the markup taken off. |
+| `written(sentence, words)` | value | A sentence of the localisation files as it is said: an icon written `@name!` is the code the |
 | `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.txt` names, the concept of the |
 
 ## product\reading\labels.py
@@ -702,6 +704,13 @@ returns a pair, passed on as one thing, costs a run.
 | `silence()` | nothing | - |
 | `output(text, mode=REPLACE, braille=None)` | nothing | Speak, and write to the braille display in the same breath. |
 | `failure(where, what, remedy)` | value | The exit for a failure: one sentence carrying where, what, and what to do now. |
+
+## product\voice\terminal.py
+*What the reader or a script prints, readable whatever the game holds.*
+
+| call | returns | does |
+|---|---|---|
+| `utf8()` | nothing | UTF-8 out, an unprintable character replaced rather than fatal, and a line at a time. |
 
 ## product\voice\wording.py
 *The reader's own sentences, in the language the game shows.*
@@ -821,13 +830,6 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `main()` | nothing | - |
-
-## tools\terminal.py
-*What a script prints, readable whatever the game holds.*
-
-| call | returns | does |
-|---|---|---|
-| `utf8()` | nothing | UTF-8 out, an unprintable character replaced rather than fatal, and a line at a time. |
 
 ## tools\toolindex.py
 *Writes reports\toolindex.md: every call a script needs, read from the source.*

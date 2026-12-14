@@ -28,7 +28,8 @@ def _source(*children: guibuild.Node, **attrs: str) -> guibuild.Node:
     return {'type': 'icon', 'attrs': list(attrs.items()), 'children': list(children)}
 
 
-WORDS = {'TRAIT_TT': 'Trait: $NAME$', 'TOGGLE_CHART': "Toggle the chart\nShows this route's income"}
+WORDS = {'TRAIT_TT': 'Trait: $NAME$', 'TOGGLE_CHART': "Toggle the chart\nShows this route's income",
+         'SAVE_TT': '@warning_icon! Achievements unavailable\nAchievements have been disabled'}
 
 
 def _words(node: recorded.Harvested, source: guibuild.Node, *more: recorded.Harvested,
@@ -60,6 +61,25 @@ def test_a_picture_the_words_of_its_button_or_a_shortcut_or_an_outer_tooltip_say
     assert _words(_widget('back', 'top', 'PushButton'), _source(tooltip='TRAIT_TT', shortcut='go_back')) is None
     inner = _widget('inner', 'outer', 'Icon')
     assert _words(inner, _source(tooltip='TRAIT_TT'), _widget('outer', 'top', 'Icon'), tipped=frozenset({'outer'})) is None
+
+
+def test_a_picture_the_game_puts_on_a_button_with_words_only_at_times_is_a_unit() -> None:
+    """The red mark of a save of another version and the mark of achievements turned off stand on
+    the row of the save, whose words are its name (14 December 2026, Harold); the files write the
+    warning as `@warning_icon!`, which says warning, as the game draws it."""
+    row = _widget('row', 'top', 'PushButton')
+    name = _widget('name', 'row', 'Textbox', text='autosave_exit')
+    mark = _widget('mark', 'row', 'Icon', name='achievements_disabled_icon')
+    assert _words(mark, _source(tooltip='SAVE_TT', visible='[Not(SaveGameItem.CanGetAchievements)]'), row, name) == (
+        'warning: Achievements unavailable', 'warning: Achievements unavailable\nAchievements have been disabled')
+    # the condition on a widget between the picture and its button counts as well
+    holder = _widget('holder', 'row', 'Widget')
+    ironman = _widget('ironman', 'holder', 'Icon')
+    sources: dict[int, guibuild.Node | None] = {id(holder): _source(visible='[SaveGameItem.IsIronmanSave]'),
+                                                id(ironman): _source(tooltip='TRAIT_TT')}
+    by_address = {one['address']: one for one in (row, name, holder, ironman)}
+    assert filetips.at_times(ironman, row, by_address, sources)
+    assert not filetips.at_times(holder, row, by_address, {id(holder): _source()})
 
 
 def test_a_tooltip_reads_as_the_screen_shows_it() -> None:

@@ -5,7 +5,7 @@ import re
 
 from product.disk import gamewords, guibuild
 from product.engine import recorded
-from product.reading import widgets
+from product.reading import icons, widgets
 from product.voice import wording
 
 GAP = re.compile(r'\[[^\]]*\]|\$[^$]*\$')
@@ -35,21 +35,35 @@ def tooltip_of(node: recorded.Harvested, source_of: dict[int, guibuild.Node | No
     if not key:
         return False, None
     sentence = localization.get(key)
-    return True, gamewords.strip_style(sentence).strip() if sentence and not GAP.search(sentence) else None
+    return True, icons.written(gamewords.strip_style(sentence), localization).strip() if sentence and not GAP.search(sentence) else None
 
 
 TIP_KEYS = ('tooltip', 'tooltip_text')
+
+
+def at_times(node: recorded.Harvested, button: recorded.Harvested, by_address: dict[str, recorded.Harvested],
+             source_of: dict[int, guibuild.Node | None]) -> bool:
+    """Does a `visible` condition hang on this widget or on one between it and its button: is it a
+    state the game puts on the button only at times?"""
+    walk: recorded.Harvested | None = node
+    while walk is not None and walk is not button:
+        source = source_of.get(id(walk))
+        if source is not None and any(key == 'visible' for key, _ in source['attrs']):
+            return True
+        walk = by_address.get(walk['parent'])
+    return False
 
 
 def tip_words(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
               source_of: dict[int, guibuild.Node | None], texted: set[str], tipped: set[str],
               words: dict[str, str]) -> tuple[str, str | None] | None:
     """(the words for a drawn widget that shows no text but carries a tooltip of its own, the
-    whole sentence of that tooltip where its gui file gives one), or None for any other, a
-    picture on a button with words, one with a shortcut and one inside another such among them.
+    whole sentence of that tooltip where its gui file gives one), or None for any other, one with a
+    shortcut, one inside another such and one the game puts on a button with words always among them.
 
-    Over the 271 harvested windows 4231 such widgets stand in 243 windows, 261 with a whole
-    sentence in their file (13 December 2026)."""
+    Of the 87 such pictures on a button with words in the 271 harvested windows, 61 stand there only
+    at times, as the mark of a save of another version, and the 26 others say the button again, as
+    the key of an event option (14 December 2026)."""
     source = source_of.get(id(node))
     if source is None or node['address'] in texted or node.get('shortcut'):
         return None
@@ -59,7 +73,7 @@ def tip_words(node: recorded.Harvested, by_address: dict[str, recorded.Harvested
             or any(child['type'] == 'tooltipwidget' for child in source['children'])):
         return None
     button = widgets.button_of(node, by_address)
-    if button is not None and button['address'] in texted:
+    if button is not None and button['address'] in texted and not at_times(node, button, by_address, source_of):
         return None
     above = node['parent']
     while above in by_address:

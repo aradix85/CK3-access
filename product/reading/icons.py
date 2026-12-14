@@ -93,6 +93,15 @@ def spoken(raw: str, words: dict[str, str]) -> str:
     return widgettree.strip_markup(''.join(parts))
 
 
+def written(sentence: str, words: dict[str, str]) -> str:
+    """A sentence of the localisation files as it is said: an icon written `@name!` is the code the
+    game draws it as (`spoken`)."""
+    return spoken(WRITTEN.sub('\x16\\1!', sentence), words)
+
+
+WRITTEN = re.compile(r'@([\w:]+)!')
+
+
 def word(name: str, link: str | None, before: str, after: str, words: dict[str, str]) -> str:
     """The word for one icon between these texts: a state `icons.txt` names, the concept of the
     link around it, or before a number it is the unit of the concept it is the icon of, but not a
