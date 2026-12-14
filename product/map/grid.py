@@ -23,7 +23,7 @@ import collections
 from typing import NamedTuple
 
 from product.disk import mapfiles
-from product.map import places
+from product.map import placenames, places
 from product.voice import wording
 
 Cell = tuple[int, int]      # (east, north), from the southwest corner of the map
@@ -44,7 +44,7 @@ class Mark(NamedTuple):
     """A landmark of a cell: its name, the place the place key tells of it, and its point on the
     map, which orders the landmarks of a cell as a page is read, from the north and the west."""
     name: str
-    place: places.Named
+    place: placenames.Named
     point: tuple[float, float]
 
 
@@ -63,16 +63,16 @@ class Grid:
             point = world.where(county)
             if point is not None:
                 name = world.name(county)
-                self.marks[self.cell_at(point)].append(Mark(name, places.Named(name, {county: county}, False), point))
+                self.marks[self.cell_at(point)].append(Mark(name, placenames.Named(name, {county: county}, False), point))
         for province, kind in world.kinds.items():
             if kind in mapfiles.WATER and province in world.centres:
                 point = (float(world.centres[province][0]), float(world.centres[province][1]))
                 name = atlas.water(province)
-                self.marks[self.cell_at(point)].append(Mark(name, places.Named(name, {}, False, province), point))
+                self.marks[self.cell_at(point)].append(Mark(name, placenames.Named(name, {}, False, province), point))
         for found in self.marks.values():
             found.sort(key=lambda mark: (mark.point[1], mark.point[0]))
         # What lies at the middle of each cell, for a cell where no landmark has its middle.
-        self.middle: dict[Cell, places.Named] = {}
+        self.middle: dict[Cell, placenames.Named] = {}
         for east in range(self.columns):
             for north in range(self.rows):
                 x = min(east * size + size // 2, width - 1)
@@ -89,7 +89,7 @@ class Grid:
         """The cell this many cells east and north, or the last one on the map that way."""
         return (min(max(cell[0] + east, 0), self.columns - 1), min(max(cell[1] + north, 0), self.rows - 1))
 
-    def told(self, cell: Cell, origin: Cell, capital: bool) -> list[tuple[str, list[places.Named]]]:
+    def told(self, cell: Cell, origin: Cell, capital: bool) -> list[tuple[str, list[placenames.Named]]]:
         """What a cell says, a line each, with the places each line names: first where it lies
         from the origin (`position`) and what lies in it, then each landmark by its name, a county
         with the realm that holds it now, read from the game as the place key reads it

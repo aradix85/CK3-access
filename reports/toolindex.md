@@ -380,20 +380,26 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `position(cell, origin, capital)` | value | Where a cell lies from the cell of the capital, or from where the grid opened for a player |
 
-## product\map\places.py
-*Where a place a line names lies on the map, said from the player's capital.*
+## product\map\placenames.py
+*Which place a line names, from the game and its files and never from a guess: a link in the text*
 
 | call | returns | does |
 |---|---|---|
-| `title_order(words)` | value | How the language of the game writes a title with its tier, from its own templates: "$TIER|U$ |
-| `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
+| `title_order(words)` | value | How the language of the game writes a title with its tier, from its own two templates, which |
+| `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text, the words running to |
 | `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
+
+## product\map\places.py
+*Where a place a line names lies on the map, said from the player's capital: direction, distance*
+
+| call | returns | does |
+|---|---|---|
 | `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction (`mapdata.Map.bearing`), the straight |
 | `tier(key, words)` | value | The word the game shows for the tier of a title, in its language: `kingdom` is Kingdom, |
-| `titled(key, title, words)` | value | A title as the game names it: with its tier, "the Kingdom of England", or by its name alone |
+| `titled(key, title, words)` | value | A title as the game names it, with its tier by the game's own template |
 | `de_jure(above)` | value | The de jure titles above a title, nearest first, each as `titled` names it: "de jure in |
 | `realm(realms, county)` | value | The realm that holds a county, "realm: the kingdom of England", or that it is not known |
-| `neighbours(names)` | value | - |
+| `neighbours(names)` | value | The land neighbours of a county by name, or that it has none. |
 
 ## product\map\tallies.py
 *What a sighted player reads off the faith and the culture map: how many counties a faith, a rite*

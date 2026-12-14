@@ -5,7 +5,7 @@ import time
 
 from product.disk import guimap, guiparse
 from product.engine import channel, click, geometry, memory, onscreen, recorded, widgettree
-from product.map import grid, places, tallies
+from product.map import grid, placenames, places, tallies
 from product.reader import notices, readerkeys, screenkeys
 from product.reading import buttons, icons, labels, livewindow, reading, tooltip, topwindow
 from product.voice import speech, wording
@@ -58,7 +58,7 @@ class ReaderBase:
     map_grid: grid.Grid | None = None       # the map as a grid, built when it is first opened
     cursor: grid.Cell | None = None         # the cell the map grid stands on, while it is open
     origin: tuple[grid.Cell, bool] = ((0, 0), False)    # the cell a cell is counted from, and whether it is the capital's
-    marks: list[list[places.Named]]         # per line of the map grid, the places it names
+    marks: list[list[placenames.Named]]         # per line of the map grid, the places it names
     helping = False     # the lines are the help of Ctrl+F1 and not a window
     # The window the help or the map grid was opened over, by its first line, and the line it stood on.
     returning: tuple[str | None, str | None, int] = (None, None, 0)

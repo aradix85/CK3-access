@@ -20,7 +20,7 @@ from collections.abc import Callable
 
 from product.disk import datatypes, gamewords, mapscripts
 from product.engine import widgettree
-from product.map import places
+from product.map import placenames, places
 from product.model import conversion, counties, numbering, records, wars
 from product.voice import wording
 
@@ -36,7 +36,7 @@ DATABASES = {'FAITH': 'faith', 'RITE': 'rite', 'CULTURE': 'culture'}
 def mentions(raw: str, source: str | None, words: dict[str, str]) -> bool:
     """Does this line name a faith, a rite or a culture: by a link, or by the gui file filling it
     with the name of one? Asked of the files alone, before anything is read from the game."""
-    return (any(kind in GROUPS for kind, _, _ in places.links(raw))
+    return (any(kind in GROUPS for kind, _, _ in placenames.links(raw))
             or any(datatypes.kind_of(chain) in KINDS for chain in datatypes.chains(source, words)))
 
 
@@ -60,7 +60,7 @@ class Tallies:
         words together (`places.Places.stands_in`). The faith window heads itself "Roman Rite" so,
         from the name of a rite; a faith shown by another name than its key's, Catholic for
         Catholicism, has a link in its line."""
-        found = [(kind, number, shown) for kind, number, shown in places.links(raw) if kind in GROUPS]
+        found = [(kind, number, shown) for kind, number, shown in placenames.links(raw) if kind in GROUPS]
         if found:
             return found
         plain = ' '.join(widgettree.strip_markup(raw).split())

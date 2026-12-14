@@ -1,6 +1,6 @@
 """The place key and the map grid: where what a line names lies, and the map cell by cell."""
 
-from product.map import grid, places, tallies
+from product.map import grid, placenames, places, tallies
 from product.model import counties
 from product.reader import readerbase
 from product.reading import labels, reading
@@ -44,7 +44,7 @@ class PlaceKey(readerbase.ReaderBase):
             self.atlas = places.Places(self.pid)
         return self.atlas
 
-    def tooltip_places(self, line: reading.Line) -> list[places.Named]:
+    def tooltip_places(self, line: reading.Line) -> list[placenames.Named]:
         """The places the game's tooltip names, on the widget of the line and then on what takes
         a right click beside it, the portrait of a name: "Located in Middle Seaxe"."""
         for address in (line.get('address'), line.get('right')):

@@ -11,7 +11,7 @@ import types
 
 import pytest
 
-from product.map import grid, places
+from product.map import grid, placenames, places
 from product.reader import reader, readerbase
 from product.reading import labels, reading, topwindow
 from product.voice import speech
@@ -41,10 +41,10 @@ def little_grid() -> grid.Grid:
     little = grid.Grid.__new__(grid.Grid)
     little.atlas = places.Places.__new__(places.Places)
     little.size, little.height, little.columns, little.rows = 10, 20, 3, 2
-    kent, essex = places.Named('Kent', {'c_kent': 'c_kent'}, False), places.Named('Essex', {'c_essex': 'c_essex'}, False)
+    kent, essex = placenames.Named('Kent', {'c_kent': 'c_kent'}, False), placenames.Named('Essex', {'c_essex': 'c_essex'}, False)
     little.marks = collections.defaultdict(list, {(0, 1): [grid.Mark('Essex', essex, (4.0, 2.0)),
                                                            grid.Mark('Kent', kent, (6.0, 8.0))]})
-    little.middle = {(1, 1): places.Named('North Sea', {}, False, 7)}
+    little.middle = {(1, 1): placenames.Named('North Sea', {}, False, 7)}
     return little
 
 
@@ -74,14 +74,14 @@ def test_a_cell_says_where_it_lies_and_what_lies_in_it_then_each_landmark_with_i
     assert [line for line, _ in said] == ['at your capital: Essex, Kent', 'Essex, realm: the kingdom of England',
                                           'Kent, realm: the county of Kent']
     assert [named.shown for named in said[0][1]] == ['Essex', 'Kent']      # the head names them all
-    assert said[2][1] == [places.Named('Kent', {'c_kent': 'c_kent'}, False)]
+    assert said[2][1] == [placenames.Named('Kent', {'c_kent': 'c_kent'}, False)]
     assert little.told((1, 1), (0, 1), True) == [('1 east of your capital: within North Sea',
-                                                  [places.Named('North Sea', {}, False, 7)])]
+                                                  [placenames.Named('North Sea', {}, False, 7)])]
     # Where the counties of this build are not derived, a county says so, and the sea is the sea.
     monkeypatch.setattr(places.Places, 'realms', lambda _self, _keys: None)
     assert little.told((0, 1), (0, 1), True)[1][0] == (
         'Essex, realm not known: the counties of this version of the game are not derived')
-    sea = places.Named('North Sea', {}, False, 7)
+    sea = placenames.Named('North Sea', {}, False, 7)
     assert grid.Grid.landmark(grid.Mark('North Sea', sea, (15.0, 5.0)), None) == 'North Sea'
 
 
@@ -130,7 +130,7 @@ def test_the_grid_opens_at_the_place_of_the_line_or_at_the_capital_and_walks(
     assert found.cursor == (0, 0) and len(heard.spoken) == spoken
     toledo = '\x15TOOLTIP:LANDED_TITLE,1 \x15high Toledo\x15!\x15!'
     monkeypatch.setattr(places.Places, 'named', lambda _self, raw, _source, _words: (
-        [places.Named('Toledo', {'c_toledo': 'c_toledo'}, False)] if raw == toledo else []))
+        [placenames.Named('Toledo', {'c_toledo': 'c_toledo'}, False)] if raw == toledo else []))
     found.cursor, found.lines, found.at = None, [{'say': toledo, 'explain': None}], 0
     found.explore()
     assert found.cursor == world_grid.cell_at(atlas.world.where('c_toledo') or (0.0, 0.0))

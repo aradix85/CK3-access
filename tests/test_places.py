@@ -15,7 +15,7 @@ import pytest
 from product import paths
 from product.disk import mapdata, mapfiles, mapscripts
 from product.engine import channel
-from product.map import places
+from product.map import placenames, places
 from product.model import counties
 from product.reader import reader
 from product.reading import labels, tooltip
@@ -150,7 +150,7 @@ def test_the_tier_word_picks_the_title_in_any_language_of_the_game() -> None:
     little.longest = ['Moldavia']
     little.tiers = {'Ducado': {'d'}, 'Gran Ducado': {'k'}, 'Duchy': {'d'}, 'Reino': {'k'}}
     little.tier_order = sorted(little.tiers, key=len, reverse=True)
-    little.order = places.title_order({'TITLE_TIERED_NAME': '$TIER|U$ de $NAME$',
+    little.order = placenames.title_order({'TITLE_TIERED_NAME': '$TIER|U$ de $NAME$',
                                        'TITLE_DEFINITIVE_NAME': 'el $TIER|U$ de $NAME$'})
     assert little.titles_named('Ducado de Moldavia', 'Title') == {'d_moldavia'}
     assert little.titles_named('Gran Ducado de Moldavia', 'Title') == {'k_moldavia'}
@@ -161,14 +161,14 @@ def test_the_tier_word_picks_the_title_in_any_language_of_the_game() -> None:
 def test_a_name_first_language_and_one_that_writes_name_and_tier_together() -> None:
     """Japanese and Chinese write the name and its tier together, the name first, and Korean the
     name first with a space or its particle 의 (the game's templates, 13 December 2026)."""
-    english = places.title_order({'TITLE_TIERED_NAME': '$TIER|U$ of $NAME$',
+    english = placenames.title_order({'TITLE_TIERED_NAME': '$TIER|U$ of $NAME$',
                                   'TITLE_DEFINITIVE_NAME': 'the $TIER|U$ of $NAME$'})
-    japanese = places.title_order({'TITLE_TIERED_NAME': '$NAME$$TIER|U$', 'TITLE_DEFINITIVE_NAME': '$NAME$$TIER|U$'})
-    korean = places.title_order({'TITLE_TIERED_NAME': '$NAME$ $TIER|U$', 'TITLE_DEFINITIVE_NAME': '$NAME$의 $TIER|U$'})
-    assert english == places.Order(False, frozenset({' '}))
-    assert japanese == places.Order(True, frozenset({''})) and korean == places.Order(True, frozenset({' ', '의'}))
+    japanese = placenames.title_order({'TITLE_TIERED_NAME': '$NAME$$TIER|U$', 'TITLE_DEFINITIVE_NAME': '$NAME$$TIER|U$'})
+    korean = placenames.title_order({'TITLE_TIERED_NAME': '$NAME$ $TIER|U$', 'TITLE_DEFINITIVE_NAME': '$NAME$의 $TIER|U$'})
+    assert english == placenames.Order(False, frozenset({' '}))
+    assert japanese == placenames.Order(True, frozenset({''})) and korean == placenames.Order(True, frozenset({' ', '의'}))
     with pytest.raises(ValueError, match='both sides'):
-        places.title_order({'TITLE_TIERED_NAME': '$TIER|U$ $NAME$', 'TITLE_DEFINITIVE_NAME': '$NAME$$TIER|U$'})
+        placenames.title_order({'TITLE_TIERED_NAME': '$TIER|U$ $NAME$', 'TITLE_DEFINITIVE_NAME': '$NAME$$TIER|U$'})
     little = places.Places.__new__(places.Places)
     little.by_name = collections.defaultdict(set, {'イングランド': {'k_england'}, 'モルダヴィア': {'d_moldavia', 'k_moldavia'},
                                                    '몰다비아': {'d_moldavia', 'k_moldavia'}})
@@ -223,20 +223,20 @@ def test_a_character_a_link_names_is_placed_by_its_capital_or_said_to_hold_none(
     earl = atlas.told('\x15ONCLICK:CHARACTER,1 \x15TOOLTIP:CHARACTER,1 \x15L Earl Leofwine\x15!\x15!\x15!', None, {})
     assert earl[0].startswith('Earl Leofwine, capital Kent: ')
     # The house list links its empty head to no one: nothing on screen, so no place.
-    assert places.links('\x15ONCLICK:CHARACTER,4294967295 \x15TOOLTIP:CHARACTER,4294967295 \x15L \x15!\x15!\x15!') == []
-    assert places.links('\x15TOOLTIP:LANDED_TITLE,7 \x15high Kent\x15!\x15! and \x15TOOLTIP:PROVINCE,3 Dover\x15!') == [
+    assert placenames.links('\x15ONCLICK:CHARACTER,4294967295 \x15TOOLTIP:CHARACTER,4294967295 \x15L \x15!\x15!\x15!') == []
+    assert placenames.links('\x15TOOLTIP:LANDED_TITLE,7 \x15high Kent\x15!\x15! and \x15TOOLTIP:PROVINCE,3 Dover\x15!') == [
         ('LANDED_TITLE', 7, 'Kent'), ('PROVINCE', 3, 'Dover')]
     # A faith's number stands in its click, its tooltip names it by key (Personal Beliefs, Harold).
     faith = ('\x15weak Part of the \x15!\x15ONCLICK:FAITH,14 \x15TOOLTIP:FAITH,catholic \x15L; Catholic\x15!\x15!\x15! '
              '\x15E; \x15TOOLTIP:GAME_CONCEPT,faith Faith\x15!\x15!')
-    assert places.links(faith) == [('FAITH', 14, 'Catholic')]
-    assert len(places.links(courtier)) == 1         # the tooltip inside the click is the same courtier
+    assert placenames.links(faith) == [('FAITH', 14, 'Catholic')]
+    assert len(placenames.links(courtier)) == 1         # the tooltip inside the click is the same courtier
 
 
 def test_the_place_key_pressed_again_goes_on_and_stops_after_the_last(monkeypatch: pytest.MonkeyPatch,
                                                                      heard: speech.Recorder) -> None:
     told = ['Oxford: west of your capital, 120 kilometres, about 15 days', 'de jure in the county of Oxfordshire']
-    oxford = places.Named('Oxford', {'c_oxford': ''}, False)
+    oxford = placenames.Named('Oxford', {'c_oxford': ''}, False)
     monkeypatch.setattr(places.Places, 'named', lambda _self, _raw, _source, _words: [oxford])
     monkeypatch.setattr(places.Places, 'said', lambda _self, found: list(told) if found else [])
     monkeypatch.setattr(reader.Reader, 'raw', lambda _self, _line: 'Oxford')
@@ -271,13 +271,13 @@ def test_a_tooltip_places_a_character_where_it_is_by_the_sentence_of_the_game(
         atlas: places.Places, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(places.Places, 'home', lambda _self: 'c_middlesex')
     county = atlas.world.county_of[1527]
-    assert atlas.in_tooltip(QUEEN) == [places.Named('Located in Middle Seaxe', {county: ''}, False, 1527)]
+    assert atlas.in_tooltip(QUEEN) == [placenames.Named('Located in Middle Seaxe', {county: ''}, False, 1527)]
     assert atlas.said(atlas.in_tooltip(QUEEN))[0] == 'Located in Middle Seaxe: in the county of your capital'
     duke = atlas.said(atlas.in_tooltip(EADWIN))
     assert duke[0].startswith('Located in Leicestershire: north') and 'of your capital' in duke[0]
     # At sea a traveller is still somewhere: measured from the province itself.
     sea = next(p for p, kind in atlas.world.kinds.items() if kind == 'sea_zones' and p in atlas.world.centres)
-    assert ' of your capital, ' in atlas.said([places.Named('Located in the sea', {}, False, sea)])[0]
+    assert ' of your capital, ' in atlas.said([placenames.Named('Located in the sea', {}, False, sea)])[0]
 
 
 def test_a_line_that_names_no_place_asks_the_tooltip_on_it_and_then_on_its_portrait(
