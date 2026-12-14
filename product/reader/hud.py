@@ -4,7 +4,7 @@ Product side: the reader asks these, so nothing here loads a measuring tool. The
 harvest and the watcher until 12 December 2026, which the reader may not load
 (`tests\\test_lean_route.py`); no function changed in what it does.
 """
-from product.engine import click, onscreen, widgettree
+from product.engine import click, geometry, onscreen, widgettree
 
 # The two rows of the top bar that carry `action_icon`s: the requests and results, and in front of
 # them the warnings (read in hud.gui and hud_notification_templates.gui, 4 November 2026).
@@ -64,13 +64,13 @@ def inside(nodes: widgettree.Nodes, address: int) -> bool:
     # The scales of the widget and its ancestors, which is all a place on screen is worked out
     # from. Asked for the whole tree, each icon of the top bar cost 0.87 second and the bare
     # screen took seven to read (measured 12 December 2026 on Harold, 88000 widgets).
-    scales = onscreen.scales_for([address, *chain])
+    scales = geometry.scales_for([address, *chain])
     x, y = click.middle(address, nodes, scales)
     flags = onscreen.flags_for(chain)
     for clipping in chain:
         if flags[clipping] & onscreen.CLIPS:
-            cx, cy = onscreen.screen_pos(nodes, clipping, scales)
-            cw, ch = onscreen.screen_size(nodes, clipping, scales)
+            cx, cy = geometry.screen_pos(nodes, clipping, scales)
+            cw, ch = geometry.screen_size(nodes, clipping, scales)
             if not (cx <= x < cx + cw and cy <= y < cy + ch):
                 return False
     return True

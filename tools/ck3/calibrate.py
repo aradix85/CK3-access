@@ -15,7 +15,7 @@ import sys
 
 from product import terminal
 from product.derivation import derive, textfields
-from product.engine import channel, onscreen, widgettree
+from product.engine import channel, geometry, onscreen, widgettree
 from product.model import records
 from product.model.records import BEHIND, BLOCK, names_of, records_for, value_of
 from tools.ck3 import modelcheck, savegame
@@ -53,13 +53,13 @@ def test_ocr(pid: int, nodes: widgettree.Nodes, addresses: list[int]) -> tuple[i
 
     ok, total, covered = 0, 0, 0
     misses: list[str] = []
-    scales = onscreen.scales_for(list(nodes))
+    scales = geometry.scales_for(list(nodes))
     for address in addresses:
         _vtable, _dx, _dy, width, height, _parent, _name, text = nodes[address]
         if width < 4 or height < 4 or not onscreen.is_visible(nodes, address):
             continue
-        x, y = onscreen.screen_pos(nodes, address, scales)
-        width, height = onscreen.screen_size(nodes, address, scales)
+        x, y = geometry.screen_pos(nodes, address, scales)
+        width, height = geometry.screen_size(nodes, address, scales)
         x, y, b, h = int(x), int(y), int(width), int(height)
         truth = widgettree.strip_markup(text)
         witness = [r for r in lines

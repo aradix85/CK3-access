@@ -3,7 +3,7 @@ shares with them.
 """
 
 from product.disk import guimap
-from product.engine import hotkeys, onscreen, widgettree
+from product.engine import geometry, hotkeys, onscreen, widgettree
 from product.reader import readerkeys
 from product.reading import buttons, livewindow, topwindow
 
@@ -72,7 +72,7 @@ def main_screen_keys(game: livewindow.Game, tables: guimap.Tables) -> tuple[list
         while above in nodes:
             needed.add(above)
             above = nodes[above][5]
-    ground = (nodes, onscreen.scales_for(needed), widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed}))
+    ground = (nodes, geometry.scales_for(needed), widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed}))
     _SCREEN_KEYS[:] = [(frozenset(drawn), list(said.values()), ground)]
     return list(said.values()), ground
 

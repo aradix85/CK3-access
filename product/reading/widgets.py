@@ -1,7 +1,7 @@
 """The widgets of a window beside their source in the gui files, and which of them a player has."""
 
 from product.disk import guibuild, guifiles, guimap, guiparse
-from product.engine import hotkeys, onscreen, recorded, widgettree
+from product.engine import geometry, hotkeys, onscreen, recorded, widgettree
 from product.reading import pairing
 from product.voice import wording
 
@@ -68,7 +68,7 @@ def on_screen(node: recorded.Harvested, by_address: dict[str, recorded.Harvested
     A scroll area counts as a whole, her decision of 27 October 2026, since before it the
     2805 characters of `debug.1000` on Ghur were silent but for the title and options."""
     width, height = area
-    x, y, w, h = onscreen.scroll_box(node, by_address) or node['screen_rect']
+    x, y, w, h = geometry.scroll_box(node, by_address) or node['screen_rect']
     if x + w <= 0 or y + h <= 0 or x >= width or y >= height:
         return False
     return onscreen.shown_in_record(node, by_address, hover)

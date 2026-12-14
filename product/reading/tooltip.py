@@ -14,7 +14,7 @@ from typing import NamedTuple
 
 from product.derivation import tooltiproot
 from product.disk import concepts, gamewords
-from product.engine import channel, gamewindow, onscreen, widgettree
+from product.engine import channel, gamewindow, geometry, onscreen, widgettree
 from product.reading import icons, livewindow
 
 WAIT = 1.0      # seconds a tooltip is given to stand; an icon's stood after 0.13 (12 December 2026)
@@ -80,8 +80,8 @@ def texts(game: livewindow.Game, top: int) -> Tip:
              if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(k[7])]
     drawn = onscreen.shown(below, boxes)
     raw = widgettree.strings([a for a in boxes if a in drawn], game.fields['text'])
-    spots = onscreen.scales_for(list(below))
-    rects = {a: (*onscreen.screen_pos(below, a, spots), *onscreen.screen_size(below, a, spots)) for a in boxes if a in drawn}
+    spots = geometry.scales_for(list(below))
+    rects = {a: (*geometry.screen_pos(below, a, spots), *geometry.screen_size(below, a, spots)) for a in boxes if a in drawn}
     words = gamewords.localization()
     said: list[str] = []
     named: list[str] = []

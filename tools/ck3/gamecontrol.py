@@ -5,7 +5,7 @@ import time
 
 from product import paths
 from product.derivation import textfields
-from product.engine import channel, onscreen, widgettree
+from product.engine import channel, geometry, onscreen, widgettree
 from product.reading import livewindow
 
 
@@ -89,9 +89,9 @@ class Game(livewindow.Game):
         field = self.input_field()
         if self.pos is None:
             nodes = self.tree()
-            scales = onscreen.scales_for(list(nodes))
-            x, y = onscreen.screen_pos(nodes, field, scales)
-            b, h = onscreen.screen_size(nodes, field, scales)
+            scales = geometry.scales_for(list(nodes))
+            x, y = geometry.screen_pos(nodes, field, scales)
+            b, h = geometry.screen_size(nodes, field, scales)
             self.pos = (int(x + b / 2), int(y + h / 2))
         click_x, click_y = self.pos
         channel.ask(f'mouse {int(click_x)} {int(click_y)}')

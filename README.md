@@ -93,7 +93,7 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 |---|---|---|
 | 6.1 | **The channel** — `dll/channel.cpp`, `dll/input.cpp`, `dll/channel.h`, `product/engine/channel.py` | a few primitives over a pipe; knows nothing about the game |
 | 6.2 | **Derivation** — `product/derivation/derive.py`, `product/derivation/checking.py` | derives the memory offsets and rechecks them at each start |
-| 6.3 | **Visibility** — `product/engine/widgettree.py`, `product/engine/onscreen.py`, `product/reading/livewindow.py` | the widget tree, what of it is really on screen, and which window lies on top |
+| 6.3 | **Visibility** — `product/engine/widgettree.py`, `product/engine/onscreen.py`, `product/engine/geometry.py`, `product/reading/livewindow.py` | the widget tree, what of it is really on screen and where, and which window lies on top |
 | 6.4 | **Input** | keys taken before the game sees them; clicks and keys posted inward |
 | 6.5 | **Reading the game** | five independent sources; their disagreement is the test |
 | 6.6 | **Presentation** — `screens/`, `product/reading/units.py`, `product/reading/reading.py`, `product/reader/reader.py` | what gets said, in what order, on which key |

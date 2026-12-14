@@ -42,7 +42,7 @@ from typing import TypedDict
 
 from product.derivation import offsets
 from product.disk import guimap
-from product.engine import onscreen, recorded, widgettree
+from product.engine import geometry, onscreen, recorded, widgettree
 from product.reading import reading, units, widgets
 from tools.ck3 import harvestrecord
 
@@ -191,7 +191,7 @@ def unseen(record: harvestrecord.Record, found: list[units.Unit]) -> tuple[int, 
             back += 1
             continue
         across, down = rect[0] + rect[2] / 2, rect[1] + rect[3] / 2
-        box = onscreen.scroll_box(node, by_address)
+        box = geometry.scroll_box(node, by_address)
         if box and not (box[0] <= across <= box[0] + box[2] and box[1] <= down <= box[1] + box[3]):
             reason = 'scrolled out of view'
         elif not (0 <= across <= width and 0 <= down <= height):

@@ -6,7 +6,7 @@ looks into an open window; the actions on the game - the console, the bare scree
 `gamecontrol.Game`, which builds on the `Game` here.
 """
 from product.derivation import derive, windowflags
-from product.engine import hotkeys, onscreen, recorded, widgettree
+from product.engine import geometry, hotkeys, onscreen, recorded, widgettree
 
 # A live window is read once two walks of it this many seconds apart are the same, and after this
 # many walks as it stands (`record`).
@@ -31,8 +31,35 @@ class Game:
         return widgettree.widgets(self.root)
 
 
+def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int, scales: geometry.Scales,
+                  classes: dict[int, str | None], flags: dict[int, int],
+                  alphas: dict[int, float],
+                  switches: tuple[dict[int, int], dict[int, int]],
+                  shortcuts: dict[int, str]) -> recorded.Harvested:
+    """One widget as a record holds it, with every field this project can read, the state of a
+    switch and the shortcut where a button has them, and text only from a text box or an input
+    field.
+
+    On other classes the text offset holds other bytes, and an input field keeps what was typed at
+    that same offset (24 August and 20 September 2026)."""
+    _vtable, x, y, width, height, parent, name, text = nodes[address]
+    screen_x, screen_y = geometry.screen_pos(nodes, address, scales)
+    drawn_width, drawn_height = geometry.screen_size(nodes, address, scales)
+    own, above = scales[address]
+    kind = classes[address]
+    return {'address': f'{address:x}', 'parent': f'{parent:x}', 'depth': depth, 'index': index,
+            'class': kind, 'name': name, 'text': text if kind in widgettree.TEXT_CLASSES else None,
+            'own_rect': [x, y, width, height],
+            'screen_rect': [screen_x, screen_y, drawn_width, drawn_height],
+            'scale': [own, above], 'alpha': alphas.get(address),
+            'state': flags.get(address),
+            'clipped': geometry.is_clipped(nodes, address, scales, classes),
+            'checked': switches[0].get(address), 'frame': switches[1].get(address),
+            'shortcut': shortcuts.get(address)}
+
+
 def record(game: Game, window: str, address: int | None = None,
-           nodes: widgettree.Nodes | None = None) -> tuple[recorded.Record, widgettree.Nodes, onscreen.Scales,
+           nodes: widgettree.Nodes | None = None) -> tuple[recorded.Record, widgettree.Nodes, geometry.Scales,
                                                         dict[int, str | None]]:
     """The widgets of the window that is drawn right now, in the shape the harvest writes them and
     the pairing reads them.
@@ -78,12 +105,12 @@ def record(game: Game, window: str, address: int | None = None,
     while walk in nodes:
         needed.add(walk)
         walk = nodes[walk][5]
-    scales = onscreen.scales_for(needed)
+    scales = geometry.scales_for(needed)
     classes = widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed})
     flags = onscreen.flags_for(addresses)      # every widget: it says drawn and it says usable
     alphas = onscreen.alphas_for(addresses)
     switches = onscreen.switches_for(addresses, classes)
     shortcuts = hotkeys.names_for(addresses, classes)
-    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches, shortcuts)
+    tree = [widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches, shortcuts)
             for a, d, i in family]
     return {'tree': tree}, nodes, scales, classes

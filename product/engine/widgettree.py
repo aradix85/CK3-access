@@ -25,7 +25,7 @@ TEXT_CLASSES = ('Textbox', 'Editbox')
 def widgets(root: int) -> Nodes:
     """The whole tree with fields attached: address -> (vtable, x, y, width, height, parent, name, text).
 
-    x and y are relative to the parent; use `onscreen.screen_pos` for the place on screen. The text
+    x and y are relative to the parent; use `geometry.screen_pos` for the place on screen. The text
     is only valid on a text box - on other classes you are reading the neighbour from the same
     pool. So filter on vtable before believing the text.
 

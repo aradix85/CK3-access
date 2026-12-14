@@ -46,7 +46,7 @@ import time
 
 from product import paths, terminal
 from product.disk import guimap
-from product.engine import channel, click, onscreen, widgettree
+from product.engine import channel, click, geometry, onscreen, widgettree
 from product.model import records
 from product.reader import hud
 from tools.ck3 import (
@@ -134,7 +134,7 @@ def request_icons(game: gamecontrol.Game, nodes: widgettree.Nodes) -> list[int]:
     icons = hud.icons_in(nodes, hud.REQUESTS)
     if not icons:
         return []
-    scales = onscreen.scales_for(list(nodes))
+    scales = geometry.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
     return [a for a in icons if click.on_screen(a, nodes, scales, classes) is None]
 
@@ -146,7 +146,7 @@ def map_spot(game: gamecontrol.Game, nodes: widgettree.Nodes, window: str) -> tu
     drawn = onscreen.shown(nodes, [a for a, k in nodes.items() if k[6] == ON_MAP[window][0]])
     if not drawn:
         return None
-    scales = onscreen.scales_for(list(nodes))
+    scales = geometry.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
     children: dict[int, list[int]] = {}
     for address, row in nodes.items():
@@ -162,9 +162,9 @@ def map_spot(game: gamecontrol.Game, nodes: widgettree.Nodes, window: str) -> tu
 
 
 def middle(nodes: widgettree.Nodes, address: int) -> tuple[int, int]:
-    scales = onscreen.scales_for(list(nodes))
-    x, y = onscreen.screen_pos(nodes, address, scales)
-    width, height = onscreen.screen_size(nodes, address, scales)
+    scales = geometry.scales_for(list(nodes))
+    x, y = geometry.screen_pos(nodes, address, scales)
+    width, height = geometry.screen_size(nodes, address, scales)
     return int(x + width / 2), int(y + height / 2)
 
 

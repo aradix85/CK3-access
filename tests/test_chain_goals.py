@@ -10,7 +10,7 @@ import pathlib
 import pytest
 
 from product.disk import guibuild, guifiles, guimap
-from product.engine import onscreen, recorded, widgettree
+from product.engine import geometry, onscreen, recorded, widgettree
 from tools.ck3 import chaingoals, clickmap
 
 TYPES = ('types T {'
@@ -184,16 +184,16 @@ def test_a_click_asks_about_the_point_it_lands_on_not_the_whole_button(monkeypat
     point = clickmap.reachable_point(buttons, 0xb, [1268.0, 184.0, 286.0, 314.0])
     assert point is not None and point[0] >= 1305
 
-    monkeypatch.setattr(onscreen, '_ANCHORS', {})
+    monkeypatch.setattr(geometry, '_ANCHORS', {})
     nodes: widgettree.Nodes = {1: (0, 1305.0, 150.0, 562.0, 1005.0, 0, 'list', ''),
                                2: (0, -37.0, 34.0, 286.0, 314.0, 1, 'sticks out', ''),
                                3: (0, 15.0, 1250.0, 286.0, 314.0, 1, 'scrolled out', '')}
     scales = dict.fromkeys(nodes, (1.0, 1.0))
     classes: dict[int, str | None] = {1: 'ScrollArea', 2: 'PushButton', 3: 'PushButton'}
-    assert onscreen.is_clipped(nodes, 2, scales, classes), 'not wholly in view, which the recogniser asks'
-    assert not onscreen.middle_clipped(nodes, 2, scales, classes), 'its middle is, which a click asks'
-    assert onscreen.middle_clipped(nodes, 3, scales, classes)
-    assert not onscreen.middle_clipped(nodes, 1, scales, classes), 'outside any list nothing is clipped'
+    assert geometry.is_clipped(nodes, 2, scales, classes), 'not wholly in view, which the recogniser asks'
+    assert not geometry.middle_clipped(nodes, 2, scales, classes), 'its middle is, which a click asks'
+    assert geometry.middle_clipped(nodes, 3, scales, classes)
+    assert not geometry.middle_clipped(nodes, 1, scales, classes), 'outside any list nothing is clipped'
 
 
 def test_a_call_that_opens_on_an_object_names_its_window_by_its_words() -> None:

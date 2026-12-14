@@ -4,7 +4,7 @@ until the state before it is back.
 import time
 
 from product.disk import guimap
-from product.engine import channel, onscreen, widgettree
+from product.engine import channel, geometry, onscreen, widgettree
 from tools.ck3 import (
     buttonpress,
     chaingoals,
@@ -87,7 +87,7 @@ def open_window(game: gamecontrol.Game, name: str, row: windowroutes.Route,
             # 1 September 2026), and a posted click lands on whatever lies there today.
             nodes = game.tree()
             classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
-            refused = quit_game.press(nodes, onscreen.scales_for(list(nodes)), classes, row['button'])
+            refused = quit_game.press(nodes, geometry.scales_for(list(nodes)), classes, row['button'])
             if refused:
                 print(f'   {name}: {refused}')
                 continue
@@ -140,7 +140,7 @@ def close_window(game: gamecontrol.Game, row: windowroutes.Route, baseline: set[
             return True
         if quit_game.QUESTION in drawn:
             classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
-            if quit_game.press(nodes, onscreen.scales_for(list(nodes)), classes, 'accept_button') is None:
+            if quit_game.press(nodes, geometry.scales_for(list(nodes)), classes, 'accept_button') is None:
                 continue
         channel.ask('sendkey 27')
     return False

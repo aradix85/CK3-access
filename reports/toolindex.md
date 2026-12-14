@@ -286,6 +286,20 @@ returns a pair, passed on as one thing, costs a run.
 | `client_size(hwnd)` | 2-tuple | The drawing area inside the window, without title bar and border. |
 | `borders(hwnd)` | 2-tuple | Where the drawing area starts inside the window: title bar and border. |
 
+## product\engine\geometry.py
+*Where a widget of the tree lies on screen and how large it is drawn: the scales, the anchors of a*
+
+| call | returns | does |
+|---|---|---|
+| `scales_for(addresses)` | value | Per widget (own scale, scale from above), the two side by side and read in one round. |
+| `screen_pos(nodes, address, scales)` | 2-tuple | The place on screen: the own position plus that of every parent, each times the scale from |
+| `scale_anchors()` | value | Per scaled container, by its own name or the nearest name above it, whether the centring |
+| `screen_size(nodes, address, scales)` | 2-tuple | The size as it is drawn: the own size times the own scale times the scale from above. |
+| `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll area with a size above a widget, or None outside any list. |
+| `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list, not wholly in the box of the nearest scroll |
+| `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
+| `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll area above the widget, or None outside any: `frame`, for |
+
 ## product\engine\hotkeys.py
 *The keys: which key the game binds a shortcut to, which shortcut a button carries, and how a*
 
@@ -318,31 +332,23 @@ returns a pair, passed on as one thing, costs a run.
 | `type_name_count()` | value | How many RTTI type names the exe contains. |
 
 ## product\engine\onscreen.py
-*What of the widget tree is on screen, and where: the state byte and alpha that decide whether a*
+*What of the widget tree is drawn: the state byte and alpha, the state of a switch, and the*
 
 | call | returns | does |
 |---|---|---|
-| `window_size(pid)` | value | The drawing area of the game window, live from Windows. |
-| `use_screen(pid)` | value | Publish the drawing area of this run, because it is not a property of the build. |
-| `drawing_area()` | value | - |
+| `window_size(pid)` | value | The drawing area of the game window, live from Windows, since `pdx_settings.txt` is only |
+| `use_screen(pid)` | value | Publish the drawing area of this run, asked once, since it is fixed while the game runs. |
+| `drawing_area()` | value | The drawing area published for this run, or a hard stop. |
 | `use_fields(alpha, flag, scale)` | nothing | Publish the two visibility offsets and the scale offset for this build, as the derivation |
+| `offset(which)` | value | The published offset of `alpha`, `flag` or `scale`, or a hard stop. |
 | `use_switches(picture, button_frame, checked)` | nothing | Publish where a button keeps the frame it draws and a check button whether it is checked, as |
-| `switches_for(addresses, classes)` | 2-tuple | (check button -> 0 or 1, button -> the frame it draws now); both empty while the places are |
-| `flags_for(addresses)` | value | The state byte of many objects. It is a bit pattern, and only `HIDDEN` decides what is drawn. |
-| `alphas_for(addresses)` | dict | The alpha of many objects, the way `flags_for` reads the state byte. One that cannot be read |
-| `shown(nodes, addresses)` | dict | Of `addresses`, the ones nothing hides, each with its own state byte. |
-| `drawn_one(nodes, candidates, name)` | value | Of several window objects carrying the same name, the one that is actually drawn. |
-| `shown_in_record(node, by_address, hover=False)` | bool | `shown` and `is_visible` together, for a widget as a record holds it: nothing up the chain |
-| `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll area above the widget, or None outside any: `frame`, for |
-| `scales_for(addresses)` | value | Per widget (own scale, scale from above). The two sit next to each other, so one read round. |
-| `screen_pos(nodes, address, scales)` | 2-tuple | The place on screen: the own position plus that of every parent, with the scale applied. |
-| `scale_anchors()` | value | Per scaled container, by its own name or the nearest name above it: does the centring |
-| `screen_size(nodes, address, scales)` | 2-tuple | The size as it is drawn: the own size times the own scale times the scale from above. |
-| `is_visible(nodes, address, hover=False)` | bool | Alpha is a property of the whole parent chain: if one ancestor sits at 0 you see nothing, |
-| `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list? |
-| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches, shortcuts)` | dict | One widget, with every field this project can read - also the ones nothing uses yet. |
-| `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
-| `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll area above a widget, or None outside any list. A scroll area |
+| `switches_for(addresses, classes)` | 2-tuple | (check button -> 0 or 1, button -> the frame it draws now), the frame read behind the |
+| `flags_for(addresses)` | value | The state byte of many objects, a bit pattern of which only `HIDDEN` decides what is drawn. |
+| `alphas_for(addresses)` | dict | The alpha of many objects, the way `flags_for` reads the state byte, leaving out one that |
+| `shown(nodes, addresses)` | dict | Of `addresses`, the ones nothing hides, each with its own state byte: no `HIDDEN` on it or an |
+| `drawn_one(nodes, candidates, name)` | value | Of several window objects carrying the same name, the one `shown` says is drawn, since |
+| `shown_in_record(node, by_address, hover=False)` | bool | `shown` and `is_visible` together for a widget as a record holds it: nothing up the chain |
+| `is_visible(nodes, address, hover=False)` | bool | Is nothing up the parent chain at alpha zero, the widget's own alpha not counting with |
 
 ## product\engine\vtablemap.py
 *Hands the vtables of the widget classes to the channel, where the game has loaded them.*
@@ -603,6 +609,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
+| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches, shortcuts)` | dict | One widget as a record holds it, with every field this project can read, the state of a |
 | `record(game, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the harvest writes them and |
 
 ## product\reading\pairing.py

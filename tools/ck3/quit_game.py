@@ -22,7 +22,7 @@ import time
 
 from product import paths
 from product.derivation import derive, windowflags
-from product.engine import channel, click, onscreen, widgettree
+from product.engine import channel, click, geometry, onscreen, widgettree
 from tools.ck3 import gamecontrol
 
 PAUSE_MENU, CONFIRMATION = 'ingame_pausemenu', 'ingame_resign_confirmation'
@@ -46,17 +46,17 @@ def ready(pid: int) -> tuple[int, set[int]]:
     return root, window_classes
 
 
-def look(root: int, pid: int, window_classes: set[int]) -> tuple[widgettree.Nodes, onscreen.Scales, set[str],
+def look(root: int, pid: int, window_classes: set[int]) -> tuple[widgettree.Nodes, geometry.Scales, set[str],
                                                                 dict[int, str | None]]:
     """The tree of this moment, with what is drawn, where it is, and what class each node is."""
     nodes = widgettree.widgets(root)
     windows = [a for a, k in nodes.items() if k[0] in window_classes]
     drawn = {nodes[a][6] for a in onscreen.shown(nodes, windows)}
     classes = widgettree.class_map(pid, {a: k[0] for a, k in nodes.items()})
-    return nodes, onscreen.scales_for(list(nodes)), drawn, classes
+    return nodes, geometry.scales_for(list(nodes)), drawn, classes
 
 
-def press(nodes: widgettree.Nodes, scales: onscreen.Scales, classes: dict[int, str | None], name: str) -> str | None:
+def press(nodes: widgettree.Nodes, scales: geometry.Scales, classes: dict[int, str | None], name: str) -> str | None:
     """Click the widget with this name that is really on screen. Returns None, or why not.
 
     **Taking the first widget with the right name is what broke this.** Measured 20 September
@@ -90,7 +90,7 @@ def listed(drawn: set[str]) -> str:
 
 
 def escape_to(root: int, pid: int, window_classes: set[int], menus: set[str]
-              ) -> tuple[widgettree.Nodes, onscreen.Scales, set[str], dict[int, str | None]]:
+              ) -> tuple[widgettree.Nodes, geometry.Scales, set[str], dict[int, str | None]]:
     """Escape until one of `menus` is drawn, and what is drawn then; stop if it does not come.
 
     Escape shuts one open window at a time and only opens the pause menu when nothing is open, so

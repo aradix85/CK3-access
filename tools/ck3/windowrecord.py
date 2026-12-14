@@ -6,8 +6,9 @@ import re
 import time
 
 from product.derivation import offsets
-from product.engine import hotkeys, onscreen, recorded, widgettree
+from product.engine import geometry, hotkeys, onscreen, recorded, widgettree
 from product.model import records
+from product.reading import livewindow
 from tools import ocr, windowgrab
 from tools.ck3 import gamecontrol, harvestrecord, roundguard
 
@@ -97,7 +98,7 @@ def record_window(game: gamecontrol.Game, name: str, nodes: widgettree.Nodes, he
     nodes = settled(nodes, address)
     family = widgettree.subtree(nodes, address)
     addresses = [a for a, _, _ in family]
-    scales = onscreen.scales_for(list(nodes))
+    scales = geometry.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
     # **The byte at that offset is asked of every widget and not only of the windows.**
     # Measured 20 September 2026: it is one state byte with more than one meaning - on a
@@ -109,7 +110,7 @@ def record_window(game: gamecontrol.Game, name: str, nodes: widgettree.Nodes, he
     seconds = round(time.time() - started, 1)
     switches = onscreen.switches_for(addresses, classes)
     shortcuts = hotkeys.names_for(addresses, classes)
-    tree = [onscreen.widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches, shortcuts)
+    tree = [livewindow.widget_record(nodes, a, d, i, scales, classes, flags, alphas, switches, shortcuts)
             for a, d, i in family]
     # The console is how most of these windows were opened, and it is drawn over the left third
     # of the screen while it stands open. Leaving it there costs nothing in the tree and everything

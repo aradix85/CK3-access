@@ -17,7 +17,7 @@ import time
 
 from product import paths, terminal
 from product.disk import guimap
-from product.engine import click, onscreen, widgettree
+from product.engine import click, geometry, widgettree
 from tools.ck3 import buttonpress, chaingoals, gamecontrol, viewbuttons
 from tools.ck3.roundguard import free_memory, game_date, require_pause
 
@@ -53,7 +53,7 @@ def main() -> None:
     for address, k in nodes.items():
         if k[6]:
             by_name.setdefault(k[6], []).append(address)
-    scales = onscreen.scales_for(list(nodes))
+    scales = geometry.scales_for(list(nodes))
     classes = widgettree.class_map(pid, {a: k[0] for a, k in nodes.items()})
 
     print('\nphase one: what is reachable without opening anything first')
@@ -100,7 +100,7 @@ def main() -> None:
         inside_nodes = game.tree()
         floor = game.state(inside_nodes)[2]
         held = buttonpress.subtree_of(inside_nodes, window)
-        inside_scales = onscreen.scales_for(list(inside_nodes))
+        inside_scales = geometry.scales_for(list(inside_nodes))
         inside_classes = widgettree.class_map(pid, {a: k[0] for a, k in inside_nodes.items()})
         found = 0
         for number, row in enumerate(waiting, 1):
@@ -125,7 +125,7 @@ def main() -> None:
             inside_nodes = game.tree()
             floor = game.state(inside_nodes)[2]
             held = buttonpress.subtree_of(inside_nodes, window)
-            inside_scales = onscreen.scales_for(list(inside_nodes))
+            inside_scales = geometry.scales_for(list(inside_nodes))
             inside_classes = widgettree.class_map(pid, {a: k[0] for a, k in inside_nodes.items()})
 
         print(f'   {window!s:<28} {int(found)} of the {len(waiting)} still waiting were in it')

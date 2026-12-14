@@ -5,7 +5,7 @@ import struct
 from collections.abc import Iterable
 
 from product.derivation import layout, offsets, search, textfields, windowflags
-from product.engine import channel, hotkeys, onscreen, widgettree
+from product.engine import channel, geometry, hotkeys, onscreen, widgettree
 
 
 def _sample(nodes: Iterable[int], root: int) -> list[int]:
@@ -171,7 +171,7 @@ def _scale_check(fields: offsets.Fields, nodes: dict[int, int], root: int) -> li
         return ['no scale offset in the stored derivation']
     parents = {a: p for a, p in channel.field_for(_sample(nodes, root), fields['parent'], 8).items()
                if p in nodes}
-    scales = onscreen.scales_for(set(parents) | set(parents.values()))
+    scales = geometry.scales_for(set(parents) | set(parents.values()))
     pairs = [(scales[a][1], scales[p][0] * scales[p][1]) for a, p in parents.items()
              if a in scales and p in scales]
     held = sum(1 for above, expected in pairs if abs(above - expected) < 1e-4)

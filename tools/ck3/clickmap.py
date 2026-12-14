@@ -1,7 +1,7 @@
 """Where a click lands in a recorded window: the buttons that take one, in draw order, and their rows."""
 from typing import TypedDict
 
-from product.engine import onscreen, recorded, widgettree
+from product.engine import geometry, onscreen, recorded, widgettree
 
 # A widget of an open window that the files say reaches a goal, with why it cannot be pressed.
 Spot = TypedDict('Spot', {
@@ -48,7 +48,7 @@ def clickable_map(record: recorded.Record, acting: set[str]) -> list[Clickable]:
         if widget['address'] not in acting:
             continue
         x, y, width, height = widget['screen_rect']
-        box = onscreen.scroll_box(widget, by_address)
+        box = geometry.scroll_box(widget, by_address)
         if box is not None:
             right, bottom = min(x + width, box[0] + box[2]), min(y + height, box[1] + box[3])
             x, y = max(x, box[0]), max(y, box[1])

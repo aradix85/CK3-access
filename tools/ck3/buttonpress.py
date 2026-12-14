@@ -4,7 +4,7 @@ put back after it.
 import time
 
 from product.disk import guimap
-from product.engine import channel, click, onscreen, recorded, widgettree
+from product.engine import channel, click, geometry, onscreen, recorded, widgettree
 from product.reading import livewindow, pairing
 from tools.ck3 import chaingoals, clickmap, gamecontrol, viewbuttons
 from tools.ck3.roundguard import FREE_MEMORY_FLOOR, free_memory, game_date
@@ -14,7 +14,7 @@ SETTLE = 1.8
 
 def spots_for_goal(game: gamecontrol.Game, window: str, goal: chaingoals.Goal,
                    tables: guimap.Tables) -> tuple[list[clickmap.Spot], recorded.Record, set[str], widgettree.Nodes,
-                                                          onscreen.Scales, dict[int, str | None]]:
+                                                          geometry.Scales, dict[int, str | None]]:
     """Every widget of an open window that the files say reaches `goal`, found by aligning the gui
     file with the live tree, with the record, the widgets that act and the tree a click asks."""
     record, nodes, scales, classes = livewindow.record(game, window)
@@ -83,7 +83,7 @@ def press_spot(game: gamecontrol.Game, goal: chaingoals.Goal, spot: clickmap.Spo
         channel.ask(f'rmouse {point[0]} {point[1]}')
     elif spot['name']:
         full = game.tree()
-        return click.press(spot['address'], full, onscreen.scales_for(list(full)),
+        return click.press(spot['address'], full, geometry.scales_for(list(full)),
                      widgettree.class_map(game.pid, {a: k[0] for a, k in full.items()}))
     else:
         channel.ask(f'mouse {point[0]} {point[1]}')
@@ -143,7 +143,7 @@ def subtree_of(nodes: widgettree.Nodes, window: str) -> set[int]:
 
 
 def try_button(game: gamecontrol.Game, row: viewbuttons.Button, address: int, nodes: widgettree.Nodes,
-               scales: onscreen.Scales, classes: dict[int, str | None], floor: set[str],
+               scales: geometry.Scales, classes: dict[int, str | None], floor: set[str],
                date: str | None, number: int, total: int, where: str,
                fallback: set[str] | None = None) -> str:
     """Presses one button, records what opened, and puts the state back, a fall back to `fallback`
@@ -151,8 +151,8 @@ def try_button(game: gamecontrol.Game, row: viewbuttons.Button, address: int, no
     row['reason'] = click.press(address, nodes, scales, classes)
     if row['reason'] is None:
         # Where it went, so a click that landed somewhere else shows in the result.
-        x, y = onscreen.screen_pos(nodes, address, scales)
-        width, height = onscreen.screen_size(nodes, address, scales)
+        x, y = geometry.screen_pos(nodes, address, scales)
+        width, height = geometry.screen_size(nodes, address, scales)
         row['point'] = list(click.middle(address, nodes, scales))
         row['box'] = [round(x), round(y), round(width), round(height)]
     if row['reason'] is not None:

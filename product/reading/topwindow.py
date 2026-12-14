@@ -2,11 +2,11 @@
 import collections
 
 from product.disk import guimap
-from product.engine import onscreen, recorded, widgettree
+from product.engine import geometry, onscreen, recorded, widgettree
 from product.reading import livewindow, reading, units
 
 # The tree a live window was read from, with what a click asks of it (`click.press`).
-Ground = tuple[widgettree.Nodes, onscreen.Scales, dict[int, str | None]]
+Ground = tuple[widgettree.Nodes, geometry.Scales, dict[int, str | None]]
 
 
 def owner(nodes: widgettree.Nodes, address: int, window_classes: set[int]) -> int | None:

@@ -54,7 +54,7 @@ from collections.abc import Callable
 
 from product import paths, terminal
 from product.disk import guimap
-from product.engine import click, gamewindow, onscreen, widgettree
+from product.engine import click, gamewindow, geometry, onscreen, widgettree
 from product.voice import speech
 from tools.ck3 import (
     buttonpress,
@@ -156,9 +156,9 @@ def hover_point(game: gamecontrol.Game, source: str, name: str) -> tuple[float, 
     address = next((a for a in named if a in drawn), None)
     if address is None:
         return f'no {name} drawn in {source}'
-    scales = onscreen.scales_for(list(nodes))
-    x, y = onscreen.screen_pos(nodes, address, scales)
-    w, h = onscreen.screen_size(nodes, address, scales)
+    scales = geometry.scales_for(list(nodes))
+    x, y = geometry.screen_pos(nodes, address, scales)
+    w, h = geometry.screen_size(nodes, address, scales)
     return x + w / 2, y + h / 2
 
 
@@ -173,7 +173,7 @@ def press_named(game: gamecontrol.Game, source: str, name: str) -> tuple[widgett
     it (measured 17 November 2026 on Harold)."""
     nodes, _, before = game.state()
     under = buttonpress.subtree_of(nodes, source)
-    scales = onscreen.scales_for(list(nodes))
+    scales = geometry.scales_for(list(nodes))
     classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
     refused: list[str] = []
     for address in [a for a in nodes if a in under and nodes[a][6] == name]:

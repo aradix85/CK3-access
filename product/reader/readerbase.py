@@ -4,7 +4,7 @@ the keys it claims, and a click or a tooltip on a widget of it.
 import time
 
 from product.disk import guimap, guiparse
-from product.engine import channel, click, memory, onscreen, recorded, widgettree
+from product.engine import channel, click, geometry, memory, onscreen, recorded, widgettree
 from product.map import grid, places, tallies
 from product.reader import notices, readerkeys, screenkeys
 from product.reading import buttons, icons, labels, livewindow, reading, tooltip, topwindow
@@ -236,7 +236,7 @@ class ReaderBase:
             while icon in nodes:
                 needed.append(icon)
                 icon = nodes[icon][5]
-        ground = (nodes, onscreen.scales_for(needed),
+        ground = (nodes, geometry.scales_for(needed),
                   widgettree.class_map(self.pid, {a: nodes[a][0] for a in needed}))
         lines: list[reading.Line] = []
         for say, icon in found:
@@ -300,7 +300,7 @@ class ReaderBase:
         while walk in nodes:
             chain.append(walk)
             walk = nodes[walk][5]
-        return tooltip.at(self.game, *click.middle(address, nodes, onscreen.scales_for(chain)))
+        return tooltip.at(self.game, *click.middle(address, nodes, geometry.scales_for(chain)))
 
     def raw(self, line: reading.Line) -> str:
         """The text of this line as memory holds it, with its links, or '' where its widget shows
