@@ -10,6 +10,7 @@ which answers on the same pipe, and without a built DLL or a compiler, except wh
 """
 import ctypes
 import functools
+import glob
 import os
 import pathlib
 import subprocess
@@ -35,6 +36,8 @@ DLL = os.path.join(ROOT, 'dll', 'channel.dll')
 # Sets up MSVC, found through vswhere; the build calls the same script, so the derivation lives once.
 VCVARS = os.path.join(ROOT, 'dll', 'vcvars.bat')
 SOURCE = os.path.join(ROOT, 'tests', 'channel_host.c')
+# Every source of the DLL, as `dll\\build_channel.bat` takes them.
+SOURCES = sorted(glob.glob(os.path.join(ROOT, 'dll', '*.cpp')))
 # On the maintainer's machine a missing tool fails the run instead of skipping it (her decision,
 # 3 October 2026); the marker stays out of the repository, so a clone without MSVC or LLVM skips.
 TOOLS_REQUIRED = os.path.exists(os.path.join(ROOT, '.tools-required'))
@@ -84,7 +87,7 @@ def host(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactor
     if request.param == 'asan':
         dll = str(work / 'channel.dll')
         sanitize = '/Zi /fsanitize=address'
-        sources = ' '.join(f'"{os.path.join(ROOT, "dll", name)}"' for name in ('channel.cpp', 'input.cpp'))
+        sources = ' '.join(f'"{path}"' for path in SOURCES)
         lines += [f'cl /nologo /Od {sanitize} /LD {sources} user32.lib /Fe:channel.dll || exit /b 1',
                   'copy /y "%VCToolsInstallDir%bin\\Hostx64\\x64\\clang_rt.asan_dynamic-x86_64.dll" . || exit /b 1']
     lines.append(f'cl /nologo /Od {sanitize} "{SOURCE}" user32.lib /Fe:host.exe || exit /b 1')
@@ -379,10 +382,11 @@ def clang_tidy() -> str | None:
 
 
 def test_clang_tidy_finds_nothing() -> None:
-    """The checks in `dll\\.clang-tidy` on both sources and their header, each finding an error; the
+    """The checks in `dll\\.clang-tidy` on every source and their header, each finding an error; the
     MSVC analysis runs in the build."""
     if not clang_tidy() or not msvc():
         missing('clang-tidy or MSVC is not installed')
-    done = subprocess.run(f'call "{VCVARS}" && "{clang_tidy()}" channel.cpp input.cpp --quiet -- --driver-mode=cl /EHsc', shell=True, capture_output=True, check=False, text=True,
+    names = ' '.join(os.path.basename(path) for path in SOURCES)
+    done = subprocess.run(f'call "{VCVARS}" && "{clang_tidy()}" {names} --quiet -- --driver-mode=cl /EHsc', shell=True, capture_output=True, check=False, text=True,
                           cwd=os.path.join(ROOT, 'dll'))
     assert done.returncode == 0, done.stdout + done.stderr

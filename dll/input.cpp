@@ -1,8 +1,7 @@
 // input.cpp - keys and clicks: the ones the reader takes before the game sees them, and the ones
 // posted into the game. Runs inside the game process, under the same exception as channel.cpp.
-// Shares nothing with the memory half but the reply and the reading of a command (channel.h).
+// What the game asks Windows about the keyboard, and a modifier held for it, is keystate.cpp.
 #include <windows.h>
-#include <string.h>
 
 #include "channel.h"
 
@@ -10,7 +9,7 @@
 // A key is reported and swallowed as one number: the virtual key in the low byte, and above it a
 // bit for each of ctrl, shift and alt that is held when the key comes. So ctrl+F1 is another key
 // than F1, and claiming one leaves the other with the game. A modifier is held when Windows says
-// so for this message, or when `combo` holds it for the game (below).
+// so for this message, or when `combo` holds it for the game (keystate.cpp).
 static constexpr unsigned WITH_CTRL = 0x100U, WITH_SHIFT = 0x200U, WITH_ALT = 0x400U, COMBINATIONS = 0x800U;
 static SRWLOCK g_lock = SRWLOCK_INIT;   // never taken twice by one thread
 static unsigned g_keys[256];
@@ -22,7 +21,6 @@ static WNDPROC volatile g_old_proc = NULL;
 static bool g_hooked = false;
 static HWND g_window = NULL;
 static bool g_swallow[COMBINATIONS] = {false};   // keys the game must not see
-static volatile LONG g_held[256];                // keys `combo` holds down right now
 
 static BOOL CALLBACK visit_window(HWND window, LPARAM)
 {
@@ -34,7 +32,7 @@ static BOOL CALLBACK visit_window(HWND window, LPARAM)
 
 static bool held(int key)
 {
-    return (static_cast<USHORT>(GetKeyState(key)) & 0x8000U) != 0 || g_held[key] != 0;
+    return (static_cast<USHORT>(GetKeyState(key)) & 0x8000U) != 0 || combo_holds(key);
 }
 
 static LRESULT CALLBACK our_proc(HWND window, UINT message, WPARAM w, LPARAM l)
@@ -58,6 +56,12 @@ static bool ensure_window(void)
     if (!g_window) EnumWindows(visit_window, 0);
     if (!g_window) { emit("error: no window found\n"); return false; }
     return true;
+}
+
+// The game's window for what keystate.cpp posts, or NULL once it has said there is none.
+HWND game_window(void)
+{
+    return ensure_window() ? g_window : NULL;
 }
 
 void keys_enable(bool enable)
@@ -109,9 +113,28 @@ void cmd_waitkey(DWORD timeout)
     }
 }
 
+// swallow <key>...: the keys the game must not see from now on, each with its modifiers as the hook
+// reports it; the list is replaced. A key that comes with another modifier held is not on it.
+void cmd_swallow(const char* rest)
+{
+    bool wanted[COMBINATIONS] = {false};
+    const char* p = rest;
+    int count = 0;
+    unsigned long long code = 0;
+    while (take(&p, 'u', &code)) {
+        if (code >= COMBINATIONS) { emit("error: key code %llu is not a virtual key with its modifiers\n", code); return; }
+        if (!wanted[code]) { wanted[code] = true; count++; }
+    }
+    if (!all_read(p)) { emit("error: not a key code: %.40s\n", p); return; }
+    AcquireSRWLockExclusive(&g_lock);
+    for (unsigned i = 0; i < COMBINATIONS; i++) g_swallow[i] = wanted[i];
+    ReleaseSRWLockExclusive(&g_lock);
+    emit("swallow\t%d\n", count);
+}
+
 // --- sending mouse and keys to the game -------------------------------------
 // A message the window refuses is said, never answered as sent.
-static void refused(void) { emit("error: the game window refused a message\n"); }
+void window_refused(void) { emit("error: the game window refused a message\n"); }
 
 // The mouse, as posted messages. A window message carries a point in 16 bits a side, so a bigger
 // one is refused rather than wrapped round onto another place. Every one of them moves the game's
@@ -137,7 +160,7 @@ void cmd_mouse(unsigned x, unsigned y, Mouse what)
     case Mouse::down: name = "mousedown"; sent = sent && post(WM_LBUTTONDOWN, MK_LBUTTON); break;
     case Mouse::up: name = "mouseup"; sent = sent && post(WM_LBUTTONUP, 0); break;
     }
-    if (!sent) { refused(); return; }
+    if (!sent) { window_refused(); return; }
     emit("%s\t%u\t%u\n", name, x, y);
 }
 
@@ -157,14 +180,14 @@ void cmd_wheel(unsigned x, unsigned y, unsigned notches, bool up)
     const WPARAM turned = static_cast<WPARAM>(static_cast<WORD>(turn)) << 16U;
     const LPARAM where = MAKELPARAM(static_cast<WORD>(on_screen.x), static_cast<WORD>(on_screen.y));
     if (!PostMessageW(g_window, WM_MOUSEMOVE, 0, MAKELPARAM(x, y)) ||
-        !PostMessageW(g_window, WM_MOUSEWHEEL, turned, where)) { refused(); return; }
+        !PostMessageW(g_window, WM_MOUSEWHEEL, turned, where)) { window_refused(); return; }
     emit("%s\t%u\t%u\t%u\n", up ? "wheelup" : "wheel", x, y, notches);
 }
 
 // The game ignores a posted key whose lParam is zero, so lParam is built the way Windows builds it
 // for a real keyboard: repeat count, scancode, extended bit, and the release bits.
 // `system` sets the context bit an alt combination carries. Built unsigned, because these are bits.
-static LPARAM key_lparam(unsigned code, bool key_up, bool system = false)
+LPARAM key_lparam(unsigned code, bool key_up, bool system)
 {
     UINT scancode = MapVirtualKeyW(code, MAPVK_VK_TO_VSC);
     ULONG_PTR l = 1U;                                  // repeat count
@@ -185,13 +208,13 @@ static LPARAM key_lparam(unsigned code, bool key_up, bool system = false)
 }
 
 // A posted key carries no modifier state; a combination with shift, ctrl or alt goes through
-// `combo`, below, which holds the modifier for the game.
+// `combo` (keystate.cpp), which holds the modifier for the game.
 void cmd_sendkey(unsigned code)
 {
     if (code >= 256) { emit("error: key code %u is not a virtual key\n", code); return; }
     if (!ensure_window()) return;
     if (!PostMessageW(g_window, WM_KEYDOWN, code, key_lparam(code, false)) ||
-        !PostMessageW(g_window, WM_KEYUP, code, key_lparam(code, true))) { refused(); return; }
+        !PostMessageW(g_window, WM_KEYUP, code, key_lparam(code, true))) { window_refused(); return; }
     emit("key sent\t%u\n", code);
 }
 
@@ -202,229 +225,6 @@ void cmd_sendchar(unsigned ch)
 {
     if (ch > 0xFFFF) { emit("error: %u is not a UTF-16 unit\n", ch); return; }
     if (!ensure_window()) return;
-    if (!PostMessageW(g_window, WM_CHAR, ch, 1)) { refused(); return; }
+    if (!PostMessageW(g_window, WM_CHAR, ch, 1)) { window_refused(); return; }
     emit("char sent\t%u\n", ch);
-}
-
-// --- counting what the game asks Windows about the keyboard, and holding a modifier -------
-// A measuring instrument first. The game's own import table is pointed, for the four keyboard
-// functions ck3.exe imports from user32, at a wrapper that counts and then calls the real one; the
-// first two also per virtual key, because which key is asked about tells a modifier check from
-// anything else. A function the game finds through GetProcAddress is not seen.
-// The wrappers change an answer only while `combo` holds a modifier: that key and its generic twin
-// read as down. Measured 2 October 2026: during a shift+F1 from SendInput the game asked
-// GetKeyState about left shift and about nothing else - SDL inside the exe checking a shift it
-// believes is down, and letting go of one Windows does not hold. Outside a combination every
-// answer is the real one.
-enum : unsigned char { C_KEYSTATE, C_ASYNC, C_KEYBOARD, C_RAWDATA, C_TOTAL };
-static const char* const g_count_names[C_TOTAL] = {
-    "GetKeyState", "GetAsyncKeyState", "GetKeyboardState", "GetRawInputData"
-};
-static const char* g_count_how[C_TOTAL] = { "not imported", "not imported", "not imported", "not imported" };
-static void* volatile g_count_real[C_TOTAL];
-static volatile LONG g_counts[C_TOTAL];
-static volatile LONG g_count_keys[2][256];       // C_KEYSTATE and C_ASYNC, per virtual key
-static bool g_count_patched = false;
-
-static void count_key(int which, int key)
-{
-    InterlockedIncrement(&g_counts[which]);
-    InterlockedIncrement(&g_count_keys[which][static_cast<unsigned>(key) & 0xFFU]);
-}
-
-static SHORT with_held(SHORT real, int key)
-{
-    // The high bit of a key state means held; it is set on the unsigned pattern, not on the number.
-    return g_held[static_cast<unsigned>(key) & 0xFFU]
-               ? static_cast<SHORT>(static_cast<USHORT>(real) | 0x8000U) : real;
-}
-
-static SHORT WINAPI counted_key_state(int key)
-{
-    count_key(C_KEYSTATE, key);
-    return with_held(((SHORT (WINAPI*)(int))g_count_real[C_KEYSTATE])(key), key);
-}
-
-static SHORT WINAPI counted_async_key_state(int key)
-{
-    count_key(C_ASYNC, key);
-    return with_held(((SHORT (WINAPI*)(int))g_count_real[C_ASYNC])(key), key);
-}
-
-static BOOL WINAPI counted_keyboard_state(PBYTE state)
-{
-    InterlockedIncrement(&g_counts[C_KEYBOARD]);
-    BOOL done = ((BOOL (WINAPI*)(PBYTE))g_count_real[C_KEYBOARD])(state);
-    if (done)
-        for (int key = 0; key < 256; key++)
-            if (g_held[key]) state[key] = static_cast<BYTE>(state[key] | 0x80U);
-    return done;
-}
-
-static UINT WINAPI counted_raw_data(HRAWINPUT input, UINT command, LPVOID data, PUINT size, UINT header)
-{
-    InterlockedIncrement(&g_counts[C_RAWDATA]);
-    return ((UINT (WINAPI*)(HRAWINPUT, UINT, LPVOID, PUINT, UINT))g_count_real[C_RAWDATA])(input, command, data, size, header);
-}
-
-// The real function is stored before the slot is turned, so a call that arrives in between still
-// finds it.
-static void patch_imports(void)
-{
-    static void* const ours[C_TOTAL] = {
-        (void*)counted_key_state, (void*)counted_async_key_state,
-        (void*)counted_keyboard_state, (void*)counted_raw_data
-    };
-    unsigned char* base = (unsigned char*)GetModuleHandleW(NULL);
-    IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*)(base + ((IMAGE_DOS_HEADER*)base)->e_lfanew);
-    DWORD imports = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress;
-    if (!imports) return;
-    for (IMAGE_IMPORT_DESCRIPTOR* d = (IMAGE_IMPORT_DESCRIPTOR*)(base + imports); d->Name; d++) {
-        if (_stricmp((const char*)(base + d->Name), "user32.dll") != 0 || !d->OriginalFirstThunk) continue;
-        IMAGE_THUNK_DATA* names = (IMAGE_THUNK_DATA*)(base + d->OriginalFirstThunk);
-        IMAGE_THUNK_DATA* slots = (IMAGE_THUNK_DATA*)(base + d->FirstThunk);
-        for (; names->u1.AddressOfData; names++, slots++) {
-            if (IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal)) continue;
-            const char* name = (const char*)((IMAGE_IMPORT_BY_NAME*)(base + names->u1.AddressOfData))->Name;
-            for (int i = 0; i < C_TOTAL; i++) {
-                if (strcmp(name, g_count_names[i]) != 0) continue;
-                DWORD old = 0;
-                if (!VirtualProtect(&slots->u1.Function, sizeof(slots->u1.Function), PAGE_READWRITE, &old)) {
-                    g_count_how[i] = "import slot not writable";
-                    continue;
-                }
-                g_count_real[i] = as_pointer<void*>(slots->u1.Function);
-                MemoryBarrier();
-                slots->u1.Function = (ULONGLONG)ours[i];
-                VirtualProtect(&slots->u1.Function, sizeof(slots->u1.Function), old, &old);
-                g_count_how[i] = "counted";
-            }
-        }
-    }
-}
-
-// Once per process. The wrappers stay in place for the rest of the session: outside a combination
-// they only count, and putting the table back while a game thread is inside a wrapper is the one
-// way this could take the game down.
-static void count_patch(void)
-{
-    AcquireSRWLockExclusive(&g_lock);
-    if (!g_count_patched) patch_imports();
-    g_count_patched = true;
-    ReleaseSRWLockExclusive(&g_lock);
-}
-
-// count: the first time it hangs the counters in; every time it answers with what was counted
-// since the previous count and starts again from zero. So an interval is two calls.
-void cmd_count(void)
-{
-    count_patch();
-    for (int i = 0; i < C_TOTAL; i++)
-        emit("count\t%s\t%s\t%ld\n", g_count_names[i], g_count_how[i], InterlockedExchange(&g_counts[i], 0));
-    for (int which = 0; which < 2; which++)
-        for (int key = 0; key < 256; key++) {
-            LONG n = InterlockedExchange(&g_count_keys[which][key], 0);
-            if (n) emit("asked\t%s\t%02x\t%ld\n", g_count_names[which], key, n);
-        }
-}
-
-// The modifiers `combo` can hold: left and right shift, ctrl and alt. A message carries the
-// generic key and the scancode in lParam says which side, which is how SDL tells them apart.
-static UINT generic_of(unsigned code)
-{
-    switch (code) {
-        case VK_LSHIFT:   case VK_RSHIFT:   return VK_SHIFT;
-        case VK_LCONTROL: case VK_RCONTROL: return VK_CONTROL;
-        case VK_LMENU:    case VK_RMENU:    return VK_MENU;
-        default:                            return 0;
-    }
-}
-
-static void hold(unsigned code, LONG down)
-{
-    InterlockedExchange(&g_held[code], down);
-    InterlockedExchange(&g_held[generic_of(code)], down);
-}
-
-// combo <pause ms> <modifier>... <key>: the modifiers down in order, the key down and up, the
-// modifiers up in reverse, with the pause after every step so the game takes each in a frame of
-// its own. Posted like sendkey, so the game need not be in the foreground; while a modifier is down
-// here the keyboard wrappers above say so, which is what a posted shift lacked. With alt down and
-// ctrl not, a key goes as a system key with the context bit, as a real keyboard sends it. Once the
-// first modifier is down nothing returns early: every key is up again before the answer.
-#define COMBO_MODIFIERS 3
-#define COMBO_PAUSE_MOST 1000
-void cmd_combo(const char* rest)
-{
-    unsigned long long asked = 0, code = 0;
-    unsigned codes[COMBO_MODIFIERS + 1] = {0};
-    int count = 0;
-    const char* p = rest;
-    if (!take(&p, 'u', &asked)) { emit("error: combo needs a pause in ms first\n"); return; }
-    while (take(&p, 'u', &code)) {
-        if (count == COMBO_MODIFIERS + 1) { emit("error: at most %d modifiers and one key\n", COMBO_MODIFIERS); return; }
-        if (code >= 256) { emit("error: key code %llu is not a virtual key\n", code); return; }
-        codes[count++] = static_cast<unsigned>(code);
-    }
-    if (!all_read(p)) { emit("error: not a key code: %.40s\n", p); return; }
-    if (asked > COMBO_PAUSE_MOST) { emit("error: a pause of %llu ms; at most %d\n", asked, COMBO_PAUSE_MOST); return; }
-    const DWORD pause = static_cast<DWORD>(asked);
-    if (count < 2) { emit("error: combo needs at least one modifier and a key\n"); return; }
-    unsigned key = codes[count - 1];
-    if (generic_of(key)) { emit("error: the last code is the key, and %u is a modifier\n", key); return; }
-    for (int i = 0; i < count - 1; i++) {
-        if (!generic_of(codes[i])) { emit("error: %u is not left or right shift, ctrl or alt\n", codes[i]); return; }
-        for (int j = 0; j < i; j++)
-            if (generic_of(codes[j]) == generic_of(codes[i])) { emit("error: the same modifier twice\n"); return; }
-    }
-    if (!ensure_window()) return;
-    count_patch();
-    if (strcmp(g_count_how[C_KEYSTATE], "counted") != 0) {
-        emit("error: GetKeyState is not hooked (%s), so the game would let go of a held shift\n", g_count_how[C_KEYSTATE]);
-        return;
-    }
-    bool ctrl = false, alt = false, posted = true;
-    for (int i = 0; i < count - 1; i++) {
-        UINT generic = generic_of(codes[i]);
-        hold(codes[i], 1);
-        bool system = generic == VK_MENU && !ctrl;
-        posted = PostMessageW(g_window, system ? WM_SYSKEYDOWN : WM_KEYDOWN, generic,
-                              key_lparam(codes[i], false, system)) && posted;
-        ctrl = ctrl || generic == VK_CONTROL;
-        alt = alt || generic == VK_MENU;
-        Sleep(pause);
-    }
-    bool system = alt && !ctrl;
-    posted = PostMessageW(g_window, system ? WM_SYSKEYDOWN : WM_KEYDOWN, key, key_lparam(key, false, system)) && posted;
-    Sleep(pause);
-    posted = PostMessageW(g_window, system ? WM_SYSKEYUP : WM_KEYUP, key, key_lparam(key, true, system)) && posted;
-    Sleep(pause);
-    for (int i = count - 2; i >= 0; i--) {
-        posted = PostMessageW(g_window, WM_KEYUP, generic_of(codes[i]), key_lparam(codes[i], true)) && posted;
-        Sleep(pause);
-        hold(codes[i], 0);
-    }
-    if (!posted) { refused(); return; }
-    emit("combo sent");
-    for (int i = 0; i < count; i++) emit("\t%u", codes[i]);
-    emit("\n");
-}
-
-// swallow <key>...: the keys the game must not see from now on, each with its modifiers as the hook
-// reports it; the list is replaced. A key that comes with another modifier held is not on it.
-void cmd_swallow(const char* rest)
-{
-    bool wanted[COMBINATIONS] = {false};
-    const char* p = rest;
-    int count = 0;
-    unsigned long long code = 0;
-    while (take(&p, 'u', &code)) {
-        if (code >= COMBINATIONS) { emit("error: key code %llu is not a virtual key with its modifiers\n", code); return; }
-        if (!wanted[code]) { wanted[code] = true; count++; }
-    }
-    if (!all_read(p)) { emit("error: not a key code: %.40s\n", p); return; }
-    AcquireSRWLockExclusive(&g_lock);
-    for (unsigned i = 0; i < COMBINATIONS; i++) g_swallow[i] = wanted[i];
-    ReleaseSRWLockExclusive(&g_lock);
-    emit("swallow\t%d\n", count);
 }

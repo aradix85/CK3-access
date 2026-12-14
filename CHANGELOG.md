@@ -6,6 +6,7 @@ Outcomes, newest day first. No release yet.
 - What a player gets stands in product/, the measuring tools in tools/; a test holds the reader to exactly product/ and product/ to nothing of tools/. The reader says the same.
 - Reading rule, pairing, numbering, visibility, derivation, reader, gui reader and map are files of one subject each, none over 341 lines; the reader says the same.
 - The window map, openers round, harvest, check and the tools of the character record are split the same way, each reading and reporting as before.
+- The DLL is five sources of one subject each, built and checked as one; no file of code is over 400 lines now, and the check refuses one.
 - By hand: tools.ck3.readout reads a harvested window, showfields prints the derivation, mapcounts and numbercounts count, pairingreport reports the pairing.
 - product/ has one folder per capability, from disk to reader, and a test holds each folder to the ones below it; every file of code is on LF, also held by a test.
 
