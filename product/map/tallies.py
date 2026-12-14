@@ -18,7 +18,7 @@ import math
 import statistics
 from collections.abc import Callable
 
-from product.disk import datatypes, gamewords, mapdata
+from product.disk import datatypes, gamewords, mapscripts
 from product.engine import widgettree
 from product.map import places
 from product.model import conversion, counties, numbering, records, wars
@@ -47,7 +47,7 @@ class Tallies:
         self.atlas = atlas
         self.keys = counties.keyed(atlas.pid)
         holy_keys = numbering.keys(atlas.pid, 'holy_site')
-        in_county = mapdata.holy_site_counties()
+        in_county = mapscripts.holy_site_counties()
         self.holy_county = {number: in_county[key] for number, key in holy_keys.items() if key in in_county}
         words = gamewords.localization()
         self.names = {kind: {words[key]: number for number, key in numbering.keys(atlas.pid, database).items() if key in words}

@@ -206,27 +206,39 @@ returns a pair, passed on as one thing, costs a run.
 | `walk(nodes)` | iterator | Every entry in a parsed file, at any depth. |
 
 ## product\disk\mapdata.py
-*The static map layer: where a county is, what it borders, and how far away things are.*
+*The static map layer: where a county is, what it borders, and how far and how many days away*
 
 | call | returns | does |
 |---|---|---|
 | `great_circle(one, two)` | value | Kilometres between two (latitude, longitude) places on the globe. |
 | `map_scale(points, places)` | value | Kilometres per pixel for the whole map: the median over every pair of anchors of their real |
-| `province_colours()` | value | Colour -> province number, from `definition.csv`. The colour is the only link between the |
-| `province_keys()` | value | Province number -> its key in `definition.csv`, which the localisation names: a river or a |
+
+## product\disk\mapfiles.py
+*The map files of the game: the province image and its definitions, the borders and crossings,*
+
+| call | returns | does |
+|---|---|---|
+| `map_file(name)` | value | - |
+| `province_colours()` | value | Colour -> province number, from `definition.csv`, the one link between the image and a |
+| `province_keys()` | value | Province number -> its key in `definition.csv`, which the localisation names, `river_thames` |
+| `province_image()` | value | The map as province numbers, one per pixel, stopping when a pixel carries a colour the |
+| `centres(numbers=None)` | dict | Province number -> (x, y), the mean of its pixels, which can fall outside a concave province. |
+| `touching(numbers=None)` | value | Every pair of provinces whose pixels lie next to each other, four-neighbour, packed by one past |
+| `special_links()` | value | The connections the image cannot show: straits and ferries from `adjacencies.csv`. |
+| `province_kinds()` | value | Province number -> what `default.map` names it, sea, lake, river or impassable, from a range |
+
+## product\disk\mapscripts.py
+*The game's script files the map rests on: landed titles, regions, holy sites, holy wars,*
+
+| call | returns | does |
+|---|---|---|
 | `regions()` | value | Region key -> what `map_data/geographical_regions` puts in it, by kind: titles per tier, |
 | `holy_site_counties()` | value | Holy site key -> the county it lies in, from `common/religion/holy_site_types`; the game |
 | `holy_war_casus_belli()` | dict | Casus belli key -> whether it is a great holy war, for every casus belli the game flags as a |
-| `province_image()` | value | The map as province numbers, one per pixel. |
-| `centres(numbers=None)` | dict | Province number -> (x, y), the mean of its pixels. |
-| `touching(numbers=None)` | value | Every pair of provinces whose pixels lie next to each other. |
-| `special_links()` | value | The connections the image cannot show: straits and ferries from `adjacencies.csv`. |
-| `province_kinds()` | value | Province number -> what it is, from `default.map`: sea, lake, river, impassable. |
 | `province_terrains()` | value | Province number, as text, -> its terrain, from common/province_terrain; and the defaults the |
 | `terrain_speeds()` | value | Terrain -> how fast one moves over it, `movement_speed` in common/terrain_types, 1 where a |
 | `travel_defines()` | value | The numbers of `NTravel` in common/defines, the last file that sets one winning: the base |
-| `titles()` | value | Title key -> what it is, what land sits under it, which title it calls its capital, the de |
-| `main()` | nothing | The counts of the layer, and a few distances, to judge the numbers by. What a player hears |
+| `titles()` | value | Title key -> its tier, land, capital, de jure chain from the nesting of `landed_titles`, and |
 
 ## product\disk\screens.py
 *The screen files: what the product says about a screen, and in which order.*
@@ -997,6 +1009,13 @@ returns a pair, passed on as one thing, costs a run.
 | `key_effect(game, name, text_classes, standing, before, keys, toggles)` | 3-tuple | What a key just pressed in `name` did against what stood once it was open, as (what, its |
 | `keys_in_place(game, name)` | value | Presses every key of `name` where it stands, for a window that cannot be opened again, and |
 | `window_keys_round(game, names, by_hand)` | value | Opens each window along its player route, presses every key in it that only changes |
+
+## tools\ck3\mapcounts.py
+*Prints the counts of the map layer and a few distances, to judge the numbers by.*
+
+| call | returns | does |
+|---|---|---|
+| `main()` | nothing | The counts of the map layer and a few distances; what a player hears of a place is `places`. |
 
 ## tools\ck3\missing.py
 *Which mapped windows have no record from a player's route yet, and how a player gets to each.*

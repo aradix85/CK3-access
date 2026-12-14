@@ -13,7 +13,7 @@ import struct
 import pytest
 
 from product import paths
-from product.disk import mapdata
+from product.disk import mapdata, mapfiles, mapscripts
 from product.engine import channel
 from product.map import places
 from product.model import counties
@@ -55,7 +55,7 @@ def test_a_county_is_held_by_the_title_at_the_top_of_its_de_facto_chain(atlas: p
     assert places.titled('e_hre', atlas.world.titles['e_hre'], atlas.words) == 'Holy Roman Empire'
     # The tier and the name in the game's own template and its word for the tier.
     assert places.titled('k_england', atlas.world.titles['k_england'], atlas.words) == 'the Kingdom of England'
-    assert all(places.tier(key, atlas.words) for key in mapdata.TIERS)      # a patch that renames one says so here
+    assert all(places.tier(key, atlas.words) for key in mapscripts.TIERS)      # a patch that renames one says so here
     words = {'TITLE_DEFINITIVE_NAME': 'el $TIER|U$ de $NAME$', 'kingdom': 'reino'}
     assert places.titled('k_england', {'tier': 'kingdom', 'name': 'Inglaterra'}, words) == 'el Reino de Inglaterra'
 
@@ -124,8 +124,8 @@ def test_every_kind_of_province_default_map_names_is_read_from_a_list_and_from_a
     map layer does not know would be the same silence."""
     text = (pathlib.Path(paths.require('GAME')) / 'game' / 'map_data' / 'default.map').read_text(
         encoding='utf-8', errors='replace')
-    named = {found.group(1) for found in mapdata.KIND_LINE.finditer(text)}
-    assert named == set(mapdata.KINDS)
+    named = {found.group(1) for found in mapfiles.KIND_LINE.finditer(text)}
+    assert named == set(mapfiles.KINDS)
     assert atlas.world.kinds[1464] == atlas.world.kinds[730] == 'impassable_mountains'
     assert atlas.world.kinds[632] == 'sea_zones'                 # `sea_zones = RANGE { 632 641 }`
     assert atlas.water(730) == 'impassable terrain' and atlas.water(632)

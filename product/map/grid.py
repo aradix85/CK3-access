@@ -22,7 +22,7 @@ Product side: nothing here loads a measuring tool.
 import collections
 from typing import NamedTuple
 
-from product.disk import mapdata
+from product.disk import mapfiles
 from product.map import places
 from product.voice import wording
 
@@ -54,7 +54,7 @@ class Grid:
     def __init__(self, atlas: places.Places, size: int) -> None:
         self.atlas = atlas
         world = atlas.world
-        numbers = mapdata.province_image()
+        numbers = mapfiles.province_image()
         self.height, width = numbers.shape
         self.size = size
         self.columns, self.rows = -(-width // size), -(-self.height // size)
@@ -65,7 +65,7 @@ class Grid:
                 name = world.name(county)
                 self.marks[self.cell_at(point)].append(Mark(name, places.Named(name, {county: county}, False), point))
         for province, kind in world.kinds.items():
-            if kind in mapdata.WATER and province in world.centres:
+            if kind in mapfiles.WATER and province in world.centres:
                 point = (float(world.centres[province][0]), float(world.centres[province][1]))
                 name = atlas.water(province)
                 self.marks[self.cell_at(point)].append(Mark(name, places.Named(name, {}, False, province), point))

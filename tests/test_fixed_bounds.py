@@ -13,7 +13,7 @@ import numpy
 import pytest
 
 from product.derivation import layout, search
-from product.disk import mapdata
+from product.disk import mapfiles
 from product.engine import channel, widgettree
 from product.model import anchor, records
 
@@ -158,7 +158,7 @@ def test_the_second_block_proves_the_slots_of_a_block(monkeypatch: pytest.Monkey
 def test_two_provinces_touch_whatever_their_numbers() -> None:
     """20000 stood in the packing as the most a province number could be; 1.21 has 13474."""
     numbers = numpy.array([[1, 1, 25000], [30000, 30000, 25000]], dtype=numpy.int32)
-    assert mapdata.touching(numbers) == {(1, 25000), (1, 30000), (25000, 30000)}
+    assert mapfiles.touching(numbers) == {(1, 25000), (1, 30000), (25000, 30000)}
 
 
 def test_a_long_name_is_read_at_its_own_length_because_the_page_after_it_may_be_unreadable(monkeypatch: pytest.MonkeyPatch) -> None:

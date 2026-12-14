@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from product.disk import gamewords, mapdata
+from product.disk import gamewords, mapdata, mapfiles
 from product.map import tallies
 from product.reader import readerkeys
 from product.reading import icons
@@ -60,8 +60,8 @@ def test_the_keys_the_code_builds_from_a_name_all_stand_in_the_english_file() ->
     keys = {base(key) for key in ENGLISH}
     assert {readerkeys.does(key) for key in readerkeys.KEYS}         # every key of the reader says what it does
     assert {f'icon_{name}' for name in icons.STATES} <= keys
-    assert {f'edge_{kind}' for kind in mapdata.KINDS} <= keys
-    assert {f'crossing_{how}' for _, _, how in mapdata.special_links()} <= keys
+    assert {f'edge_{kind}' for kind in mapfiles.KINDS} <= keys
+    assert {f'crossing_{how}' for _, _, how in mapfiles.special_links()} <= keys
     assert {f'direction_{name}' for name in mapdata.COMPASS.values()} <= keys
     assert {f'tally_{which}_{kind.lower()}' for which in ('foreign', 'own') for kind in tallies.GROUPS} <= keys
 

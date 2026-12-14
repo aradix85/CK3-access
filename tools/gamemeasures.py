@@ -111,10 +111,10 @@ _MAP: dict[str, int] = {}
 
 def map_layer(what: str) -> int:
     """A count of the static map layer, recomputed from the game files, all held after the first call."""
-    from product.disk import mapdata
+    from product.disk import mapdata, mapfiles
     if not _MAP:
-        numbers = mapdata.province_image()
-        _MAP['pairs'] = len(mapdata.touching(numbers))
+        numbers = mapfiles.province_image()
+        _MAP['pairs'] = len(mapfiles.touching(numbers))
         world = mapdata.Map()
         _MAP['provinces'] = len(world.centres)
         _MAP['counties'] = len(set(world.county_of.values()))

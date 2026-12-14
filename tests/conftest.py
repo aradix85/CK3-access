@@ -5,7 +5,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from product.disk import gamewords, mapdata
+from product.disk import gamewords, mapscripts
 from product.voice import speech
 
 
@@ -14,7 +14,7 @@ def english() -> Iterator[None]:
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(gamewords, 'game_language', lambda: 'english')
         gamewords.localization.cache_clear()
-        mapdata.titles.cache_clear()
+        mapscripts.titles.cache_clear()
         yield
 
 

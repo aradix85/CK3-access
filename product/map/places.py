@@ -32,7 +32,7 @@ import pathlib
 import re
 from typing import NamedTuple
 
-from product.disk import datatypes, gamewords, mapdata
+from product.disk import datatypes, gamewords, mapdata, mapfiles, mapscripts
 from product.engine import widgettree
 from product.model import counties, numbering, records
 from product.voice import wording
@@ -46,7 +46,7 @@ CODE = re.compile('\x15(!|[^ !]* )')
 BARONY_KINDS = ('Province', 'Holding')
 PLACE_KINDS = ('Title', *BARONY_KINDS)
 # What is said stands in the language file, `place_`, in the order a press of the key goes
-# through it. What else than a county a county can border is said as `mapdata.province_kinds`
+# through it. What else than a county a county can border is said as `mapfiles.province_kinds`
 # names it, `edge_` and the kind, where the game gives that province no name: how many provinces
 # of a river it touches is nothing to a player, that it lies on one is. Impassable mountains are
 # deserts and wastes too, the Eastern Sahara and the Siberian Wastes, and the game's own tooltip on
@@ -156,10 +156,10 @@ def position(shown: str, bearing: str, kilometres: float, days: float | None) ->
 def tier(key: str, words: dict[str, str]) -> str:
     """The word the game shows for the tier of a title, in its language: `kingdom` is Kingdom,
     Reino in Spanish."""
-    return words[mapdata.TIERS[key[0]]]
+    return words[mapscripts.TIERS[key[0]]]
 
 
-def titled(key: str, title: mapdata.Title, words: dict[str, str]) -> str:
+def titled(key: str, title: mapscripts.Title, words: dict[str, str]) -> str:
     """A title as the game names it: with its tier, "the Kingdom of England", or by its name alone
     where its file sets `definite_form`, "Holy Roman Empire", as the localisation shows that form
     (`TITLE_DEFINITE_FORM` is "$TITLE$"; 95 titles on 1.21.1.1).
@@ -215,7 +215,7 @@ class Places:
         key, kind = self.world.keys.get(number, ''), self.world.kinds.get(number)
         if key in self.words:
             return self.words[key]
-        return wording.say(f'edge_{kind}') if kind in mapdata.KINDS else ''
+        return wording.say(f'edge_{kind}') if kind in mapfiles.KINDS else ''
 
     def edge(self, county: str) -> str | None:
         """What a county borders besides counties, each by its name where the game gives one,
@@ -223,7 +223,7 @@ class Places:
         said: list[str] = []
         for number in sorted(self.world.shores.get(county, set())):
             word = self.water(number)
-            if self.world.kinds.get(number) in mapdata.KINDS and word not in said:
+            if self.world.kinds.get(number) in mapfiles.KINDS and word not in said:
                 said.append(word)
         return wording.say('place_edge', water=', '.join(said)) if said else None
 

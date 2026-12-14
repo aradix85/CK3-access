@@ -28,7 +28,7 @@ from typing import TypeVar
 
 from product import terminal
 from product.derivation import offsets
-from product.disk import database, mapdata
+from product.disk import database, mapscripts
 from product.engine import channel
 from product.model import anchor, records
 
@@ -84,13 +84,13 @@ def _key_test(known: set[str]) -> re.Pattern[str]:
 def on_disk(kind: str) -> set[str]:
     """Every key of this database as the files give it, mods merged in the engine's own order.
 
-    Titles come from `mapdata.titles` rather than `database.entries`, because `landed_titles`
+    Titles come from `mapscripts.titles` rather than `database.entries`, because `landed_titles`
     nests five levels deep and a title is told from the other keys inside a block by its tier
     letter. That walk lives in one place; repeating the rule here would give two answers to the
     question of what a title key is.
     """
     if kind == 'title':
-        return set(mapdata.titles())
+        return set(mapscripts.titles())
     return {key for key, _, _ in database.entries(kind)}
 
 

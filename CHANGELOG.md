@@ -4,14 +4,9 @@ Outcomes, newest day first. No release yet.
 
 ## 2026-12-14
 - What a player gets stands in product/, the measuring tools in tools/; a test holds the reader to exactly product/ and product/ to nothing of tools/. The reader says the same.
-- The reading rule is ten files of one subject each, the longest 247 lines, and reading a harvested window by hand is python -m tools.ck3.readout. The reader says the same.
-- The derivation is eight files of one subject each, the longest 277 lines; python -m tools.ck3.showfields prints what a start derives. It derives the same offsets.
-- The reader is a base class with its state and one subclass per subject of keys, eight files, the longest 341 lines; every key heard in the game as before.
-- The window map is six files of one subject each, the longest 213 lines; its key plan reads as before.
-- The openers round is five files of one subject each, the longest 254 lines; its buttons and chains read off disk as before.
-- The check is five files: measures of the disk and of the game, checks of the documents and of the code, and the claims. It reports as before.
-- The gui reader is five files: grammar, files in load order, expansion, windows, and the game's sentences. The reader says the same.
-- The harvest is six files of one subject each, the longest 250 lines, its stop conditions in one of them; what it derives off disk reads as before.
+- The reading rule, derivation, reader, gui reader and map layer are files of one subject each, none over 341 lines; the reader says the same and derives the same offsets.
+- The window map, openers round, harvest and check are split the same way, each reading and reporting as before.
+- By hand: python -m tools.ck3.readout reads a harvested window, tools.ck3.showfields prints the derivation, tools.ck3.mapcounts the counts of the map.
 - product/ has one folder per capability, from disk to reader, and a test holds each folder to the ones below it; every file of code is on LF, also held by a test.
 
 ## 2026-12-13
