@@ -5,7 +5,7 @@ Usage:  python -m tools.ck3.characters <pid> [<number> ...]
 import sys
 
 from product.model import anchor, records
-from tools import terminal
+from product.voice import terminal
 
 
 def main() -> None:

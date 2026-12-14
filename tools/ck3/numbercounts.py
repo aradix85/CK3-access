@@ -7,7 +7,7 @@ import sys
 
 from product.model import numbering
 from product.model.numberdb import CLASSES, on_disk
-from tools import terminal
+from product.voice import terminal
 
 
 def main(pid: int) -> None:

@@ -14,7 +14,7 @@ import sys
 import time
 
 from product.engine import click
-from tools import terminal
+from product.voice import terminal
 from tools.ck3 import (
     chainstep,
     gamecontrol,

@@ -49,7 +49,7 @@ from product.disk import guimap
 from product.engine import channel, click, geometry, onscreen, widgettree
 from product.model import records
 from product.reader import hud
-from tools import terminal
+from product.voice import terminal
 from tools.ck3 import (
     buttonpress,
     chaingoals,

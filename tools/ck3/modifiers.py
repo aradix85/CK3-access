@@ -15,8 +15,7 @@ import sys
 import time
 
 from product.engine import channel, gamewindow
-from product.voice import speech
-from tools import terminal
+from product.voice import speech, terminal
 from tools.ck3 import gamecontrol, states
 from tools.ck3.roundguard import paused, require_pause
 

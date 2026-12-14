@@ -27,7 +27,7 @@ from collections.abc import Iterable, Iterator
 
 from product import paths
 from product.disk import database, guifiles
-from tools import terminal
+from product.voice import terminal
 
 OUT = os.path.join(paths.REPORTS, 'unsolicited.json')
 TOKEN = re.compile(r'#[^\n]*|"[^"]*"|[{}=]|[^\s{}="#]+')

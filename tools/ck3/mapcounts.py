@@ -4,7 +4,7 @@ Usage:  python -m tools.ck3.mapcounts
 """
 
 from product.disk import mapdata
-from tools import terminal
+from product.voice import terminal
 
 
 def main() -> None:

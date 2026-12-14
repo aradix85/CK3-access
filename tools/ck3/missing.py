@@ -61,7 +61,7 @@ from typing import TypedDict
 from product import paths
 from product.disk import guimap
 from product.engine import hotkeys
-from tools import terminal
+from product.voice import terminal
 from tools.ck3 import chaingoals, harvestrecord, pairingreport, windowkeys
 
 REPORT = os.path.join(paths.REPORTS, 'missing.json')

@@ -17,7 +17,8 @@ from collections.abc import Callable
 from typing import NotRequired, TypedDict
 
 from product import paths
-from tools import codechecks, docchecks, gamemeasures, measures, terminal
+from product.voice import terminal
+from tools import codechecks, docchecks, gamemeasures, measures
 
 
 class Claim(TypedDict):

@@ -55,8 +55,7 @@ from collections.abc import Callable
 from product import paths
 from product.disk import guimap
 from product.engine import click, gamewindow, geometry, onscreen, widgettree
-from product.voice import speech
-from tools import terminal
+from product.voice import speech, terminal
 from tools.ck3 import (
     buttonpress,
     chaingoals,

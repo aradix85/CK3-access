@@ -1,4 +1,4 @@
-"""What a script prints, readable whatever the game holds."""
+"""What the reader or a script prints, readable whatever the game holds."""
 import io
 import sys
 

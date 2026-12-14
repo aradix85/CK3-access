@@ -23,7 +23,7 @@ import sys
 from typing import TypedDict
 
 from product.disk import mapdata
-from tools import terminal
+from product.voice import terminal
 from tools.ck3 import savegame
 
 PLAN = re.compile(r'\n\t\t\d+=\{')

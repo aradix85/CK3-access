@@ -8,7 +8,7 @@ import time
 
 from product.engine import channel
 from product.reader import notices, readerexplain, readerhelp, readerkeys, readerlines, readerplaces
-from product.voice import speech, wording
+from product.voice import speech, terminal, wording
 
 POLL = 400          # milliseconds the DLL waits for a key before answering with nothing
 
@@ -88,6 +88,9 @@ def main() -> None:
     `--echo` writes every line said and every key handed to this process's output, `--mute` keeps
     NVDA silent; a player's version has neither."""
     pid = int(sys.argv[1])
+    # Written to a file, the echo stopped the reader at the ū of Ghurshah Sūrí, which the code page
+    # of Windows has not (14 December 2026).
+    terminal.utf8()
     if '--echo' in sys.argv:
         speech.ECHO = sys.stdout
     if '--mute' not in sys.argv:

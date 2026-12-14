@@ -20,8 +20,7 @@ from typing import NoReturn
 from product import paths
 from product.derivation import derive, offsets
 from product.engine import channel, onscreen
-from product.voice import speech
-from tools import terminal
+from product.voice import speech, terminal
 
 # Takes the place of the NVDA client once `main` runs; importing this module changes nothing.
 heard = speech.Recorder()

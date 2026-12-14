@@ -15,7 +15,7 @@ import sys
 
 from product.disk import mapdata
 from product.model import numberdb, numbering, records
-from tools import terminal
+from product.voice import terminal
 
 
 class Seats:

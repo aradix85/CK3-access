@@ -33,7 +33,8 @@ import time
 from product import paths
 from product.engine import channel, widgettree
 from product.model import records
-from tools import ocr, terminal, windowgrab
+from product.voice import terminal
+from tools import ocr, windowgrab
 from tools.ck3 import gamecontrol, savegame
 from tools.ck3.quit_game import PAUSE_MENU, escape_to, look, press, ready
 

@@ -18,7 +18,7 @@ import time
 from product import paths
 from product.disk import guimap
 from product.engine import click, geometry, widgettree
-from tools import terminal
+from product.voice import terminal
 from tools.ck3 import buttonpress, chaingoals, gamecontrol, viewbuttons
 from tools.ck3.roundguard import free_memory, game_date, require_pause
 

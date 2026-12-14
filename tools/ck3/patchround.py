@@ -31,7 +31,8 @@ from product.derivation import derive, tooltiproot
 from product.engine import hotkeys
 from product.model import numberdb, numbering, records
 from product.reading import livewindow
-from tools import restore_launcher, terminal
+from product.voice import terminal
+from tools import restore_launcher
 from tools.ck3 import (
     answerkey,
     calibrate,

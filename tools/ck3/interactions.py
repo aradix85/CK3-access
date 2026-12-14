@@ -33,7 +33,7 @@ from product.disk import guimap
 from product.engine import channel, click, onscreen, recorded, widgettree
 from product.model import records
 from product.reading import livewindow
-from tools import terminal
+from product.voice import terminal
 from tools.ck3 import (
     buttonpress,
     chaingoals,

@@ -21,7 +21,7 @@ import sys
 from product.derivation import offsets
 from product.engine import channel
 from product.model import anchor, conversion, counties, numberdb, numbering, records, wars
-from tools import terminal
+from product.voice import terminal
 from tools.ck3 import savegame
 
 WINDOW = 1 << 16        # how far around the faith database the manager is looked for, either way

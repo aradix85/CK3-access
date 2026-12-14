@@ -20,7 +20,7 @@ import time
 from product import paths
 from product.derivation import offsets
 from product.disk import guimap
-from tools import terminal
+from product.voice import terminal
 from tools.ck3 import gamecontrol, keyround, shortcutround, windowkeys, windowroutes
 
 
