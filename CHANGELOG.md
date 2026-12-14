@@ -7,6 +7,7 @@ Outcomes, newest day first. No release yet.
 - The reading rule is ten files of one subject each, the longest 247 lines, and reading a harvested window by hand is python -m tools.ck3.readout. The reader says the same.
 - The derivation is eight files of one subject each, the longest 277 lines; python -m tools.ck3.showfields prints what a start derives. It derives the same offsets.
 - The reader is a base class with its state and one subclass per subject of keys, eight files, the longest 341 lines; every key heard in the game as before.
+- The window map is six files of one subject each, the longest 213 lines; its key plan reads as before.
 - product/ has one folder per capability, from disk to reader, and a test holds each folder to the ones below it; every file of code is on LF, also held by a test.
 
 ## 2026-12-13

@@ -813,6 +813,13 @@ returns a pair, passed on as one thing, costs a run.
 | `derive_layout(pid, save)` | value | - |
 | `main()` | nothing | - |
 
+## tools\ck3\gamecontrol.py
+*The running game as the measuring tools drive it: what is drawn, the bare screen and the console.*
+
+| call | returns | does |
+|---|---|---|
+| `console_drawn(nodes)` | value | Is the console on screen, by `onscreen.shown` on `console_window`? |
+
 ## tools\ck3\hand.py
 *Windows by hand, along presses the files cannot route.*
 
@@ -889,6 +896,17 @@ returns a pair, passed on as one thing, costs a run.
 | `legs(save)` | 2-tuple | The first legs not yet arrived of the plans of one save, and how many plans gave none: not |
 | `spread(ours, theirs)` | value | How far the answers lie from the game's, as a share of the game's. |
 | `main()` | nothing | - |
+
+## tools\ck3\keyround.py
+*The key round inside windows: each opened along a player route, its keys pressed, and what*
+
+| call | returns | does |
+|---|---|---|
+| `shown_texts(game, name, text_classes)` | NoneType of value | The texts of window `name` drawn now, read on text classes only, in draw order; None if it |
+| `text_classes_of(pid)` | set | Where the text classes have their vtables in this run: the only widgets whose text is read. |
+| `key_effect(game, name, text_classes, standing, before, keys, toggles)` | 3-tuple | What a key just pressed in `name` did against what stood once it was open, as (what, its |
+| `keys_in_place(game, name)` | value | Presses every key of `name` where it stands, for a window that cannot be opened again, and |
+| `window_keys_round(game, names, by_hand)` | value | Opens each window along its player route, presses every key in it that only changes |
 
 ## tools\ck3\missing.py
 *Which mapped windows have no record from a player's route yet, and how a player gets to each.*
@@ -1038,6 +1056,16 @@ returns a pair, passed on as one thing, costs a run.
 | `character_index(text)` | dict | Character number -> where its block starts, in one pass. |
 | `player(text)` | value | The character number of the player. |
 
+## tools\ck3\shortcutround.py
+*The key round on the bare screen: which key opens which window, with or without a modifier.*
+
+| call | returns | does |
+|---|---|---|
+| `modified_keys()` | value | Binding -> (spelling, modifier keys, key) for every name in `MODIFIED`, as the file binds it. |
+| `press(spelling)` | nothing | Presses a key as the map spells it, `F1` or `shift+F1`, a combination through the channel's |
+| `shortcut_round(game, presses=None)` | value | Which key opens which window, one key a test from the bare screen and every window shut |
+| `keys_only(pid, modified=False)` | nothing | Only the key round, with `modified` the bindings of `MODIFIED` through `combo`, its findings |
+
 ## tools\ck3\start_game.py
 *Starts CK3 with the channel inside it, in one action.*
 
@@ -1083,34 +1111,36 @@ returns a pair, passed on as one thing, costs a run.
 | `warnings()` | value | Important action type -> its actions; an `alert` stands in the top bar, `action` in the list |
 | `main()` | nothing | - |
 
-## tools\ck3\windowmap.py
-*Phase 0 of the sweep: which window can be opened by which route?*
+## tools\ck3\windowkeys.py
+*The keys inside a window as its gui files declare them, which of them only change the view,*
 
 | call | returns | does |
 |---|---|---|
-| `pressed(how)` | dict | A route given by hand: a key, `button:<name>` for a button on the bare screen, or |
-| `window_bindings(only=None)` | value | Window -> every shortcut its widgets declare, with what pressing it calls. Disk only; |
-| `window_keys_plan()` | nothing | Print what a key round inside the windows would press, and what it leaves to a person. |
-| `binding_names(binding, bound, numbers=None)` | list of value | The shortcut names one declared binding stands for. |
-| `presses_for(rows, bound)` | value | (binding, keys, toggles) to press in one window: every view-only row, once, the first three |
-| `shown_texts(game, name, text_classes)` | NoneType of value | The texts of window `name` that are on the screen now, in draw order; None if it is not drawn. |
-| `text_classes_of(pid)` | set | Where the text classes have their vtables in this run: the only widgets whose text is read. |
-| `key_effect(game, name, text_classes, standing, before, keys, toggles)` | 3-tuple | What a key just pressed in `name` did, against what stood once it was open and the texts it |
-| `shutting_last(presses)` | value | The keys with the ones that shut the window by their name at the end: a confirmation, and |
-| `steps_for(presses)` | value | The presses of one window in the order a round makes them, each with the tab it goes in on: |
-| `keys_moved(kept, found, bound)` | value | Window -> (the keys its round pressed that the files give it no longer, the keys they give it |
-| `keys_in_place(game, name)` | value | Press every key of `name`, standing open, where it stands, and say per key what happened, as |
-| `window_keys_round(game, names, by_hand)` | value | Open each window along its route, press every key in it that only changes the view, and say |
-| `modified_keys()` | value | Binding -> (spelling, modifier keys, key) for every name in `MODIFIED`, as the file binds it. |
-| `press(spelling)` | nothing | Press a key as the map spells it - `F1`, or a combination such as `shift+F1` - from inside. |
-| `windows_on_disk()` | value | Every window the gui files declare, with the path the console wants and how it is declared. |
-| `console_drawn(nodes)` | value | Is the console on screen? From the flag byte of `console_window`. |
-| `shortcut_round(game, presses=None)` | value | Which shortcut opens which window? One key per test, and every window shut again. |
-| `create_round(game, windows, limit=None)` | value | Try every window with GUI.CreateWidget, and clean up immediately. |
-| `unmapped(pid, game=None)` | 3-tuple | Which windows the running game built that the map on disk does not know. |
-| `store_window_keys(pid, found)` | nothing | Add a round of keys inside windows to `reports\window_keys.json`, per window, with the |
-| `keys_only(pid, modified=False)` | nothing | Only the key round, and add what it finds to the map without touching anything else in it. |
+| `window_bindings(only=None)` | value | Window -> every shortcut its widgets declare, filed under the innermost window, with what |
+| `window_keys_plan()` | nothing | Prints what a key round inside the windows would press and what it leaves to a person, |
+| `binding_names(binding, bound, numbers=None)` | list of value | The shortcut names one declared binding stands for: itself, or of a computed name its |
+| `presses_for(rows, bound)` | value | (binding, keys, toggles) to press in one window: every view-only row once, the first three |
+| `shutting_last(presses)` | value | The keys with those that shut the window by their name, a confirmation and Escape, at the end. |
+| `steps_for(presses)` | value | The presses of one window in the order a round makes them, each with the tab it goes in on, |
+| `keys_moved(kept, found, bound)` | value | Window -> (keys its round pressed that the files no longer give it, keys they give it that |
+| `store_window_keys(pid, found)` | nothing | Adds a round of keys inside windows to the window keys report, per window with the |
+
+## tools\ck3\windowmap.py
+*Phase 0 of the sweep: which window opens by which route, written to reports/windows.json.*
+
+| call | returns | does |
+|---|---|---|
+| `create_round(game, windows, limit=None)` | value | Tries every window with GUI.CreateWidget, and clears it again at once. |
+| `unmapped(pid, game=None)` | 3-tuple | (windows the running game built that the gui files do not declare, the live names, the |
 | `main()` | nothing | - |
+
+## tools\ck3\windowroutes.py
+*The routes of the window map, per window how it opens, and every window the gui files declare.*
+
+| call | returns | does |
+|---|---|---|
+| `pressed(how)` | dict | A route given by hand: a key, `button:<name>` for a button on the bare screen, or `event:<id>` |
+| `windows_on_disk()` | value | Every window the gui files declare (`guimap.windows`), with its virtual path and whether |
 
 ## tools\ck3\witness.py
 *The reader beside the recogniser: what a capture shows that the reader does not say.*

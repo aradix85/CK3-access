@@ -33,7 +33,7 @@ from product.disk import guimap
 from product.engine import channel, click, onscreen, recorded, widgettree
 from product.model import records
 from product.reading import livewindow
-from tools.ck3 import harvest, openers, windowmap
+from tools.ck3 import gamecontrol, harvest, openers, windowroutes
 
 MENU = 'character_interaction_menu_window'
 RIGHT = openers.Goal('right', 'DefaultOnCharacterRightClick')
@@ -94,7 +94,7 @@ def rows(record: recorded.Record) -> tuple[str, dict[int, tuple[str | None, str,
     return name, out
 
 
-def read_menu(game: windowmap.Game, tables: guimap.Tables, source: str) -> Character:
+def read_menu(game: gamecontrol.Game, tables: guimap.Tables, source: str) -> Character:
     """Every row of the menu standing open, opened from `source`. **One category is expanded at a
     time:** pressing a second expander shut the first (29 October 2026), so each is pressed and read in turn."""
     found: dict[str, tuple[str, int | None, bool]] = {}
@@ -154,7 +154,7 @@ def main() -> None:
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
     pid = int(sys.argv[1])
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     click.game_classes = game.window_classes
     harvest.require_pause(game)
     _, player_name = records.player(pid)
@@ -163,7 +163,7 @@ def main() -> None:
     seen: dict[str, Character] = {}
     for argument in sys.argv[2:]:
         source, key, *step = argument.split(':', 2)
-        nodes, _ = harvest.open_window(game, source, windowmap.pressed(key), baseline)
+        nodes, _ = harvest.open_window(game, source, windowroutes.pressed(key), baseline)
         if nodes is None:
             raise SystemExit(f'{source} did not open along {key}')
         if step:

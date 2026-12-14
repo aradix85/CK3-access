@@ -49,7 +49,15 @@ from product.disk import guimap
 from product.engine import channel, click, onscreen, widgettree
 from product.model import records
 from product.reader import hud
-from tools.ck3 import harvest, openers, windowmap
+from tools.ck3 import (
+    gamecontrol,
+    harvest,
+    keyround,
+    openers,
+    shortcutround,
+    windowkeys,
+    windowroutes,
+)
 
 # What answers a window: the first option of an event, and the reject button of a request, or its
 # acknowledge button where the request needs no answer (read in the four interaction_*notification
@@ -76,7 +84,7 @@ ON_MAP = {'combat_window': ('combat_widget', 'CombatMapIcon.OnClick'),
           'task_contract': ('task_contract_icon', "ToggleGameViewData('task_contract')")}
 
 
-def set_clock(game: windowmap.Game, on: bool, baseline: set[str] | None = None) -> None:
+def set_clock(game: gamecontrol.Game, on: bool, baseline: set[str] | None = None) -> None:
     """Start the clock, or stop it by hand, and prove it on the bar at the bottom. A space is
     given three seconds to show: one second was once too short, so the next space turned the clock
     back again (measured 5 November 2026 on Harold).
@@ -115,7 +123,7 @@ def at_war(nodes: widgettree.Nodes) -> bool:
     return bool(onscreen.shown(nodes, button))
 
 
-def request_icons(game: windowmap.Game, nodes: widgettree.Nodes) -> list[int]:
+def request_icons(game: gamecontrol.Game, nodes: widgettree.Nodes) -> list[int]:
     """The icons of the requests that a click could reach. Each grows from nothing as it comes in,
     so one still growing is left for the next round."""
     icons = hud.icons_in(nodes, hud.REQUESTS)
@@ -126,7 +134,7 @@ def request_icons(game: windowmap.Game, nodes: widgettree.Nodes) -> list[int]:
     return [a for a in icons if click.on_screen(a, nodes, scales, classes) is None]
 
 
-def map_spot(game: windowmap.Game, nodes: widgettree.Nodes, window: str) -> tuple[int, int] | None:
+def map_spot(game: gamecontrol.Game, nodes: widgettree.Nodes, window: str) -> tuple[int, int] | None:
     """Where a click on the map opens `window` (`ON_MAP`): the middle of the first button below its
     widget that a click reaches, in the order of the tree, or None while none is drawn there. The
     battle's button is the widget's one child; a contract's sits two levels down."""
@@ -155,7 +163,7 @@ def middle(nodes: widgettree.Nodes, address: int) -> tuple[int, int]:
     return int(x + width / 2), int(y + height / 2)
 
 
-def click_request(game: windowmap.Game, right: bool = False) -> tuple[widgettree.Nodes, set[str]]:
+def click_request(game: gamecontrol.Game, right: bool = False) -> tuple[widgettree.Nodes, set[str]]:
     """Click the first request icon, or with `right` take it away with a right click: the tree
     then, and the windows that came up. Done when a window came up or the icons grew fewer. The icon
     is asked anew, for the bar builds its icons anew, and between the round that saw them and the
@@ -201,7 +209,7 @@ def click_request(game: windowmap.Game, right: bool = False) -> tuple[widgettree
 
 
 
-def option(game: windowmap.Game, window: str,
+def option(game: gamecontrol.Game, window: str,
            tables: guimap.Tables) -> tuple[openers.Goal, openers.Spot, tuple[int, int]] | None:
     """The first answer in `window` that a click reaches, or None. An option the game has switched
     off is no spot (`openers.reachable_spots`): the first option a click reached in "A Vision in
@@ -215,7 +223,7 @@ def option(game: windowmap.Game, window: str,
     return None
 
 
-def answer(game: windowmap.Game, baseline: set[str], tables: guimap.Tables) -> None:
+def answer(game: gamecontrol.Game, baseline: set[str], tables: guimap.Tables) -> None:
     """Answer every window beyond the bare screen, and shut what an answer leaves standing.
 
     **An answer can bring the next event up**, in the same window or another, a second or more
@@ -247,12 +255,12 @@ def main() -> None:
     out = paths.WORK if '--try' in sys.argv else harvest.OUT
     war = '--war' in sys.argv
     goals = [a for a in sys.argv[4:] if not a.startswith('--')]
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     click.game_classes = game.window_classes
     if hud.running(game.tree()):
         raise SystemExit('the clock is running: pause the game first')
     tables = guimap.tables()
-    windows: dict[str, windowmap.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
+    windows: dict[str, windowroutes.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
     # Escape shuts no event, so one standing at the start would count as the bare screen.
     drawn = game.bare()
     baseline = {window for window in drawn if option(game, window, tables) is None}
@@ -282,7 +290,7 @@ def main() -> None:
         print(f"{window}: {int(found['widgets'])} widgets, {int(found['confirmed'])}/{int(found['boxes'])} "
               f'text boxes confirmed; {route}')
         if out == harvest.OUT:
-            windowmap.store_window_keys(pid, {window: windowmap.keys_in_place(game, window)})
+            windowkeys.store_window_keys(pid, {window: keyround.keys_in_place(game, window)})
 
     def wanted(window: str) -> bool:
         return window not in recorded and (out != harvest.OUT or window in goals
@@ -297,7 +305,7 @@ def main() -> None:
     # war the console ended stood there, and the first round said it came with the clock running,
     # while a war that ends with the clock running stops it (measured 7 November 2026 on Harold).
     earlier = len(request_icons(game, game.tree()))
-    windowmap.press(speed)
+    shortcutround.press(speed)
     deadline = time.time() + minutes * 60
     stood: float | None = None          # since when the clock has stood with nothing open
     try:

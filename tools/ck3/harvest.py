@@ -54,7 +54,7 @@ from product.engine import channel, click, hotkeys, onscreen, recorded, widgettr
 from product.model import records
 from product.reader import hud
 from tools import ocr, windowgrab
-from tools.ck3 import windowmap
+from tools.ck3 import gamecontrol, shortcutround, windowroutes
 
 if TYPE_CHECKING:
     # openers imports this module, so only the checker may see it.
@@ -154,7 +154,7 @@ def game_date(nodes: widgettree.Nodes) -> str | None:
     return None
 
 
-def unpaused(game: windowmap.Game) -> str | None:
+def unpaused(game: gamecontrol.Game) -> str | None:
     """Why the clock cannot be trusted to stand through a round, or None when it can. Measured, not
     assumed - a running clock makes the round unrepeatable and can kill the character halfway through.
 
@@ -180,11 +180,11 @@ def unpaused(game: windowmap.Game) -> str | None:
     return None
 
 
-def paused(game: windowmap.Game) -> bool:
+def paused(game: gamecontrol.Game) -> bool:
     return unpaused(game) is None
 
 
-def require_pause(game: windowmap.Game, where: str = '') -> None:
+def require_pause(game: gamecontrol.Game, where: str = '') -> None:
     """Stop with a sentence unless the clock stands for a round (`unpaused`); `where` says after
     what, in a round that asks between its windows."""
     why = unpaused(game)
@@ -192,7 +192,7 @@ def require_pause(game: windowmap.Game, where: str = '') -> None:
         raise SystemExit(f"{where + ': ' if where else ''}{why}")
 
 
-def header(game: windowmap.Game, baseline: set[str]) -> Header:
+def header(game: gamecontrol.Game, baseline: set[str]) -> Header:
     """What every record of one round shares, read now: when, the build, the date, the bare
     screen, the player and the derivation."""
     player, player_name = records.player(game.pid)
@@ -274,7 +274,7 @@ def confirmed(tree: list[recorded.Harvested], lines: list[Recognised],
     return boxes, seen, offscreen
 
 
-def click_routes(windows: dict[str, windowmap.Route]) -> dict[str, windowmap.Route]:
+def click_routes(windows: dict[str, windowroutes.Route]) -> dict[str, windowroutes.Route]:
     """Window -> the button that opens it, from `reports\\openers.json`.
 
     The third route, and the only one that gives a window its data. `GUI.CreateWidget` builds the
@@ -286,12 +286,12 @@ def click_routes(windows: dict[str, windowmap.Route]) -> dict[str, windowmap.Rou
     the button can be reached from: `found_in` says either the bare screen or the window it sits
     in, and that window is opened first, by its shortcut.
     """
-    out: dict[str, windowmap.Route] = {}
+    out: dict[str, windowroutes.Route] = {}
     for row in measured_buttons():
         for name in row.get('opens') or ():
             if name in out:
                 continue
-            route: windowmap.Route = {'click': True, 'button': row['widget'],
+            route: windowroutes.Route = {'click': True, 'button': row['widget'],
                                       'file': windows.get(name, {}).get('file'), 'drawn': True}
             if row['via'] == 'onclick' and row['target'] not in windows:
                 route['view'] = row['target']
@@ -305,7 +305,7 @@ def click_routes(windows: dict[str, windowmap.Route]) -> dict[str, windowmap.Rou
     return out
 
 
-def open_window(game: windowmap.Game, name: str, row: windowmap.Route,
+def open_window(game: gamecontrol.Game, name: str, row: windowroutes.Route,
                 baseline: set[str]) -> tuple[widgettree.Nodes | None, int]:
     """Open one window along the route phase 0 found for it, and prove it is drawn.
 
@@ -337,7 +337,7 @@ def open_window(game: windowmap.Game, name: str, row: windowmap.Route,
     tries = OPEN_TRIES if row.get('drawn') else 1
     for attempt in range(1, tries + 1):
         if shortcut:
-            windowmap.press(shortcut)
+            shortcutround.press(shortcut)
             for _ in range(14):
                 time.sleep(0.6)
                 if onscreen.shown(nodes, candidates):
@@ -352,7 +352,7 @@ def open_window(game: windowmap.Game, name: str, row: windowmap.Route,
                     _, _, drawn = game.state()
                     if parent in drawn:
                         break
-                    windowmap.press(key)
+                    shortcutround.press(key)
                     time.sleep(1.2)
                 else:
                     continue
@@ -391,7 +391,7 @@ def open_window(game: windowmap.Game, name: str, row: windowmap.Route,
     return None, tries
 
 
-def close_window(game: windowmap.Game, row: windowmap.Route, baseline: set[str]) -> bool:
+def close_window(game: gamecontrol.Game, row: windowroutes.Route, baseline: set[str]) -> bool:
     """Shut it again and wait until the state before it is back. Anything left open contaminates
     every window after this one, which is why this is a stop condition and not a warning.
 
@@ -408,7 +408,7 @@ def close_window(game: windowmap.Game, row: windowmap.Route, baseline: set[str])
         # Escape just shut - with a key that opens two windows at once the loop never ends.
         if shortcut:
             if attempt == 0:
-                windowmap.press(shortcut)
+                shortcutround.press(shortcut)
         elif row.get('event'):
             if attempt == 0:
                 answer_event(game, baseline)
@@ -429,7 +429,7 @@ def close_window(game: windowmap.Game, row: windowmap.Route, baseline: set[str])
     return False
 
 
-def answer_event(game: windowmap.Game, baseline: set[str]) -> None:
+def answer_event(game: gamecontrol.Game, baseline: set[str]) -> None:
     """Press the first option of every window standing that the baseline does not have.
 
     **An event shuts only on an answer**; Escape leaves it standing. Shift and a number does not
@@ -457,7 +457,7 @@ def settled(nodes: widgettree.Nodes, address: int) -> widgettree.Nodes:
     return widgettree.grafted(nodes, address, below)
 
 
-def record_window(game: windowmap.Game, name: str, nodes: widgettree.Nodes, header: Header, route: str,
+def record_window(game: gamecontrol.Game, name: str, nodes: widgettree.Nodes, header: Header, route: str,
                   attempts: int, file: str | None, started: float, views: list[str]) -> Record:
     """Everything this project can read of one drawn window, plus a capture. It stays open."""
     windows = [a for a, k in nodes.items() if k[0] in game.window_classes]
@@ -497,7 +497,7 @@ def record_window(game: windowmap.Game, name: str, nodes: widgettree.Nodes, head
             'boxes': boxes, 'confirmed': seen, 'offscreen': offscreen}
 
 
-def harvest(game: windowmap.Game, name: str, row: windowmap.Route, baseline: set[str],
+def harvest(game: gamecontrol.Game, name: str, row: windowroutes.Route, baseline: set[str],
             header: Header) -> tuple[Record | Refused, str | None]:
     """One window, from opening to the state coming back. Returns the record, or a reason."""
     started = time.time()
@@ -537,7 +537,7 @@ def stop_checks(pid: int, player: int, player_name: str | None, before: str) -> 
                          'reload the state and start the round again.')
 
 
-def came_up(game: windowmap.Game, before: set[str], looks: int) -> tuple[widgettree.Nodes, set[str]]:
+def came_up(game: gamecontrol.Game, before: set[str], looks: int) -> tuple[widgettree.Nodes, set[str]]:
     """The tree and the windows drawn beyond `before`, asked once a second until one is there,
     `looks` times at most."""
     for _ in range(looks):
@@ -548,7 +548,7 @@ def came_up(game: windowmap.Game, before: set[str], looks: int) -> tuple[widgett
     return nodes, drawn - before
 
 
-def chain_press(game: windowmap.Game, source: str, goal: 'openers.Goal', tables: guimap.Tables,
+def chain_press(game: gamecontrol.Game, source: str, goal: 'openers.Goal', tables: guimap.Tables,
                 showing: str | None = None) -> tuple[widgettree.Nodes, set[str], 'openers.Spot | None', str | None]:
     """In `source`, standing open, press what reaches `goal` and wait for what comes up: the tree
     then, the windows the press brought up, the widget pressed, and why nothing was pressed. The
@@ -613,7 +613,7 @@ def chain_press(game: windowmap.Game, source: str, goal: 'openers.Goal', tables:
         len(tries), source, 'nothing' if showing is None else f'nothing that shows {showing}')
 
 
-def window_shows(game: windowmap.Game, nodes: widgettree.Nodes, names: set[str], text: str) -> bool:
+def window_shows(game: gamecontrol.Game, nodes: widgettree.Nodes, names: set[str], text: str) -> bool:
     """Does one of the drawn windows called `names` show `text` anywhere in it, in a widget nothing
     hides? Case and markup do not count. How a right click is told apart: every portrait opens the
     same menu, and the menu names its character at the top (`character_name`, read in the harvested
@@ -664,7 +664,7 @@ def player_chains(names: list[str], direct: set[str],
         found.update(more)
 
 
-def open_along(game: windowmap.Game, name: str, direct: dict[str, windowmap.Route],
+def open_along(game: gamecontrol.Game, name: str, direct: dict[str, windowroutes.Route],
                chained: dict[str, 'openers.ChainRoute'], baseline: set[str],
                tables: guimap.Tables) -> tuple[widgettree.Nodes | None, int]:
     """Open `name` along a player route: its key or click, or the chain from a window that opens
@@ -684,9 +684,9 @@ def open_along(game: windowmap.Game, name: str, direct: dict[str, windowmap.Rout
     return None, 0
 
 
-def chain_step(game: windowmap.Game, route: 'openers.ChainRoute', source: str,
-               direct: dict[str, windowmap.Route], chained: dict[str, 'openers.ChainRoute'],
-               windows: dict[str, windowmap.Route], baseline: set[str],
+def chain_step(game: gamecontrol.Game, route: 'openers.ChainRoute', source: str,
+               direct: dict[str, windowroutes.Route], chained: dict[str, 'openers.ChainRoute'],
+               windows: dict[str, windowroutes.Route], baseline: set[str],
                header: Header, tables: guimap.Tables) -> tuple[list[ChainRecord] | None, str | None]:
     """One chain route from one of its sources: open the source along its own route, press what
     reaches the goal inside it, record the window that comes up, and put the state back. Returns
@@ -697,7 +697,7 @@ def chain_step(game: windowmap.Game, route: 'openers.ChainRoute', source: str,
     """
     click.game_classes = game.window_classes
     started = time.time()
-    back: windowmap.Route = {'click': True}         # close on Escape until the baseline is back
+    back: windowroutes.Route = {'click': True}         # close on Escape until the baseline is back
     nodes, attempts = open_along(game, source, direct, chained, baseline, tables)
     if nodes is None:
         return None, (f'source {source} did not open'
@@ -793,7 +793,7 @@ def note_view(window: str, view: str) -> None:
         path.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8')
 
 
-def chain_round(game: windowmap.Game, pid: int, windows: dict[str, windowmap.Route], wanted: list[str],
+def chain_round(game: gamecontrol.Game, pid: int, windows: dict[str, windowroutes.Route], wanted: list[str],
                 baseline: set[str], header: Header, player: int, player_name: str | None) -> None:
     """Every chain route the files offer from a window this round can open by itself: by a key, a
     click, or a chain from such a window, as many steps deep as the files go (`player_chains`).
@@ -870,7 +870,7 @@ def main() -> None:
         raise SystemExit('--click and --chain are two rounds; run them one after the other')
     wanted = [a for a in arguments if not a.startswith('--')]
     os.makedirs(OUT, exist_ok=True)
-    windows: dict[str, windowmap.Route] = json.loads(pathlib.Path(MAP).read_text(encoding='utf-8'))['windows']
+    windows: dict[str, windowroutes.Route] = json.loads(pathlib.Path(MAP).read_text(encoding='utf-8'))['windows']
     if by_click:
         windows = click_routes(windows)
     names = [] if by_chain else (wanted or sorted(windows))
@@ -878,7 +878,7 @@ def main() -> None:
     if unknown:
         raise SystemExit('no {} route for: {}'.format('click' if by_click else 'phase 0', ', '.join(unknown)))
 
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     click.game_classes = game.window_classes      # a click asks what lies over its button
     require_pause(game)
     # Only a round that builds windows through the console touches it, and only with -debug_mode

@@ -35,7 +35,7 @@ import time
 from product import terminal
 from product.engine import channel, gamewindow
 from product.voice import speech
-from tools.ck3 import states, windowmap
+from tools.ck3 import gamecontrol, states
 from tools.ck3.harvest import paused, require_pause
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
@@ -144,7 +144,7 @@ def counted() -> dict[str, int]:
     return out
 
 
-def drawn_after(game: windowmap.Game, wanted: str) -> set[str]:
+def drawn_after(game: gamecontrol.Game, wanted: str) -> set[str]:
     seconds: float = 6.0
     deadline = time.time() + seconds
     while True:
@@ -154,7 +154,7 @@ def drawn_after(game: windowmap.Game, wanted: str) -> set[str]:
         time.sleep(0.3)
 
 
-def back_to(game: windowmap.Game, baseline: set[str], first_key: int) -> bool:
+def back_to(game: gamecontrol.Game, baseline: set[str], first_key: int) -> bool:
     """Shut what opened with posted keys, and prove the state is back."""
     channel.ask(f'sendkey {int(first_key)}')
     for _ in range(4):
@@ -168,7 +168,7 @@ def back_to(game: windowmap.Game, baseline: set[str], first_key: int) -> bool:
 
 def main(pid: int) -> None:
     print('state:', states.wait(pid), flush=True)
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     baseline = game.bare()
     require_pause(game)
     print('counter:', ' | '.join(line for line in channel.ask('count').split('\n') if line.startswith('count')))

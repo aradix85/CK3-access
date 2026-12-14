@@ -47,7 +47,7 @@ from product import paths, terminal
 from product.disk import guimap
 from product.engine import channel, click, onscreen, recorded, widgettree
 from product.reading import livewindow, pairing
-from tools.ck3 import windowmap
+from tools.ck3 import gamecontrol, windowroutes
 from tools.ck3.harvest import FREE_MEMORY_FLOOR, free_memory, game_date, require_pause
 
 OUT = os.path.join(paths.REPORTS, 'openers.json')
@@ -169,7 +169,7 @@ def buttons_on_disk() -> list[Button]:
     added where the name is still free, so a widget that opens a view itself always wins - the
     child is settled before its parent, and without that rule it would shadow the parent's own row.
     """
-    windows = set(json.loads(pathlib.Path(windowmap.OUT).read_text(encoding='utf-8'))['windows'])
+    windows = set(json.loads(pathlib.Path(windowroutes.OUT).read_text(encoding='utf-8'))['windows'])
     found: dict[str, Button] = {}
     beneath: dict[str, Button] = {}
     for _layer, _virtual, path in guimap.files():
@@ -633,7 +633,7 @@ def reachable_point(buttons: list[Clickable], widget_address: int, rect: list[fl
     return None
 
 
-def spots_for_goal(game: windowmap.Game, window: str, goal: Goal,
+def spots_for_goal(game: gamecontrol.Game, window: str, goal: Goal,
                    tables: guimap.Tables) -> tuple[list[Spot], recorded.Record, set[str], widgettree.Nodes,
                                                           onscreen.Scales, dict[int, str | None]]:
     """Every widget of an open window that the files say reaches `goal`, aligned rather than guessed.
@@ -701,7 +701,7 @@ def grouped(record: recorded.Record, address: int, group: str, candidates: set[i
     return False
 
 
-def reachable_spots(game: windowmap.Game, window: str, goal: Goal, tables: guimap.Tables,
+def reachable_spots(game: gamecontrol.Game, window: str, goal: Goal, tables: guimap.Tables,
                     showing: str | None = None) -> tuple[list[Spot], list[tuple[Spot, tuple[int, int]]], str]:
     """In `window`, open: every widget that reaches `goal`; of those, in tree order, the ones a click
     can reach, each with its point; and why none can, for when that list is empty. With `showing`,
@@ -746,7 +746,7 @@ def reachable_spots(game: windowmap.Game, window: str, goal: Goal, tables: guima
     return spots, reachable, why
 
 
-def press_spot(game: windowmap.Game, goal: Goal, spot: Spot, point: tuple[int, int]) -> str | None:
+def press_spot(game: gamecontrol.Game, goal: Goal, spot: Spot, point: tuple[int, int]) -> str | None:
     """Press one widget `reachable_spots` gave, with the right button for a `right` goal; returns
     None, or why the press was refused.
 
@@ -768,7 +768,7 @@ def press_spot(game: windowmap.Game, goal: Goal, spot: Spot, point: tuple[int, i
     return None
 
 
-def press_toward(game: windowmap.Game, window: str, goal: Goal, tables: guimap.Tables,
+def press_toward(game: gamecontrol.Game, window: str, goal: Goal, tables: guimap.Tables,
                  showing: str | None = None) -> tuple[list[Spot], Spot | None, str | None]:
     """In `window`, open, press the first widget that reaches `goal` and a click can reach; with
     `showing`, the first whose row shows that text. Returns every widget that reaches the goal, the
@@ -796,7 +796,7 @@ def trigger_spots(row: Button, named: list[int], nodes: widgettree.Nodes) -> lis
     return [a for a in nodes if nodes[a][5] in named and not nodes[a][6]]
 
 
-def back_to(game: windowmap.Game, target: set[str]) -> bool:
+def back_to(game: gamecontrol.Game, target: set[str]) -> bool:
     """Shut whatever opened, until `target` is drawn again.
 
     Escape only while something beyond `target` is drawn: with nothing more open, Escape opens the
@@ -838,7 +838,7 @@ def subtree_of(nodes: widgettree.Nodes, window: str) -> set[int]:
     return seen
 
 
-def try_button(game: windowmap.Game, row: Button, address: int, nodes: widgettree.Nodes,
+def try_button(game: gamecontrol.Game, row: Button, address: int, nodes: widgettree.Nodes,
                scales: onscreen.Scales, classes: dict[int, str | None], floor: set[str],
                date: str | None, number: int, total: int, where: str,
                fallback: set[str] | None = None) -> str:
@@ -882,7 +882,7 @@ def main() -> None:
     if len(sys.argv) < 2:
         raise SystemExit(USAGE)
     pid = int(sys.argv[1])
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     click.game_classes = game.window_classes
     require_pause(game)
     if game.console_open():
@@ -1004,7 +1004,7 @@ def chain(pid: int, window: str, target: str) -> None:
     whatever really lies at that point - and inside a window that is nearly always something else
     that opens.
     """
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     click.game_classes = game.window_classes
     _, _, baseline = game.state()
     if window not in baseline:

@@ -34,7 +34,7 @@ from product import paths, terminal
 from product.engine import channel, widgettree
 from product.model import records
 from tools import ocr, windowgrab
-from tools.ck3 import savegame, windowmap
+from tools.ck3 import gamecontrol, savegame
 from tools.ck3.quit_game import PAUSE_MENU, escape_to, look, press, ready
 
 IN_GAME = re.compile(r'\bPaused\b|Domain Holdings|Pinned Characters')
@@ -127,9 +127,9 @@ def save(pid: int, suffix: str = '') -> str:
 
 def console(pid: int, command: str) -> list[str]:
     """Type one command into the console and shut it again, with the checks of
-    `windowmap.Game.command`: the console proven open, and the text proven in the field before Enter.
+    `gamecontrol.Game.command`: the console proven open, and the text proven in the field before Enter.
     What error.log added afterwards comes back."""
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     said = game.command(command)
     game.set_console(False)
     return said

@@ -33,7 +33,18 @@ from product.engine import hotkeys
 from product.model import numbering, records
 from product.reading import livewindow, pairing
 from tools import restore_launcher
-from tools.ck3 import harvest, model, place, savegame, states, switches, windowmap
+from tools.ck3 import (
+    gamecontrol,
+    harvest,
+    model,
+    place,
+    savegame,
+    states,
+    switches,
+    windowkeys,
+    windowmap,
+    windowroutes,
+)
 
 
 def disk() -> str:
@@ -51,7 +62,7 @@ def to_open_again() -> str:
     """The windows a comparison round has to open again, off disk, so that it opens no other:
     the harvested ones whose widgets land on their own names in another number than in the report
     git keeps (`pairing.sweep`), the ones whose key round pressed other keys than the files give
-    them now (`windowmap.keys_moved`), and the ones the files declare that the map does not know.
+    them now (`windowkeys.keys_moved`), and the ones the files declare that the map does not know.
     On 1.21.1 that was nine windows of 245, the domicile among them for its keys as well, where
     the round of 1.21 had opened all 159 it could (4 December 2026). **It names too few**: the
     score moves when widgets a record holds change place or name, not when a window only gains
@@ -64,11 +75,11 @@ def to_open_again() -> str:
     now = pairing.sweep()[3]
     sank = [f'{window} from {before[window][0]} to {score[0]} of {score[1]}'
             for window, score in sorted(now.items()) if window in before and score != before[window]]
-    rounds = json.loads(pathlib.Path(windowmap.WINDOW_KEYS).read_text(encoding='utf-8'))
+    rounds = json.loads(pathlib.Path(windowkeys.WINDOW_KEYS).read_text(encoding='utf-8'))
     keys = [f"{window} lost {', '.join(gone) or 'none'} and gained {', '.join(new) or 'none'}" for window, (gone, new)
-            in sorted(windowmap.keys_moved(rounds, windowmap.window_bindings(), hotkeys.shortcut_file()).items())]
+            in sorted(windowkeys.keys_moved(rounds, windowkeys.window_bindings(), hotkeys.shortcut_file()).items())]
     mapped = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
-    new_windows = sorted(set(windowmap.windows_on_disk()) - set(mapped))
+    new_windows = sorted(set(windowroutes.windows_on_disk()) - set(mapped))
     return '; '.join(f'{len(found)} {what}{": " if found else ""}{", ".join(found)}' for what, found in (
         ('harvested windows pair with the files otherwise than in git', sank),
         ('windows whose key round pressed other keys than the files give now', keys),
@@ -145,7 +156,7 @@ def seat(pid: int) -> str:
 
 
 def windows(pid: int) -> str:
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     missing, live, _ = windowmap.unmapped(pid, game)
     root = tooltiproot.tooltip_root(pid, game.fields, game.root)
     return 'the game builds {} window objects under {} names, {}; the tooltip root is at {:x}'.format(

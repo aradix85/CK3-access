@@ -5,7 +5,7 @@ Usage:
 
 Opens `source` by its key, by pressing a button by name, as the migration window opens from the
 nomad's bar, or by firing an event from the console, which the game shows in its own window with
-its data (`windowmap.pressed`); without steps, `source` itself is recorded. Then per step, written
+its data (`windowroutes.pressed`); without steps, `source` itself is recorded. Then per step, written
 `<call>=<target>`: press inside the window standing open the first widget whose onclick carries
 `call`, for `right:<call>` click those whose onrightclick carries it with the right button, in turn
 until a window comes up, as the menu of interactions opens on a portrait - with `@<text>`, until
@@ -35,7 +35,7 @@ a place on the map clicked with the real mouse, the clock, a key in a second win
 words what brought it up, and the route keeps it. Nothing is opened and nothing is put back: the
 steps go from the source as it stands, the records are written, and the last window recorded gets
 its keys pressed where it stands, Escape last, into `reports\window_keys.json`, as the watcher does
-(`windowmap.keys_in_place`), because the key round cannot open it again. Such a record names no
+(`keyround.keys_in_place`), because the key round cannot open it again. Such a record names no
 bare screen: none is measured with a window standing.
 
 The route of every record says what was pressed, starting with `hand:`. Made on 22 October 2026,
@@ -56,7 +56,7 @@ from product import paths, terminal
 from product.disk import guimap
 from product.engine import click, gamewindow, onscreen, widgettree
 from product.voice import speech
-from tools.ck3 import harvest, modifiers, openers, windowmap
+from tools.ck3 import gamecontrol, harvest, keyround, modifiers, openers, windowkeys, windowroutes
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
 user32.GetForegroundWindow.restype = wt.HWND
@@ -75,7 +75,7 @@ Step = tuple[str, str]
 
 def route_of(route: str, window: str) -> tuple[str, str, list[Step]] | None:
     """(source, its press, the steps) of a `hand:` route as the record of `window` keeps it, so the
-    route can be walked again (`windowmap.window_keys_round`). A step's target is the window the
+    route can be walked again (`keyround.window_keys_round`). A step's target is the window the
     next step is pressed in, and the last one's is `window`, also where that is the window it is
     pressed in: the holding view is recorded as a press on a district leaves it, and read back as
     a step without a target that route recorded nothing (4 December 2026).
@@ -135,7 +135,7 @@ class Pointer:
         self.hers = None
 
 
-def hover_point(game: windowmap.Game, source: str, name: str) -> tuple[float, float] | str:
+def hover_point(game: gamecontrol.Game, source: str, name: str) -> tuple[float, float] | str:
     """The middle of the drawn widget `name` in `source`, or why there is none."""
     nodes, _, _ = game.state()
     named = [a for a in openers.subtree_of(nodes, source) if nodes[a][6] == name]
@@ -149,7 +149,7 @@ def hover_point(game: windowmap.Game, source: str, name: str) -> tuple[float, fl
     return x + w / 2, y + h / 2
 
 
-def press_named(game: windowmap.Game, source: str, name: str) -> tuple[widgettree.Nodes, set[str], str | None]:
+def press_named(game: gamecontrol.Game, source: str, name: str) -> tuple[widgettree.Nodes, set[str], str | None]:
     """In `source`, standing open, click the first widget called `name` that a click reaches, and
     wait for what comes up: the tree then, the windows the press brought up, and why nothing was
     pressed.
@@ -171,7 +171,7 @@ def press_named(game: windowmap.Game, source: str, name: str) -> tuple[widgettre
     return nodes, set(), f"no {name} in {source} takes a click: {', '.join(sorted(set(refused))) or 'none is there'}"
 
 
-def walk(game: windowmap.Game, source: str, steps: list[Step], route: str, tables: guimap.Tables,
+def walk(game: gamecontrol.Game, source: str, steps: list[Step], route: str, tables: guimap.Tables,
          reached: Callable[[str, widgettree.Nodes, str, list[str]], None]) -> str | None:
     """In `source`, standing open, press each step in turn, and hand every window a step brings up
     to `reached`, with the route so far and the views the pressed widget opens by the files whose
@@ -229,14 +229,14 @@ def main() -> None:
     # A route is kept as its steps joined by ', ', and `route_of` splits it there again.
     if any(', ' in step for step, _ in steps):
         raise SystemExit("a step holds ', ', which a route cannot keep: give the call up to its comma")
-    game = windowmap.Game(pid)
+    game = gamecontrol.Game(pid)
     click.game_classes = game.window_classes
     harvest.require_pause(game)
-    windows: dict[str, windowmap.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
+    windows: dict[str, windowroutes.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
     along(pid, game, windows, guimap.tables(), source, how, steps)
 
 
-def along(pid: int, game: windowmap.Game, windows: dict[str, windowmap.Route], tables: guimap.Tables,
+def along(pid: int, game: gamecontrol.Game, windows: dict[str, windowroutes.Route], tables: guimap.Tables,
           source: str, how: str, steps: list[Step]) -> None:
     """Walk one route and write its records, with the game, the map and the gui tables handed in.
 
@@ -244,7 +244,7 @@ def along(pid: int, game: windowmap.Game, windows: dict[str, windowmap.Route], t
     a minute of every eighty seconds loading the derivation, the gui files, the localization and
     the recogniser (measured 24 November 2026, 55 windows in 72 minutes)."""
     standing = how.startswith('standing:')
-    back: windowmap.Route = {'click': True}
+    back: windowroutes.Route = {'click': True}
     started = time.time()
     opened_source: widgettree.Nodes | None
     if standing:
@@ -255,7 +255,7 @@ def along(pid: int, game: windowmap.Game, windows: dict[str, windowmap.Route], t
             raise SystemExit(f"{source} does not stand open; drawn: {', '.join(sorted(drawn))}")
         attempts, header = 1, harvest.header(game, set())
     else:
-        row = windowmap.pressed(how)
+        row = windowroutes.pressed(how)
         baseline = game.bare()
         header = harvest.header(game, baseline)
         opened_source, attempts = harvest.open_window(game, source, row, baseline)
@@ -295,10 +295,10 @@ def along(pid: int, game: windowmap.Game, windows: dict[str, windowmap.Route], t
               f"{int(record['confirmed'])}/{int(record['boxes'])} text boxes confirmed")
     if standing and records and not why:
         last = records[-1]['window']
-        keys = windowmap.keys_in_place(game, last)
+        keys = keyround.keys_in_place(game, last)
         if isinstance(keys, str):
             raise SystemExit(keys)
-        windowmap.store_window_keys(pid, {last: keys})
+        windowkeys.store_window_keys(pid, {last: keys})
         print(f"standing now: {', '.join(sorted(game.state()[2]))}")
 
 

@@ -4,20 +4,20 @@ A key fires every widget of the window that declares it, under whatever binding 
 22 October 2026 the gui files showed Alt+1 to Alt+3 as sub-tabs that in the activity window and
 every event window also choose an event option, and the round had pressed them there.
 """
-from tools.ck3 import windowmap
+from tools.ck3 import windowkeys
 
 BOUND = {'sub_tab_1': 'alt+1', 'sub_tab_2': 'alt+2', 'sub_tab_3': 'alt+3', 'sub_tab_4': 'alt+4',
          'close_window': 'ESCAPE', 'close_tooltips': 'ESCAPE', 'go_back': 'B', 'go_back_3': 'mb4'}
 SUB_TABS = "[Concatenate('sub_tab_', IntToString(PdxGuiWidget.GetIndexInDataModel))]"
 
 
-def row(binding: str, calls: list[str]) -> windowmap.Binding:
+def row(binding: str, calls: list[str]) -> windowkeys.Binding:
     return {'binding': binding, 'keys': BOUND.get(binding), 'calls': calls,
-            'view_only': bool(calls) and all(windowmap.VIEW_ONLY.match(c) for c in calls)}
+            'view_only': bool(calls) and all(windowkeys.VIEW_ONLY.match(c) for c in calls)}
 
 
-def pressed(rows: list[windowmap.Binding]) -> list[str]:
-    return [binding for binding, _, _ in windowmap.presses_for(rows, BOUND)]
+def pressed(rows: list[windowkeys.Binding]) -> list[str]:
+    return [binding for binding, _, _ in windowkeys.presses_for(rows, BOUND)]
 
 
 def test_a_sub_tab_that_also_chooses_an_event_option_is_not_pressed() -> None:
@@ -40,7 +40,7 @@ def test_in_place_the_keys_that_shut_the_window_go_last() -> None:
     popup carries Escape, Enter and Alt+C, and the last two confirm it (read 7 November 2026)."""
     presses = [('close_window', 'ESCAPE', False), ('confirm', 'RETURN', False), ('tab_1', 'ctrl+1', False),
                ('confirm_2', 'alt+c', False), ('tab_2', 'ctrl+2', False)]
-    assert [b for b, _, _ in windowmap.shutting_last(presses)] == ['tab_1', 'tab_2', 'confirm', 'confirm_2',
+    assert [b for b, _, _ in windowkeys.shutting_last(presses)] == ['tab_1', 'tab_2', 'confirm', 'confirm_2',
                                                                    'close_window']
 
 
@@ -49,11 +49,11 @@ def test_the_first_tab_goes_in_again_after_the_last_one() -> None:
     the routes to its eras and catalysts found no button on the first (measured 9 November 2026)."""
     tab_1, tab_2, sub = ('tab_1', 'ctrl+1', False), ('tab_2', 'ctrl+2', False), ('sub_tab_1', 'alt+1', False)
     shut = ('close_window', 'ESCAPE', False)
-    assert windowmap.steps_for([tab_2, tab_1, sub, shut]) == [
+    assert windowkeys.steps_for([tab_2, tab_1, sub, shut]) == [
         (tab_2, None), (sub, 'tab_2'), (tab_1, None), (sub, 'tab_1'), (shut, None)]
-    assert windowmap.steps_for([tab_1, tab_2, sub, shut]) == [
+    assert windowkeys.steps_for([tab_1, tab_2, sub, shut]) == [
         (tab_1, None), (sub, 'tab_1'), (tab_2, None), (sub, 'tab_2'), (tab_1, None), (shut, None)]
-    assert windowmap.steps_for([sub, shut]) == [(shut, None), (sub, None)]
+    assert windowkeys.steps_for([sub, shut]) == [(shut, None), (sub, None)]
 
 
 def test_a_widget_without_an_onclick_blocks_nothing_and_a_mouse_button_is_no_key() -> None:
@@ -79,4 +79,4 @@ def test_after_a_patch_only_a_window_whose_keys_differ_is_named() -> None:
             'emptied': {'keys': [['close_window', 'ESCAPE', 'shut the window']]}}
     found = {'same': [shut, back, row('go_back_3', ['OpenFromViewHistory'])], 'lost': [back], 'gained': [shut, back],
              'emptied': []}
-    assert windowmap.keys_moved(kept, found, BOUND) == {'lost': (['escape'], []), 'gained': ([], ['escape'])}
+    assert windowkeys.keys_moved(kept, found, BOUND) == {'lost': (['escape'], []), 'gained': ([], ['escape'])}

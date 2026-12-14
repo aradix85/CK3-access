@@ -3,7 +3,7 @@ one drawn window in the shape the harvest writes them and the pairing reads them
 
 This is the product side of the live tree. The reader stands on it, and so does every round that
 looks into an open window; the actions on the game - the console, the bare screen - are
-`windowmap.Game`, which builds on the `Game` here.
+`gamecontrol.Game`, which builds on the `Game` here.
 """
 from product.derivation import derive, windowflags
 from product.engine import hotkeys, onscreen, recorded, widgettree

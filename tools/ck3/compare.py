@@ -48,7 +48,7 @@ from product.derivation import offsets
 from product.disk import guimap
 from product.engine import click
 from product.model import records
-from tools.ck3 import hand, harvest, windowmap
+from tools.ck3 import gamecontrol, hand, harvest
 
 REPORT = os.path.join(paths.REPORTS, 'compare.json')
 SHOWN = 6           # names a sentence spells out before it only counts
@@ -214,7 +214,7 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
             said += _round(['harvest', *[flag][:bool(flag)], *names], pid)
     by_hand = [(arguments, window) for arguments, window in todo if arguments[0] == 'hand']
     if by_hand:
-        game = windowmap.Game(pid)
+        game = gamecontrol.Game(pid)
         click.game_classes = game.window_classes
         tables = guimap.tables()
         for arguments, window in by_hand:

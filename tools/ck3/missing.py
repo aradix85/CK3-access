@@ -47,7 +47,7 @@ not open with the reason, drawn always (in every record's baseline), never tried
 the map gives, or, for a window in `DECIDED`, the reason given there.
 
 **The keys no round has pressed come last:** a window with a player record whose files declare
-keys a key round may press (`windowmap.presses_for`) and that has no row in
+keys a key round may press (`windowkeys.presses_for`) and that has no row in
 `reports\window_keys.json` yet. On 24 October 2026 TE DOEN still counted nine of those by hand
 from two days before, and ten had no round.
 """
@@ -62,7 +62,7 @@ from product import paths, terminal
 from product.disk import guimap
 from product.engine import hotkeys
 from product.reading import pairing
-from tools.ck3 import harvest, openers, windowmap
+from tools.ck3 import harvest, openers, windowkeys
 
 REPORT = os.path.join(paths.REPORTS, 'missing.json')
 GROUPS = ('developer', 'multiplayer', 'decided', 'event', 'interaction', 'chain', 'no window route on disk')
@@ -172,11 +172,11 @@ def keys_not_pressed(played: set[str]) -> dict[str, list[str]]:
     """Window -> the bindings a key round would press in it, for every window with a player record
     and no row in `reports\\window_keys.json`. `window_bindings` files a key under the innermost
     window it sits in, so a nested window without a record comes back too, and is left out."""
-    left = played - set(json.loads(pathlib.Path(windowmap.WINDOW_KEYS).read_text(encoding='utf-8')))
+    left = played - set(json.loads(pathlib.Path(windowkeys.WINDOW_KEYS).read_text(encoding='utf-8')))
     bound = hotkeys.shortcut_file()
     out = {}
-    for window, rows in sorted(windowmap.window_bindings(left).items()):
-        keys = windowmap.presses_for(rows, bound)
+    for window, rows in sorted(windowkeys.window_bindings(left).items()):
+        keys = windowkeys.presses_for(rows, bound)
         if window in left and keys:
             out[window] = sorted({binding for binding, _, _ in keys})
     return out
