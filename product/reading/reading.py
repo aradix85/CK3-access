@@ -26,6 +26,8 @@ class Line(TypedDict):
     right: NotRequired[str]             # the widget a right click on this line goes to (`right_targets`)
     inner: NotRequired[list['Line']]    # the items of the list folded into this row, one line each
     within: NotRequired[int]            # an item the reader opened: the line of its row
+    # The pictures folded into this line whose tooltip names them: (address, stand-in, appears on hover).
+    folded: NotRequired[list[tuple[str, str, bool]]]
 
 
 def spoken(unit: units.Unit) -> str:
@@ -125,6 +127,18 @@ def _line(say: str, unit: units.Unit) -> Line:
     return line
 
 
+def _folded(line: Line, found: list[units.Unit]) -> Line:
+    """The line with the pictures of other units folded into it that say their tooltip, for the reader
+    to ask as it asks the line's own.
+
+    Over the 271 harvested windows 89 such pictures said their stand-in, icon, in the line of another
+    unit, 60 of them in the dynasty legacies, never more than one to a line (14 December 2026)."""
+    tips = [(unit['address'], unit['shown'], bool(unit.get('hover'))) for unit in found if unit.get('tip')]
+    if tips:
+        line['folded'] = tips
+    return line
+
+
 def sentences(found: list[units.Unit], window: str) -> list[Line]:
     """The units as the lines a player hears: a list said once with its count, a list inside a
     row folded into that row, and a list of one row said as that row.
@@ -166,7 +180,9 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
         place = {id(unit): index for index, unit in enumerate(group)}
         lines: list[Line] = []
         for own, inner in rows.values():
-            said_here = [spoken(unit) for unit in own] or [spoken(inner.pop(0))]
+            said_here = [spoken(unit) for unit in own] or [spoken(inner[0])]
+            # per line of the row, the units said in it that are not its own
+            joined_in: dict[int, list[units.Unit]] = {} if own else {0: [inner.pop(0)]}
             # A row can carry more than one list - the skills of a marriage candidate and her
             # alliance - and each is folded by itself: counted together they went under the name
             # of the first, "6 skill items" for five skills and one ally (10 December 2026).
@@ -186,6 +202,7 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
                     # Heir, Toast" - or the one county of a duchy, and a count would hide exactly
                     # what the row is about.
                     said_here[at_line] += ', ' + ', '.join(spoken(one) for one in members)
+                    joined_in.setdefault(at_line, []).extend(members)
                 else:
                     said_here[at_line] += f', {len(inner_rows)} {labels.label_of(model_inner)}'
                     # The items go with the row, one line each, for the reader to open there.
@@ -193,11 +210,13 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
                     for one in members:
                         items.setdefault(row_at(one, base + 1), []).append(one)
                     folded.setdefault(at_line, []).extend(
-                        _line(', '.join(spoken(one) for one in item), item[0]) for item in items.values())
+                        _folded(_line(', '.join(spoken(one) for one in item), item[0]), item[1:])
+                        for item in items.values())
             first = own[0] if own else None
             for index, say in enumerate(said_here):
                 owner = own[index] if index < len(own) else first
-                lines.append(_line(say, owner) if owner else {'say': say, 'explain': None})
+                lines.append(_folded(_line(say, owner) if owner else {'say': say, 'explain': None},
+                                     joined_in.get(index, [])))
                 if index in folded:
                     lines[-1]['inner'] = folded[index]
         model = firsts[0]['models'][-1]

@@ -292,13 +292,29 @@ class ReaderBase:
         self.explaining = None      # the line is said again: the explain key starts over on it
         self.locating = None        # and so does the place key
         line = self.lines[self.at]
+        say = line['say']
         if line.get('tip'):
             named = tooltip.title(self.tip(line))
             if named:
                 # its title in the place of the words that stood in for it; the rest waits for the
                 # explain key
-                return line['say'].replace(line.get('shown', line['say']), named, 1)
-        return line['say']
+                say = say.replace(line.get('shown', say), named, 1)
+        # A picture folded into the line stands after the line's own words, so the last stand-ins
+        # are its, and the line's own picture in front is never taken for one of them. A title the
+        # line says already is not said twice: the picture of a dynasty perk is named by the perk,
+        # "Heroes of Old, Unlock, Heroes of Old" (14 December 2026, Harold).
+        parts, end = say.split(', '), len(say.split(', '))
+        for address, shown, hover in reversed(line.get('folded', [])):
+            at = next((index for index in range(end - 1, -1, -1) if parts[index] == shown), None)
+            if at is None:
+                break
+            named = tooltip.title(self.tip_on(address, hover))
+            if named in parts:
+                del parts[at]
+            elif named:
+                parts[at] = named
+            end = at
+        return ', '.join(parts)
 
     def place(self) -> tuple[str | None, str | None, int]:
         """Where the reader stands: the window, by its first line, and the line in it, to come back to on

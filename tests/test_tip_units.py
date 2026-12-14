@@ -9,7 +9,7 @@ import pytest
 from product.disk import guibuild
 from product.engine import recorded
 from product.reader import reader
-from product.reading import filetips, tooltip, widgets
+from product.reading import filetips, reading, tooltip, units, widgets
 from product.voice import speech
 
 
@@ -107,3 +107,37 @@ def test_a_line_says_the_title_of_the_tooltip_in_the_place_of_its_stand_in(monke
     monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.NONE)
     assert found.said() == 'warning in the top bar'
     assert heard.spoken == []
+
+
+def test_a_picture_folded_into_a_line_says_its_own_title_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A trade route said "The Venetian Grain Route, sell amount for good 22.6, icon, 3 Markets, icon"
+    on Doge Domenico, and a dynasty legacy "Heroes of Old, icon" (14 December 2026): each picture
+    folded into a line is asked by its own widget, from the back, so the line's own picture in front
+    keeps its place."""
+    titles = {'own': ['Grain'], 'first': ['Wheat'], 'second': ['Venice']}
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, line: tooltip.Tip(titles[line['address']], []))
+    monkeypatch.setattr(reader.Reader, 'tip_on', lambda _self, address, _hover=False: tooltip.Tip(titles[address], []))
+    found = reader.Reader.__new__(reader.Reader)
+    found.lines = [{'say': 'icon, The Venetian Grain Route, icon, 3 Markets, icon', 'explain': None, 'address': 'own',
+                    'tip': True, 'shown': 'icon', 'folded': [('first', 'icon', False), ('second', 'icon', False)]}]
+    found.at = 0
+    assert found.said() == 'Grain, The Venetian Grain Route, Wheat, 3 Markets, Venice'
+    titles['first'] = []        # a tooltip that cannot be read leaves its stand-in, and only its own
+    assert found.said() == 'Grain, The Venetian Grain Route, icon, 3 Markets, Venice'
+    titles['second'] = ['The Venetian Grain Route']     # a title the line says already: the picture adds nothing
+    assert found.said() == 'Grain, The Venetian Grain Route, icon, 3 Markets'
+
+
+def test_the_line_of_a_row_carries_the_pictures_said_in_it() -> None:
+    """A list of one entry is said in the line of its row, and so is the picture in that entry."""
+    def unit(address: str, text: str, models: tuple[str, ...], rows: tuple[str, ...], tip: bool = False) -> units.Unit:
+        found: units.Unit = {'text': text, 'model': models[-1], 'models': models, 'rows': rows, 'fills': None,
+                             'name': '', 'state': None, 'explain': None, 'address': address, 'parent': 'top'}
+        if tip:
+            found['tip'], found['shown'] = True, text
+        return found
+    legacies = [unit('a', 'Heroes of Old', ('tracks',), ('r1',)), unit('b', 'icon', ('tracks', 'perks'), ('r1', 'p1'), True),
+                unit('c', 'Lasting Line', ('tracks',), ('r2',)), unit('d', 'icon', ('tracks', 'perks'), ('r2', 'p2'), True)]
+    lines = reading.sentences(legacies, 'dynasty_legacy_window')
+    assert [(line['say'], line.get('folded')) for line in lines[1:]] == [
+        ('Heroes of Old, icon', [('b', 'icon', False)]), ('Lasting Line, icon', [('d', 'icon', False)])]
