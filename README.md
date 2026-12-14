@@ -174,7 +174,7 @@ whatever lies underneath.
 
 - **The widget tree** — names, rectangles, text: what is on screen now.
 - **The game model** — the same values raw. `product/model/anchor.py` reaches the databases,
-  `tools/ck3/model.py` derives the character record and `product/model/records.py` reads it,
+  `tools/ck3/modelderive.py` derives the character record and `product/model/records.py` reads it,
   `tools/ck3/countymodel.py` derives the counties, the lieges of titles, holy sites, council
   tasks and wars that `counties.py`, `conversion.py` and `wars.py` read, `product/model/numbering.py` maps numbers to
   keys, `tools/ck3/calibrate.py` checks four hundred characters against a save.

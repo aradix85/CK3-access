@@ -34,9 +34,12 @@ from product.model import numbering, records
 from product.reading import livewindow, pairing
 from tools import restore_launcher
 from tools.ck3 import (
+    answerkey,
+    calibrate,
     gamecontrol,
     harvestrecord,
-    model,
+    modelcheck,
+    modelderive,
     place,
     savegame,
     states,
@@ -104,24 +107,25 @@ def launcher() -> tuple[str, str]:
 
 
 def record(pid: int, save: str) -> str:
-    """The character record: derived against the save when this build has no derivation that
-    holds, and laid beside the save either way. A second state only checks, because on a fresh
-    state fields that differ on a played one hold the same number (Harold, 21 November 2026:
-    strength and current strength)."""
+    """The character record derived against the save when this build has no derivation that holds,
+    and laid beside the save either way.
+
+    A second state only checks: on a fresh one strength and current strength hold the same number
+    (Harold, 21 November 2026)."""
     path = savegame.named(save)
     how = 'the derivation of this build was kept'
-    if records.stored() is None or model.check(pid):
-        rows = model.answer_key(path)
-        built = model.build(pid, {h: rows[h] for h in sorted(rows)[::max(1, len(rows) // 80)][:80]},
-                            against=os.path.basename(path))
-        nowhere = [field for field, _, _ in model.WANTED if field not in built['fields'] and field not in built['indirect']]
+    if records.stored() is None or modelcheck.check(pid):
+        rows = answerkey.answer_key(path)
+        built = modelderive.build(pid, {h: rows[h] for h in sorted(rows)[::max(1, len(rows) // 80)][:80]},
+                                  against=os.path.basename(path))
+        nowhere = [field for field, _, _ in answerkey.WANTED if field not in built['fields'] and field not in built['indirect']]
         how = 'derived again, ' + (f"with no place for {', '.join(nowhere)}" if nowhere else 'every field found')
-    counters, read, _, _, _ = model.compare(pid, path)
+    counters, read, _, _, _ = calibrate.compare(pid, path)
     wrong = [f'{field} ({total - good} of {total})' for field, (good, total) in sorted(counters.items())
-             if good < total and field not in model.REFRESHED_BY_MONTH]
+             if good < total and field not in answerkey.REFRESHED_BY_MONTH]
     young = [f'{field} ({total - good} of {total})' for field, (good, total) in sorted(counters.items())
-             if good < total and field in model.REFRESHED_BY_MONTH]
-    defects = model.check(pid)
+             if good < total and field in answerkey.REFRESHED_BY_MONTH]
+    defects = modelcheck.check(pid)
     return 'the character record against {}: {}; over {} characters {}{}; {}'.format(
         os.path.basename(path), how, read,
         f"these disagree with the save: {', '.join(wrong)}" if wrong else 'every other field agrees with the save'
@@ -132,7 +136,7 @@ def record(pid: int, save: str) -> str:
 
 def who(pid: int, save: str) -> str:
     number = savegame.player(savegame.unpack(savegame.named(save)))
-    spots = model.derive_player(pid, int(number))
+    spots = modelderive.derive_player(pid, int(number))
     handle, name = records.player(pid)
     return f'the save says the player is {number}, {len(spots)} places in the module hold that, and reading them back gives {handle}, {name}'
 

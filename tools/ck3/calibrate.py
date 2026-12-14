@@ -1,39 +1,30 @@
-"""Calibration - does what we read out of the game match what the save says?
-
-The answer key is the newest manual save; autosaves are binary and drop out. Every source is held
-against it separately and reported separately, because the value is in knowing which source is
-broken: if a field offset shifts after a patch, only the game model fails and the rest stands.
+"""Calibration: does what we read out of the game match what the save says, each source apart, so
+that after a patch the broken one shows.
 
 Usage:
     python -m tools.ck3.calibrate <pid> [<number of characters>] [<save>]
 
-The save argument is any part of a save file name, and it is what you reach for when the game has
-something other than the newest save loaded. Recognition is tested against the widget tree, the
-game model against the save, and the characters are taken spread across the whole database so that
-the block arithmetic is tested rather than one block.
-
-**Seven fields need a save written from the state now loaded**, not the file that state was loaded
-from: the game recomputes the levies around loading. They are reported apart, so that a
-disagreement there reads as a stale answer key rather than as a moved field.
-The field offsets live in `reports\\model.json` and are derived by `model.py`, not typed in.
+The answer key is the newest manual save, or the one named by any part of its name. Recognition is
+held against the widget tree, the game model against the save over characters spread across the
+whole database; the fields of `answerkey.RECOMPUTED_ON_LOAD` need a save written from the state
+now loaded, and are reported apart.
 """
 import os
+import struct
 import sys
 
 from product import terminal
 from product.derivation import derive, textfields
-from product.engine import onscreen, widgettree
+from product.engine import channel, onscreen, widgettree
 from product.model import records
-from tools.ck3 import model, savegame
+from product.model.records import BEHIND, BLOCK, names_of, records_for, value_of
+from tools.ck3 import modelcheck, savegame
+from tools.ck3.answerkey import RECOMPUTED_ON_LOAD, REFRESHED_BY_MONTH, answer_key, to_fixed
 
 
 def text_boxes(nodes: widgettree.Nodes) -> list[int]:
-    """The addresses of the text boxes, found through the vtable that touches the localization files.
-
-    The text field exists on every object but only makes sense on a text box; on the rest you read
-    the neighbour from the same pool - shader names and fragments of shader code. Which vtable it
-    is differs per build, so it is determined here and not written down.
-    """
+    """The addresses of the text boxes, found through the vtable whose texts stand in the
+    localization files, which differs per build."""
     translation = textfields.localization_text()
     hit: dict[int, int] = {}
     for vtable, *_, text in nodes.values():
@@ -52,18 +43,10 @@ def _flat(text: str) -> str:
 
 
 def test_ocr(pid: int, nodes: widgettree.Nodes, addresses: list[int]) -> tuple[int, int, int, list[str]]:
-    """Reads every text box actually on screen and puts it beside the widget text.
+    """Reads every text box on screen and puts it beside the widget text, counting a box only where
+    a reading of the whole screen witnesses the same text over it.
 
-    Alpha is not enough to know whether a box is showing: the game builds all windows up front and
-    leaves about 28 of them at alpha 1.0 without drawing them, and a window lying over another
-    leaves the alpha of what is underneath untouched. Without a second witness this test therefore
-    scores the pixels of the wrong window as a reading error - measured 29 July 2026: 23 of 63
-    boxes were covered that way.
-
-    So the full pipeline gets a vote: it reads the whole screen once, and a box only counts if a
-    line overlaps it carrying the same text. That is a different engine with its own detection, and
-    therefore an independent witness. Rejected boxes are reported, not hidden.
-    """
+    By alpha alone 23 of 63 boxes were those of a covered window (29 July 2026)."""
     from tools import boxreader, ocr, windowgrab
     screenshot, _box_width, _high = windowgrab.grab(pid)
     lines = ocr.read_image(screenshot)
@@ -94,12 +77,60 @@ def test_ocr(pid: int, nodes: widgettree.Nodes, addresses: list[int]) -> tuple[i
     return ok, total, covered, misses
 
 
+def compare(pid: int, save_path: str, count: int = 400) -> tuple[
+        dict[str, tuple[int, int]], int, int, list[str], int]:
+    """Every derived field of many characters laid beside the save, with per field how often memory
+    and save agree."""
+    model, _starts, blocks = records._layout(pid)
+    slots = blocks * BLOCK
+    rows = answer_key(save_path)
+    handles = sorted(rows)[::max(1, len(rows) // count)][:count]
+    good, wrong = records_for(pid, handles)
+    pointers = {p['pointer'] for p in model.get('indirect', {}).values()}
+    blocks_read: dict[int, tuple[dict[int, int], dict[int, bytes]]] = {}
+    for pointer in pointers:
+        targets = {h: struct.unpack_from('<Q', c, pointer)[0] for h, c in good.items()}
+        blocks_read[pointer] = (targets, channel.readmany(sorted(set(targets.values())), BEHIND))
+
+    counters: dict[str, tuple[int, int]] = {}
+    misses: list[str] = []
+    names = names_of(good, model['name']['offset']) if 'name' in model else {}
+    for handle, chunk in good.items():
+        live: dict[str, int | float | str] = {}
+        if handle in names:
+            live['name'] = names[handle]
+        for field, offset in model['fields'].items():
+            live[field] = struct.unpack_from('<i', chunk, offset)[0]
+        for field, place in model.get('indirect', {}).items():
+            targets, chunks = blocks_read[place['pointer']]
+            block = chunks.get(targets[handle])
+            if block is not None:
+                live[field] = value_of(block, place['offset'], place['form'])
+        for field, text in rows[handle].items():
+            if text is None or field not in live or live[field] is None:
+                continue
+            behind = model.get('indirect', {}).get(field)
+            form = behind['form'] if behind else 'int32'
+            if field == 'name':
+                # The record holds the name in the form the save writes, `SU_rI_` and not `Sūrī`,
+                # for all 73 substituted names of 400 characters (29 August 2026).
+                agrees = live[field] == text
+            elif form.startswith('fixed'):
+                agrees = live[field] == to_fixed(text)
+            elif '.' in text:
+                continue
+            else:
+                agrees = live[field] == int(text)
+            ok, total = counters.get(field, (0, 0))
+            counters[field] = (ok + (1 if agrees else 0), total + 1)
+            if not agrees and len(misses) < 5:
+                misses.append(f'{field} of character {int(handle)}: memory {live[field]}, save {text}')
+    return counters, len(good), wrong, misses, slots
+
+
 def main(pid: int, count: int = 400, *, save: str | None = None) -> None:
-    # The answer key is the newest readable save unless one is named, by any part of its name, for
-    # a game that has another one loaded. **For the seven fields the game recomputes around loading
-    # this is not enough**, measured on two states on 29 August 2026: the file the state was loaded
-    # from disagrees with memory for a third of all characters. Those need a save written from the
-    # state now loaded.
+    # The answer key is the newest readable save unless one is named by any part of its name; for
+    # `RECOMPUTED_ON_LOAD` it has to be written from the state now loaded.
     path = savegame.named(save) if save else savegame.newest_readable_save()
     print(f'answer key: {os.path.basename(path)}')
 
@@ -113,24 +144,23 @@ def main(pid: int, count: int = 400, *, save: str | None = None) -> None:
     for line in misses:
         print(f'   {line}')
 
-    counters, read, wrong, misses, places = model.compare(pid, path, count)
+    counters, read, wrong, misses, places = compare(pid, path, count)
     blocks = places // records.BLOCK
     print(f'game model: {int(read)} characters read across {int(blocks)} blocks, {int(wrong)} slots reused or unreadable')
     for field, (g, t) in sorted(counters.items()):
-        why = ('   recomputed on load' if field in model.RECOMPUTED_ON_LOAD
-               else '   refreshed by month' if field in model.REFRESHED_BY_MONTH else '')
+        why = ('   recomputed on load' if field in RECOMPUTED_ON_LOAD
+               else '   refreshed by month' if field in REFRESHED_BY_MONTH else '')
         print(f'   {field!s:<24} {int(g)} of {int(t)}{why}')
     for line in misses:
         print(f'   {line}')
-    # The verdict, because that is the whole point after a patch: which field moved? A field that
-    # is recomputed around loading is called out separately - there the likely fault is the answer
-    # key rather than the offset, and saying so is what stops the next session hunting a ghost.
+    # Which field moved; one recomputed on load or refreshed by month points at the answer key or
+    # the state instead, and is called out apart.
     shifted = [f'{f} ({int(t - g)} wrong)' for f, (g, t) in sorted(counters.items())
-               if g < t and f not in model.RECOMPUTED_ON_LOAD + model.REFRESHED_BY_MONTH]
+               if g < t and f not in RECOMPUTED_ON_LOAD + REFRESHED_BY_MONTH]
     stale = [f'{f} ({int(t - g)} wrong)' for f, (g, t) in sorted(counters.items())
-             if g < t and f in model.RECOMPUTED_ON_LOAD]
+             if g < t and f in RECOMPUTED_ON_LOAD]
     young = [f'{f} ({int(t - g)} wrong)' for f, (g, t) in sorted(counters.items())
-             if g < t and f in model.REFRESHED_BY_MONTH]
+             if g < t and f in REFRESHED_BY_MONTH]
     print('   %s' % ('fields that disagree with the save: ' + ', '.join(shifted) if shifted
                      else 'every field that survives a load agrees with the save'))
     if young:
@@ -140,7 +170,7 @@ def main(pid: int, count: int = 400, *, save: str | None = None) -> None:
         print('   these are recomputed around loading, so this points at the answer key rather '
               'than at a moved field: {}'.format(', '.join(stale)))
         print('   write a save from the state now loaded and hand that one in instead')
-    defects = model.check(pid)
+    defects = modelcheck.check(pid)
     print('   the derivation itself %s'
           % ('holds against the running game' if not defects else 'has defects: '
              + '; '.join(defects)))

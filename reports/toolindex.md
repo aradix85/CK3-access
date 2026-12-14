@@ -813,6 +813,15 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `grab(pid)` | 3-tuple | Returns (image, width, height) of the game window's drawing area. |
 
+## tools\ck3\answerkey.py
+*The answer key: what a save says about every landed character, and which fields disagree with*
+
+| call | returns | does |
+|---|---|---|
+| `to_fixed(text)` | value | A decimal from the save as the whole number the game keeps, the point moved five places |
+| `forms(text)` | value | Every byte form, of six, this value could be kept in, named so that a negative result says |
+| `answer_key(save_path)` | value | What the save says about every landed character, as text, since the byte form is decided |
+
 ## tools\ck3\buttonpress.py
 *Pressing in the running game: the widgets that reach a goal, the press itself, and the state*
 
@@ -828,12 +837,13 @@ returns a pair, passed on as one thing, costs a run.
 | `try_button(game, row, address, nodes, scales, classes, floor, date, number, total, where, fallback=None)` | str of value | Presses one button, records what opened, and puts the state back, a fall back to `fallback` |
 
 ## tools\ck3\calibrate.py
-*Calibration - does what we read out of the game match what the save says?*
+*Calibration: does what we read out of the game match what the save says, each source apart, so*
 
 | call | returns | does |
 |---|---|---|
-| `text_boxes(nodes)` | list | The addresses of the text boxes, found through the vtable that touches the localization files. |
-| `test_ocr(pid, nodes, addresses)` | 4-tuple | Reads every text box actually on screen and puts it beside the widget text. |
+| `text_boxes(nodes)` | list | The addresses of the text boxes, found through the vtable whose texts stand in the |
+| `test_ocr(pid, nodes, addresses)` | 4-tuple | Reads every text box on screen and puts it beside the widget text, counting a box only where |
+| `compare(pid, save_path, count=400)` | 5-tuple | Every derived field of many characters laid beside the save, with per field how often memory |
 | `main(pid, count=400, *, save=None)` | nothing | - |
 
 ## tools\ck3\chaingoals.py
@@ -1031,20 +1041,28 @@ returns a pair, passed on as one thing, costs a run.
 | `main()` | nothing | - |
 
 ## tools\ck3\model.py
-*The character record laid out: which offset carries what, derived rather than written down.*
+*The character record laid out from the command line: check the stored derivation, or derive it*
 
 | call | returns | does |
 |---|---|---|
-| `to_fixed(text)` | value | A decimal from the save as the whole number the game keeps: the point moved five places. |
-| `forms(text)` | value | Every byte form this value could be kept in, named. Six of them, and naming them is the |
-| `answer_key(save_path)` | value | What the save says about every landed character, as the text the save writes. |
-| `derive_all(pid, rows)` | 6-tuple | Every offset, found by laying the save beside the memory of the running game. |
-| `build(pid, rows, against)` | value | Derive and fold the result into the model, keeping the offsets relative to the handle |
-| `sample_slots(pid, wanted=200)` | 2-tuple | Slots spread over the whole database, with what their record says about itself. |
-| `check(pid, wanted=400)` | list of value | Does the stored derivation still hold against the game running right now? |
-| `derive_player(pid, number)` | value | Where the module keeps the handle of the character being played, derived against a save. |
-| `compare(pid, save_path, count=400)` | 5-tuple | Every derived field of many characters, laid beside the save. The regression test. |
 | `main()` | nothing | - |
+
+## tools\ck3\modelcheck.py
+*Checks the stored derivation of the character record against the running game, without a save.*
+
+| call | returns | does |
+|---|---|---|
+| `sample_slots(pid, wanted=200)` | 2-tuple | Slots spread over the whole database, with what their record says about itself. |
+| `check(pid, wanted=400)` | list of value | What no longer holds of the stored derivation in the running game, from four predictions that |
+
+## tools\ck3\modelderive.py
+*Derives the character record against a save: the place of every field, and where the module keeps*
+
+| call | returns | does |
+|---|---|---|
+| `derive_all(pid, rows)` | 6-tuple | Every offset, found by laying the save beside the memory of the running game, where a place |
+| `build(pid, rows, against)` | value | Derive and fold the result into the model, keeping the offsets relative to the handle |
+| `derive_player(pid, number)` | value | Where the module keeps the handle of the character being played, searched on all four bytes |
 
 ## tools\ck3\modifiers.py
 *Do system-level keys reach the game when it is in front? The first step of the modifier round.*
@@ -1075,7 +1093,7 @@ returns a pair, passed on as one thing, costs a run.
 | `to_open_again()` | value | The windows a comparison round has to open again, off disk, so that it opens no other: |
 | `screen_files()` | value | - |
 | `launcher()` | 2-tuple | The version, and a sentence on the launcher file against the copy kept as a safety net. |
-| `record(pid, save)` | value | The character record: derived against the save when this build has no derivation that |
+| `record(pid, save)` | value | The character record derived against the save when this build has no derivation that holds, |
 | `who(pid, save)` | value | - |
 | `numbers(pid)` | value | - |
 | `seat(pid)` | value | - |
