@@ -179,7 +179,7 @@ NUMBER = re.compile(r'-?\d+(?:\.\d+)?')
 def data(path: pathlib.Path) -> Any:
     """One data file of the product as JSON would give it, so that the product reads its tuning with
     the one grammar it needs for the game's files anyway."""
-    return _plain(parse(path.read_text(encoding='utf-8')))
+    return _plain(parse(path.read_text(encoding='utf-8-sig')))
 
 
 def _plain(nodes: list[Entry]) -> Any:

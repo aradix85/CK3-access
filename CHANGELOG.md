@@ -12,6 +12,7 @@ Outcomes, newest day first. No release yet.
 - Only the reader starts from product/; what runs by hand is in tools/, from tools.showpaths to tools.ck3.promotes, and a test holds it.
 - product/ has one folder per capability, from disk to reader, and a test holds each folder to the ones below it; every file of code is on LF, also held by a test.
 - The tuning of product/, keys, icons, places, travel, map anchors and promotes, is in the game's own format, read by the grammar of the gui files; a test refuses JSON there.
+- Two fresh reviews and a round in the game found no change in what the reader says after the reorder; a data file may now start with a byte order mark.
 
 ## 2026-12-13
 - A yardstick for refactoring: what the reader says over every harvested window, written to one file and compared line for line; two counters of the code rules may only fall.

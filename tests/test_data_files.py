@@ -32,7 +32,14 @@ def test_a_data_file_reads_as_json_would(tmp_path: pathlib.Path) -> None:
     assert [type(v) for v in guiparse.data(path).values()][:5] == [int, float, int, bool, bool]
 
 
-@pytest.mark.parametrize('text', ['grid = 100\ngrid = 64\n', 'keys = { { key = Up key = Down } }\n',
+def test_a_byte_order_mark_is_no_part_of_the_first_key(tmp_path: pathlib.Path) -> None:
+    """An editor may write one; 41 gui files of the game start with one."""
+    path = tmp_path / 'tuning.txt'
+    path.write_text('grid = 100\n', encoding='utf-8-sig')
+    assert guiparse.data(path) == {'grid': 100}
+
+
+@pytest.mark.parametrize('text',['grid = 100\ngrid = 64\n', 'keys = { { key = Up key = Down } }\n',
                                   'regions = { custom_england north = 1 }\n'])
 def test_a_key_twice_or_beside_a_bare_value_is_a_fault(tmp_path: pathlib.Path, text: str) -> None:
     path = tmp_path / 'tuning.txt'
