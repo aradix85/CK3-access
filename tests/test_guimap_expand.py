@@ -8,30 +8,30 @@ import pathlib
 
 import pytest
 
-from product.disk import guimap
+from product.disk import guibuild, guifiles, guimap, guiparse
 from product.engine import recorded
 from product.reading import pairing
 
 
-def window(tmp_path: pathlib.Path, name: str, files: dict[str, str]) -> guimap.Node:
-    rows: list[guimap.Row] = []
+def window(tmp_path: pathlib.Path, name: str, files: dict[str, str]) -> guibuild.Node:
+    rows: list[guifiles.Row] = []
     for virtual, text in files.items():
         full = tmp_path / virtual.replace('/', '_')
         full.write_text(text, encoding='utf-8')
         rows.append(('game', virtual, str(full)))
-    table, local = guimap.type_table(rows)
+    table, local = guifiles.type_table(rows)
     return guimap.window(name, table, local, guimap.windows(rows, table))
 
 
-def names(node: guimap.Node) -> list[str]:
-    own = guimap.attribute(node, 'name')
+def names(node: guibuild.Node) -> list[str]:
+    own = guibuild.attribute(node, 'name')
     return ([own] if own else []) + [name for child in node['children'] for name in names(child)]
 
 
 def test_type_with_an_equals_sign_is_an_attribute_and_no_template() -> None:
     """The landed titles of 1.21 say `type = title_type_holy_order`, and the map data is read with
     this grammar: until 21 November 2026 it took `=` for the template's name and stopped there."""
-    title, template = guimap.parse('d_knights_templar = { type = title_type_holy_order capital = c_jerusalem }\n'
+    title, template = guiparse.parse('d_knights_templar = { type = title_type_holy_order capital = c_jerusalem }\n'
                                    'type row = hbox { name = "r" }')
     assert [(e['key'], e['arg'], e['value']) for e in title['body'] or []] == [
         ('type', None, 'title_type_holy_order'), ('capital', None, 'c_jerusalem')]
@@ -40,7 +40,7 @@ def test_type_with_an_equals_sign_is_an_attribute_and_no_template() -> None:
 
 def test_template_without_a_body_is_an_attribute() -> None:
     """A script names the template a character is made from: `template = x`, with no body."""
-    made, template = guimap.parse('create_character = { template = peasant_template faith = scope:faith }\n'
+    made, template = guiparse.parse('create_character = { template = peasant_template faith = scope:faith }\n'
                                   'template = row { name = "r" }')
     assert [(e['key'], e['arg'], e['value']) for e in made['body'] or []] == [
         ('template', None, 'peasant_template'), ('faith', None, 'scope:faith')]
@@ -69,7 +69,7 @@ def test_what_a_template_brings_stands_before_what_the_body_writes(tmp_path: pat
 
 
 def test_a_using_no_table_knows_stops(tmp_path: pathlib.Path) -> None:
-    with pytest.raises(guimap.GuiError, match='using = nowhere'):
+    with pytest.raises(guiparse.GuiError, match='using = nowhere'):
         window(tmp_path, 'w', {'gui/window.gui': 'window = { name = "w" using = nowhere }'})
 
 
@@ -110,7 +110,7 @@ def test_of_text_and_raw_text_the_last_written_counts(tmp_path: pathlib.Path) ->
     tree = window(tmp_path, 'w', {'gui/window.gui': (
         'types T { type label = textbox { text = "DEFAULT_TEXT" } } '
         'window = { name = "w" label = { raw_text = "[View.GetSlots]" } label = {} }')})
-    assert [guimap.written(child) for child in tree['children']] == ['[View.GetSlots]', 'DEFAULT_TEXT']
+    assert [guibuild.written(child) for child in tree['children']] == ['[View.GetSlots]', 'DEFAULT_TEXT']
 
 
 def test_a_plugged_widget_is_found_by_the_name_its_type_gives_it(
@@ -120,12 +120,12 @@ def test_a_plugged_widget_is_found_by_the_name_its_type_gives_it(
     types.write_text('types S { type setting_title = textbox { name = "title" } '
                      'type setting_bool = widget { name = "bool" } }', encoding='utf-8')
     one.write_text('setting_title = {}\nsetting_bool = {}\n', encoding='utf-8')
-    rows: list[guimap.Row] = [('game', 'gui/settings/setting_types.gui', str(types)),
+    rows: list[guifiles.Row] = [('game', 'gui/settings/setting_types.gui', str(types)),
                               ('game', guimap.SETTING_WIDGETS, str(one))]
-    monkeypatch.setattr(guimap, 'files', lambda: rows)
-    table, local = guimap.type_table(rows)
+    monkeypatch.setattr(guifiles, 'files', lambda: rows)
+    table, local = guifiles.type_table(rows)
     assert guimap.plugin_widget(guimap.SETTING_WIDGETS, 'bool', table, local)['type'] == 'setting_bool'
-    with pytest.raises(guimap.GuiError, match='no block named'):
+    with pytest.raises(guiparse.GuiError, match='no block named'):
         guimap.plugin_widget(guimap.SETTING_WIDGETS, 'nothing', table, local)
 
 
@@ -161,5 +161,5 @@ def test_a_widget_met_again_inside_itself_is_followed_as_deep_as_the_game_built_
     paired = pairing.pairs('w', {}, {}, {}, lambda kind: 'container' if kind == 'tree_item' else kind,
                            {'tree': live}, tree)
     assert len(paired) == len(live) == 13
-    assert all(source is not None and guimap.attribute(source, 'name') == widget['name']
+    assert all(source is not None and guibuild.attribute(source, 'name') == widget['name']
                for source, widget, _ in paired)

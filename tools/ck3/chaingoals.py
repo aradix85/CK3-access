@@ -4,7 +4,7 @@ and toggles that reach it.
 import re
 from typing import NamedTuple, TypedDict
 
-from product.disk import guimap
+from product.disk import guibuild, guimap
 
 
 class Goal(NamedTuple):
@@ -82,10 +82,10 @@ def down_states(down: str) -> set[str]:
     return {whole} | {f'[{term}]' for term in terms}
 
 
-def toggles(node: guimap.Node, goal: Goal, context: tuple[str, ...]) -> bool:
+def toggles(node: guibuild.Node, goal: Goal, context: tuple[str, ...]) -> bool:
     """Is this widget the button whose `down` is the state the goal waits on, inside the data context
     of the target, `context` being its own and inherited contexts?"""
-    down = guimap.attribute(node, 'down')
+    down = guibuild.attribute(node, 'down')
     return (goal.kind == 'state' and down is not None and goal.name in down_states(down)
             and (goal.context is None or goal.context in {bare(c) for c in context}))
 
@@ -155,7 +155,7 @@ def names_window(call: str, window: str) -> str | None:
     return None
 
 
-def fires_for(source: guimap.Node | None, goal: Goal,
+def fires_for(source: guibuild.Node | None, goal: Goal,
               context: tuple[str, ...]) -> tuple[list[str], list[str]]:
     """Every call this block fires, split into those that reach `goal` and the rest, a click and a
     shortcut firing every onclick of a block in order; `context` is the block's data contexts.
@@ -185,14 +185,14 @@ def unhiding(source: str, goal: Goal, tables: guimap.Tables) -> list[Goal]:
     table, local, known, _root = tables
     downs: set[str] = set()
     above: list[str] = []
-    stack: list[tuple[guimap.Node, tuple[str, ...], tuple[str, ...]]] = [
+    stack: list[tuple[guibuild.Node, tuple[str, ...], tuple[str, ...]]] = [
         (guimap.window(source, table, local, known), (), ())]
     while stack:
         node, context, conditions = stack.pop()
-        context += guimap.contexts(node)
-        visible = guimap.attribute(node, 'visible')
+        context += guibuild.contexts(node)
+        visible = guibuild.attribute(node, 'visible')
         conditions += (bare(visible),) if visible else ()
-        down = guimap.attribute(node, 'down')
+        down = guibuild.attribute(node, 'down')
         if down and any(key == 'onclick' and value for key, value in node['attrs']):
             downs |= down_states(down)
         if fires_for(node, goal, context)[0]:
@@ -211,14 +211,14 @@ def chain_routes(start: set[str], tables: guimap.Tables) -> list[ChainRoute]:
     calls: list[tuple[str, str]] = []
     for source in sorted(start):
         tree = guimap.window(source, table, local, known)
-        nodes: list[tuple[guimap.Node, tuple[str, ...]]] = []
-        stack: list[tuple[guimap.Node, tuple[str, ...]]] = [(tree, ())]
+        nodes: list[tuple[guibuild.Node, tuple[str, ...]]] = []
+        stack: list[tuple[guibuild.Node, tuple[str, ...]]] = [(tree, ())]
         while stack:
             node, context = stack.pop()
-            context = context + guimap.contexts(node)
+            context = context + guibuild.contexts(node)
             stack.extend((child, context) for child in node['children'])
             nodes.append((node, context))
-        inside = {guimap.attribute(node, 'name') for node, _ in nodes} & known.keys()
+        inside = {guibuild.attribute(node, 'name') for node, _ in nodes} & known.keys()
         here = {target: goal for target, goal in goals.items() if goal.kind != 'state' or target in inside}
         for node, context in nodes:
             for key, value in node['attrs']:
@@ -237,7 +237,7 @@ def chain_routes(start: set[str], tables: guimap.Tables) -> list[ChainRoute]:
     return sorted(found.values(), key=lambda row: (row['view'] or '', row['target'] or ''))
 
 
-def _offer(found: dict[str, ChainRoute], source: str, node: guimap.Node, context: tuple[str, ...],
+def _offer(found: dict[str, ChainRoute], source: str, node: guibuild.Node, context: tuple[str, ...],
            call: str, goals: dict[str, Goal], start: set[str], known: guimap.Known) -> None:
     """Every target and every unnamed view this one call of `node` brings up from `source`."""
     for target, goal in goals.items():

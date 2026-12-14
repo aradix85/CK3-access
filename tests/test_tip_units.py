@@ -6,7 +6,7 @@ and Skilled Tactician, and a portrait the name of its character, once the toolti
 order of the screen and its title was its first line that is not a bare number."""
 import pytest
 
-from product.disk import guimap
+from product.disk import guibuild
 from product.engine import recorded
 from product.reader import reader
 from product.reading import filetips, tooltip, widgets
@@ -24,18 +24,18 @@ def _widget(address: str, parent: str, kind: str, name: str = '', text: str | No
     return node
 
 
-def _source(*children: guimap.Node, **attrs: str) -> guimap.Node:
+def _source(*children: guibuild.Node, **attrs: str) -> guibuild.Node:
     return {'type': 'icon', 'attrs': list(attrs.items()), 'children': list(children)}
 
 
 WORDS = {'TRAIT_TT': 'Trait: $NAME$', 'TOGGLE_CHART': "Toggle the chart\nShows this route's income"}
 
 
-def _words(node: recorded.Harvested, source: guimap.Node, *more: recorded.Harvested,
+def _words(node: recorded.Harvested, source: guibuild.Node, *more: recorded.Harvested,
            tipped: frozenset[str] = frozenset()) -> tuple[str, str | None] | None:
     tree = [_widget('top', '', 'Window'), *more, node]
     by_address = {one['address']: one for one in tree}
-    source_of: dict[int, guimap.Node | None] = {id(node): source}
+    source_of: dict[int, guibuild.Node | None] = {id(node): source}
     texted = widgets.holding_text({'tree': tree}, by_address)
     return filetips.tip_words(node, by_address, source_of, texted, set(tipped), WORDS)
 
@@ -45,7 +45,7 @@ def test_a_picture_with_a_tooltip_of_its_own_is_a_unit() -> None:
     assert _words(trait, _source(tooltip='TRAIT_TT')) == ('normal trait', None)        # the game fills it in
     assert _words(trait, _source(tooltip='TOGGLE_CHART')) == ('Toggle the chart', "Toggle the chart\nShows this route's income")
     unnamed = _widget('portrait', 'top', '.?AVCGuiPortraitButton')
-    widget: guimap.Node = {'type': 'tooltipwidget', 'attrs': [], 'children': []}
+    widget: guibuild.Node = {'type': 'tooltipwidget', 'attrs': [], 'children': []}
     assert _words(unnamed, _source(widget)) == ('icon', None)
     assert _words(unnamed, _source()) is None                                           # no tooltip: nothing
 

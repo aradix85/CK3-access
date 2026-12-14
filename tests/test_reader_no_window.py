@@ -11,7 +11,7 @@ from typing import NoReturn
 
 import pytest
 
-from product.disk import guimap
+from product.disk import guiparse
 from product.reader import reader
 from product.reading import topwindow
 from product.voice import speech
@@ -57,7 +57,7 @@ def test_the_game_emptying_the_screen_is_quiet(heard: speech.Recorder) -> None:
 def test_a_window_it_cannot_read_is_said_once(monkeypatch: pytest.MonkeyPatch,
                                               heard: speech.Recorder) -> None:
     def unknown(*_args: object, **_kwargs: object) -> NoReturn:
-        raise guimap.GuiError('no expansion for this window')
+        raise guiparse.GuiError('no expansion for this window')
     monkeypatch.setattr(topwindow, 'live', unknown)
     monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(1, 'character_filter')]))
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {1: 3})

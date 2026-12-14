@@ -3,7 +3,7 @@ the keys it claims, and a click or a tooltip on a widget of it.
 """
 import time
 
-from product.disk import guimap
+from product.disk import guimap, guiparse
 from product.engine import channel, click, memory, onscreen, recorded, widgettree
 from product.map import grid, places, tallies
 from product.reader import notices, readerkeys, screenkeys
@@ -155,7 +155,7 @@ class ReaderBase:
             window, lines, self.record, self.ground = (
                 topwindow.live(self.pid, name, game=self.game, tables=self.tables, nodes=nodes, here=here)
                 if name else (None, [], None, None))
-        except guimap.GuiError as trouble:
+        except guiparse.GuiError as trouble:
             self.lines, self.at, self.window, self.ground, self.stops, self.record = [], 0, None, None, [], None
             self.own = {}
             self.claim()

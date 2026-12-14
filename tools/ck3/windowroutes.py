@@ -3,7 +3,7 @@ import os
 from typing import TypedDict
 
 from product import paths
-from product.disk import guimap
+from product.disk import guifiles, guimap, guiparse
 
 OUT = os.path.join(paths.REPORTS, 'windows.json')
 
@@ -66,18 +66,18 @@ def windows_on_disk() -> dict[str, OnDisk]:
     On 1.20.1.1 the console built all six nested windows outside one, and found neither of the
     two inside one (21 October 2026)."""
 
-    def name_of(entry: guimap.Entry) -> str | None:
+    def name_of(entry: guiparse.Entry) -> str | None:
         return next((inner['value'] for inner in entry['body'] or [] if inner['key'] == 'name'), None)
 
-    rows = guimap.files()
-    table, _ = guimap.type_table(rows)
+    rows = guifiles.files()
+    table, _ = guifiles.type_table(rows)
     known = guimap.windows(rows, table)
-    root = guimap.root_finder(table)
+    root = guifiles.root_finder(table)
 
-    def is_window(entry: guimap.Entry) -> bool:
+    def is_window(entry: guiparse.Entry) -> bool:
         return bool(entry['body']) and root(entry['key']) == 'window'
 
-    def outside_types(entries: list[guimap.Entry], into: set[str | None]) -> None:
+    def outside_types(entries: list[guiparse.Entry], into: set[str | None]) -> None:
         for entry in entries:
             if entry['key'] == 'types' or not entry['body']:
                 continue
@@ -88,7 +88,7 @@ def windows_on_disk() -> dict[str, OnDisk]:
     top_level: set[str | None] = set()
     reachable: set[str | None] = set()
     for _, _, full in rows:
-        entries = guimap.read(full)
+        entries = guiparse.read(full)
         top_level.update(name_of(entry) for entry in entries if is_window(entry))
         outside_types(entries, reachable)
     out: dict[str, OnDisk] = {}

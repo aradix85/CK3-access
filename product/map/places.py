@@ -32,7 +32,7 @@ import pathlib
 import re
 from typing import NamedTuple
 
-from product.disk import datatypes, guimap, mapdata
+from product.disk import datatypes, gamewords, mapdata
 from product.engine import widgettree
 from product.model import counties, numbering, records
 from product.voice import wording
@@ -202,7 +202,7 @@ class Places:
             for name in row['names']:
                 self.by_name[name].add(key)
         self.longest = sorted(self.by_name, key=len, reverse=True)
-        self.words = guimap.localization()
+        self.words = gamewords.localization()
         self.tiers = tier_words(self.words)
         self.tier_order = sorted(self.tiers, key=len, reverse=True)     # Grand Duchy before Duchy
         self.order = title_order(self.words)

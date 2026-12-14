@@ -9,7 +9,7 @@ import pathlib
 
 import pytest
 
-from product.disk import guimap
+from product.disk import guibuild, guifiles, guimap
 from product.engine import onscreen, recorded, widgettree
 from tools.ck3 import chaingoals, clickmap
 
@@ -51,9 +51,9 @@ EXPANDED = '''window = { name = "expandable"
 def tables(tmp_path: pathlib.Path) -> guimap.Tables:
     full = tmp_path / 'gui_windows.gui'
     full.write_text(f'{TYPES} {WINDOWS} {TABBED} {EXPANDED}', encoding='utf-8')
-    rows: list[guimap.Row] = [('game', 'gui/windows.gui', str(full))]
-    table, local = guimap.type_table(rows)
-    return table, local, guimap.windows(rows, table), guimap.root_finder(table)
+    rows: list[guifiles.Row] = [('game', 'gui/windows.gui', str(full))]
+    table, local = guifiles.type_table(rows)
+    return table, local, guimap.windows(rows, table), guifiles.root_finder(table)
 
 
 def test_an_instance_carries_its_own_name_and_a_type_its_own_rule(tmp_path: pathlib.Path) -> None:
@@ -76,13 +76,13 @@ def test_the_data_context_picks_the_button_where_one_window_holds_two_lists(tmp_
     assert goal.context == '[W.GetVassals]'
     tree = guimap.window('character', found[0], found[1], found[2])
     pressed = []
-    stack: list[tuple[guimap.Node, tuple[str, ...]]] = [(tree, ())]
+    stack: list[tuple[guibuild.Node, tuple[str, ...]]] = [(tree, ())]
     while stack:
         node, context = stack.pop()
-        context = context + guimap.contexts(node)
+        context = context + guibuild.contexts(node)
         stack.extend((child, context) for child in node['children'])
         if chaingoals.fires_for(node, goal, context)[0]:
-            pressed.append(guimap.attribute(node, 'name'))
+            pressed.append(guibuild.attribute(node, 'name'))
     assert pressed == ['vassal_button']
 
 
@@ -109,7 +109,7 @@ def test_a_button_down_on_either_of_two_states_shows_the_first(tmp_path: pathlib
     named = {}
     while stack:
         node = stack.pop()
-        named[guimap.attribute(node, 'name')] = node
+        named[guibuild.attribute(node, 'name')] = node
         stack.extend(node['children'])
     assert chaingoals.toggles(named['show'], hidden[0], ())
 

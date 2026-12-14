@@ -3,7 +3,7 @@ only its tooltip names.
 """
 import re
 
-from product.disk import guimap
+from product.disk import gamewords, guibuild
 from product.engine import recorded
 from product.reading import widgets
 from product.voice import wording
@@ -12,7 +12,7 @@ GAP = re.compile(r'\[[^\]]*\]|\$[^$]*\$')
 
 
 def explanation(address: str, by_address: dict[str, recorded.Harvested],
-                source_of: dict[int, guimap.Node | None], localization: dict[str, str]) -> str | None:
+                source_of: dict[int, guibuild.Node | None], localization: dict[str, str]) -> str | None:
     """The tooltip the gui files predict for a line: the nearest one up the chain, when its
     sentence is whole.
 
@@ -26,7 +26,7 @@ def explanation(address: str, by_address: dict[str, recorded.Harvested],
     return None
 
 
-def tooltip_of(node: recorded.Harvested, source_of: dict[int, guimap.Node | None],
+def tooltip_of(node: recorded.Harvested, source_of: dict[int, guibuild.Node | None],
                localization: dict[str, str]) -> tuple[bool, str | None]:
     """(does the gui file hang a tooltip on this very widget, its sentence when that is whole)."""
     source = source_of.get(id(node))
@@ -35,14 +35,14 @@ def tooltip_of(node: recorded.Harvested, source_of: dict[int, guimap.Node | None
     if not key:
         return False, None
     sentence = localization.get(key)
-    return True, guimap.strip_style(sentence).strip() if sentence and not GAP.search(sentence) else None
+    return True, gamewords.strip_style(sentence).strip() if sentence and not GAP.search(sentence) else None
 
 
 TIP_KEYS = ('tooltip', 'tooltip_text')
 
 
 def tip_words(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
-              source_of: dict[int, guimap.Node | None], texted: set[str], tipped: set[str],
+              source_of: dict[int, guibuild.Node | None], texted: set[str], tipped: set[str],
               words: dict[str, str]) -> tuple[str, str | None] | None:
     """(the words for a drawn widget that shows no text but carries a tooltip of its own, the
     whole sentence of that tooltip where its gui file gives one), or None for any other, a

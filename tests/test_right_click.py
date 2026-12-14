@@ -3,7 +3,7 @@ from typing import cast
 
 import pytest
 
-from product.disk import guimap
+from product.disk import guibuild
 from product.engine import recorded
 from product.reading import rightclick, widgets
 
@@ -15,8 +15,8 @@ def widget(address: str, parent: str) -> recorded.Harvested:
     return cast(recorded.Harvested, {'address': address, 'parent': parent})
 
 
-def gui(key: str, value: str) -> guimap.Node:
-    return cast(guimap.Node, {'attrs': [(key, value)]})
+def gui(key: str, value: str) -> guibuild.Node:
+    return cast(guibuild.Node, {'attrs': [(key, value)]})
 
 
 def test_the_right_click_on_the_kind_of_object_the_line_shows_goes_first(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -26,7 +26,7 @@ def test_the_right_click_on_the_kind_of_object_the_line_shows_goes_first(monkeyp
     tree = [widget('row', 'list'), widget('portrait', 'row'), widget('button', 'row'),
             widget('name', 'button'), widget('arms', 'button'), widget('label', 'button')]
     by = {one['address']: one for one in tree}
-    sources: dict[int, guimap.Node | None] = {
+    sources: dict[int, guibuild.Node | None] = {
         id(by['portrait']): gui('onrightclick', PORTRAIT), id(by['arms']): gui('onrightclick', ARMS),
         id(by['name']): gui('text', '[Character.GetUINameNoTooltip|U]'), id(by['label']): gui('text', 'LABEL')}
     record = cast(recorded.Record, {'tree': tree})

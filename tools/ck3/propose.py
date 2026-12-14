@@ -25,7 +25,7 @@ import sys
 from typing import TypedDict
 
 from product import paths
-from product.disk import guimap
+from product.disk import gamewords, guibuild, guifiles, guimap
 
 
 class Text(TypedDict):
@@ -35,7 +35,7 @@ class Text(TypedDict):
     list: str | None
 
 
-def texts(node: guimap.Node, context: tuple[str, ...] = (), inside: str | None = None,
+def texts(node: guibuild.Node, context: tuple[str, ...] = (), inside: str | None = None,
           out: list[Text] | None = None) -> list[Text]:
     """Every text a window holds, in file order, with its subject and the list it sits in.
 
@@ -46,9 +46,9 @@ def texts(node: guimap.Node, context: tuple[str, ...] = (), inside: str | None =
         out = []
     if node['type'] == 'tooltipwidget':
         return out                      # a tooltip is for the explain key, not for the order
-    below = context + guimap.contexts(node)
-    model = guimap.attribute(node, 'datamodel') or inside
-    value = guimap.written(node)
+    below = context + guibuild.contexts(node)
+    model = guibuild.attribute(node, 'datamodel') or inside
+    value = guibuild.written(node)
     if value:
         out.append({'text': value, 'context': below, 'list': model})
     for child in node['children']:
@@ -61,11 +61,11 @@ def says(value: str, localization: dict[str, str]) -> str:
     if '[' in value:
         return value
     if value in localization:
-        return guimap.strip_style(localization[value]).strip()
+        return gamewords.strip_style(localization[value]).strip()
     return value + ' (no sentence on disk)'
 
 
-def draft(window: str, table: guimap.Table, local: guimap.LocalTable, known: guimap.Known,
+def draft(window: str, table: guifiles.Table, local: guifiles.LocalTable, known: guimap.Known,
           localization: dict[str, str]) -> tuple[str, list[Text]]:
     """One window as a screen file to correct."""
     tree = guimap.window(window, table, local, known)
@@ -117,7 +117,7 @@ def main() -> None:
     folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(paths.WORK, 'proposals')
     os.makedirs(folder, exist_ok=True)
     table, local, known, _root = guimap.tables()
-    localization = guimap.localization()
+    localization = gamewords.localization()
 
     total, listed = 0, 0
     empty: list[str] = []

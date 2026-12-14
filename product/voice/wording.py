@@ -5,7 +5,7 @@ language**, `localization\\reader_l_<language>.yml` beside this module (her wish
 2026): wording and translation touch one file, and someone who wants to can translate the reader.
 The file is in the format of the game's own localisation, a key, a colon and the sentence in
 quotes, with `$name$` where a value goes, so a translator who knows the game's files knows this
-one. The language is the game's (`guimap.game_language`); where the reader has no file for it,
+one. The language is the game's (`gamewords.game_language`); where the reader has no file for it,
 it speaks English, the language the sentences are written in.
 
 **A sentence that counts** carries `$count$`, and a language whose words change with the number
@@ -30,7 +30,7 @@ import pathlib
 import re
 from collections.abc import Callable
 
-from product.disk import guimap
+from product.disk import gamewords
 
 FOLDER = pathlib.Path(__file__).with_name('localization')
 WRITTEN = 'english'         # the language the sentences are written in, which every translation follows
@@ -68,14 +68,14 @@ def path(language: str) -> pathlib.Path:
 
 def read(language: str) -> dict[str, str]:
     """Key -> sentence, from the reader's file for one language."""
-    return guimap.keyed(path(language).read_text(encoding='utf-8-sig').splitlines())
+    return gamewords.keyed(path(language).read_text(encoding='utf-8-sig').splitlines())
 
 
 @functools.cache
 def table() -> tuple[str, dict[str, str]]:
     """(the language, key -> sentence): the reader's file for the language of the game, or the
     English one where there is none. Read once a run."""
-    language = guimap.game_language()
+    language = gamewords.game_language()
     if not path(language).exists():
         language = WRITTEN
     return language, read(language)

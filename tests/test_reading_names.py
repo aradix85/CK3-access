@@ -9,7 +9,7 @@ from typing import cast
 
 import pytest
 
-from product.disk import guimap
+from product.disk import guibuild
 from product.engine import onscreen, recorded
 from product.reading import labels, reading, screenrules, units, widgets
 
@@ -108,8 +108,8 @@ def test_a_widget_that_appears_under_the_mouse_is_there_at_alpha_zero() -> None:
     """The months of the income chart are buttons at alpha zero that the mouse brings up
     (window_trade.gui, 1.21.1.1): the reading rule counts them, a widget at zero without that
     state stays hidden, and so does one under a parent at zero."""
-    enter: guimap.Node = {'type': 'state', 'attrs': [('name', '_mouse_enter'), ('alpha', '1')], 'children': []}
-    month: guimap.Node = {'type': 'button', 'attrs': [('alpha', '0')], 'children': [enter]}
+    enter: guibuild.Node = {'type': 'state', 'attrs': [('name', '_mouse_enter'), ('alpha', '1')], 'children': []}
+    month: guibuild.Node = {'type': 'button', 'attrs': [('alpha', '0')], 'children': [enter]}
     assert widgets.appears(month)
     assert not widgets.appears({'type': 'button', 'attrs': [('alpha', '0')], 'children': []})
     assert not widgets.appears(None)

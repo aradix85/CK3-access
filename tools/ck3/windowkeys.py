@@ -12,7 +12,7 @@ from typing import TypedDict
 
 from product import paths
 from product.derivation import offsets
-from product.disk import guimap
+from product.disk import guibuild, guimap
 from product.engine import hotkeys
 from product.model import records
 
@@ -58,7 +58,7 @@ def window_bindings(only: set[str] | None = None) -> dict[str, list[Binding]]:
     table, local, known, _root = guimap.tables()
     out: collections.defaultdict[str, list[Binding]] = collections.defaultdict(list)
 
-    def walk(node: guimap.Node, window: str, top: bool) -> None:
+    def walk(node: guibuild.Node, window: str, top: bool) -> None:
         if node['type'] == 'tooltipwidget':
             return
         names = [v for k, v in node['attrs'] if k == 'name' and v is not None]

@@ -7,7 +7,7 @@ a key the reader keeps from the game is not said, because pressing it does not r
 import pytest
 
 from product.derivation import checking
-from product.disk import guimap
+from product.disk import guibuild
 from product.engine import channel, hotkeys, onscreen, recorded, widgettree
 from product.reading import buttons, reading, units, widgets
 
@@ -99,7 +99,7 @@ def test_a_text_stands_on_the_nearest_button_above_it() -> None:
 
 def test_the_game_names_the_first_shortcut_and_the_gui_file_the_others() -> None:
     button = _widget('button', 'top', 'PushButton', 'confirm')
-    source: guimap.Node = {'type': 'button', 'attrs': [('shortcut', 'confirm'), ('shortcut', 'confirm_2')],
+    source: guibuild.Node = {'type': 'button', 'attrs': [('shortcut', 'confirm'), ('shortcut', 'confirm_2')],
                            'children': []}
     by_address = {'button': button}
     assert buttons.shortcuts(button, by_address, {}, {id(button): source}) == ['confirm', 'confirm_2']
@@ -113,7 +113,7 @@ def test_a_button_answers_to_the_shortcut_of_a_button_beside_it_that_does_the_sa
     """The option of an event: the button with the text selects it, and so does the button without
     a size beside it, which holds Shift+1. The one that holds Alt+1 previews the tooltip and lends
     nothing, and on a dangerous option the game hides the one that selects."""
-    def node(kind: str, *clicks: str) -> guimap.Node:
+    def node(kind: str, *clicks: str) -> guibuild.Node:
         return {'type': kind, 'attrs': [('onclick', click) for click in clicks], 'children': []}
 
     option = _widget('option', 'item', 'PushButton')
@@ -122,7 +122,7 @@ def test_a_button_answers_to_the_shortcut_of_a_button_beside_it_that_does_the_sa
     tree = [_widget('item', 'top', 'Widget'), option, preview, select]
     by_address = {one['address']: one for one in tree}
     by_parent = {'item': [option, preview, select], 'top': [tree[0]]}
-    source_of: dict[int, guimap.Node | None] = {
+    source_of: dict[int, guibuild.Node | None] = {
                  id(option): node('button', '[EventOption.Select]'),
                  id(select): node('button', '[EventOption.Select]', "[GetVariableSystem.Clear('event_tooltip')]"),
                  id(preview): node('button', "[GetVariableSystem.Set('event_tooltip', EventOption.GetText)]",

@@ -3,7 +3,7 @@ the gui files say about it.
 """
 from typing import NotRequired, TypedDict
 
-from product.disk import guimap
+from product.disk import guibuild, guimap
 from product.engine import hotkeys, recorded
 from product.reading import buttons, controls, filetips, icons, labels, pairing, rightclick, widgets
 from product.voice import wording
@@ -78,7 +78,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         unit: Unit = {'text': text, 'model': chain[-1] if chain else None, 'models': chain,
                       'rows': widgets.rows_of(node, by_address, source_of),
                       'fills': None if tip else widgets.fills(source),
-                      'source': None if tip else guimap.written(source) if source else None,
+                      'source': None if tip else guibuild.written(source) if source else None,
                       'name': node['name'],
                       'state': widgets.state_word(state),
                       'explain': (tip[1] if tip else None) or filetips.explanation(node['address'], by_address, source_of, words),

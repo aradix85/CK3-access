@@ -5,15 +5,15 @@ from collections.abc import Iterator
 
 import pytest
 
-from product.disk import guimap, mapdata
+from product.disk import gamewords, mapdata
 from product.voice import speech
 
 
 @pytest.fixture(autouse=True, scope='session')
 def english() -> Iterator[None]:
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(guimap, 'game_language', lambda: 'english')
-        guimap.localization.cache_clear()
+        patch.setattr(gamewords, 'game_language', lambda: 'english')
+        gamewords.localization.cache_clear()
         mapdata.titles.cache_clear()
         yield
 

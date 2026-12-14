@@ -13,7 +13,7 @@ import os
 import re
 
 from product import paths
-from product.disk import guimap
+from product.disk import gamewords, guifiles, guiparse
 
 # Where each database lives: every entry is a top-level key in the files of that folder. Since
 # 1.20.0.2 a faith is one in `religion/faith_types` (103 on 1 October 2026), no longer inside a
@@ -48,7 +48,7 @@ def files(branch: str) -> list[tuple[str, str, str]]:
         for name in sorted(os.listdir(root)):
             if name.endswith('.txt'):
                 found.append((layer, name, os.path.join(root, name)))
-    return guimap.last_wins(found)
+    return guifiles.last_wins(found)
 
 
 def entries(kind: str) -> list[tuple[str, str, str]]:
@@ -58,7 +58,7 @@ def entries(kind: str) -> list[tuple[str, str, str]]:
     the ones the files actually produce.
     """
     return [(entry['key'], layer, virtual) for layer, virtual, full in files(PLACES[kind])
-            for entry in guimap.read(full) if entry['key'] and entry['body']]
+            for entry in guiparse.read(full) if entry['key'] and entry['body']]
 
 
 def named(kind: str, localization: dict[str, str] | None = None) -> dict[str, str]:
@@ -68,7 +68,7 @@ def named(kind: str, localization: dict[str, str] | None = None) -> dict[str, st
     their own key, a trait under `trait_<key>`. Running this is the check that the reader found
     real entries - a key that resolves to a sentence exists in two independent places.
     """
-    localization = localization if localization is not None else guimap.localization()
+    localization = localization if localization is not None else gamewords.localization()
     out: dict[str, str] = {}
     for key, _, _ in entries(kind):
         for candidate in (key, f'{kind}_{key}', f'{key}_name'):
@@ -79,7 +79,7 @@ def named(kind: str, localization: dict[str, str] | None = None) -> dict[str, st
 
 
 def main() -> None:
-    localization = guimap.localization()
+    localization = gamewords.localization()
     print(f"{'database'!s:<12} {'keys'!s:>6} {'named'!s:>6} {'files'!s:>6}")
     for kind, branch in PLACES.items():
         print(f'{kind:<12} {len(entries(kind)):6d} {len(named(kind, localization)):6d} '

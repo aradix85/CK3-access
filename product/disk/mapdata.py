@@ -43,7 +43,7 @@ from numpy.typing import NDArray
 from PIL import Image
 
 from product import paths, terminal
-from product.disk import database, guimap
+from product.disk import database, gamewords, guiparse
 
 ANCHORS = pathlib.Path(__file__).with_name('map_anchors.json')
 EARTH_RADIUS_KM = 6371.0
@@ -118,7 +118,7 @@ def regions() -> dict[str, dict[str, list[str]]]:
     for name in sorted(os.listdir(folder)):
         if not name.endswith('.txt'):
             continue
-        for entry in guimap.parse(pathlib.Path(folder, name).read_text(encoding='utf-8-sig', errors='replace')):
+        for entry in guiparse.parse(pathlib.Path(folder, name).read_text(encoding='utf-8-sig', errors='replace')):
             if entry['key'] and entry['body'] is not None:
                 out[entry['key']] = {child['key']: [item['value'] for item in child['body'] or [] if item['value']]
                                      for child in entry['body'] if child['key'] and child['body'] is not None}
@@ -130,7 +130,7 @@ def holy_site_counties() -> dict[str, str]:
     calls a holy site a county, held by whoever holds that county."""
     out: dict[str, str] = {}
     for _, _, full in database.files('religion/holy_site_types'):
-        for entry in guimap.read(full):
+        for entry in guiparse.read(full):
             county = _value(entry, 'county') if entry['key'] and entry['body'] is not None else None
             if entry['key'] and county:
                 out[entry['key']] = county
@@ -141,7 +141,7 @@ def holy_war_casus_belli() -> dict[str, bool]:
     """Casus belli key -> whether it is a great holy war, for every casus belli the game flags as a
     holy war in `common/casus_belli_types`: `is_holy_war = yes` or `is_great_holy_war = yes`."""
     return {entry['key']: _value(entry, 'is_great_holy_war') == 'yes'
-            for _, _, full in database.files('casus_belli_types') for entry in guimap.read(full)
+            for _, _, full in database.files('casus_belli_types') for entry in guiparse.read(full)
             if entry['key'] and entry['body'] is not None
             and 'yes' in (_value(entry, 'is_holy_war'), _value(entry, 'is_great_holy_war'))}
 
@@ -257,7 +257,7 @@ def _top_values(branch: str) -> dict[str, str]:
     """Every top-level `key = value` of one folder of common, in load order, the last one winning."""
     out: dict[str, str] = {}
     for _, _, full in database.files(branch):
-        for entry in guimap.read(full):
+        for entry in guiparse.read(full):
             if entry['body'] is None and entry['key'] and entry.get('value'):
                 out[entry['key']] = entry['value'] or ''
     return out
@@ -275,7 +275,7 @@ def terrain_speeds() -> dict[str, float]:
     terrain names none (as `_terrains.info` says)."""
     out: dict[str, float] = {}
     for _, _, full in database.files('terrain_types'):
-        for entry in guimap.read(full):
+        for entry in guiparse.read(full):
             if entry['key'] and entry['body'] is not None:
                 speed = _value(entry, 'movement_speed')
                 out[entry['key']] = float(speed) if speed else 1.0
@@ -287,7 +287,7 @@ def travel_defines() -> dict[str, float]:
     speed from a land and from a water province, and the days added to embark and to disembark."""
     out: dict[str, float] = {}
     for _, _, full in database.files('defines'):
-        for entry in guimap.read(full):
+        for entry in guiparse.read(full):
             if entry['key'] == 'NTravel':
                 for child in entry['body'] or []:
                     key, value = child['key'], child.get('value')
@@ -317,7 +317,7 @@ class Title(TypedDict, total=False):
     definite: bool              # `definite_form`: the game shows its name alone, Holy Roman Empire
 
 
-def _value(block: guimap.Entry, key: str) -> str | None:
+def _value(block: guiparse.Entry, key: str) -> str | None:
     for child in block.get('body') or []:
         if child['key'] == key:
             return child.get('value')
@@ -342,7 +342,7 @@ def titles() -> dict[str, Title]:
     """
     out: dict[str, Title] = {}
 
-    def walk(blocks: list[guimap.Entry], chain: list[str]) -> None:
+    def walk(blocks: list[guiparse.Entry], chain: list[str]) -> None:
         for block in blocks:
             key = block.get('key') or ''
             body = block['body'] or []
@@ -378,8 +378,8 @@ def titles() -> dict[str, Title]:
                 walk(body, below)
 
     for _, _, full in database.files('landed_titles'):
-        walk(guimap.parse(pathlib.Path(full).read_text(encoding='utf-8-sig', errors='replace')), [])
-    names = guimap.localization()
+        walk(guiparse.parse(pathlib.Path(full).read_text(encoding='utf-8-sig', errors='replace')), [])
+    names = gamewords.localization()
     for key, row in out.items():
         row['name'] = names.get(key, key)
         row['names'] = list(dict.fromkeys([row['name'], *(names[other] for other in row.get('cultural', [])

@@ -5,12 +5,12 @@ it already. The texts are those of the harvest, as memory held them (1.21.1.1, 1
 import os
 import re
 
-from product.disk import guimap
+from product.disk import gamewords, guifiles
 from product.reading import icons
 
 
 def said(raw: str) -> str:
-    return icons.spoken(raw, guimap.localization())
+    return icons.spoken(raw, gamewords.localization())
 
 
 def test_an_icon_in_a_concept_link_says_that_concept() -> None:
@@ -43,7 +43,7 @@ def test_a_state_in_front_of_a_sentence_has_its_word_from_the_table() -> None:
 def test_every_icon_of_the_table_is_a_texticon_of_the_game() -> None:
     """A patch that renames one would leave its word unsaid without a sound."""
     named: set[str] = set()
-    for _, _, full in guimap.files():
+    for _, _, full in guifiles.files():
         if 'texticon' in os.path.basename(full):
             with open(full, encoding='utf-8-sig', errors='replace') as handle:
                 named |= set(re.findall(r'icon\s*=\s*"?(\w+)', handle.read()))

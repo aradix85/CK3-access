@@ -13,7 +13,7 @@ import time
 from typing import NamedTuple
 
 from product.derivation import tooltiproot
-from product.disk import concepts, guimap
+from product.disk import concepts, gamewords
 from product.engine import channel, gamewindow, onscreen, widgettree
 from product.reading import icons, livewindow
 
@@ -82,7 +82,7 @@ def texts(game: livewindow.Game, top: int) -> Tip:
     raw = widgettree.strings([a for a in boxes if a in drawn], game.fields['text'])
     spots = onscreen.scales_for(list(below))
     rects = {a: (*onscreen.screen_pos(below, a, spots), *onscreen.screen_size(below, a, spots)) for a in boxes if a in drawn}
-    words = guimap.localization()
+    words = gamewords.localization()
     said: list[str] = []
     named: list[str] = []
     wholes: list[str] = []

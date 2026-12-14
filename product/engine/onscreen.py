@@ -10,7 +10,7 @@ import pathlib
 import struct
 from collections.abc import Iterable
 
-from product.disk import guimap
+from product.disk import guifiles, guiparse
 from product.engine import channel, gamewindow, recorded, widgettree
 
 # Per widget: its own scale, and the scale that reaches it from above.
@@ -309,7 +309,7 @@ def _anchor_for(nodes: widgettree.Nodes, address: int, anchors: Anchors) -> tupl
 _ANCHORS: Anchors | None = None
 
 
-def _scaled(entries: list[guimap.Entry], named: str | None, anchors: Anchors) -> None:
+def _scaled(entries: list[guiparse.Entry], named: str | None, anchors: Anchors) -> None:
     """Every block that scales itself to fit, under its own name or the nearest name above it,
     with the anchor it hangs on itself - not one a child a few lines further down carries."""
     for entry in entries:
@@ -341,11 +341,11 @@ def scale_anchors() -> Anchors:
     if _ANCHORS is not None:
         return _ANCHORS
     anchors: Anchors = {}
-    for _, _, full in guimap.files():
+    for _, _, full in guifiles.files():
         text = pathlib.Path(full).read_text(encoding='utf-8-sig', errors='replace')
         if 'ScaleToFitElement' not in text:
             continue
-        _scaled(guimap.parse(text), None, anchors)
+        _scaled(guiparse.parse(text), None, anchors)
     _ANCHORS = anchors
     return anchors
 

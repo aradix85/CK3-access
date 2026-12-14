@@ -6,12 +6,12 @@ The holding view of 1.21 declares its building window before its content, and th
 2 December 2026 on Harold)."""
 from typing import cast
 
-from product.disk import guimap
+from product.disk import guibuild
 from product.engine import recorded
 from product.reading import pairing
 
 
-def on_disk(kind: str, *states: str) -> guimap.Node:
+def on_disk(kind: str, *states: str) -> guibuild.Node:
     return {'type': kind, 'attrs': [], 'children': [
         {'type': 'state', 'attrs': [('name', '_show'), ('on_finish', call)], 'children': []} for call in states]}
 
@@ -20,7 +20,7 @@ def live(*classes: str) -> list[recorded.Harvested]:
     return [cast(recorded.Harvested, {'class': name, 'address': str(number)}) for number, name in enumerate(classes)]
 
 
-def sources(disk: list[guimap.Node], row: list[recorded.Harvested]) -> list[str | None]:
+def sources(disk: list[guibuild.Node], row: list[recorded.Harvested]) -> list[str | None]:
     return [source['type'] if source else None for source, _ in pairing.align_children(disk, row, lambda kind: kind)]
 
 
@@ -45,7 +45,7 @@ def test_the_row_written_in_an_item_repeats_and_the_header_beside_it_does_not() 
     On class and order alone the header repeated and six numbers landed on its keys (measured
     11 December 2026)."""
     header, row = on_disk('hbox'), on_disk('hbox')
-    box: guimap.Node = {'type': 'vbox', 'attrs': [], 'children': [header, {'type': 'item', 'attrs': [], 'children': [row]}]}
+    box: guibuild.Node = {'type': 'vbox', 'attrs': [], 'children': [header, {'type': 'item', 'attrs': [], 'children': [row]}]}
     items = frozenset(pairing.item_templates(box, lambda kind: kind))
     assert items == {id(row)}
     built = live('HBoxLayout', 'HBoxLayout', 'HBoxLayout', 'HBoxLayout')

@@ -5,11 +5,11 @@ behind it was no key: 12526 lines of 1.21.1.1, most of them names. The game read
 of the Japanese state carries the first name `Koremochi_3`, whose line ends in a comment, and the
 game itself wrote the player's name there as Koremochi.
 """
-from product.disk import guimap
+from product.disk import gamewords
 
 
 def sentence(line: str) -> tuple[str, str] | None:
-    found = guimap.LOCALIZATION.match(line)
+    found = gamewords.LOCALIZATION.match(line)
     return (found.group(1), found.group(2)) if found else None
 
 

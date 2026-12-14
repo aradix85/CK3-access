@@ -1,12 +1,12 @@
 """Where a right click on a line goes."""
 
-from product.disk import datatypes, guimap
+from product.disk import datatypes, guibuild
 from product.engine import recorded
 from product.reading import labels, widgets
 
 
 def right_targets(record: recorded.Record, by_address: dict[str, recorded.Harvested],
-                  source_of: dict[int, guimap.Node | None], area: tuple[int, int],
+                  source_of: dict[int, guibuild.Node | None], area: tuple[int, int],
                   addresses: list[str], words: dict[str, str]) -> dict[str, str]:
     """Widget -> the widget a right click on it goes to: up from it, the first holder with a
     drawn widget whose `onrightclick` is handed an object the line shows, else the only such
@@ -30,7 +30,7 @@ def right_targets(record: recorded.Record, by_address: dict[str, recorded.Harves
     out: dict[str, str] = {}
     for address in addresses:
         source = source_of.get(id(by_address[address]))
-        shown = {chain.rpartition('.')[0] for chain in datatypes.chains(guimap.written(source) if source else None, words)
+        shown = {chain.rpartition('.')[0] for chain in datatypes.chains(guibuild.written(source) if source else None, words)
                  if '.' in chain}
         nearest: str | None = None
         walk = address

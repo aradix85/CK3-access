@@ -1,7 +1,7 @@
 """Words for a value: a data function of the game as the concept or the words a player hears."""
 import re
 
-from product.disk import concepts, guimap
+from product.disk import concepts, gamewords
 
 CHAIN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
 # A quoted argument is the game's own key for something, unless it starts with a type in brackets:
@@ -121,5 +121,5 @@ NUMBER = re.compile(r'^[\d+\-.,%/ ]+$')
 
 
 def words_table() -> dict[str, str]:
-    """The localisation, which `guimap.localization` reads once a run."""
-    return guimap.localization()
+    """The localisation, which `gamewords.localization` reads once a run."""
+    return gamewords.localization()

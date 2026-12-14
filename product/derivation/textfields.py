@@ -2,7 +2,7 @@
 import pathlib
 
 from product.derivation import layout, search
-from product.disk import guimap
+from product.disk import gamewords, guifiles
 from product.engine import channel, widgettree
 
 GUI_NAMES = 0.6     # of at least twenty names, this share stands literally in the gui files
@@ -37,12 +37,12 @@ def cstring(chunk: bytes, offset: int) -> str | None:
 def gui_text() -> str:
     """Every gui file the engine loads, as one text: what the name prediction looks names up in."""
     return ''.join(pathlib.Path(full).read_text(encoding='utf-8-sig', errors='replace')
-                   for _, _, full in guimap.files())
+                   for _, _, full in guifiles.files())
 
 
 def localization_text() -> str:
     """Every sentence the localization gives, as one text: what the text prediction looks in."""
-    return '\n'.join(guimap.localization().values())
+    return '\n'.join(gamewords.localization().values())
 
 
 def name_field(chunks: dict[int, bytes], gui: str) -> int:

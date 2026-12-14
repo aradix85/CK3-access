@@ -9,10 +9,10 @@ import pathlib
 import pytest
 
 from product import paths
-from product.disk import guimap
+from product.disk import gamewords
 
 # As the module has it: the tests read the game in English (conftest.py), and this one reads the setting.
-GAME_LANGUAGE = guimap.game_language
+GAME_LANGUAGE = gamewords.game_language
 
 
 def write(path: pathlib.Path, *lines: str) -> None:
@@ -32,11 +32,11 @@ def test_every_layer_is_read_by_language_and_the_later_layer_wins(monkeypatch: p
     monkeypatch.setattr(paths, 'GAME', str(tmp_path))
     monkeypatch.setattr(paths, 'DOCS', str(tmp_path / 'documents'))
     # The table is read once a run; this reads it afresh from the folder above, and keeps nothing.
-    assert guimap.localization.__wrapped__() == {'AND': 'and', 'EFFECT_LIST_BULLET': '* ', 'SHARED': 'of the game',
+    assert gamewords.localization.__wrapped__() == {'AND': 'and', 'EFFECT_LIST_BULLET': '* ', 'SHARED': 'of the game',
                                                  'game_concept_gold': 'Gold'}
     # In the language the game is set to, the file of that language.
-    monkeypatch.setattr(guimap, 'game_language', lambda: 'french')
-    assert guimap.localization.__wrapped__() == {'EFFECT_LIST_BULLET': '- '}
+    monkeypatch.setattr(gamewords, 'game_language', lambda: 'french')
+    assert gamewords.localization.__wrapped__() == {'EFFECT_LIST_BULLET': '- '}
 
 
 def test_the_language_is_the_games_own_setting_or_else_its_default(monkeypatch: pytest.MonkeyPatch,

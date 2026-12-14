@@ -2,7 +2,7 @@
 import re
 from typing import TypedDict
 
-from product.disk import guimap
+from product.disk import guibuild, guimap
 from product.engine import hotkeys, onscreen, recorded
 from product.reading import filetips, icons, labels, pairing, widgets
 
@@ -12,7 +12,7 @@ DRAWN_AS = ('glow', 'highlight', 'icon')
 
 
 def marks(record: recorded.Record, by_address: dict[str, recorded.Harvested],
-          source_of: dict[int, guimap.Node | None], area: tuple[int, int]) -> dict[str, list[str]]:
+          source_of: dict[int, guibuild.Node | None], area: tuple[int, int]) -> dict[str, list[str]]:
     """Button -> what the game draws over the whole of it while a condition holds, in words: a
     named widget without text, with a `visible` condition, covering its button, such as the
     glow of a dangerous option.
@@ -47,7 +47,7 @@ def marks(record: recorded.Record, by_address: dict[str, recorded.Harvested],
     return found
 
 
-def onclicks(source: guimap.Node | None) -> set[str]:
+def onclicks(source: guibuild.Node | None) -> set[str]:
     """What the gui file has a click on this widget call, each call with its spaces evened out."""
     return {' '.join(str(value).split()) for key, value in source['attrs'] if key == 'onclick' and value} if source else set()
 
@@ -56,7 +56,7 @@ SWITCHES = re.compile(r"\[\s*GetVariableSystem\.(?:Set|Toggle|SetOrToggle|Clear)
 INTERFACE = re.compile(r'\[\s*(?:GetVariableSystem\.|PdxGui)')
 
 
-def switched(source: guimap.Node | None) -> str | None:
+def switched(source: guibuild.Node | None) -> str | None:
     """What a click on this widget switches, in the game's own name for it, when every `onclick`
     only sets, toggles or clears a variable of the interface or calls the interface itself."""
     clicks = [str(value) for key, value in source['attrs'] if key == 'onclick' and value] if source else []
@@ -66,7 +66,7 @@ def switched(source: guimap.Node | None) -> str | None:
 
 def lender(button: recorded.Harvested, by_address: dict[str, recorded.Harvested],
            by_parent: dict[str, list[recorded.Harvested]],
-           source_of: dict[int, guimap.Node | None]) -> recorded.Harvested | None:
+           source_of: dict[int, guibuild.Node | None]) -> recorded.Harvested | None:
     """The button whose shortcut this one answers to while it holds none itself: a drawn button
     beside it that holds one and that its gui file has call something this one calls too.
 
@@ -85,7 +85,7 @@ def lender(button: recorded.Harvested, by_address: dict[str, recorded.Harvested]
 
 def shortcuts(button: recorded.Harvested, by_address: dict[str, recorded.Harvested],
               by_parent: dict[str, list[recorded.Harvested]],
-              source_of: dict[int, guimap.Node | None]) -> list[str]:
+              source_of: dict[int, guibuild.Node | None]) -> list[str]:
     """The shortcuts of a button by name: the one the game holds in it or in a button beside it
     that does the same (`lender`), then those its gui file declares there, which count only
     where the file names what the game holds."""
@@ -170,7 +170,7 @@ DOWN_FRAMES = ('downframe', 'downhoverframe', 'downpressedframe')
 
 def is_down(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
             by_parent: dict[str, list[recorded.Harvested]],
-            source_of: dict[int, guimap.Node | None]) -> bool:
+            source_of: dict[int, guibuild.Node | None]) -> bool:
     """Does this text stand on a button that is down: the tab that is open, a part that is unfolded?"""
     button = widgets.button_of(node, by_address)
     return (button is not None and button['class'] == 'PushButton'
@@ -179,7 +179,7 @@ def is_down(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
 
 def button_down(button: recorded.Harvested, by_address: dict[str, recorded.Harvested],
                 by_parent: dict[str, list[recorded.Harvested]],
-                source_of: dict[int, guimap.Node | None]) -> bool:
+                source_of: dict[int, guibuild.Node | None]) -> bool:
     """Is this button down as its gui file means it with `down`: its frame is one of the down
     frames and not also its up frame, or a widget beside it shows under the same condition?
 

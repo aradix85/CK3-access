@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from product.disk import guimap, mapdata
+from product.disk import gamewords, mapdata
 from product.map import tallies
 from product.reader import readerkeys
 from product.reading import icons
@@ -127,7 +127,7 @@ def test_the_reader_speaks_the_language_of_the_game_where_it_has_a_file_and_engl
                                                    encoding='utf-8')
     monkeypatch.setattr(wording, 'FOLDER', tmp_path)
     for language, said in (('spanish', 'activado'), ('german', 'on')):
-        monkeypatch.setattr(guimap, 'game_language', lambda language=language: language)
+        monkeypatch.setattr(gamewords, 'game_language', lambda language=language: language)
         wording.table.cache_clear()
         assert wording.say('reader_on') == said
     wording.table.cache_clear()

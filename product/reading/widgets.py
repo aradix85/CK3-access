@@ -1,12 +1,12 @@
 """The widgets of a window beside their source in the gui files, and which of them a player has."""
 
-from product.disk import guimap
+from product.disk import guibuild, guifiles, guimap, guiparse
 from product.engine import hotkeys, onscreen, recorded, widgettree
 from product.reading import pairing
 from product.voice import wording
 
 
-def models(node: guimap.Node, chain: tuple[str, ...] = (),
+def models(node: guibuild.Node, chain: tuple[str, ...] = (),
            out: dict[int, tuple[str, ...]] | None = None) -> dict[int, tuple[str, ...]]:
     """Per widget on disk, the data models of the repeated containers above it, outermost first,
     leaving out what hangs under a tooltip widget, which the game builds only on hover.
@@ -19,7 +19,7 @@ def models(node: guimap.Node, chain: tuple[str, ...] = (),
     for key, value in node['attrs']:
         if key == 'datamodel':
             if value is None:
-                raise guimap.GuiError(f"a datamodel without a value, in a {node['type']}")
+                raise guiparse.GuiError(f"a datamodel without a value, in a {node['type']}")
             chain = chain + (value,)
     out[id(node)] = chain
     for child in node['children']:
@@ -39,15 +39,15 @@ def live_order(by_parent: dict[str, list[recorded.Harvested]],
     return out
 
 
-def fills(source: guimap.Node | None) -> str | None:
+def fills(source: guibuild.Node | None) -> str | None:
     """The data function the gui file puts in this widget, if it puts one there."""
     if source is None:
         return None
-    value = guimap.written(source)
+    value = guibuild.written(source)
     return value if value and '[' in value else None
 
 
-def appears(source: guimap.Node | None) -> bool:
+def appears(source: guibuild.Node | None) -> bool:
     """Does the gui file raise this widget's alpha when the mouse enters it, so that it is there
     for the mouse at an alpha of zero?
 
@@ -74,11 +74,11 @@ def on_screen(node: recorded.Harvested, by_address: dict[str, recorded.Harvested
     return onscreen.shown_in_record(node, by_address, hover)
 
 
-EXPANDED: dict[str, guimap.Node] = {}
+EXPANDED: dict[str, guibuild.Node] = {}
 
 
-def expansion(window: str, table: guimap.Table, local: guimap.LocalTable,
-              known: guimap.Known) -> guimap.Node:
+def expansion(window: str, table: guifiles.Table, local: guifiles.LocalTable,
+              known: guimap.Known) -> guibuild.Node:
     """The window as the gui files describe it, expanded once and then kept, since the files do
     not change while the game runs.
 
@@ -89,7 +89,7 @@ def expansion(window: str, table: guimap.Table, local: guimap.LocalTable,
 
 
 def rows_of(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
-            source_of: dict[int, guimap.Node | None]) -> tuple[str, ...]:
+            source_of: dict[int, guibuild.Node | None]) -> tuple[str, ...]:
     """The row this unit stands in per list around it, outermost first, as live addresses, a list
     whose widget the alignment did not pair left out."""
     rows: list[str] = []
@@ -115,7 +115,7 @@ def holding_text(record: recorded.Record, by_address: dict[str, recorded.Harvest
 
 
 def sources(window: str, tables: guimap.Tables,
-            record: recorded.Record) -> tuple[dict[int, tuple[str, ...]], dict[int, guimap.Node | None]]:
+            record: recorded.Record) -> tuple[dict[int, tuple[str, ...]], dict[int, guibuild.Node | None]]:
     """(per widget on disk the lists around it, per live widget of the record its source on disk):
     the window as the gui files describe it, laid beside the widgets the game built."""
     table, local, known, root = tables

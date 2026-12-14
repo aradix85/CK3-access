@@ -149,15 +149,15 @@ def channel_names() -> tuple[list[str], int]:
 
 def gui_merged(with_mods: bool) -> int:
     """Gui files as the engine sees them: the three layers merged, mods on top."""
-    from product.disk import guimap
-    return len(guimap.files(with_mods=with_mods))
+    from product.disk import guifiles
+    return len(guifiles.files(with_mods=with_mods))
 
 
 def gui_templates(scope: str) -> int:
     """Templates in the merged set. `type` and `template` are global, `local_type` and
     `local_template` are not."""
-    from product.disk import guimap
-    table, local = guimap.type_table()
+    from product.disk import guifiles
+    table, local = guifiles.type_table()
     return len(table if scope == 'global' else local)
 
 
@@ -183,10 +183,10 @@ def gui_dlc(what: str) -> int:
     takes five minutes. If a patch changes how the game gates things, these two numbers move and
     the expensive question is worth asking again.
     """
-    from product.disk import guimap
+    from product.disk import guifiles
     found = set()
     total = 0
-    for _, _, full in guimap.files():
+    for _, _, full in guifiles.files():
         for name in DLC_CHECK.findall(pathlib.Path(full).read_text(encoding='utf-8-sig', errors='replace')):
             found.add(name)
             total += 1
@@ -348,9 +348,9 @@ def mod_windows(part: str) -> int:
     loaded: none of them defines a window at all, so this has to stay zero. If it ever is not, the
     map was regenerated with a mod that does replace or add screens.
     """
-    from product.disk import guimap
+    from product.disk import guifiles
     rows = json.loads(pathlib.Path(_path(part)).read_text(encoding='utf-8'))['windows']
-    vanilla = {virtual for _, virtual, _ in guimap.files(with_mods=False)}
+    vanilla = {virtual for _, virtual, _ in guifiles.files(with_mods=False)}
     return sum(1 for row in rows.values() if row['file'] not in vanilla)
 
 
@@ -458,10 +458,10 @@ def shortcut_words(what: str) -> int:
     gave 173 where 192 are declared. A name computed in the file itself, such as
     `[Concatenate('tab_', ...)]`, is no binding name and is not counted here.
     """
-    from product.disk import guimap
+    from product.disk import gamewords, guifiles, guiparse
     bindings = {n for n, _ in _shortcut_rows() if not n.startswith('_')}
 
-    def value_of(body: list[guimap.Entry], key: str) -> str | None:
+    def value_of(body: list[guiparse.Entry], key: str) -> str | None:
         for child in body:
             if child['key'] == key:
                 return child['value']
@@ -469,8 +469,8 @@ def shortcut_words(what: str) -> int:
 
     found: dict[str, list[tuple[str | None, str | None]]] = {}
 
-    for _, _, full in guimap.files():
-        for node in guimap.walk(guimap.read(full)):
+    for _, _, full in guifiles.files():
+        for node in guiparse.walk(guiparse.read(full)):
             body = node['body'] or []
             for child in body:
                 value = child['value']
@@ -489,7 +489,7 @@ def shortcut_words(what: str) -> int:
         return len(computed)
     if what == 'nowhere':
         return len(bindings - declared - computed)
-    words = guimap.localization()
+    words = gamewords.localization()
     worded = {n for n in declared
               if any((k or '').strip('"') in words for pair in found[n] for k in pair)}
     if what == 'worded':

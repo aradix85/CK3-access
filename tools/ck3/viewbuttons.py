@@ -8,7 +8,7 @@ import re
 from typing import NotRequired, TypedDict
 
 from product import paths
-from product.disk import guimap
+from product.disk import guifiles, guiparse
 from tools.ck3 import windowroutes
 
 OUT = os.path.join(paths.REPORTS, 'openers.json')
@@ -60,15 +60,15 @@ def buttons_on_disk() -> list[Button]:
     windows = set(json.loads(pathlib.Path(windowroutes.OUT).read_text(encoding='utf-8'))['windows'])
     found: dict[str, Button] = {}
     beneath: dict[str, Button] = {}
-    for _layer, _virtual, path in guimap.files():
-        _settle({'key': None, 'arg': None, 'value': None, 'body': guimap.read(path)},
+    for _layer, _virtual, path in guifiles.files():
+        _settle({'key': None, 'arg': None, 'value': None, 'body': guiparse.read(path)},
                  os.path.basename(path), windows, found, beneath)
     for widget, row in beneath.items():
         found.setdefault(widget, row)
     return sorted(found.values(), key=lambda row: row['widget'])
 
 
-def _settle(entry: guimap.Entry, file: str, windows: set[str], found: dict[str, Button],
+def _settle(entry: guiparse.Entry, file: str, windows: set[str], found: dict[str, Button],
             beneath: dict[str, Button]) -> _Block:
     """One block, its children settled first: each child that opens a window becomes a row under its
     own name or its parent's, and a nameless `blockoverride` carrying a call hands it upwards."""

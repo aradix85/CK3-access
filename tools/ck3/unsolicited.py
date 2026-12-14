@@ -26,7 +26,7 @@ import re
 from collections.abc import Iterable, Iterator
 
 from product import paths, terminal
-from product.disk import database, guimap
+from product.disk import database, guifiles
 
 OUT = os.path.join(paths.REPORTS, 'unsolicited.json')
 TOKEN = re.compile(r'#[^\n]*|"[^"]*"|[{}=]|[^\s{}="#]+')
@@ -80,7 +80,7 @@ def event_files() -> list[tuple[str, str, str]]:
                 if name.endswith('.txt'):
                     full = os.path.join(root, name)
                     found.append((layer, os.path.relpath(full, base).replace('\\', '/'), full))
-    return guimap.last_wins(found)
+    return guifiles.last_wins(found)
 
 
 def read(branch: str) -> Iterator[tuple[str, Entry]]:

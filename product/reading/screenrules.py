@@ -5,7 +5,7 @@ import glob
 import os
 import re
 
-from product.disk import guimap
+from product.disk import guiparse
 from product.reading import units
 
 SCREENS: dict[str, list[str]] | None = None
@@ -25,7 +25,7 @@ def screen_rules() -> dict[str, list[str]]:
         for path in glob.glob(os.path.join(screens.SCREENS, '*.screen')):
             nodes = screens.read(path)
             order: list[str] = []
-            for entry in guimap.walk(nodes):
+            for entry in guiparse.walk(nodes):
                 if entry['key'] == 'order' and entry['body']:
                     order = [_function(line['value']) for line in entry['body']
                              if line['key'] == 'read' and line['value']]

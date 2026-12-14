@@ -25,7 +25,7 @@ The words for what the game shows only as an icon are the reader's own, in the l
 import time
 from typing import NamedTuple
 
-from product.disk import guimap
+from product.disk import gamewords
 from product.engine import channel, onscreen, widgettree
 from product.reader import hud
 from product.reading import icons, livewindow
@@ -93,7 +93,7 @@ class Watch:
             below = widgettree.widgets(feed)
             kinds = widgettree.class_map(self.game.pid, {a: k[0] for a, k in below.items()})
             for address, node in below.items():
-                text = icons.spoken(node[7], guimap.localization())
+                text = icons.spoken(node[7], gamewords.localization())
                 if node[6] in ('title', 'text') and kinds[address] in widgettree.TEXT_CLASSES and text:
                     texts.append(text)
         return texts

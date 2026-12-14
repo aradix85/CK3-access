@@ -4,7 +4,7 @@ Until 21 October 2026 `openers` counted braces line by line beside `guimap`, and
 legends button because its name is written without quotes. Each case here is a shape that occurs
 in the game's own files.
 """
-from product.disk import guimap
+from product.disk import guibuild, guiparse
 from tools.ck3 import chaingoals, viewbuttons
 
 WINDOWS = {'my_realm_window'}
@@ -29,7 +29,7 @@ UNDER = '''widget = {
 def rows(text: str) -> tuple[dict[str, viewbuttons.Button], dict[str, viewbuttons.Button]]:
     found: dict[str, viewbuttons.Button] = {}
     beneath: dict[str, viewbuttons.Button] = {}
-    viewbuttons._settle({'key': None, 'arg': None, 'value': None, 'body': guimap.parse(text)},
+    viewbuttons._settle({'key': None, 'arg': None, 'value': None, 'body': guiparse.parse(text)},
                     'test.gui', WINDOWS, found, beneath)
     return found, beneath
 
@@ -53,6 +53,6 @@ def test_every_onclick_fires_not_only_the_last() -> None:
     """Measured 21 October 2026: a click and a shortcut fire every onclick of a block, in order.
     The ledger's own shortcut button opens the ledger first and folds the menu after it."""
     first, second = "[ToggleGameView('ledger')]", "[GetVariableSystem.Clear( 'extra_buttons_expand' )]"
-    source: guimap.Node = {'type': 'button_normal', 'children': [],
+    source: guibuild.Node = {'type': 'button_normal', 'children': [],
                            'attrs': [('name', 'ledger_shortcut'), ('onclick', first), ('onclick', second)]}
     assert chaingoals.fires_for(source, chaingoals.Goal('view', 'ledger'), ()) == ([first], [f'onclick: {second}'])

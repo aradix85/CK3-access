@@ -5,7 +5,7 @@ The rule is the shape and not the name: a widget without text, with a `visible` 
 in a button and covering it. Decoration covers a corner, a widget that holds the text is a part of
 the button, and the glow of the open tab says selected already.
 """
-from product.disk import guimap
+from product.disk import guibuild
 from product.engine import onscreen, recorded
 from product.reading import buttons, reading, units
 
@@ -16,19 +16,19 @@ def _widget(address: str, parent: str, kind: str, rect: list[float], name: str =
             'own_rect': rect, 'screen_rect': rect, 'scale': [1, 1], 'alpha': 1.0, 'state': state, 'clipped': False}
 
 
-def _source(**attrs: str) -> guimap.Node:
+def _source(**attrs: str) -> guibuild.Node:
     return {'type': 'icon', 'attrs': list(attrs.items()), 'children': []}
 
 
 BUTTON = [100.0, 100.0, 400.0, 40.0]
 
 
-def _marks(*inside: tuple[recorded.Harvested, guimap.Node], down: str | None = None) -> list[str]:
+def _marks(*inside: tuple[recorded.Harvested, guibuild.Node], down: str | None = None) -> list[str]:
     button = _widget('button', 'top', 'PushButton', BUTTON)
     text = _widget('text', 'button', 'Textbox', [110.0, 105.0, 200.0, 30.0], text='Scary book')
     tree = [_widget('top', '', 'Window', [0.0, 0.0, 1920.0, 1200.0]), button, text, *(node for node, _ in inside)]
     by_address = {node['address']: node for node in tree}
-    source_of: dict[int, guimap.Node | None] = {id(node): source for node, source in inside}
+    source_of: dict[int, guibuild.Node | None] = {id(node): source for node, source in inside}
     source_of[id(button)] = _source(**({'down': down} if down else {}))
     return buttons.marks({'tree': tree}, by_address, source_of, (1920, 1200)).get('button', [])
 

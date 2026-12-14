@@ -7,7 +7,7 @@ state - which is why the pointer is anchored first.
 """
 import pytest
 
-from product.disk import guimap
+from product.disk import guibuild
 from product.engine import onscreen, recorded
 from product.reading import buttons, controls, reading, units
 from tools.ck3 import readout, switches
@@ -133,7 +133,7 @@ def test_a_group_is_the_largest_box_with_one_cluster_of_lines_in_it() -> None:
     assert reading.stops(lines, {'tree': tree}) == [0, 1, 4]
 
 
-def source(**attrs: str) -> guimap.Node:
+def source(**attrs: str) -> guibuild.Node:
     return {'type': None, 'attrs': list(attrs.items()), 'children': []}
 
 
@@ -142,7 +142,7 @@ def task(frame: int | None, glow_state: int, frames: dict[str, str]) -> bool:
     tree = [node('holder', 'top', 'Widget'), node('glow', 'holder', 'Icon'), node('button', 'holder', 'PushButton')]
     tree[1]['state'], tree[2]['frame'] = glow_state, frame
     by_address = {one['address']: one for one in tree}
-    source_of: dict[int, guimap.Node | None] = {id(tree[1]): source(visible='[Task.IsActive]'),
+    source_of: dict[int, guibuild.Node | None] = {id(tree[1]): source(visible='[Task.IsActive]'),
                                                 id(tree[2]): source(down='[Task.IsActive]', **frames)}
     return buttons.button_down(tree[2], by_address, {'holder': tree[1:], 'top': tree[:1]}, source_of)
 

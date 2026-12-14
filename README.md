@@ -178,8 +178,9 @@ whatever lies underneath.
   `tools/ck3/countymodel.py` derives the counties, the lieges of titles, holy sites, council
   tasks and wars that `counties.py`, `conversion.py` and `wars.py` read, `product/model/numbering.py` maps numbers to
   keys, `tools/ck3/calibrate.py` checks four hundred characters against a save.
-- **The `.gui` files** — meaning: which data function fills a widget. `product/disk/guimap.py` parses
-  them properly, layers and mods merged in load order.
+- **The `.gui` files** — meaning: which data function fills a widget. `product/disk/guiparse.py` reads
+  their grammar, `product/disk/guifiles.py` merges layers and mods in load order, and
+  `product/disk/guimap.py` expands a window as the engine builds it.
 - **The save** — ground truth, valid only for the state that wrote it.
 - **The static data files** — `product/disk/database.py`, `product/disk/mapdata.py` and the map grid
   over it, `product/map/grid.py`.
@@ -194,7 +195,7 @@ itself. **Check the window map against the game**, not the files: `windowmap.unm
 the engine built that the map lacks.
 
 **The tree and the files are joined by structure, not by name** (`product/reading/pairing.py`), because most
-widgets that show text have no name. `guimap` is the only gui reader and follows the engine's rules,
+widgets that show text have no name. `guiparse` is the only gui reader, and the expansion follows the engine's rules,
 among them that every `onclick` of a block fires, in order, on a click and on a shortcut alike.
 
 ### 6.6 Presentation

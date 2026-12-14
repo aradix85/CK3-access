@@ -19,11 +19,11 @@ import pathlib
 import re
 
 from product import paths
-from product.disk import database, guimap
+from product.disk import database, gamewords, guibuild, guifiles, guimap, guiparse
 from product.engine import recorded, widgettree
 
 # A live widget with its source on disk, or None, and the data contexts it inherits.
-Paired = tuple[guimap.Node | None, recorded.Harvested, tuple[str, ...]]
+Paired = tuple[guibuild.Node | None, recorded.Harvested, tuple[str, ...]]
 
 # The head of a data function call: `[Character.GetName]` names Character, `[GetPlayer]` names
 # GetPlayer. Only the head is taken, because that is the object the text is about and the rest is
@@ -31,7 +31,7 @@ Paired = tuple[guimap.Node | None, recorded.Harvested, tuple[str, ...]]
 FUNCTION = re.compile(r'\[([A-Za-z_][A-Za-z_0-9]*)')
 
 # `@warning_icon!` is an icon the game draws in place of the token, so it is in the localization
-# and never in the text. Sibling of `guimap.strip_style`, which does the same for `#weak ... #!`.
+# and never in the text. Sibling of `gamewords.strip_style`, which does the same for `#weak ... #!`.
 ICON = re.compile(r'@\w+!')
 
 # Which gui type becomes which C++ class. Derived 27 August 2026, not copied from a wiki: over all
@@ -39,7 +39,7 @@ ICON = re.compile(r'@\w+!')
 # inheritance root on disk was tallied - 7299 such names, 24 roots, and each root pointed at
 # exactly one class with no exceptions. Everything absent from this table is a property block:
 # `size`, `state`, `fontcolor`, `modify_texture` and the like never reach the tree in memory. Keyed
-# by `str | None` because that is what `guimap.Root` gives back for a node without a type.
+# by `str | None` because that is what `guifiles.Root` gives back for a node without a type.
 CLASS_OF: dict[str | None, str] = {
     'icon': 'Icon', 'game_button': 'PushButton', 'vbox': 'VBoxLayout',
     'textbox': 'Textbox', 'widget': 'Widget', 'hbox': 'HBoxLayout', 'window': 'Window',
@@ -52,7 +52,7 @@ CLASS_OF: dict[str | None, str] = {
     'portrait_button': '.?AVCGuiPortraitButton'}
 
 
-def widget_children(node: guimap.Node, root: guimap.Root) -> list[guimap.Node]:
+def widget_children(node: guibuild.Node, root: guifiles.Root) -> list[guibuild.Node]:
     """The children of a node that can reach the live tree, in file order.
 
     A `tooltipwidget` is not followed: the engine builds a tooltip when the pointer arrives, so on
@@ -68,7 +68,7 @@ def widget_children(node: guimap.Node, root: guimap.Root) -> list[guimap.Node]:
     source - eleven category buttons of the ledger, the counties among them, and everything below
     them. Reordering here rather than in the alignment keeps the rule where the reason for it is.
     """
-    out: list[guimap.Node] = []
+    out: list[guibuild.Node] = []
     for child in node['children']:
         if child['type'] == 'tooltipwidget':
             continue
@@ -81,7 +81,7 @@ def widget_children(node: guimap.Node, root: guimap.Root) -> list[guimap.Node]:
     return out
 
 
-def item_templates(node: guimap.Node, root: guimap.Root) -> set[int]:
+def item_templates(node: guibuild.Node, root: guifiles.Root) -> set[int]:
     """Which of `widget_children(node)` a data model repeats: the widgets written inside an `item`
     block, by their id.
 
@@ -112,18 +112,18 @@ PAIR, MISMATCH, REPEAT, REPEAT_OTHER, LIVE_ONLY, DISK_ONLY = 0.0, 3.0, 0.3, 0.4,
 ORDER = {'pair': 0, 'repeat': 1, 'disk': 2, 'live': 3}
 
 
-Row = list[tuple[guimap.Node | None, recorded.Harvested]]
+Row = list[tuple[guibuild.Node | None, recorded.Harvested]]
 
 RESTACK = '[PdxGuiWidget.StackTop]'
 
 
-def restacks(node: guimap.Node) -> bool:
+def restacks(node: guibuild.Node) -> bool:
     """Does this widget put itself on top of its siblings when one of its states runs?"""
     return any(child['type'] == 'state' and any(value == RESTACK for _, value in child['attrs'])
                for child in node['children'])
 
 
-def align_children(disk: list[guimap.Node], live: list[recorded.Harvested], root: guimap.Root,
+def align_children(disk: list[guibuild.Node], live: list[recorded.Harvested], root: guifiles.Root,
                    items: frozenset[int] = frozenset()) -> Row:
     """The children of one widget aligned: in file order, or with a widget that restacks itself
     moved behind its siblings, whichever fits the live row better.
@@ -149,7 +149,7 @@ def align_children(disk: list[guimap.Node], live: list[recorded.Harvested], root
     return out
 
 
-def align_row(disk: list[guimap.Node], live: list[recorded.Harvested], root: guimap.Root,
+def align_row(disk: list[guibuild.Node], live: list[recorded.Harvested], root: guifiles.Root,
               items: frozenset[int] = frozenset()) -> tuple[float, Row]:
     """Two rows of children laid against each other on class and order alone, with what it cost.
 
@@ -210,9 +210,9 @@ def live_tree(record: recorded.Record) -> tuple[dict[str, list[recorded.Harveste
     return by_parent, min(record['tree'], key=lambda w: w['depth'])
 
 
-def pairs(window: str, table: guimap.Table, local: guimap.LocalTable, known: guimap.Known,
-          root: guimap.Root, record: recorded.Record | None = None,
-          disk_tree: guimap.Node | None = None) -> list[Paired]:
+def pairs(window: str, table: guifiles.Table, local: guifiles.LocalTable, known: guimap.Known,
+          root: guifiles.Root, record: recorded.Record | None = None,
+          disk_tree: guibuild.Node | None = None) -> list[Paired]:
     """Every live widget of one window with its source on disk, and the data context it inherits.
 
     The context rides along because a widget almost never names its own subject: the window says
@@ -250,12 +250,12 @@ def pairs(window: str, table: guimap.Table, local: guimap.LocalTable, known: gui
                 work.append((None, child, context))
             continue
         # A widget met again inside itself is on disk an empty node naming the one it repeats
-        # (`guimap.build`); the live tree says how many levels deep the game built it.
+        # (`guibuild.build`); the live tree says how many levels deep the game built it.
         source = source.get('repeats', source)
-        here = context + guimap.contexts(source)
+        here = context + guibuild.contexts(source)
         out.append((source, built, here))
         children = by_parent.get(built['address'], [])
-        folder = insertion_folders().get(guimap.attribute(source, 'name') or '')
+        folder = insertion_folders().get(guibuild.attribute(source, 'name') or '')
         if folder:
             # What the engine put in by file name is paired by name; the rest is aligned as always.
             plugged = {c['address']: _plugin(folder, c['name'], table, local) for c in children}
@@ -267,7 +267,7 @@ def pairs(window: str, table: guimap.Table, local: guimap.LocalTable, known: gui
     return out
 
 
-_plugins: dict[tuple[str, str], guimap.Node | None] = {}
+_plugins: dict[tuple[str, str], guibuild.Node | None] = {}
 _insertions: dict[str, str] = {}
 
 
@@ -304,8 +304,8 @@ INSERTED = re.compile(r'activity_(?:window|planner)_widgets\s*=\s*\{([^}]*)\}')
 CUSTOM_WIDGETS = 'custom_widgets_container'
 
 
-def _plugin(folder: str, name: str | None, table: guimap.Table,
-            local: guimap.LocalTable) -> guimap.Node | None:
+def _plugin(folder: str, name: str | None, table: guifiles.Table,
+            local: guifiles.LocalTable) -> guibuild.Node | None:
     """The widget of that name in that folder on disk, or None when no file carries the name - which
     the tally then reports as a live widget the files do not describe, the same as anywhere else.
     Kept per name, because expanding means walking the file list, and a reader reads these windows
@@ -315,17 +315,17 @@ def _plugin(folder: str, name: str | None, table: guimap.Table,
     if (folder, name) not in _plugins:
         try:
             _plugins[folder, name] = guimap.plugin_widget(folder, name, table, local)
-        except guimap.GuiError:
+        except guiparse.GuiError:
             _plugins[folder, name] = None
     return _plugins[folder, name]
 
 
-def text_source(source: guimap.Node, localization: dict[str, str]) -> str:
+def text_source(source: guibuild.Node, localization: dict[str, str]) -> str:
     """What fills this widget: a key, a data function, both, a sentence written in the file, or a
     placeholder.
 
     **`raw_text` is the file writing the sentence itself**, with no key behind it
-    (`guimap.written`). Until 22 October 2026 only `text` was read here, and 74 harvested texts came
+    (`guibuild.written`). Until 22 October 2026 only `text` was read here, and 74 harvested texts came
     out as having no key on disk while the file spelled them out, such as the `+1` of further
     defenders in a war row of the ledger.
 
@@ -338,12 +338,12 @@ def text_source(source: guimap.Node, localization: dict[str, str]) -> str:
     again: the sentence is fixed but not here, so reading this file alone gives you the wrong words
     - `DIARCHY_WINDOW_HEADER` is `$game_concept_diarchy$` on disk and "Power Sharing" on screen.
     """
-    key = guimap.written(source)
+    key = guibuild.written(source)
     if not key:
         return 'no key on disk'
-    if key == guimap.attribute(source, 'raw_text') and key not in localization:
+    if key == guibuild.attribute(source, 'raw_text') and key not in localization:
         return 'data function' if '[' in key else 'sentence in the file'
-    if key == guimap.PLACEHOLDER:
+    if key == gamewords.PLACEHOLDER:
         return 'placeholder, code fills it'
     if '[' in key:
         return 'data function'
@@ -433,7 +433,7 @@ def sweep() -> tuple[collections.Counter[str], collections.Counter[str], collect
     """
     from product.reading import widgets  # it imports this module
     table, local, known, root = guimap.tables()
-    localization = guimap.localization()
+    localization = gamewords.localization()
 
     count: collections.Counter[str] = collections.Counter()
     functions: collections.Counter[str] = collections.Counter()
@@ -457,7 +457,7 @@ def sweep() -> tuple[collections.Counter[str], collections.Counter[str], collect
             if built['name']:
                 count['named live widgets'] += 1
                 scored[1] += 1
-                if source is not None and guimap.attribute(source, 'name') == built['name']:
+                if source is not None and guibuild.attribute(source, 'name') == built['name']:
                     count['named live widgets on their own name'] += 1
                     scored[0] += 1
             if not built['text']:
@@ -470,7 +470,7 @@ def sweep() -> tuple[collections.Counter[str], collections.Counter[str], collect
                 # parent is paired and does carry the text. This is the widget above answering for
                 # it, not a guess: the check below compares the caption with what was on screen.
                 above = by_address.get(built['parent'])
-                if above is not None and guimap.written(above):
+                if above is not None and guibuild.written(above):
                     count['caption of the widget above'] += 1
                     source = above
                 else:
@@ -484,7 +484,7 @@ def sweep() -> tuple[collections.Counter[str], collections.Counter[str], collect
             kind = text_source(source, localization)
             count[kind] += 1
             unexplained(count, kind, context, built, developer, drawn)
-            key = guimap.written(source)
+            key = guibuild.written(source)
             if kind == 'data function' and key is not None:
                 for name in FUNCTION.findall(key):
                     functions[name] += 1
@@ -495,7 +495,7 @@ def sweep() -> tuple[collections.Counter[str], collections.Counter[str], collect
                 # space (measured 22 October 2026, the checksum warning of the load window).
                 shown = ' '.join(widgettree.strip_markup(built['text'] or '').split())
                 sentence = localization[key] if kind == 'plain key' else key
-                expected = ' '.join(ICON.sub('', guimap.strip_style(sentence)).split())
+                expected = ' '.join(ICON.sub('', gamewords.strip_style(sentence)).split())
                 count[f"{kind} {'agrees' if shown == expected else 'differs'}"] += 1
         if seen != len(record['tree']):
             raise AssertionError(f"{window}: the walk saw {int(seen)} of the {len(record['tree'])} harvested widgets - a share of "

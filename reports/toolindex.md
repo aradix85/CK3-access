@@ -152,33 +152,58 @@ returns a pair, passed on as one thing, costs a run.
 | `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
 | `main()` | nothing | python -m product.disk.datatypes promotes: write `promotes.json` from `naslag\data_types`. |
 
-## product\disk\guimap.py
-*Reads the meaning out of the gui files: which widget shows what.*
+## product\disk\gamewords.py
+*The game's own sentences: the localization of every layer in the language the game shows, and*
 
 | call | returns | does |
 |---|---|---|
-| `tokens(text)` | value | The file as a flat list of (kind, text, line). Comments and whitespace are dropped here so |
-| `parse(text)` | value | A gui file as a list of entries. An entry is a key with at most one of a value and a body. |
-| `files(with_mods=True)` | value | Every gui file the engine has loaded, **in load order**, as (layer, virtual path, disk path). |
+| `game_language()` | value | The language the game shows, as `pdx_settings.txt` sets it, else the default of its |
+| `localization()` | value | Key -> sentence from the localization files of every layer and the active mods in the game's |
+| `keyed(lines)` | value | Key -> sentence from the lines of one localisation file, a written backslash n a line break, as |
+| `strip_style(text)` | value | The style markup as the localization files write it, `#weak ... #!`, taken off; the byte codes |
+
+## product\disk\guibuild.py
+*A widget expanded as the engine builds it, inherited defaults, mixed-in templates and filled*
+
+| call | returns | does |
+|---|---|---|
+| `flattened(key, body, scope, templates, overrides)` | value | The entries of one widget after inheritance, `using` and slots, each with the slots in |
+| `build(key, body, scope, templates, overrides=None, depth=0, in_tooltip=False, above=(), built=())` | value | One widget fully expanded, every block a node, a tooltip inside a tooltip left out, and a widget |
+| `attribute(node, key)` | value | The value of the last attribute with this key, since an instance overrides what its type wrote |
+| `contexts(node)` | value | Every data context this widget sets, in file order, each giving its children one more object. |
+| `written(node)` | value | What the file puts in this widget as its text, `text` or `raw_text`, whichever is written last. |
+
+## product\disk\guifiles.py
+*The gui files as the engine loads them, in load order with the mods last, and the templates they define.*
+
+| call | returns | does |
+|---|---|---|
+| `files(with_mods=True)` | value | Every gui file the engine has loaded, in load order with the mods last, as (layer, virtual path, |
 | `last_wins(found)` | value | Of the files at one virtual path, the last in load order, which replaces the rest whole. |
+| `type_table(rows=None)` | 2-tuple | Every template the engine knows, `type` and `template` global and `local_type` and |
+| `root_finder(table)` | value | Type name -> the end of its inheritance chain, remembered, because the walk repeats itself |
+
+## product\disk\guimap.py
+*The windows of the gui files: every window on disk, a window expanded into its widget tree, and*
+
+| call | returns | does |
+|---|---|---|
+| `windows(rows=None, table=None)` | value | Every window on disk as name -> (virtual path, its entry), in four shapes: a literal window at |
+| `parts(known)` | value | Every named block at the top of a gui file that is no window, read once, among them the top bar, |
+| `tables()` | 4-tuple | Everything a window is expanded with, built once, a few seconds over some six hundred files. |
+| `window(name, table=None, local=None, known=None)` | value | A window resolved into a widget tree, built under the key its block was written with; a file that |
+| `window_attributes(name, tables)` | list | The attributes of the window itself, inherited and mixed in as `window` expands it, |
+| `plugin_widget(place, name, table, local)` | value | A widget the engine puts into a window by its name, from a folder with one file per widget or |
+
+## product\disk\guiparse.py
+*The grammar of the game's files: a gui file, or any file of the game in the same format, as*
+
+| call | returns | does |
+|---|---|---|
+| `tokens(text)` | value | The file as a flat list of (kind, text, line), comments and whitespace dropped and a `#` inside a |
+| `parse(text)` | value | A file as a list of entries, each a key with at most one of a value and a body: an attribute |
 | `read(path)` | value | - |
 | `walk(nodes)` | iterator | Every entry in a parsed file, at any depth. |
-| `type_table(rows=None)` | 2-tuple | Every template the engine knows, as name -> definition. |
-| `build(key, body, scope, templates, overrides=None, depth=0, in_tooltip=False, above=(), built=())` | value | One widget, fully expanded: inherited defaults, mixed-in templates, slots filled. |
-| `attribute(node, key)` | value | The value of the last attribute with this key, or None when the widget has none. |
-| `contexts(node)` | value | Every data context this widget sets, in file order, the last one last. |
-| `written(node)` | value | What the file puts in this widget as its text: `text`, a localization key, or else |
-| `windows(rows=None, table=None)` | value | Every window on disk, as name -> (virtual path, its entry). |
-| `parts(known)` | value | Every named block at the top of a gui file that is no window, as name -> (virtual path, |
-| `root_finder(table)` | value | Type name -> the end of its inheritance chain, remembered, because the walk repeats itself |
-| `tables()` | 4-tuple | Everything a window is expanded with, built once. |
-| `window(name, table=None, local=None, known=None)` | value | A window resolved into a widget tree. A file that does not fit the grammar raises GuiError. |
-| `window_attributes(name, tables)` | list | The attributes of the window itself, inherited and mixed in the way `window` expands it, |
-| `plugin_widget(place, name, table, local)` | value | A widget the engine puts into a window by its name, resolved like a window. `place` is a |
-| `game_language()` | value | The language the game shows, as its own setting names it in pdx_settings.txt, `l_spanish` |
-| `localization()` | value | Key -> sentence, from the localization files of every layer the engine loads - `clausewitz`, |
-| `keyed(lines)` | value | Key -> sentence, from the lines of one localisation file; `\n` comes out as a line break. |
-| `strip_style(text)` | value | The style markup as it is written in the localization files: `#weak ... #!`. |
 
 ## product\disk\mapdata.py
 *The static map layer: where a county is, what it borders, and how far away things are.*
@@ -532,7 +557,7 @@ returns a pair, passed on as one thing, costs a run.
 | `keys_taken(call, head)` | list of value | The quoted keys a call takes inside its own brackets, not those of a call nested in them, |
 | `name_of(model)` | value | A data function as words for the player, GetOptions -> options: the first call on an |
 | `label_of(model)` | value | What names a value or a list: the concept of the game that the words of its data function |
-| `words_table()` | value | The localisation, which `guimap.localization` reads once a run. |
+| `words_table()` | value | The localisation, which `gamewords.localization` reads once a run. |
 
 ## product\reading\livewindow.py
 *A window of the running game as a record: the game as a reader holds it, and the widgets of*

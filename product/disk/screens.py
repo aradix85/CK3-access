@@ -20,7 +20,7 @@ import re
 import sys
 
 from product import paths
-from product.disk import guimap
+from product.disk import guibuild, guimap, guiparse
 
 SCREENS = os.path.join(paths.PROJECT, 'screens')
 
@@ -28,18 +28,18 @@ SCREENS = os.path.join(paths.PROJECT, 'screens')
 FUNCTION = re.compile(r'\b([A-Z][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*)')
 
 
-def read(path: str) -> list[guimap.Entry]:
+def read(path: str) -> list[guiparse.Entry]:
     """One screen file, parsed."""
     with open(path, encoding='utf-8') as handle:
-        return guimap.parse(handle.read())
+        return guiparse.parse(handle.read())
 
 
-def references(nodes: list[guimap.Entry]) -> tuple[list[str], set[str], set[str]]:
+def references(nodes: list[guiparse.Entry]) -> tuple[list[str], set[str], set[str]]:
     """What a screen file points at: its windows, its data functions, its widget names."""
     windows: list[str] = []
     functions: set[str] = set()
     names: set[str] = set()
-    for entry in guimap.walk(nodes):
+    for entry in guiparse.walk(nodes):
         value = entry['value']
         if value is None:
             continue
@@ -51,7 +51,7 @@ def references(nodes: list[guimap.Entry]) -> tuple[list[str], set[str], set[str]
     return windows, functions, names
 
 
-def window_contents(node: guimap.Node, text: list[str], names: set[str]) -> None:
+def window_contents(node: guibuild.Node, text: list[str], names: set[str]) -> None:
     """Every attribute value and every widget name below this node."""
     for key, value in node['attrs']:
         if value is None:
