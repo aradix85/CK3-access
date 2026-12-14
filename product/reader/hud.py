@@ -12,10 +12,15 @@ REQUESTS, WARNINGS = 'diplomatic_items', 'alert_items'
 CLOCK = 'pause_play_icons'      # the icons of the clock at the bottom, which only a play has
 
 
+def clock(nodes: widgettree.Nodes) -> int | None:
+    """The icons of the clock at the bottom, or None out of a play: the main menu has no HUD."""
+    return next((a for a, k in nodes.items() if k[6] == CLOCK), None)
+
+
 def running(nodes: widgettree.Nodes) -> bool:
     """Is the clock running, by the pause icon, the first child of `CLOCK`, drawn only while it
     runs?"""
-    bar = next(a for a, k in nodes.items() if k[6] == CLOCK)
+    bar = clock(nodes)
     return bool(onscreen.shown(nodes, [next(a for a, k in nodes.items() if k[5] == bar)]))
 
 

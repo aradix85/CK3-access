@@ -2,16 +2,21 @@
 the keys it claims, and a click or a tooltip on a widget of it.
 """
 import time
+from collections.abc import Container
 
 from product.disk import guimap, guiparse
 from product.engine import channel, click, geometry, memory, onscreen, recorded, widgettree
 from product.map import grid, placenames, places, tallies
-from product.reader import notices, readerkeys, screenkeys
+from product.reader import hud, notices, readerkeys, screenkeys
 from product.reading import buttons, icons, labels, livewindow, reading, tooltip, topwindow
 from product.voice import speech, wording
 
 OPENS = 0.6         # seconds a dropdown takes to draw its entries after the click on its button
 MAP = 'layer_window'        # the labels on the map: the window that is drawn when no other is
+# After the game built its windows anew the screen is read once two walks this many seconds apart
+# agree, and after this many walks as it stands (`still`).
+STILL = 0.5
+STILL_WALKS = 20
 
 
 def gui_tables() -> guimap.Tables:
@@ -90,7 +95,8 @@ class ReaderBase:
         self.counted = self.counts()
         self.find_toasts(tree)
         self.toast_said: str | None = None
-        self.watch = notices.Watch(self.game)
+        self.parts: Container[str] = guimap.parts(self.tables[2])     # the blocks, the screen out of a play
+        self.watch = notices.Watch(self.game, self.parts)
 
     def find_toasts(self, tree: widgettree.Nodes) -> None:
         """Takes the toast containers from this tree, each with its chain up to the root, so
@@ -140,12 +146,21 @@ class ReaderBase:
         Shutting down, the game clears every window seconds before it ends, and Exit to Desktop said
         "no window open" twice (21 October 2026)."""
         # Counted first: a window the reader cannot read is said once, not again every round.
-        self.counted = self.counts()
+        counted = self.counts()
+        rebuilt, self.counted = counted != self.counted, counted
         # Over the help or the map grid, what was read before is the window under it.
         before = (self.returning[:2] if self.helping or self.cursor is not None
                   else (self.window, self.lines[0]['say'] if self.lines else None))
         self.helping, self.cursor = False, None
         nodes, stacked = self.windows()
+        if rebuilt:
+            # A layer gained or lost children: an event came, or the game built its windows anew
+            # for a play or the main menu, and what the reader keeps by address is found again.
+            # Loaded from the main menu, the play had none of the menu's blocks (14 December
+            # 2026, Harold).
+            nodes, stacked = self.still(nodes, stacked)
+            self.find_toasts(nodes)
+            self.watch.look(nodes)
         names = [name for _, name in stacked]
         # A window Ctrl+Tab picked is read for as long as it is there and the same window lies on top.
         if self.picked not in names[1:] or names[:1] != [name for _, name in self.stacked[:1]]:
@@ -181,7 +196,8 @@ class ReaderBase:
                 self.ground = ({**ground[0], **self.ground[0]}, {**ground[1], **self.ground[1]},
                                {**ground[2], **self.ground[2]})
         self.lines, self.window = lines, window
-        self.own = self.shared() if window not in (None, MAP) else {}
+        # A block of the screen has no main screen beside it to share keys with.
+        self.own = self.shared() if window not in (None, MAP) and window not in self.parts else {}
         # The place is kept only in what is still the same thing: the same window under the same
         # first line. A message shut with Enter makes room for the next one in the very same
         # window, and that one is read from its top (measured 12 December 2026 on Harold, where
@@ -200,9 +216,29 @@ class ReaderBase:
         return window
 
     def windows(self) -> tuple[widgettree.Nodes, list[tuple[int, str]]]:
-        """The tree of now and the windows a player sees in it, the top first (`topwindow.stack`)."""
+        """The tree of now and the windows a player sees in it, the top first (`topwindow.stack`); with
+        none, out of a play, the blocks of the screen (`topwindow.screens`), and in a play the bare
+        screen, read as the top bar and the map (`refresh`)."""
         nodes = self.game.tree()
-        return nodes, topwindow.stack(self.pid, self.game, nodes)
+        stacked = topwindow.stack(self.pid, self.game, nodes)
+        if not stacked and hud.clock(nodes) is None:
+            stacked = topwindow.screens(self.pid, self.game, nodes, self.parts)
+        return nodes, stacked
+
+    def still(self, nodes: widgettree.Nodes,
+              stacked: list[tuple[int, str]]) -> tuple[widgettree.Nodes, list[tuple[int, str]]]:
+        """The tree and its windows once two walks `STILL` seconds apart hold as many widgets and the
+        same windows, or as they stand after `STILL_WALKS`.
+
+        Loading a play, four windows a player never sees stood drawn for three seconds while the tree
+        grew from 3752 to 119248 widgets, and the reader said them (14 December 2026, Harold)."""
+        for _ in range(STILL_WALKS):
+            time.sleep(STILL)
+            again, restacked = self.windows()
+            if len(again) == len(nodes) and restacked == stacked:
+                return again, restacked
+            nodes, stacked = again, restacked
+        return nodes, stacked
 
     def tell_arrived(self) -> None:
         """Says each window that came in under the one read since the read before, the highest

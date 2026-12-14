@@ -3,6 +3,8 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-14
+- The main menu is read: out of a play the screen itself is, from Single player to Exit to Desktop, and Load Game with each save and the key of its Load button.
+- After a load or an exit the reader reads once the screen stands still, so windows the game builds unseen are not said, and it finds its watches again.
 - What a player gets stands in product/, the measuring tools in tools/; a test holds the reader to exactly product/ and product/ to nothing of tools/. The reader says the same.
 - Reading rule, pairing, numbering, visibility, derivation, reader, gui reader and map are files of one subject each, none over 341 lines; the reader says the same.
 - The window map, openers round, harvest, check and the tools of the character record are split the same way, each reading and reporting as before.

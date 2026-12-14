@@ -73,7 +73,8 @@ class Lines(readerbase.ReaderBase):
             return
         if 'dropdown' not in act or not self.click(act['press'], self.ground):
             return
-        record, nodes, scales, classes = livewindow.record(self.game, self.window)
+        here = next((address for address, name in self.stacked if name == self.window), None)
+        record, nodes, scales, classes = livewindow.record(self.game, self.window, here)
         found = controls.entries(record, act['dropdown'])
         names = [text for text, _ in found]
         if act['choice'] not in names:
@@ -154,7 +155,7 @@ class Lines(readerbase.ReaderBase):
         said between the lines with its tooltip, and a court event or a line of the feed as it is."""
         if notice.kind in ('window', 'clock'):
             before = (self.window, [line['say'] for line in self.lines])
-            self.refresh(asked=False, quiet=True)
+            self.refresh(asked=False, stay=self.at, quiet=True)
             if (self.window, [line['say'] for line in self.lines]) != before and self.lines:
                 speech.output(self.said())
                 self.told = True

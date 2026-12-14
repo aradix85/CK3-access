@@ -1,6 +1,6 @@
 """Which windows the running game shows, the one on top first, and that window as its lines."""
 import collections
-from collections.abc import Callable
+from collections.abc import Callable, Container
 
 from product.disk import guimap
 from product.engine import geometry, onscreen, recorded, widgettree
@@ -26,6 +26,29 @@ def stack(pid: int, game: livewindow.Game, nodes: widgettree.Nodes) -> list[tupl
     one read as the named window it hangs in."""
     return seen(pid, nodes, [a for a, k in nodes.items() if k[0] in game.window_classes],
                 lambda address: owner(nodes, address, game.window_classes))
+
+
+def blocks(nodes: widgettree.Nodes, parts: Container[str], window_classes: set[int]) -> list[int]:
+    """The widgets of the named blocks of the gui files (`guimap.parts`) that hang in no named
+    window, the highest of a chain: what the game builds under the root beside its windows."""
+    named = {a for a, k in nodes.items() if k[6] in parts}
+    out = []
+    for address in named:
+        above = nodes[address][5]
+        while above in nodes and above not in named and not (nodes[above][0] in window_classes and nodes[above][6]):
+            above = nodes[above][5]
+        if above not in nodes:
+            out.append(address)
+    return out
+
+
+def screens(pid: int, game: livewindow.Game, nodes: widgettree.Nodes, parts: Container[str]) -> list[tuple[int, str]]:
+    """The blocks a player sees (`blocks`), as (address, name), the one on top first (`seen`): out of
+    a play, with no window drawn, the screen itself is the unit, as the main menu.
+
+    The main menu is the block `mainmenu_panel_bottom` and Load Game `mainmenu_load`, and beside them
+    only a window that shows nothing is drawn (14 December 2026, Harold, 1.21.1.1)."""
+    return seen(pid, nodes, blocks(nodes, parts, game.window_classes), lambda address: address)
 
 
 def seen(pid: int, nodes: widgettree.Nodes, candidates: list[int],

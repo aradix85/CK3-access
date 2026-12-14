@@ -23,12 +23,13 @@ The words for what the game shows only as an icon are the reader's own, in the l
 5 November 2026 (`brief\\presentatie.md`).
 """
 import time
+from collections.abc import Container
 from typing import NamedTuple
 
 from product.disk import gamewords
 from product.engine import channel, onscreen, widgettree
 from product.reader import hud
-from product.reading import icons, livewindow
+from product.reading import icons, livewindow, topwindow
 from product.voice import wording
 
 MESSAGE = 'window_message_popup'
@@ -47,15 +48,19 @@ class Notice(NamedTuple):
 class Watch:
     """The places asked every round, and what they held the last time."""
 
-    def __init__(self, game: livewindow.Game) -> None:
+    def __init__(self, game: livewindow.Game, parts: Container[str]) -> None:
+        """`parts`: the named blocks of the gui files (`guimap.parts`), which out of a play are the
+        screen."""
         self.game = game
+        self.parts = parts
         self.look(game.tree())
         self.requests = len(hud.icons_in(self.nodes, hud.REQUESTS))
         self.settling = 0       # rounds left to look for an icon whose row already counts it
         self.rebase()
 
     def look(self, nodes: widgettree.Nodes) -> None:
-        """Take the addresses from a walk of the tree, which stay, since the game builds these once."""
+        """Take the addresses from a walk of the tree, which stay until the game builds its windows
+        anew for a play or the main menu."""
         self.nodes = nodes
         self.windows = {a: k[6] for a, k in nodes.items() if k[0] in self.game.window_classes and k[6]}
         self.rows = [a for a, k in nodes.items() if k[6] == hud.REQUESTS]
@@ -63,7 +68,10 @@ class Watch:
         # The main menu has no HUD and so no clock, and neither has the game while it leaves a
         # play for the menu or the desktop: Exit to Desktop stopped the reader with a sentence of
         # failure as the game let go of the map (13 December 2026, Andronikos).
-        bar = next((a for a, k in nodes.items() if k[6] == hud.CLOCK), None)
+        bar = hud.clock(nodes)
+        if bar is None:
+            # Out of a play the blocks are the screen, and one that comes is said as a window is.
+            self.windows.update({a: nodes[a][6] for a in topwindow.blocks(nodes, self.parts, self.game.window_classes)})
         self.pause_icon = next((a for a, k in nodes.items() if k[5] == bar), None) if bar is not None else None
         # The counter is a text box inside the court button, drawn only while a court event waits;
         # the button itself is drawn always (measured 12 December 2026 on Harold).

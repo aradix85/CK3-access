@@ -174,14 +174,14 @@ returns a pair, passed on as one thing, costs a run.
 | `root_finder(table)` | value | Type name -> the end of its inheritance chain, remembered, because the walk repeats itself |
 
 ## product\disk\guimap.py
-*The windows of the gui files: every window on disk, a window expanded into its widget tree, and*
+*The windows of the gui files: every window on disk, the named blocks the game builds under the*
 
 | call | returns | does |
 |---|---|---|
 | `windows(rows=None, table=None)` | value | Every window on disk as name -> (virtual path, its entry), in four shapes: a literal window at |
 | `parts(known)` | value | Every named block at the top of a gui file that is no window, read once, among them the top bar, |
 | `tables()` | 4-tuple | Everything a window is expanded with, built once, a few seconds over some six hundred files. |
-| `window(name, table=None, local=None, known=None)` | value | A window resolved into a widget tree, built under the key its block was written with; a file that |
+| `window(name, table=None, local=None, known=None)` | value | A window, or a named block the game builds under the root (`parts`), resolved into a widget |
 | `window_attributes(name, tables)` | list | The attributes of the window itself, inherited and mixed in as `window` expands it, |
 | `plugin_widget(place, name, table, local)` | value | A widget the engine puts into a window by its name, from a folder with one file per widget or |
 
@@ -491,7 +491,8 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `running(nodes)` | value | Is the clock running, by the pause icon, the first child of `pause_play_icons`, drawn only |
+| `clock(nodes)` | value | The icons of the clock at the bottom, or None out of a play: the main menu has no HUD. |
+| `running(nodes)` | value | Is the clock running, by the pause icon, the first child of `CLOCK`, drawn only while it |
 | `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it, by the icon drawn while it stands by hand, the |
 | `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `REQUESTS` for the |
 | `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
@@ -659,7 +660,10 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `owner(nodes, address, window_classes)` | value | The named window a drawn window is read as: itself, or the nearest named window above it, |
-| `stack(pid, game, nodes)` | list | Every window a player sees now as (address, name), the one on top first by the draw order, a |
+| `stack(pid, game, nodes)` | value | Every window a player sees now as (address, name), the one on top first (`seen`), a nameless |
+| `blocks(nodes, parts, window_classes)` | value | The widgets of the named blocks of the gui files (`guimap.parts`) that hang in no named |
+| `screens(pid, game, nodes, parts)` | value | The blocks a player sees (`blocks`), as (address, name), the one on top first (`seen`): out of |
+| `seen(pid, nodes, candidates, named_as)` | list | Of `candidates`, those a player sees, as (address, name) of what `named_as` reads each as, the |
 | `live(pid, window=None, game=None, tables=None, nodes=None, here=None)` | 4-tuple | The window on top in the running game, or the one named, as its lines, with the record and |
 
 ## product\reading\units.py

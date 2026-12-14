@@ -112,6 +112,7 @@ def walker(monkeypatch: pytest.MonkeyPatch, atlas: places.Places, world_grid: gr
     found = reader.Reader.__new__(reader.Reader)
     found.lines, found.at, found.window, found.ground = [line], 0, readerbase.MAP, None
     found.atlas, found.map_grid, found.helping = atlas, world_grid, False
+    found.counted, found.parts = {}, {}
     return found
 
 

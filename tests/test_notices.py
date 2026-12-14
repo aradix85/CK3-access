@@ -66,15 +66,36 @@ def test_the_main_menu_has_no_clock_and_no_top_bar(monkeypatch: pytest.MonkeyPat
     """Exit to Desktop stopped the reader with a sentence of failure as the game let go of the
     map: the watch looked for the clock of the HUD, which the main menu does not have
     (13 December 2026, Andronikos)."""
-    menu = {10: (1, 0.0, 0.0, 1920.0, 1200.0, 0, 'main_menu', '')}
+    menu = {10: (1, 0.0, 0.0, 1920.0, 1200.0, 0, 'achievement_popup_window', '')}
     found = notices.Watch.__new__(notices.Watch)
     found.game = types.SimpleNamespace(tree=lambda: menu, window_classes={1}, pid=0)    # type: ignore[assignment]
+    found.parts = {}
     monkeypatch.setattr(widgettree, 'class_map', lambda _pid, _kinds: {})
     monkeypatch.setattr(onscreen, 'shown', lambda _nodes, addresses: dict.fromkeys(addresses, 0))
     found.look(menu)
     assert found.pause_icon is None
-    assert found.drawn_now() == ({'main_menu'}, False, False)
+    assert found.drawn_now() == ({'achievement_popup_window'}, False, False)
     assert found.bar() == ([], menu)
+
+
+def test_out_of_a_play_a_block_that_comes_is_seen_as_a_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The main menu and Load Game are blocks under the root, `mainmenu_panel_bottom` and
+    `mainmenu_load`, and a play has none of them (14 December 2026, Harold); in a play the top
+    bar is a block too, and stays the bare screen's."""
+    menu = {10: (1, 0.0, 0.0, 1920.0, 1200.0, 0, 'achievement_popup_window', ''),
+            11: (2, 0.0, 0.0, 600.0, 900.0, 0, 'mainmenu_load', '')}
+    play = {10: (1, 0.0, 0.0, 1920.0, 1200.0, 0, 'layer_window', ''),
+            11: (2, 0.0, 0.0, 1920.0, 60.0, 0, 'ingame_topbar', ''),
+            12: (2, 0.0, 0.0, 90.0, 30.0, 0, hud.CLOCK, ''), 13: (2, 0.0, 0.0, 30.0, 30.0, 12, '', '')}
+    found = notices.Watch.__new__(notices.Watch)
+    found.game = types.SimpleNamespace(window_classes={1}, pid=0)    # type: ignore[assignment]
+    found.parts = {'mainmenu_load', 'ingame_topbar'}
+    monkeypatch.setattr(widgettree, 'class_map', lambda _pid, _kinds: {})
+    monkeypatch.setattr(onscreen, 'shown', lambda _nodes, addresses: dict.fromkeys(addresses, 0))
+    found.look(menu)
+    assert found.drawn_now()[0] == {'achievement_popup_window', 'mainmenu_load'}
+    found.look(play)
+    assert found.drawn_now()[0] == {'layer_window'}
 
 
 def test_a_clock_that_stops_with_no_window_new_is_an_event_in_what_stood_open(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -125,12 +146,16 @@ class Stopping:
     def rebase(self) -> None:
         pass
 
+    def look(self, _nodes: dict[int, object]) -> None:
+        pass
+
 
 def standing(window: str | None, *says: str) -> reader.Reader:
     """A reader standing in `window` on these lines, without a game."""
     found = reader.Reader.__new__(reader.Reader)
     found.pid, found.game, found.tables = 0, None, None     # type: ignore[assignment]
     found.window, found.at = window, 0
+    found.counted, found.parts = {}, {}
     found.lines = [{'say': say, 'explain': None} for say in says]
     found.watch = Stopping()    # type: ignore[assignment]
     return found
@@ -159,7 +184,7 @@ def test_a_window_the_game_shows_is_read_from_its_top(monkeypatch: pytest.Monkey
     assert heard.spoken == ['New Heir']
 
 
-SAY = {'activity_window': ['A Celebration'], notices.MESSAGE: ['Revelry Inspires Abdallah'],
+SAY = {'activity_window': ['A Celebration', 'Guests'], notices.MESSAGE: ['Revelry Inspires Abdallah'],
        'domicile_window': ['5 scene items:', 'Move Estate'], 'build_queue_window': ['Constructions', 'Queue'],
        readerbase.MAP: ['Oxford']}
 
@@ -177,12 +202,15 @@ def stacked(monkeypatch: pytest.MonkeyPatch, *windows: str) -> None:
 
 def test_a_window_that_came_behind_the_one_on_top_is_said_as_behind(monkeypatch: pytest.MonkeyPatch,
                                                                    heard: speech.Recorder) -> None:
-    """A message that comes in behind an activity, as on the feast of Ghur (4 December 2026)."""
-    found = standing('activity_window', 'A Celebration')
+    """A message that comes in behind an activity, as on the feast of Ghur (4 December 2026); the
+    reader stays on its line, since the window on top is the same."""
+    found = standing('activity_window', 'A Celebration', 'Guests')
+    found.at = 1
     found.stacked = ((0, 'activity_window'),)
     stacked(monkeypatch, 'activity_window', notices.MESSAGE)
     found.notice(notices.Notice('window', notices.MESSAGE))
     assert heard.spoken == ['behind this window: Revelry Inspires Abdallah']
+    assert found.at == 1
 
 
 def test_a_key_that_opens_a_window_under_the_one_on_top_says_it_behind(monkeypatch: pytest.MonkeyPatch,
@@ -250,6 +278,27 @@ def test_on_the_bare_screen_the_top_bar_stands_before_the_labels_of_the_map(monk
     assert [line['say'] for line in found.lines] == ['warning in the top bar', 'Oxford', 'Lunden']
     assert found.stops == [0, 1]            # the bar is one group, the labels the next
     assert heard.spoken == ['Heir Unmarried']       # the icon says its tooltip, not what kind it is
+
+def test_a_screen_the_game_built_anew_is_read_once_it_stands_still(monkeypatch: pytest.MonkeyPatch,
+                                                                     heard: speech.Recorder) -> None:
+    """Loading a play, four windows a player never sees stood drawn while the tree grew, and went
+    once it stood still (14 December 2026, Harold): the reader says only what stood then."""
+    small, big = dict.fromkeys(range(3), ()), dict.fromkeys(range(9), ())
+    walks = iter([(small, [(0, 'login_window')]), (big, [(0, 'login_window')]), (big, [(1, readerbase.MAP)]),
+                  (big, [(1, readerbase.MAP)])])
+    monkeypatch.setattr(reader.Reader, 'windows', lambda _self: next(walks))
+    monkeypatch.setattr(readerbase, 'STILL', 0)
+    monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {1: 3})     # the layers changed
+    monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
+    monkeypatch.setattr(reader.Reader, 'top_bar', lambda _self: ([], ({}, {}, {})))
+    monkeypatch.setattr(reader.Reader, 'find_toasts', lambda _self, _nodes: None)
+    monkeypatch.setattr(topwindow, 'live', lambda _pid, window, **_how: (
+        window, [{'say': say, 'explain': None} for say in SAY.get(window, ['not checked'])], {'window': window}, ({}, {}, {})))
+    monkeypatch.setattr(reading, 'stops', lambda _lines, _record: [0])
+    found = standing('ingame_pausemenu', 'Resume')
+    found.notice(notices.Notice('window', ''))
+    assert heard.spoken == ['Oxford']
+
 
 def test_a_window_the_watch_just_said_is_not_said_again_for_its_own_key(monkeypatch: pytest.MonkeyPatch,
                                                                        heard: speech.Recorder) -> None:
