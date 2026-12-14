@@ -9,7 +9,7 @@ automatic suite in tests\\ cannot do.
 Three rounds, each testing exactly one thing: 1 queue, 2 replace, 3 braille."""
 import time
 
-from product import speech
+from product.voice import speech
 
 COUNT = 'one, two, three, four, five, six, seven, eight, nine, ten.'
 

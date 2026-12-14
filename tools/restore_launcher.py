@@ -10,7 +10,8 @@ ran the copy at import time, and put the 1.19 original over the launcher setting
 import os
 import shutil
 
-from product import paths, speech
+from product import paths
+from product.voice import speech
 
 ORIGINAL = os.path.join(paths.PROJECT, 'launcher-settings.original.json')
 

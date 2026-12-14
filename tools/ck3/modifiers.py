@@ -32,7 +32,9 @@ import ctypes.wintypes as wt
 import sys
 import time
 
-from product import channel, gamewindow, speech, terminal
+from product import terminal
+from product.engine import channel, gamewindow
+from product.voice import speech
 from tools.ck3 import states, windowmap
 from tools.ck3.harvest import paused, require_pause
 

@@ -9,7 +9,9 @@ from typing import cast
 
 import pytest
 
-from product import guimap, labels, onscreen, pairing, reading, screenrules, units, widgets
+from product.disk import guimap
+from product.engine import onscreen, recorded
+from product.reading import labels, reading, screenrules, units, widgets
 
 
 @pytest.mark.parametrize(('call', 'name'), [
@@ -111,8 +113,8 @@ def test_a_widget_that_appears_under_the_mouse_is_there_at_alpha_zero() -> None:
     assert widgets.appears(month)
     assert not widgets.appears({'type': 'button', 'attrs': [('alpha', '0')], 'children': []})
     assert not widgets.appears(None)
-    chart = cast(pairing.Harvested, {'address': 'c', 'parent': '', 'state': 0, 'alpha': 1.0})
-    button = cast(pairing.Harvested, {'address': 'b', 'parent': 'c', 'state': 0, 'alpha': 0.0})
+    chart = cast(recorded.Harvested, {'address': 'c', 'parent': '', 'state': 0, 'alpha': 1.0})
+    button = cast(recorded.Harvested, {'address': 'b', 'parent': 'c', 'state': 0, 'alpha': 0.0})
     by_address = {'c': chart, 'b': button}
     assert onscreen.shown_in_record(button, by_address, hover=True)
     assert not onscreen.shown_in_record(button, by_address)

@@ -12,7 +12,14 @@ import struct
 
 import pytest
 
-from product import channel, counties, labels, mapdata, paths, places, reader, speech, tooltip
+from product import paths
+from product.disk import mapdata
+from product.engine import channel
+from product.map import places
+from product.model import counties
+from product.reader import reader
+from product.reading import labels, tooltip
+from product.voice import speech
 
 
 @pytest.fixture(scope='module')

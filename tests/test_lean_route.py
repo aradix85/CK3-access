@@ -8,7 +8,10 @@ import pathlib
 import sys
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
-READER = 'product.reader'
+READER = 'product.reader.__main__'      # what python -m product.reader runs
+# The packages of the product from the bottom up: a module uses its own package, the packages below it,
+# and the two modules beside them, `paths` and `terminal`.
+LAYERS = ['disk', 'voice', 'engine', 'derivation', 'model', 'map', 'reading', 'reader']
 # What the product may name from outside itself and the standard library: the province map, read by
 # `mapdata`, until the C++ version reads it without them (`BRIEF.md`, TE DOEN, de spelersversie).
 INSTALLED = {'numpy', 'PIL'}
@@ -51,8 +54,15 @@ def route(root: pathlib.Path, start: str) -> tuple[set[str], set[str]]:
 
 
 def product_modules(root: pathlib.Path) -> set[str]:
-    """Every module in the product folder, its package file aside."""
-    return {f'product.{path.stem}' for path in (root / 'product').glob('*.py') if path.stem != '__init__'}
+    """Every module in the product folder and its packages, the package files aside."""
+    return {'.'.join(path.relative_to(root).with_suffix('').parts) for path in (root / 'product').rglob('*.py')
+            if path.stem != '__init__'}
+
+
+def layer(module: str) -> int:
+    """Where a module of the product stands in `LAYERS`, -1 for one beside the packages."""
+    parts = module.split('.')
+    return LAYERS.index(parts[1]) if len(parts) == 3 else -1
 
 
 def test_an_import_inside_a_function_counts(tmp_path: pathlib.Path) -> None:
@@ -67,6 +77,17 @@ def test_an_import_inside_a_function_counts(tmp_path: pathlib.Path) -> None:
 def test_the_reader_loads_the_product_and_nothing_else() -> None:
     own, _ = route(PROJECT, READER)
     assert own == product_modules(PROJECT)
+
+
+def test_every_package_of_the_product_has_its_layer() -> None:
+    packages = {path.parent.name for path in (PROJECT / 'product').glob('*/__init__.py')}
+    assert packages == set(LAYERS)
+
+
+def test_a_package_uses_only_itself_and_the_packages_below() -> None:
+    upward = [f'{module} uses {name}' for module in sorted(product_modules(PROJECT))
+              for name in sorted(imported(PROJECT, module)) if name.startswith('product.') and layer(name) > layer(module)]
+    assert upward == []
 
 
 def test_the_product_imports_no_measuring_tool() -> None:

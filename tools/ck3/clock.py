@@ -44,7 +44,11 @@ import pathlib
 import sys
 import time
 
-from product import channel, click, guimap, hud, onscreen, paths, records, terminal, widgettree
+from product import paths, terminal
+from product.disk import guimap
+from product.engine import channel, click, onscreen, widgettree
+from product.model import records
+from product.reader import hud
 from tools.ck3 import harvest, openers, windowmap
 
 # What answers a window: the first option of an event, and the reject button of a request, or its

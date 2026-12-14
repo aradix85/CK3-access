@@ -6,7 +6,8 @@ culture window of the game itself says 38.
 """
 import pytest
 
-from product import conversion, counties, numbering, places, records, tallies, wars
+from product.map import places, tallies
+from product.model import conversion, counties, numbering, records, wars
 from tools.ck3 import countymodel
 
 

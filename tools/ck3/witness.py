@@ -40,7 +40,10 @@ import re
 import sys
 from typing import TypedDict
 
-from product import guimap, offsets, onscreen, pairing, reading, units, widgets, widgettree
+from product.derivation import offsets
+from product.disk import guimap
+from product.engine import onscreen, recorded, widgettree
+from product.reading import reading, units, widgets
 from tools.ck3 import harvest
 
 SWAP = str.maketrans({'0': 'o', '1': 'l', 'i': 'l', '|': 'l', '5': 's', '8': 'b'})
@@ -208,7 +211,7 @@ def unseen(record: harvest.Record, found: list[units.Unit]) -> tuple[int, int, l
     return back, short, others
 
 
-def _why(node: pairing.Harvested, by_address: dict[str, pairing.Harvested], area: tuple[int, int]) -> str:
+def _why(node: recorded.Harvested, by_address: dict[str, recorded.Harvested], area: tuple[int, int]) -> str:
     if node['state'] is None:
         return 'its state byte was not read'
     if not widgets.on_screen(node, by_address, area):

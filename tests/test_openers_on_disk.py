@@ -4,7 +4,7 @@ Until 21 October 2026 `openers` counted braces line by line beside `guimap`, and
 legends button because its name is written without quotes. Each case here is a shape that occurs
 in the game's own files.
 """
-from product import guimap
+from product.disk import guimap
 from tools.ck3 import openers
 
 WINDOWS = {'my_realm_window'}

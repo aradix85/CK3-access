@@ -12,7 +12,10 @@ import struct
 import numpy
 import pytest
 
-from product import anchor, channel, layout, mapdata, records, search, widgettree
+from product.derivation import layout, search
+from product.disk import mapdata
+from product.engine import channel, widgettree
+from product.model import anchor, records
 
 VTABLE, F_PARENT = 0x7FF700001000, 0xE8
 DB, TABLE, FIRST, SECOND = 0x20100000000, 0x20100001000, 0x20100100000, 0x20100300000

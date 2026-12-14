@@ -12,7 +12,9 @@ expects, so it is asked with `channel.alive`, and only the timeout below speaks.
 import sys
 import time
 
-from product import channel, paths, speech
+from product import paths
+from product.engine import channel
+from product.voice import speech
 from tools.ck3 import inject
 
 

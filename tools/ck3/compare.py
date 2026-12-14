@@ -43,7 +43,11 @@ import subprocess
 import sys
 from collections.abc import Callable, Mapping
 
-from product import click, guimap, offsets, paths, records, terminal
+from product import paths, terminal
+from product.derivation import offsets
+from product.disk import guimap
+from product.engine import click
+from product.model import records
 from tools.ck3 import hand, harvest, windowmap
 
 REPORT = os.path.join(paths.REPORTS, 'compare.json')

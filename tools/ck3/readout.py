@@ -12,10 +12,14 @@ import os
 import sys
 import time
 
-from product import guimap, pairing, paths, reading, speech, topwindow, units
+from product import paths
+from product.disk import guimap
+from product.engine import recorded
+from product.reading import reading, topwindow, units
+from product.voice import speech
 
 
-class Harvest(pairing.Record):
+class Harvest(recorded.Record):
     """A harvested window as this module reads it: its widgets and the drawing area it was taken on."""
     size: list[int]
 

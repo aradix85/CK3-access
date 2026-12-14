@@ -5,11 +5,11 @@ wanted heading may be pressed: the step that took the first one expanded another
 row it was after was then not in the tree (29 October 2026, Ghur played). Sorting rows by height put
 them under the wrong category once a category above them was expanded.
 """
-from product import pairing
+from product.engine import recorded
 from tools.ck3 import interactions, openers
 
 
-def widget(address: int, parent: int, text: str | None = None, name: str = '') -> pairing.Harvested:
+def widget(address: int, parent: int, text: str | None = None, name: str = '') -> recorded.Harvested:
     return {'address': f'{address:x}', 'parent': f'{parent:x}', 'depth': 0, 'index': 0, 'class': None,
             'name': name, 'text': text, 'own_rect': [0, 0, 0, 0], 'screen_rect': [0, 0, 0, 0],
             'scale': [1, 1], 'alpha': 1.0, 'state': 0, 'clipped': False}
@@ -17,7 +17,7 @@ def widget(address: int, parent: int, text: str | None = None, name: str = '') -
 
 # The menu (1) holds a title (5), three categories (2, 3, 4), each with its name and its rows, and
 # the flyout an expander opens beside them (6), parents before children as the harvest writes them.
-MENU: pairing.Record = {'tree': [
+MENU: recorded.Record = {'tree': [
     widget(1, 0),
     widget(2, 1), widget(3, 1), widget(4, 1), widget(5, 1, 'Interactions'), widget(6, 1),
     widget(20, 2, 'Diplomacy', 'category_name'), widget(21, 2), widget(30, 3, 'Hostile', 'category_name'),

@@ -8,7 +8,8 @@ import pathlib
 
 import pytest
 
-from product import guimap, paths
+from product import paths
+from product.disk import guimap
 
 # As the module has it: the tests read the game in English (conftest.py), and this one reads the setting.
 GAME_LANGUAGE = guimap.game_language

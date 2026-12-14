@@ -9,7 +9,7 @@ import struct
 
 import pytest
 
-from product import numbering
+from product.model import numbering
 
 
 def block_of(record: int, rows: int, own_at: int) -> bytes:

@@ -20,19 +20,10 @@ import sys
 import time
 from collections.abc import Callable
 
-from product import (
-    channel,
-    checking,
-    guimap,
-    livewindow,
-    offsets,
-    onscreen,
-    pairing,
-    search,
-    widgets,
-    widgettree,
-    windowflags,
-)
+from product.derivation import checking, offsets, search, windowflags
+from product.disk import guimap
+from product.engine import channel, onscreen, widgettree
+from product.reading import livewindow, pairing, widgets
 
 SPAN = 1024         # how far into an icon the pointer is looked for
 FAR = 512           # and how far behind a pointer the frame

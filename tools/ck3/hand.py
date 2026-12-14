@@ -52,7 +52,10 @@ import sys
 import time
 from collections.abc import Callable
 
-from product import click, gamewindow, guimap, onscreen, paths, speech, terminal, widgettree
+from product import paths, terminal
+from product.disk import guimap
+from product.engine import click, gamewindow, onscreen, widgettree
+from product.voice import speech
 from tools.ck3 import harvest, modifiers, openers, windowmap
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)

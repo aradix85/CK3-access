@@ -20,7 +20,10 @@ The field offsets live in `reports\\model.json` and are derived by `model.py`, n
 import os
 import sys
 
-from product import derive, onscreen, records, terminal, textfields, widgettree
+from product import terminal
+from product.derivation import derive, textfields
+from product.engine import onscreen, widgettree
+from product.model import records
 from tools.ck3 import model, savegame
 
 

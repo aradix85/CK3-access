@@ -21,7 +21,9 @@ import os
 import pathlib
 import sys
 
-from product import guimap, paths, reading, terminal, units
+from product import paths, terminal
+from product.disk import guimap
+from product.reading import reading, units
 from tools.ck3 import readout
 
 

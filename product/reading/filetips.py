@@ -1,0 +1,72 @@
+"""Tooltips as the gui files write them: the explanation of a line, and the words for a picture
+only its tooltip names.
+"""
+import re
+
+from product.disk import guimap
+from product.engine import recorded
+from product.reading import widgets
+from product.voice import wording
+
+GAP = re.compile(r'\[[^\]]*\]|\$[^$]*\$')
+
+
+def explanation(address: str, by_address: dict[str, recorded.Harvested],
+                source_of: dict[int, guimap.Node | None], localization: dict[str, str]) -> str | None:
+    """The tooltip the gui files predict for a line: the nearest one up the chain, when its
+    sentence is whole.
+
+    Of 1581 harvested units 49 carry a tooltip themselves and 301 more on an ancestor
+    (20 September 2026)."""
+    while address in by_address:
+        hangs, sentence = tooltip_of(by_address[address], source_of, localization)
+        if hangs:
+            return sentence
+        address = by_address[address]['parent']
+    return None
+
+
+def tooltip_of(node: recorded.Harvested, source_of: dict[int, guimap.Node | None],
+               localization: dict[str, str]) -> tuple[bool, str | None]:
+    """(does the gui file hang a tooltip on this very widget, its sentence when that is whole)."""
+    source = source_of.get(id(node))
+    attrs: dict[str | None, str | None] = dict(source['attrs']) if source else {}
+    key = attrs.get('tooltip') or attrs.get('tooltip_text')
+    if not key:
+        return False, None
+    sentence = localization.get(key)
+    return True, guimap.strip_style(sentence).strip() if sentence and not GAP.search(sentence) else None
+
+
+TIP_KEYS = ('tooltip', 'tooltip_text')
+
+
+def tip_words(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
+              source_of: dict[int, guimap.Node | None], texted: set[str], tipped: set[str],
+              words: dict[str, str]) -> tuple[str, str | None] | None:
+    """(the words for a drawn widget that shows no text but carries a tooltip of its own, the
+    whole sentence of that tooltip where its gui file gives one), or None for any other, a
+    picture on a button with words, one with a shortcut and one inside another such among them.
+
+    Over the 271 harvested windows 4231 such widgets stand in 243 windows, 261 with a whole
+    sentence in their file (13 December 2026)."""
+    source = source_of.get(id(node))
+    if source is None or node['address'] in texted or node.get('shortcut'):
+        return None
+    if any(key == 'shortcut' and value for key, value in source['attrs']):
+        return None
+    if not (any(key in TIP_KEYS and value for key, value in source['attrs'])
+            or any(child['type'] == 'tooltipwidget' for child in source['children'])):
+        return None
+    button = widgets.button_of(node, by_address)
+    if button is not None and button['address'] in texted:
+        return None
+    above = node['parent']
+    while above in by_address:
+        if above in tipped:
+            return None
+        above = by_address[above]['parent']
+    _, sentence = tooltip_of(node, source_of, words)
+    if sentence:
+        return sentence.split('\n')[0].strip(), sentence
+    return node['name'].replace('_', ' ') if node['name'] else wording.say('tip_unnamed'), None

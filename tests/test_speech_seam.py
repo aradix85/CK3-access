@@ -13,7 +13,7 @@ import sys
 
 import pytest
 
-from product import speech
+from product.voice import speech
 
 
 def test_speech_and_braille_carry_the_same_text(heard: speech.Recorder) -> None:

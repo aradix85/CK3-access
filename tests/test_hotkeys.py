@@ -6,19 +6,10 @@ a key the reader keeps from the game is not said, because pressing it does not r
 """
 import pytest
 
-from product import (
-    buttons,
-    channel,
-    checking,
-    guimap,
-    hotkeys,
-    onscreen,
-    pairing,
-    reading,
-    units,
-    widgets,
-    widgettree,
-)
+from product.derivation import checking
+from product.disk import guimap
+from product.engine import channel, hotkeys, onscreen, recorded, widgettree
+from product.reading import buttons, reading, units, widgets
 
 BOUND = {'confirm': 'RETURN', 'confirm_2': 'alt+c', 'go_back': 'B', 'go_back_2': 'BACKSPACE', 'go_back_3': 'mb4',
          'tab_2': 'ctrl+2', 'tab_14': '', 'increase_speed': 'KP_PLUS', 'increase_speed_3': '+',
@@ -91,7 +82,7 @@ def test_the_place_of_a_shortcut_is_the_one_where_every_string_is_a_binding(monk
     assert checking.shortcut_field(list(objects), set(bindings)) is None
 
 
-def _widget(address: str, parent: str, kind: str, shortcut: str | None = None) -> pairing.Harvested:
+def _widget(address: str, parent: str, kind: str, shortcut: str | None = None) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': '', 'text': None,
             'own_rect': [0, 0, 1, 1], 'screen_rect': [0, 0, 1, 1], 'scale': [1, 1], 'alpha': 1.0, 'state': 0,
             'clipped': False, 'shortcut': shortcut}

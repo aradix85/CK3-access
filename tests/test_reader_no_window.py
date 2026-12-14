@@ -11,7 +11,10 @@ from typing import NoReturn
 
 import pytest
 
-from product import guimap, reader, speech, topwindow
+from product.disk import guimap
+from product.reader import reader
+from product.reading import topwindow
+from product.voice import speech
 
 
 @pytest.fixture(autouse=True)

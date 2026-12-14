@@ -9,7 +9,8 @@ import io
 
 import pytest
 
-from product import channel, speech
+from product.engine import channel
+from product.voice import speech
 
 
 class BrokenLink:

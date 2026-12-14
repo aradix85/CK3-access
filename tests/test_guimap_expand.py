@@ -8,7 +8,9 @@ import pathlib
 
 import pytest
 
-from product import guimap, pairing
+from product.disk import guimap
+from product.engine import recorded
+from product.reading import pairing
 
 
 def window(tmp_path: pathlib.Path, name: str, files: dict[str, str]) -> guimap.Node:
@@ -141,7 +143,7 @@ def test_a_widget_met_again_inside_itself_is_followed_as_deep_as_the_game_built_
     assert names(tree) == ['w', 'item', 'who', 'kids', 'item', 'who']
     assert again['children'] == [] and again['repeats'] is kids
 
-    live: list[pairing.Harvested] = []
+    live: list[recorded.Harvested] = []
 
     def built(kind: str, name: str, parent: str, depth: int, index: int = 0) -> str:
         address = str(len(live) + 1)

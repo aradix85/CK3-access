@@ -6,7 +6,7 @@ not, and the derivation has to stop and say so rather than carry on with a scan 
 """
 import pytest
 
-from product import derive
+from product.derivation import derive
 
 
 def test_a_tree_inside_the_scan_passes() -> None:

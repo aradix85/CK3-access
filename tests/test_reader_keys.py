@@ -6,19 +6,10 @@ every ctrl, the reader started the window anew each time NVDA was silenced.
 """
 import pytest
 
-from product import (
-    buttons,
-    channel,
-    hotkeys,
-    onscreen,
-    reader,
-    readerbase,
-    readerkeys,
-    reading,
-    screenkeys,
-    speech,
-    tooltip,
-)
+from product.engine import channel, hotkeys, onscreen
+from product.reader import reader, readerbase, readerkeys, screenkeys
+from product.reading import buttons, reading, tooltip
+from product.voice import speech
 
 
 class Quiet:

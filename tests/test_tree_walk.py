@@ -11,7 +11,9 @@ and the real seam.
 
 import pytest
 
-from product import channel, search, speech, widgettree
+from product.derivation import search
+from product.engine import channel, widgettree
+from product.voice import speech
 
 WIDGET = 'w\t1000\t5\t0\t0\t10\t10\t0\troot\t'
 

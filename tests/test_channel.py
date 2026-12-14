@@ -24,7 +24,8 @@ from typing import NoReturn
 
 import pytest
 
-from product import channel, search
+from product.derivation import search
+from product.engine import channel
 
 # What the target hands the test: its process number, the addresses of its objects, the key log, and
 # which build of the DLL it runs.

@@ -5,7 +5,7 @@ behind it was no key: 12526 lines of 1.21.1.1, most of them names. The game read
 of the Japanese state carries the first name `Koremochi_3`, whose line ends in a comment, and the
 game itself wrote the player's name there as Koremochi.
 """
-from product import guimap
+from product.disk import guimap
 
 
 def sentence(line: str) -> tuple[str, str] | None:

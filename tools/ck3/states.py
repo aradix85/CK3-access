@@ -30,7 +30,9 @@ import re
 import sys
 import time
 
-from product import channel, paths, records, terminal, widgettree
+from product import paths, terminal
+from product.engine import channel, widgettree
+from product.model import records
 from tools import ocr, windowgrab
 from tools.ck3 import savegame, windowmap
 from tools.ck3.quit_game import PAUSE_MENU, escape_to, look, press, ready

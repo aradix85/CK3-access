@@ -31,22 +31,12 @@ import time
 from collections.abc import Callable, Mapping
 from typing import TypedDict
 
-from product import (
-    channel,
-    click,
-    guimap,
-    hotkeys,
-    livewindow,
-    memory,
-    offsets,
-    onscreen,
-    paths,
-    records,
-    terminal,
-    textfields,
-    vtablemap,
-    widgettree,
-)
+from product import paths, terminal
+from product.derivation import offsets, textfields
+from product.disk import guimap
+from product.engine import channel, click, hotkeys, memory, onscreen, vtablemap, widgettree
+from product.model import records
+from product.reading import livewindow
 
 OUT = os.path.join(paths.REPORTS, 'windows.json')
 WINDOW_KEYS = os.path.join(paths.REPORTS, 'window_keys.json')

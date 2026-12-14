@@ -6,13 +6,17 @@ and Skilled Tactician, and a portrait the name of its character, once the toolti
 order of the screen and its title was its first line that is not a bare number."""
 import pytest
 
-from product import filetips, guimap, pairing, reader, speech, tooltip, widgets
+from product.disk import guimap
+from product.engine import recorded
+from product.reader import reader
+from product.reading import filetips, tooltip, widgets
+from product.voice import speech
 
 
 def _widget(address: str, parent: str, kind: str, name: str = '', text: str | None = None,
-            shortcut: str | None = None) -> pairing.Harvested:
+            shortcut: str | None = None) -> recorded.Harvested:
     rect = [100.0, 100.0, 40.0, 40.0]
-    node: pairing.Harvested = {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': name,
+    node: recorded.Harvested = {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': name,
                                'text': text, 'own_rect': rect, 'screen_rect': rect, 'scale': [1, 1], 'alpha': 1.0,
                                'state': 0, 'clipped': False}
     if shortcut:
@@ -27,7 +31,7 @@ def _source(*children: guimap.Node, **attrs: str) -> guimap.Node:
 WORDS = {'TRAIT_TT': 'Trait: $NAME$', 'TOGGLE_CHART': "Toggle the chart\nShows this route's income"}
 
 
-def _words(node: pairing.Harvested, source: guimap.Node, *more: pairing.Harvested,
+def _words(node: recorded.Harvested, source: guimap.Node, *more: recorded.Harvested,
            tipped: frozenset[str] = frozenset()) -> tuple[str, str | None] | None:
     tree = [_widget('top', '', 'Window'), *more, node]
     by_address = {one['address']: one for one in tree}

@@ -20,7 +20,9 @@ import os
 import sys
 import time
 
-from product import channel, click, derive, onscreen, paths, widgettree, windowflags
+from product import paths
+from product.derivation import derive, windowflags
+from product.engine import channel, click, onscreen, widgettree
 from tools.ck3 import windowmap
 
 PAUSE_MENU, CONFIRMATION = 'ingame_pausemenu', 'ingame_resign_confirmation'

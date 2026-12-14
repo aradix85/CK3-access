@@ -18,17 +18,10 @@ import re
 import struct
 import sys
 
-from product import (
-    anchor,
-    channel,
-    conversion,
-    counties,
-    numbering,
-    offsets,
-    records,
-    terminal,
-    wars,
-)
+from product import terminal
+from product.derivation import offsets
+from product.engine import channel
+from product.model import anchor, conversion, counties, numbering, records, wars
 from tools.ck3 import savegame
 
 WINDOW = 1 << 16        # how far around the faith database the manager is looked for, either way

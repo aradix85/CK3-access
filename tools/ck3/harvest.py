@@ -47,20 +47,12 @@ import time
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Literal, TypedDict
 
-from product import (
-    channel,
-    click,
-    guimap,
-    hotkeys,
-    hud,
-    offsets,
-    onscreen,
-    pairing,
-    paths,
-    records,
-    terminal,
-    widgettree,
-)
+from product import paths, terminal
+from product.derivation import offsets
+from product.disk import guimap
+from product.engine import channel, click, hotkeys, onscreen, recorded, widgettree
+from product.model import records
+from product.reader import hud
 from tools import ocr, windowgrab
 from tools.ck3 import windowmap
 
@@ -114,7 +106,7 @@ class Record(Header, Capture):
     widgets: int
     tree_size: int
     seconds: float
-    tree: list[pairing.Harvested]
+    tree: list[recorded.Harvested]
     boxes: int
     confirmed: int
     offscreen: int
@@ -232,7 +224,7 @@ def _flat(text: str) -> str:
     return re.sub(r'[^a-z0-9]', '', text.lower())
 
 
-def confirmed(tree: list[pairing.Harvested], lines: list[Recognised],
+def confirmed(tree: list[recorded.Harvested], lines: list[Recognised],
               size: list[int]) -> tuple[int, int, int]:
     """(text boxes that should be on screen, how many the recogniser reads back, how many lie
     outside the drawing area).

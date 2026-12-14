@@ -15,7 +15,9 @@ from collections.abc import Callable, Iterable
 
 import pytest
 
-from product import onscreen, pairing, readerbase, widgets, widgettree
+from product.engine import onscreen, recorded, widgettree
+from product.reader import readerbase
+from product.reading import widgets
 
 # address -> (vtable, x, y, width, height, parent, name, text), as `widgettree.widgets` returns it
 NODES: widgettree.Nodes = {
@@ -79,7 +81,7 @@ def test_switched_off_is_read_on_the_widget_itself() -> None:
     assert widgets.state_word(0x20) is None
 
 
-def record_widget(address: str, parent: str, state: int | None, alpha: float | None) -> pairing.Harvested:
+def record_widget(address: str, parent: str, state: int | None, alpha: float | None) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': 'Textbox',
             'name': address, 'text': address, 'own_rect': [0, 0, 10, 10], 'screen_rect': [0, 0, 10, 10],
             'scale': [1.0, 1.0], 'alpha': alpha, 'state': state, 'clipped': False}
@@ -107,7 +109,7 @@ def test_everything_in_a_scroll_area_on_screen_is_read() -> None:
     1153 points high in a box that shows a third of it, and the reader said nothing of it; a row
     scrolled out of view, even below the drawing area, is one a player scrolls to. A scroll area
     that lies outside the drawing area itself is parked, and stays silent."""
-    def at(address: str, parent: str, kind: str, rect: list[float]) -> pairing.Harvested:
+    def at(address: str, parent: str, kind: str, rect: list[float]) -> recorded.Harvested:
         return {**record_widget(address, parent, 0x00, 1.0), 'class': kind, 'screen_rect': rect,
                 'clipped': True}
 

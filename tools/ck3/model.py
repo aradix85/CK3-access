@@ -30,8 +30,11 @@ import sys
 import time
 from typing import TypeVar
 
-from product import anchor, channel, memory, offsets, records, search, terminal, vtablemap
-from product.records import BEHIND, BLOCK, POINTER, names_of, records_for, string_at, value_of
+from product import terminal
+from product.derivation import offsets, search
+from product.engine import channel, memory, vtablemap
+from product.model import anchor, records
+from product.model.records import BEHIND, BLOCK, POINTER, names_of, records_for, string_at, value_of
 from tools.ck3 import savegame
 
 # What the save says about one character, as the text the save writes: the name, then each field of

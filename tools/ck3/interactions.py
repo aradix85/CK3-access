@@ -28,18 +28,11 @@ import sys
 import time
 from typing import TypedDict
 
-from product import (
-    channel,
-    click,
-    guimap,
-    livewindow,
-    onscreen,
-    pairing,
-    paths,
-    records,
-    terminal,
-    widgettree,
-)
+from product import paths, terminal
+from product.disk import guimap
+from product.engine import channel, click, onscreen, recorded, widgettree
+from product.model import records
+from product.reading import livewindow
 from tools.ck3 import harvest, openers, windowmap
 
 MENU = 'character_interaction_menu_window'
@@ -63,7 +56,7 @@ def clean(text: str | None) -> str:
     return ' '.join(widgettree.strip_markup(text or '').split())
 
 
-def category_of(record: pairing.Record, address: int) -> str | None:
+def category_of(record: recorded.Record, address: int) -> str | None:
     """The category a row of the menu stands in: the name in the nearest group above it that holds
     exactly one, six levels up in the harvested menu. None for a row of the flyout an expander
     opens beside the menu (`more_interactions_...`), whose nearest group with a name is the whole
@@ -81,7 +74,7 @@ def category_of(record: pairing.Record, address: int) -> str | None:
     raise SystemExit(f'row {address:x} of the menu stands under no category')
 
 
-def rows(record: pairing.Record) -> tuple[str, dict[int, tuple[str | None, str, int | None]]]:
+def rows(record: recorded.Record) -> tuple[str, dict[int, tuple[str | None, str, int | None]]]:
     """The character the menu stands open for, and every drawn row: address -> (category or None in
     the flyout, text, state byte). The name is the heading that is drawn: on the player's own menu
     that is `character_name_me`, "This is you", while `character_name` stays built, hidden, with the

@@ -616,7 +616,7 @@ static void cmd_find(const char* rest, Span span)
 }
 
 // readmany: one command, many addresses. Thousands of characters meant thousands of separate
-// reads of about 0.7 ms each (measured 27 July 2026, product/channel.py); this turns those into
+// reads of about 0.7 ms each (measured 27 July 2026, product/engine/channel.py); this turns those into
 // one answer.
 static void cmd_readmany(const char* rest)
 {

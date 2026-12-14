@@ -10,7 +10,9 @@ import time
 
 import pytest
 
-from product import channel, paths, speech
+from product import paths
+from product.engine import channel
+from product.voice import speech
 from tools.ck3 import inject, start_game
 
 

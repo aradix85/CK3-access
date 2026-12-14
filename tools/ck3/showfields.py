@@ -4,7 +4,7 @@ Usage:  python -m tools.ck3.showfields <pid>
 """
 import sys
 
-from product import derive
+from product.derivation import derive
 
 
 def _start_block() -> None:

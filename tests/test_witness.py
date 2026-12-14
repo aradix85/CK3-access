@@ -2,11 +2,12 @@
 widget carries it unsaid, and when nothing in the window carries it."""
 from typing import cast
 
-from product import pairing, units
+from product.engine import recorded
+from product.reading import units
 from tools.ck3 import harvest, witness
 
 
-def widget(address: str, text: str | None, rect: list[float], parent: str = 'w') -> pairing.Harvested:
+def widget(address: str, text: str | None, rect: list[float], parent: str = 'w') -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 1, 'index': 0, 'class': 'Textbox', 'name': address,
             'text': text, 'own_rect': rect, 'screen_rect': rect, 'scale': [1.0, 1.0], 'alpha': 1.0,
             'state': 0, 'clipped': False}
@@ -17,7 +18,7 @@ def unit(address: str, text: str) -> units.Unit:
             'state': None, 'explain': None, 'address': address, 'parent': 'w'}
 
 
-def record(tree: list[pairing.Harvested], lines: list[tuple[str, list[int]]]) -> harvest.Record:
+def record(tree: list[recorded.Harvested], lines: list[tuple[str, list[int]]]) -> harvest.Record:
     window = widget('w', None, [100.0, 100.0, 400.0, 400.0], parent='root')
     window['class'] = 'Window'
     return cast(harvest.Record, {'size': [1920, 1200], 'tree': [window, *tree],

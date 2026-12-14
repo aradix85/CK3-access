@@ -58,7 +58,10 @@ import time
 from collections.abc import Mapping
 from typing import TypedDict
 
-from product import guimap, hotkeys, pairing, paths, terminal
+from product import paths, terminal
+from product.disk import guimap
+from product.engine import hotkeys
+from product.reading import pairing
 from tools.ck3 import harvest, openers, windowmap
 
 REPORT = os.path.join(paths.REPORTS, 'missing.json')

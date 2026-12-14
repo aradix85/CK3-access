@@ -5,11 +5,13 @@ The rule is the shape and not the name: a widget without text, with a `visible` 
 in a button and covering it. Decoration covers a corner, a widget that holds the text is a part of
 the button, and the glow of the open tab says selected already.
 """
-from product import buttons, guimap, onscreen, pairing, reading, units
+from product.disk import guimap
+from product.engine import onscreen, recorded
+from product.reading import buttons, reading, units
 
 
 def _widget(address: str, parent: str, kind: str, rect: list[float], name: str = '', text: str | None = None,
-            state: int = 0) -> pairing.Harvested:
+            state: int = 0) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': name, 'text': text,
             'own_rect': rect, 'screen_rect': rect, 'scale': [1, 1], 'alpha': 1.0, 'state': state, 'clipped': False}
 
@@ -21,7 +23,7 @@ def _source(**attrs: str) -> guimap.Node:
 BUTTON = [100.0, 100.0, 400.0, 40.0]
 
 
-def _marks(*inside: tuple[pairing.Harvested, guimap.Node], down: str | None = None) -> list[str]:
+def _marks(*inside: tuple[recorded.Harvested, guimap.Node], down: str | None = None) -> list[str]:
     button = _widget('button', 'top', 'PushButton', BUTTON)
     text = _widget('text', 'button', 'Textbox', [110.0, 105.0, 200.0, 30.0], text='Scary book')
     tree = [_widget('top', '', 'Window', [0.0, 0.0, 1920.0, 1200.0]), button, text, *(node for node, _ in inside)]

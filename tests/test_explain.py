@@ -10,17 +10,11 @@ the 921 explanations the files give whole stood word for word in the harvested e
 """
 import pytest
 
-from product import (
-    channel,
-    concepts,
-    gamewindow,
-    labels,
-    reader,
-    reading,
-    speech,
-    tooltip,
-    widgettree,
-)
+from product.disk import concepts
+from product.engine import channel, gamewindow, widgettree
+from product.reader import reader
+from product.reading import labels, reading, tooltip
+from product.voice import speech
 
 WORDS = {'game_concept_vassal': 'Vassal', 'game_concept_liege': 'Liege', 'game_concept_ruler': 'Ruler',
          'game_concept_obligations': 'Obligations',

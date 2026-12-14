@@ -11,7 +11,10 @@ import types
 
 import pytest
 
-from product import grid, labels, places, reader, readerbase, reading, speech, topwindow
+from product.map import grid, places
+from product.reader import reader, readerbase
+from product.reading import labels, reading, topwindow
+from product.voice import speech
 
 
 @pytest.fixture(scope='module')

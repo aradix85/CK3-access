@@ -4,7 +4,8 @@ The building choice of the holding view is a window with a `widgetid` and no nam
 stacked on top of its parent. Taken for the window on top, it stopped the reading at a window
 called '' (measured 10 December 2026 on Harold, 1.21.1.1).
 """
-from product import topwindow, widgettree
+from product.engine import widgettree
+from product.reading import topwindow
 
 WINDOW, PANEL = 7, 8        # two classes: a window, and anything else
 ROOT, HOLDING, BOX, CHOICE, QUEUE = 1, 2, 3, 4, 5

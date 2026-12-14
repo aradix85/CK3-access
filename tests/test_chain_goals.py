@@ -9,7 +9,8 @@ import pathlib
 
 import pytest
 
-from product import guimap, onscreen, pairing, widgettree
+from product.disk import guimap
+from product.engine import onscreen, recorded, widgettree
 from tools.ck3 import openers
 
 TYPES = ('types T {'
@@ -133,21 +134,21 @@ def test_a_call_opens_the_state_its_object_is_asked_about() -> None:
 
 
 def test_a_row_is_told_from_its_siblings_by_what_it_shows() -> None:
-    def widget(address: str, parent: str, text: str | None) -> pairing.Harvested:
+    def widget(address: str, parent: str, text: str | None) -> recorded.Harvested:
         return {'address': address, 'parent': parent, 'depth': 1, 'index': 0, 'class': 'Textbox',
                 'name': '', 'text': text, 'own_rect': [0.0, 0.0, 1.0, 1.0],
                 'screen_rect': [0.0, 0.0, 1.0, 1.0], 'scale': [1.0, 1.0], 'alpha': 1.0, 'state': 0,
                 'clipped': False}
     tree = [widget('a', '0', None), widget('c', '0', None), widget('b', 'a', 'Grand Wedding'),
             widget('d', 'c', None), widget('e', 'd', 'Ecumenical Council')]
-    record: pairing.Record = {'tree': tree}
+    record: recorded.Record = {'tree': tree}
     assert openers.shows(record, 0xc, 'council') and not openers.shows(record, 0xa, 'council')
 
 
 def test_a_click_lands_as_near_the_middle_as_it_can(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(onscreen, 'DRAWING_AREA', (1920, 1200))
     def button(address: str, rect: list[float]) -> openers.Clickable:
-        widget: pairing.Harvested = {
+        widget: recorded.Harvested = {
             'address': address, 'parent': '0', 'depth': 1, 'index': 0, 'class': 'PushButton',
             'name': '', 'text': None, 'own_rect': rect, 'screen_rect': rect, 'scale': [1.0, 1.0],
             'alpha': 1.0, 'state': 0, 'clipped': False}
@@ -170,11 +171,11 @@ def test_a_click_asks_about_the_point_it_lands_on_not_the_whole_button(monkeypat
     """The empty puppet portrait of the intrigue window sticks 37 points out of its scroll area on
     the left, and a click on its middle opened the puppet choice (10 December 2026, Harold): a
     button takes a click where it lies inside its list, and one scrolled out of it nowhere."""
-    def widget(address: str, parent: str, kind: str, rect: list[float]) -> pairing.Harvested:
+    def widget(address: str, parent: str, kind: str, rect: list[float]) -> recorded.Harvested:
         return {'address': address, 'parent': parent, 'depth': 1, 'index': 0, 'class': kind,
                 'name': '', 'text': None, 'own_rect': rect, 'screen_rect': rect, 'scale': [1.0, 1.0],
                 'alpha': 1.0, 'state': 0, 'clipped': True}
-    record: pairing.Record = {'tree': [widget('a', '0', 'ScrollArea', [1305.0, 150.0, 562.0, 1005.0]),
+    record: recorded.Record = {'tree': [widget('a', '0', 'ScrollArea', [1305.0, 150.0, 562.0, 1005.0]),
                                        widget('b', 'a', 'PushButton', [1268.0, 184.0, 286.0, 314.0]),
                                        widget('c', 'a', 'PushButton', [1320.0, 1400.0, 286.0, 314.0])]}
     buttons = openers.clickable_map(record, {'b', 'c'})

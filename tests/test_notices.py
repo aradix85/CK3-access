@@ -9,19 +9,10 @@ import types
 
 import pytest
 
-from product import (
-    channel,
-    hud,
-    notices,
-    onscreen,
-    reader,
-    readerbase,
-    reading,
-    speech,
-    tooltip,
-    topwindow,
-    widgettree,
-)
+from product.engine import channel, onscreen, widgettree
+from product.reader import hud, notices, reader, readerbase
+from product.reading import reading, tooltip, topwindow
+from product.voice import speech
 
 
 class Game:

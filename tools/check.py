@@ -78,12 +78,12 @@ def json_keys(part: str, *skip: str) -> int:
 
 
 def type_names_in_exe() -> int:
-    from product import memory
+    from product.engine import memory
     return memory.type_name_count()
 
 
 def widget_vtables() -> int:
-    from product import memory
+    from product.engine import memory
     return len(memory.widget_vtables())
 
 
@@ -149,20 +149,20 @@ def channel_names() -> tuple[list[str], int]:
 
 def gui_merged(with_mods: bool) -> int:
     """Gui files as the engine sees them: the three layers merged, mods on top."""
-    from product import guimap
+    from product.disk import guimap
     return len(guimap.files(with_mods=with_mods))
 
 
 def gui_templates(scope: str) -> int:
     """Templates in the merged set. `type` and `template` are global, `local_type` and
     `local_template` are not."""
-    from product import guimap
+    from product.disk import guimap
     table, local = guimap.type_table()
     return len(table if scope == 'global' else local)
 
 
 def gui_windows() -> int:
-    from product import guimap
+    from product.disk import guimap
     return len(guimap.windows())
 
 
@@ -183,7 +183,7 @@ def gui_dlc(what: str) -> int:
     takes five minutes. If a patch changes how the game gates things, these two numbers move and
     the expensive question is worth asking again.
     """
-    from product import guimap
+    from product.disk import guimap
     found = set()
     total = 0
     for _, _, full in guimap.files():
@@ -200,7 +200,7 @@ def database_entries(kind: str, what: str) -> int:
     localization files exists in two independent places, so a reader that walked into the wrong
     part of the file would show up here as a gap rather than as a plausible list.
     """
-    from product import database
+    from product.disk import database
     if what == 'keys':
         return len(database.entries(kind))
     return len(database.named(kind))
@@ -214,7 +214,7 @@ def cultures_numbered(save: str) -> int:
     August 2026, the claim of 463 fell to 244 the moment a save from before the mods became the
     newest file in the folder.
     """
-    from product import database
+    from product.disk import database
     from tools.ck3 import savegame
     keys = [k for k, _, _ in database.entries('culture')]
     return sum(1 for n, key in database.culture_numbers(savegame.unpack(_path(save))).items()
@@ -264,7 +264,8 @@ def unseen_texts(what: str) -> int:
     a widget in a scroll area, that scroll area - under an ancestor at alpha zero, or under one
     carrying 0x08 in its state byte. That decides how much a window says to nobody.
     """
-    from product import widgets, widgettree
+    from product.engine import widgettree
+    from product.reading import widgets
     texts = unseen = 0
     for name in sorted(glob.glob(os.path.join(paths.HARVEST, '*.json'))):
         record = json.loads(pathlib.Path(name).read_text(encoding='utf-8'))
@@ -347,7 +348,7 @@ def mod_windows(part: str) -> int:
     loaded: none of them defines a window at all, so this has to stay zero. If it ever is not, the
     map was regenerated with a mod that does replace or add screens.
     """
-    from product import guimap
+    from product.disk import guimap
     rows = json.loads(pathlib.Path(_path(part)).read_text(encoding='utf-8'))['windows']
     vanilla = {virtual for _, virtual, _ in guimap.files(with_mods=False)}
     return sum(1 for row in rows.values() if row['file'] not in vanilla)
@@ -384,7 +385,7 @@ def map_layer(what: str) -> int:
     a title names resolves to a place at all. A mod that adds a county moves these numbers, and
     that is exactly what a claim is for.
     """
-    from product import mapdata
+    from product.disk import mapdata
     if not _MAP:
         numbers = mapdata.province_image()
         _MAP['pairs'] = len(mapdata.touching(numbers))
@@ -457,7 +458,7 @@ def shortcut_words(what: str) -> int:
     gave 173 where 192 are declared. A name computed in the file itself, such as
     `[Concatenate('tab_', ...)]`, is no binding name and is not counted here.
     """
-    from product import guimap
+    from product.disk import guimap
     bindings = {n for n, _ in _shortcut_rows() if not n.startswith('_')}
 
     def value_of(body: list[guimap.Entry], key: str) -> str | None:
@@ -601,7 +602,8 @@ def script_runs() -> tuple[list[str], int]:
                         continue                    # `tools.ck3.<name>` is a placeholder, not a start
                     module = found.group(1)
                     seen += 1
-                    if not os.path.exists(os.path.join(PROJ, *module.split('.')) + '.py'):
+                    where = os.path.join(PROJ, *module.split('.'))
+                    if not (os.path.exists(where + '.py') or os.path.exists(os.path.join(where, '__main__.py'))):
                         wrong.append(f'{name} line {int(number)} starts {module}, which does not exist')
                 for run in RUN_FILE.findall(line):
                     wrong.append(f'{name} line {int(number)} starts {run} by its path, which no longer works')
@@ -696,13 +698,13 @@ def stale_reports() -> list[str]:
     the one on disk, and every claim on it still matched. The same goes for `reports\\missing.json`,
     the windows without a player record. A clone without a harvest has nothing to compare.
     """
-    from product import pairing
+    from product.reading import pairing
     from tools.ck3 import missing
     if not glob.glob(os.path.join(paths.HARVEST, '*.json')):
         return []
     on_disk = pairing.harvested_at()
     problems = []
-    for report, tool in ((pairing.REPORT, 'product.pairing'), (missing.REPORT, 'tools.ck3.missing')):
+    for report, tool in ((pairing.REPORT, 'product.reading.pairing'), (missing.REPORT, 'tools.ck3.missing')):
         described = (json.loads(pathlib.Path(report).read_text(encoding='utf-8')).get('harvest')
                      if os.path.exists(report) else None)
         if described != on_disk:

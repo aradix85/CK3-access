@@ -7,7 +7,11 @@ import re
 
 import pytest
 
-from product import guimap, icons, mapdata, readerkeys, tallies, wording
+from product.disk import guimap, mapdata
+from product.map import tallies
+from product.reader import readerkeys
+from product.reading import icons
+from product.voice import wording
 
 PRODUCT = pathlib.Path(__file__).resolve().parent.parent / 'product'
 # The keys the code builds from a name: what a key of the reader does, a shortcut and a key of the

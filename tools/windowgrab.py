@@ -1,14 +1,14 @@
 """Grabs an image of the game window without it having to be in the foreground.
 
 The image is a yardstick, not a product: what the mod reads aloud comes from the widget tree.
-Which window it is and where its drawing area lies comes from `product\\gamewindow.py`.
+Which window it is and where its drawing area lies comes from `product\\engine\\gamewindow.py`.
 """
 import ctypes
 import ctypes.wintypes as w
 
 from PIL import Image
 
-from product import gamewindow
+from product.engine import gamewindow
 
 PW_RENDERFULLCONTENT = 2
 

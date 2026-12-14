@@ -43,17 +43,10 @@ import sys
 import time
 from typing import NamedTuple, NotRequired, TypedDict
 
-from product import (
-    channel,
-    click,
-    guimap,
-    livewindow,
-    onscreen,
-    pairing,
-    paths,
-    terminal,
-    widgettree,
-)
+from product import paths, terminal
+from product.disk import guimap
+from product.engine import channel, click, onscreen, recorded, widgettree
+from product.reading import livewindow, pairing
 from tools.ck3 import windowmap
 from tools.ck3.harvest import FREE_MEMORY_FLOOR, free_memory, game_date, require_pause
 
@@ -116,7 +109,7 @@ Spot = TypedDict('Spot', {
     'fires': list[str], 'also_does': list[str], 'why_not': str | None})
 
 # A button that can take a click: its draw order, its rectangle on screen, and the widget.
-Clickable = tuple[tuple[int, ...], float, float, float, float, pairing.Harvested]
+Clickable = tuple[tuple[int, ...], float, float, float, float, recorded.Harvested]
 
 
 def _opens(block: _Block, windows: set[str]) -> tuple[str, str] | None:
@@ -524,7 +517,7 @@ def _offer(found: dict[str, ChainRoute], source: str, node: guimap.Node, context
                 row['sources'].append(source)
 
 
-def draw_order(record: pairing.Record) -> dict[str, tuple[int, ...]]:
+def draw_order(record: recorded.Record) -> dict[str, tuple[int, ...]]:
     """Address -> its path of sibling numbers from the window down, which is the drawing order.
 
     The same rule that decides which of a stack of event windows lies on top decides which of two
@@ -550,7 +543,7 @@ def draw_order(record: pairing.Record) -> dict[str, tuple[int, ...]]:
     return order
 
 
-def clickable_map(record: pairing.Record, acting: set[str]) -> list[Clickable]:
+def clickable_map(record: recorded.Record, acting: set[str]) -> list[Clickable]:
     """The buttons of a window that can handle a click, with their draw order.
 
     **A button without an action of its own passes the click on**, so it does not belong here.
@@ -599,7 +592,7 @@ def clickable_map(record: pairing.Record, acting: set[str]) -> list[Clickable]:
     return out
 
 
-def lands_on(buttons: list[Clickable], point: tuple[int, int]) -> pairing.Harvested | None:
+def lands_on(buttons: list[Clickable], point: tuple[int, int]) -> recorded.Harvested | None:
     """Which widget handles a click at this point.
 
     Of two buttons that can act at the same place the later one is drawn on top and gets it; a
@@ -641,7 +634,7 @@ def reachable_point(buttons: list[Clickable], widget_address: int, rect: list[fl
 
 
 def spots_for_goal(game: windowmap.Game, window: str, goal: Goal,
-                   tables: guimap.Tables) -> tuple[list[Spot], pairing.Record, set[str], widgettree.Nodes,
+                   tables: guimap.Tables) -> tuple[list[Spot], recorded.Record, set[str], widgettree.Nodes,
                                                           onscreen.Scales, dict[int, str | None]]:
     """Every widget of an open window that the files say reaches `goal`, aligned rather than guessed.
 
@@ -670,7 +663,7 @@ def spots_for_goal(game: windowmap.Game, window: str, goal: Goal,
     return out, record, acting, nodes, scales, classes
 
 
-def shows(record: pairing.Record, address: int, text: str) -> bool:
+def shows(record: recorded.Record, address: int, text: str) -> bool:
     """Does the widget at `address`, or one below it, show `text`? Case and markup do not count.
 
     How one row is told from its siblings, which all carry the same call: in Rimbert's activity
@@ -683,7 +676,7 @@ def shows(record: pairing.Record, address: int, text: str) -> bool:
                for widget in record['tree'] if int(widget['address'], 16) in under)
 
 
-def below(record: pairing.Record, address: int) -> set[int]:
+def below(record: recorded.Record, address: int) -> set[int]:
     """The widget at `address` and every widget under it."""
     out = {address}
     for widget in record['tree']:       # parents before children, breadth first
@@ -692,7 +685,7 @@ def below(record: pairing.Record, address: int) -> set[int]:
     return out
 
 
-def grouped(record: pairing.Record, address: int, group: str, candidates: set[int]) -> bool:
+def grouped(record: recorded.Record, address: int, group: str, candidates: set[int]) -> bool:
     """Is the widget at `address` the only one of `candidates` in the nearest group above it that
     shows `group`? How rows with the same text are told apart by their heading: every category of
     the interaction menu ends in an expander saying "2 more...", and the nearest container above

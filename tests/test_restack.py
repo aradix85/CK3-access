@@ -6,7 +6,9 @@ The holding view of 1.21 declares its building window before its content, and th
 2 December 2026 on Harold)."""
 from typing import cast
 
-from product import guimap, pairing
+from product.disk import guimap
+from product.engine import recorded
+from product.reading import pairing
 
 
 def on_disk(kind: str, *states: str) -> guimap.Node:
@@ -14,11 +16,11 @@ def on_disk(kind: str, *states: str) -> guimap.Node:
         {'type': 'state', 'attrs': [('name', '_show'), ('on_finish', call)], 'children': []} for call in states]}
 
 
-def live(*classes: str) -> list[pairing.Harvested]:
-    return [cast(pairing.Harvested, {'class': name, 'address': str(number)}) for number, name in enumerate(classes)]
+def live(*classes: str) -> list[recorded.Harvested]:
+    return [cast(recorded.Harvested, {'class': name, 'address': str(number)}) for number, name in enumerate(classes)]
 
 
-def sources(disk: list[guimap.Node], row: list[pairing.Harvested]) -> list[str | None]:
+def sources(disk: list[guimap.Node], row: list[recorded.Harvested]) -> list[str | None]:
     return [source['type'] if source else None for source, _ in pairing.align_children(disk, row, lambda kind: kind)]
 
 

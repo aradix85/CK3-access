@@ -5,49 +5,23 @@ call before writing a script**, and generate it again once you have changed the 
 The *returns* column is here because that is where the mistakes were: a function that
 returns a pair, passed on as one thing, costs a run.
 
-## product\anchor.py
-*The anchor into the game model: from the exe to a database of the game state, without searching.*
+## product\paths.py
+*The single place paths come from.*
 
 | call | returns | does |
 |---|---|---|
-| `load_model()` | value | - |
-| `store_model(model)` | nothing | - |
-| `vtables(pid, name=CLASS)` | list | Every vtable address of the class carrying exactly this RTTI name. |
-| `is_ref_database(address)` | bool of value | Does this address carry a believable TPdxRefDatabase? A table, and counts that are not |
-| `find_objects(pid, name=CLASS, valid=is_ref_database)` | value | Every believable object of this class, in the order memory gives them. |
-| `derive_global(pid, name=CLASS, valid=is_ref_database)` | 2-tuple | The offset of the global variable pointing at one of those objects. |
-| `object_of(pid, name=CLASS, valid=is_ref_database)` | value | The object, from the stored offset or else derived again. |
-| `database(pid)` | value | The character database. |
+| `registry_value(branch, key, field, view=0)` | value of NoneType | One value from the registry, or None when the key or the value is not there. |
+| `mod_folders()` | list of value | The folders of the mods that are switched on, in load order. |
+| `require(name)` | value | Return a path, or stop with a sentence saying what needs to happen. |
 
-## product\buttons.py
-*Buttons: their shortcuts, whether one is down, and what the game draws over one.*
+## product\terminal.py
+*What a script prints, readable whatever the game holds.*
 
 | call | returns | does |
 |---|---|---|
-| `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words: a |
-| `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |
-| `switched(source)` | value | What a click on this widget switches, in the game's own name for it, when every `onclick` |
-| `lender(button, by_address, by_parent, source_of)` | NoneType of value | The button whose shortcut this one answers to while it holds none itself: a drawn button |
-| `shortcuts(button, by_address, by_parent, source_of)` | list of value | The shortcuts of a button by name: the one the game holds in it or in a button beside it |
-| `own_keys(record, area)` | value | Shortcut -> the first button that holds it, for the drawn buttons of this window that the |
-| `keyed_buttons(window, tables, record, area)` | value | Every shortcut a drawn button of this window answers to, in the order of the window, |
-| `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
-| `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down as its gui file means it with `down`: its frame is one of the down |
+| `utf8()` | nothing | UTF-8 out, an unprintable character replaced rather than fatal, and a line at a time. |
 
-## product\channel.py
-*Talks to the channel inside the DLL.*
-
-| call | returns | does |
-|---|---|---|
-| `alive()` | bool | Is the link there? Asked without speaking, for a caller that expects it to be gone. |
-| `close()` | nothing | - |
-| `ask(command, timeout=60.0, errors_ok=False)` | value | Asks the channel one question and returns the answer as text. |
-| `read(address, count)` | NoneType of value | Raw bytes, or None where the game holds nothing readable. Any other refusal of the DLL - a |
-| `read_known(address, count)` | value | `read` for an address the caller knows the game holds: unreadable there is a fault, and it |
-| `readmany(addresses, count)` | value | Raw bytes per address, in as few questions as both limits allow; an address where the game |
-| `field_for(addresses, offset, width=1)` | dict | One field of many objects, as a whole number, keyed by the object. |
-
-## product\checking.py
+## product\derivation\checking.py
 *Checking a stored derivation against the running game, and finding again alone the fields*
 
 | call | returns | does |
@@ -58,18 +32,95 @@ returns a pair, passed on as one thing, costs a run.
 | `switch_defect(fields, nodes, pid)` | NoneType of value | Why the places of a switch do not hold on this game, or None: every check button holds |
 | `found_alone(fields, root, nodes, pid)` | value | Finds again alone, in seconds, the text of a text box and the scale where they moved; what |
 
-## product\click.py
-*A click on a widget of the running game, and the questions it asks first.*
+## product\derivation\derive.py
+*Derives the field offsets of a widget object from the running game, and rechecks the stored*
 
 | call | returns | does |
 |---|---|---|
-| `window_classes()` | value | - |
-| `on_screen(address, nodes, scales, classes, hover=False)` | value of NoneType | Why this widget cannot be clicked, or None when it can. `hover`: it appears when the mouse |
-| `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
-| `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
-| `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, but only if it is really |
+| `derive_all(pid)` | 2-tuple | Every field derived from a full scan, once per build, with the widgets the scan found to |
+| `all_in_scan(nodes, scanned, left_out)` | nothing | Stops when a widget of the tree is missing from the full scan, which skips the channel's |
+| `position_from_tree(pid, fields)` | 3-tuple | The position field derived again from the live tree, which decides over the scan, |
+| `fields_for(pid, recheck=True, player=False)` | 3-tuple | The path walked at every start, returning the fields, the root of the tree and what |
 
-## product\concepts.py
+## product\derivation\layout.py
+*Deriving the fields of the tree from the scan, parent, children, count, size, position and*
+
+| call | returns | does |
+|---|---|---|
+| `base_size(pid, objects)` | value | How far a field every widget carries can lie: the size of the smallest widget class with a |
+| `reach(chunks)` | value | How many bytes of each object were read, which is how far a field is looked for. |
+| `pair(chunk, offset)` | 2-tuple | - |
+| `ending_at_a_root(parent)` | value | How many objects have a chain of parents that ends, each looked at once, however deep |
+| `parent_field(chunks, addresses)` | value | The parent field: where nearly every chain of parents ends at a root without a cycle, |
+| `children_from_parents(chunks, f_parent, addresses)` | value | - |
+| `count_field(chunks, children_of)` | value | The child count: a 32-bit number equal to the number of children for an overwhelming |
+| `child_field(chunks, children_of)` | value | The child list: a pointer to a block that holds exactly the children naming this object as |
+| `in_proportion(width, height, window_width, window_height)` | bool of value | Does a root of this size span the whole gui space: the same scale on both axes against the |
+| `position_like(chunks, f_parent, offset)` | 3-tuple | (does it hold, distinct places, share of families spread) for a candidate position field. |
+| `size_field(chunks, roots, window_width, window_height)` | value | The size field: the pair of floats on a root that gives the same scale on both axes against |
+| `pos_field(chunks, f_parent, f_size)` | value | The position field: of the offsets that fit their parents and spread their siblings, the one |
+| `scale_field(chunks, f_parent)` | value | The scale field: a widget's own scale and the scale from above side by side, the second |
+| `scale_from_tree(fields, nodes, pid)` | value | The scale offset, from every widget of the tree read as far as the smallest one goes: five |
+
+## product\derivation\offsets.py
+*The derived offsets: their shape, the file that keeps them under a key of the exe, and*
+
+| call | returns | does |
+|---|---|---|
+| `build_key()` | value | The key of this build of the exe, from its size and time: when the exe changes, a derivation lapses. |
+| `store(fields)` | nothing | - |
+| `kept()` | NoneType of value | The derivation on disk, of whichever build it was made on. |
+| `stored()` | value | The derivation of this build, or None when the one on disk is of another. |
+| `publish(fields)` | nothing | Hand `onscreen` the offsets it reads by. |
+| `configure_channel(fields)` | nothing | Hands the derived offsets to the DLL, which walks nothing until then and knows nothing of CK3. |
+
+## product\derivation\search.py
+*Finding widgets in memory: the scan, the tree under a root, and the root of the interface.*
+
+| call | returns | does |
+|---|---|---|
+| `scan(from_address, to_address)` | 2-tuple | Address -> vtable for every widget-shaped object between two addresses, the whole memory when |
+| `skips(answer)` | value | What a scan or find left out, per kind with regions and bytes: the stacks of the DLL's own |
+| `skipped(*searches)` | value | What one or more searches left out, summed, as a clause, empty when nothing was, so that "not |
+| `tree(root)` | dict of value | Widget -> vtable under `root`, or nothing when the walk met a widget twice and `root` was a |
+| `chunks_of(addresses, size)` | 2-tuple | The first `size` bytes of each object, in the order asked, and how many could not be read. |
+| `object_size(addresses)` | 2-tuple | The size of one object of a class, as the commonest distance between neighbours from one |
+| `to_root(address, f_parent, widget_vtables)` | 2-tuple | Up until the parent carries no widget vtable, as far as the tree is deep, and the tree from |
+| `quick_root(fields, pid)` | 2-tuple | The root of the interface: up from seed widgets to their roots, the first tree of 1500 |
+| `regions(pid)` | value | The committed private memory regions of the game, asked from outside, so that a scan can be |
+| `seed_batches(pid)` | iterator | Per piece of memory of about 64 MB the widget addresses found and what the scan of it left |
+
+## product\derivation\textfields.py
+*Where a widget keeps its name and a text box its text, and how a string of the game is read.*
+
+| call | returns | does |
+|---|---|---|
+| `gui_names(names, gui)` | value | How many of these names stand in the gui files, or 0 when that is not most of at least |
+| `cstring(chunk, offset)` | NoneType of value | A string in the 32-byte layout of MSVC, in the object itself at a capacity of 15 and behind |
+| `gui_text()` | value | Every gui file the engine loads, as one text: what the name prediction looks names up in. |
+| `localization_text()` | value | Every sentence the localization gives, as one text: what the text prediction looks in. |
+| `name_field(chunks, gui)` | value | The name field: where most names stand literally in the gui files of the game. |
+| `text_field(text_boxes, translation, f_name)` | value | The text field: where most texts of the text boxes, read to the measured size of a text |
+| `text_boxes_of(nodes, pid)` | list | - |
+
+## product\derivation\tooltiproot.py
+*The root outside the tree that holds the tooltip of now, reached from a global of the exe.*
+
+| call | returns | does |
+|---|---|---|
+| `tooltip_root(pid, fields, root)` | value | The root outside the tree that holds the tooltip being shown, two reads from a global of |
+| `tooltip_through(global_address, slot, root, f_name)` | NoneType of value | The tooltip root along a stored route, or None when the route no longer leads there. |
+
+## product\derivation\windowflags.py
+*Deriving the window flag and alpha by opening and closing a window, and which classes are*
+
+| call | returns | does |
+|---|---|---|
+| `window_classes_of(pid)` | set | Where the vtables of every class with Window in its name are loaded in this run. |
+| `visibility_fields(fields, named, player, size)` | value | The window flag and alpha in the `size` bytes of a window object, derived by opening |
+| `with_visibility(pid, fields, root, player)` | 2-tuple | Adds the two visibility offsets where this game state has the windows to derive them |
+
+## product\disk\concepts.py
 *The concepts a text names, and what the game says each of them means.*
 
 | call | returns | does |
@@ -79,36 +130,7 @@ returns a pair, passed on as one thing, costs a run.
 | `plain(sentence, words, depth=0)` | NoneType of value | A sentence of the files as a player reads it, or None when the game has to fill it in. |
 | `explained(key, words)` | NoneType of 2-tuple | (the name of the concept, its explanation or None when only the game can give it) for a |
 
-## product\controls.py
-*Controls: the slider or dropdown a text is the value of, and the entries of an open dropdown.*
-
-| call | returns | does |
-|---|---|---|
-| `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of: the slider beside it under the same parent, or the |
-| `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom; a shut |
-
-## product\conversion.py
-*Which counties councils are converting now: the court chaplain's conversion of a county to his*
-
-| call | returns | does |
-|---|---|---|
-| `active(pid)` | list | Every conversion of faith or culture a council works now. |
-
-## product\counties.py
-*What the game holds per county now: its culture, its rite and so its faith, and its prosperity.*
-
-| call | returns | does |
-|---|---|---|
-| `layout()` | value | Where the counties stand for this build of the game, or None when not derived for it. |
-| `manager(pid, places)` | value | The county manager, a fixed distance from the faith database; it proves itself by its class. |
-| `objects(pid, places)` | list | The address of every county object, from the manager's table. |
-| `stored()` | value | - |
-| `keyed(pid)` | dict | County object -> its county key and the record of its title. The objects and their titles |
-| `read(keys)` | value | County key -> its rite, culture and prosperity, and who holds it, as the game holds them now. |
-| `holy_faiths(pid)` | value | Holy site number -> the numbers of the faiths that hold it holy, from the holy site records. |
-| `faiths_of_rites(pid)` | dict | Rite number -> the number of its faith, from the rite records. |
-
-## product\database.py
+## product\disk\database.py
 *Reads the game's own databases off disk: which key sits at which place, and what it is called.*
 
 | call | returns | does |
@@ -119,7 +141,7 @@ returns a pair, passed on as one thing, costs a run.
 | `main()` | nothing | - |
 | `culture_numbers(text)` | dict | Number -> culture, as the save of a state gives them. |
 
-## product\datatypes.py
+## product\disk\datatypes.py
 *What the game's data types say a chain of data functions in a gui file gives.*
 
 | call | returns | does |
@@ -128,46 +150,9 @@ returns a pair, passed on as one thing, costs a run.
 | `object_of(chain)` | NoneType of value | The type of the object the last call of a chain is made on, or None when the chain passes a |
 | `kind_of(chain)` | value | The type of the object whose name a chain of data functions gives, or None when the chain |
 | `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
-| `main()` | nothing | python -m product.datatypes promotes: write `promotes.json` from `naslag\data_types`. |
+| `main()` | nothing | python -m product.disk.datatypes promotes: write `promotes.json` from `naslag\data_types`. |
 
-## product\derive.py
-*Derives the field offsets of a widget object from the running game, and rechecks the stored*
-
-| call | returns | does |
-|---|---|---|
-| `derive_all(pid)` | 2-tuple | Every field derived from a full scan, once per build, with the widgets the scan found to |
-| `all_in_scan(nodes, scanned, left_out)` | nothing | Stops when a widget of the tree is missing from the full scan, which skips the channel's |
-| `position_from_tree(pid, fields)` | 3-tuple | The position field derived again from the live tree, which decides over the scan, |
-| `fields_for(pid, recheck=True, player=False)` | 3-tuple | The path walked at every start, returning the fields, the root of the tree and what |
-
-## product\filetips.py
-*Tooltips as the gui files write them: the explanation of a line, and the words for a picture*
-
-| call | returns | does |
-|---|---|---|
-| `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict for a line: the nearest one up the chain, when its |
-| `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
-| `tip_words(node, by_address, source_of, texted, tipped, words)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
-
-## product\gamewindow.py
-*The window of the game as Windows holds it: which one it is, and the drawing area inside it.*
-
-| call | returns | does |
-|---|---|---|
-| `window_of(pid)` | 3-tuple | The largest visible window of that process, with its outer size. |
-| `in_front(pid)` | value | Is a window of that process the foreground window? Only then does the game take a posted |
-| `pointer(pid)` | 2-tuple | Where the real pointer stands, in points of the game's drawing area. That is where the |
-| `client_size(hwnd)` | 2-tuple | The drawing area inside the window, without title bar and border. |
-| `borders(hwnd)` | 2-tuple | Where the drawing area starts inside the window: title bar and border. |
-
-## product\grid.py
-*The map as a grid to walk freely, a cell a step: where the cell lies from the player, "2 west,*
-
-| call | returns | does |
-|---|---|---|
-| `position(cell, origin, capital)` | value | Where a cell lies from the cell of the capital, or from where the grid opened for a player |
-
-## product\guimap.py
+## product\disk\guimap.py
 *Reads the meaning out of the gui files: which widget shows what.*
 
 | call | returns | does |
@@ -195,88 +180,7 @@ returns a pair, passed on as one thing, costs a run.
 | `keyed(lines)` | value | Key -> sentence, from the lines of one localisation file; `\n` comes out as a line break. |
 | `strip_style(text)` | value | The style markup as it is written in the localization files: `#weak ... #!`. |
 
-## product\hotkeys.py
-*The keys: which key the game binds a shortcut to, which shortcut a button carries, and how a*
-
-| call | returns | does |
-|---|---|---|
-| `written()` | value | `keys.json`: every key of the reader, and the keys of the shortcut file that are no key of |
-| `shortcut_file()` | value | Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding |
-| `bound()` | value | The shortcut file, read once: it does not change while the game runs. |
-| `use_place(place)` | nothing | Publish where a button keeps the name of its shortcut, as the derivation holds it. None on |
-| `names_at(buttons, place)` | dict | Button -> the string it holds at `place`, for those that hold one. |
-| `names_for(addresses, classes)` | dict | Button -> the name of its shortcut, for the buttons among `addresses` that carry one the |
-| `key_of(key)` | value | The virtual key for one key as the shortcut file or the map spells it: F1, c, 0, BACKSPACE. |
-| `code(written_as)` | value | A key with what is held, as the hook reports it: `Ctrl+Down`, `alt+t`. KeyError for a |
-| `pressed(name)` | value of NoneType | What the hook reports when the key of this shortcut is pressed, or None for a shortcut |
-| `spelled(written_as)` | NoneType of value | A key as the shortcut file or `keys.json` writes it, as a player reads it: `ctrl+2` is |
-| `key_word(part)` | value | One key, as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`; |
-| `keys(names)` | value | The keys a player presses for these shortcuts, each as it is said, `Ctrl+2`: those that |
-| `either(found)` | value | Keys for the same thing, as they are said together: `B or Backspace`. |
-| `said(names)` | value | The keys a player presses for these shortcuts, as they are said together; empty when none |
-| `words(name)` | value | What a shortcut of the game does, by the name the game gives it: `tab_2` is tab 2, |
-
-## product\hud.py
-*What the game keeps on the HUD beside its windows: the clock at the bottom, the icons in the top bar.*
-
-| call | returns | does |
-|---|---|---|
-| `running(nodes)` | value | Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only |
-| `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it? An event stops it as well, but only until it |
-| `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `REQUESTS` for the |
-| `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
-
-## product\icons.py
-*The word for an icon the game draws in a text, as the game itself gives it.*
-
-| call | returns | does |
-|---|---|---|
-| `link_around(raw, at)` | value | The key of the innermost concept link that is open at this place of a text. |
-| `concept_name(concept, words)` | value | The name the localisation gives a concept, as a player reads it; '' for none. |
-| `own_concept(name)` | value | The concept an icon is the icon of, by the files: named as the icon less `_icon`, with an |
-| `near(said, before, after)` | value | Does the text say this word already, among the last three words before the icon or the |
-| `spoken(raw, words)` | value | A text as it is said: every icon its word (`word`), then the markup taken off. |
-| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.json` names; the concept of the |
-
-## product\labels.py
-*Words for a value: a data function of the game as the concept or the words a player hears.*
-
-| call | returns | does |
-|---|---|---|
-| `words_of(word)` | value | A name in the game's spelling as words, a run of capitals kept: GetSoldierCount -> soldier |
-| `keys_taken(call, head)` | list of value | The quoted keys a call takes inside its own brackets, not those of a call nested in them, |
-| `name_of(model)` | value | A data function as words for the player, GetOptions -> options: the first call on an |
-| `label_of(model)` | value | What names a value or a list: the concept of the game that the words of its data function |
-| `words_table()` | value | The localisation, which `guimap.localization` reads once a run. |
-
-## product\layout.py
-*Deriving the fields of the tree from the scan, parent, children, count, size, position and*
-
-| call | returns | does |
-|---|---|---|
-| `base_size(pid, objects)` | value | How far a field every widget carries can lie: the size of the smallest widget class with a |
-| `reach(chunks)` | value | How many bytes of each object were read, which is how far a field is looked for. |
-| `pair(chunk, offset)` | 2-tuple | - |
-| `ending_at_a_root(parent)` | value | How many objects have a chain of parents that ends, each looked at once, however deep |
-| `parent_field(chunks, addresses)` | value | The parent field: where nearly every chain of parents ends at a root without a cycle, |
-| `children_from_parents(chunks, f_parent, addresses)` | value | - |
-| `count_field(chunks, children_of)` | value | The child count: a 32-bit number equal to the number of children for an overwhelming |
-| `child_field(chunks, children_of)` | value | The child list: a pointer to a block that holds exactly the children naming this object as |
-| `in_proportion(width, height, window_width, window_height)` | bool of value | Does a root of this size span the whole gui space: the same scale on both axes against the |
-| `position_like(chunks, f_parent, offset)` | 3-tuple | (does it hold, distinct places, share of families spread) for a candidate position field. |
-| `size_field(chunks, roots, window_width, window_height)` | value | The size field: the pair of floats on a root that gives the same scale on both axes against |
-| `pos_field(chunks, f_parent, f_size)` | value | The position field: of the offsets that fit their parents and spread their siblings, the one |
-| `scale_field(chunks, f_parent)` | value | The scale field: a widget's own scale and the scale from above side by side, the second |
-| `scale_from_tree(fields, nodes, pid)` | value | The scale offset, from every widget of the tree read as far as the smallest one goes: five |
-
-## product\livewindow.py
-*A window of the running game as a record: the game as a reader holds it, and the widgets of*
-
-| call | returns | does |
-|---|---|---|
-| `record(game, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the harvest writes them and |
-
-## product\mapdata.py
+## product\disk\mapdata.py
 *The static map layer: where a county is, what it borders, and how far away things are.*
 
 | call | returns | does |
@@ -299,7 +203,74 @@ returns a pair, passed on as one thing, costs a run.
 | `titles()` | value | Title key -> what it is, what land sits under it, which title it calls its capital, the de |
 | `main()` | nothing | The counts of the layer, and a few distances, to judge the numbers by. What a player hears |
 
-## product\memory.py
+## product\disk\screens.py
+*The screen files: what the product says about a screen, and in which order.*
+
+| call | returns | does |
+|---|---|---|
+| `read(path)` | value | One screen file, parsed. |
+| `references(nodes)` | 3-tuple | What a screen file points at: its windows, its data functions, its widget names. |
+| `window_contents(node, text, names)` | nothing | Every attribute value and every widget name below this node. |
+| `check(folder=SCREENS)` | value | Every screen file against the gui files as they are on disk right now. |
+| `main()` | nothing | - |
+
+## product\engine\channel.py
+*Talks to the channel inside the DLL.*
+
+| call | returns | does |
+|---|---|---|
+| `alive()` | bool | Is the link there? Asked without speaking, for a caller that expects it to be gone. |
+| `close()` | nothing | - |
+| `ask(command, timeout=60.0, errors_ok=False)` | value | Asks the channel one question and returns the answer as text. |
+| `read(address, count)` | NoneType of value | Raw bytes, or None where the game holds nothing readable. Any other refusal of the DLL - a |
+| `read_known(address, count)` | value | `read` for an address the caller knows the game holds: unreadable there is a fault, and it |
+| `readmany(addresses, count)` | value | Raw bytes per address, in as few questions as both limits allow; an address where the game |
+| `field_for(addresses, offset, width=1)` | dict | One field of many objects, as a whole number, keyed by the object. |
+
+## product\engine\click.py
+*A click on a widget of the running game, and the questions it asks first.*
+
+| call | returns | does |
+|---|---|---|
+| `window_classes()` | value | - |
+| `on_screen(address, nodes, scales, classes, hover=False)` | value of NoneType | Why this widget cannot be clicked, or None when it can. `hover`: it appears when the mouse |
+| `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
+| `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
+| `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, but only if it is really |
+
+## product\engine\gamewindow.py
+*The window of the game as Windows holds it: which one it is, and the drawing area inside it.*
+
+| call | returns | does |
+|---|---|---|
+| `window_of(pid)` | 3-tuple | The largest visible window of that process, with its outer size. |
+| `in_front(pid)` | value | Is a window of that process the foreground window? Only then does the game take a posted |
+| `pointer(pid)` | 2-tuple | Where the real pointer stands, in points of the game's drawing area. That is where the |
+| `client_size(hwnd)` | 2-tuple | The drawing area inside the window, without title bar and border. |
+| `borders(hwnd)` | 2-tuple | Where the drawing area starts inside the window: title bar and border. |
+
+## product\engine\hotkeys.py
+*The keys: which key the game binds a shortcut to, which shortcut a button carries, and how a*
+
+| call | returns | does |
+|---|---|---|
+| `written()` | value | `keys.json`: every key of the reader, and the keys of the shortcut file that are no key of |
+| `shortcut_file()` | value | Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding |
+| `bound()` | value | The shortcut file, read once: it does not change while the game runs. |
+| `use_place(place)` | nothing | Publish where a button keeps the name of its shortcut, as the derivation holds it. None on |
+| `names_at(buttons, place)` | dict | Button -> the string it holds at `place`, for those that hold one. |
+| `names_for(addresses, classes)` | dict | Button -> the name of its shortcut, for the buttons among `addresses` that carry one the |
+| `key_of(key)` | value | The virtual key for one key as the shortcut file or the map spells it: F1, c, 0, BACKSPACE. |
+| `code(written_as)` | value | A key with what is held, as the hook reports it: `Ctrl+Down`, `alt+t`. KeyError for a |
+| `pressed(name)` | value of NoneType | What the hook reports when the key of this shortcut is pressed, or None for a shortcut |
+| `spelled(written_as)` | NoneType of value | A key as the shortcut file or `keys.json` writes it, as a player reads it: `ctrl+2` is |
+| `key_word(part)` | value | One key, as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`; |
+| `keys(names)` | value | The keys a player presses for these shortcuts, each as it is said, `Ctrl+2`: those that |
+| `either(found)` | value | Keys for the same thing, as they are said together: `B or Backspace`. |
+| `said(names)` | value | The keys a player presses for these shortcuts, as they are said together; empty when none |
+| `words(name)` | value | What a shortcut of the game does, by the name the game gives it: `tab_2` is tab 2, |
+
+## product\engine\memory.py
 *What the executable says about the game's classes, and the Windows calls that read its memory.*
 
 | call | returns | does |
@@ -309,35 +280,7 @@ returns a pair, passed on as one thing, costs a run.
 | `vtables_by_name(part)` | value | Vtable RVAs of classes whose RTTI name contains `part`, case sensitive. |
 | `type_name_count()` | value | How many RTTI type names the exe contains. |
 
-## product\numbering.py
-*Which number means which culture, faith, religion or trait - read from the running game.*
-
-| call | returns | does |
-|---|---|---|
-| `on_disk(kind)` | value of set | Every key of this database as the files give it, mods merged in the engine's own order. |
-| `layout_of(pid, kind)` | value | The layout of a database for this build, derived first where it is not stored yet. |
-| `rows(pid, kind)` | dict | Number -> the address of its record, in a block database whose layout is known: the record |
-| `records_and_objects(pid, kind)` | dict | Number -> (its record, the object the record points at), in a database of the indirect |
-| `live(pid, cls, stride, own)` | dict | Slot -> its record, for every record that carries its own slot number, in a database of |
-| `keys_behind(chunks, at, key)` | dict | Number -> the key of the object the pointer at `at` of its record leads to, read at `key` |
-| `keys(pid, kind)` | dict | Number -> key, from the running game. Disk is used to prove the reading, never to make it. |
-| `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone: a few reads where |
-| `derive_layout(pid, kind)` | value | Where the key sits in a record of this database, kept under the key of this exe. |
-| `main(pid)` | nothing | - |
-
-## product\offsets.py
-*The derived offsets: their shape, the file that keeps them under a key of the exe, and*
-
-| call | returns | does |
-|---|---|---|
-| `build_key()` | value | The key of this build of the exe, from its size and time: when the exe changes, a derivation lapses. |
-| `store(fields)` | nothing | - |
-| `kept()` | NoneType of value | The derivation on disk, of whichever build it was made on. |
-| `stored()` | value | The derivation of this build, or None when the one on disk is of another. |
-| `publish(fields)` | nothing | Hand `onscreen` the offsets it reads by. |
-| `configure_channel(fields)` | nothing | Hands the derived offsets to the DLL, which walks nothing until then and knows nothing of CK3. |
-
-## product\onscreen.py
+## product\engine\onscreen.py
 *What of the widget tree is on screen, and where: the state byte and alpha that decide whether a*
 
 | call | returns | does |
@@ -364,7 +307,241 @@ returns a pair, passed on as one thing, costs a run.
 | `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
 | `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll area above a widget, or None outside any list. A scroll area |
 
-## product\pairing.py
+## product\engine\vtablemap.py
+*Hands the vtables of the widget classes to the channel, where the game has loaded them.*
+
+| call | returns | does |
+|---|---|---|
+| `module_base(number)` | value | Where ck3.exe is loaded. The vtable addresses from the exe are relative to it. |
+| `vtables()` | value | Vtable RVAs of the widget classes, from the exe as it is on disk right now. |
+| `configure(number)` | 2-tuple | - |
+
+## product\engine\widgettree.py
+*The widget tree of the running game, as the channel walks it: every widget with its place, its*
+
+| call | returns | does |
+|---|---|---|
+| `widgets(root)` | value | The whole tree with fields attached: address -> (vtable, x, y, width, height, parent, name, text). |
+| `settled(root, pause, walks)` | 2-tuple | The widgets from `root` down once they stand still: two walks `pause` seconds apart that |
+| `animation(moving)` | value | Did the last `ANIMATION` walks of `settled` each move exactly the same widgets? |
+| `grafted(nodes, root, below)` | value | `nodes` with everything from `root` down replaced by `below`, a later walk from `root`. |
+| `subtree(nodes, root)` | value | Every widget below this window, breadth first, with the depth and the sibling index kept. |
+| `strip_markup(text)` | value | Strips the game's markup codes; those do not appear in the localization files. |
+| `strings(addresses, field)` | value | The string each widget holds at `field`, as memory holds it, line ends included; a widget |
+| `class_map(pid, addresses)` | dict | Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list. |
+
+## product\map\grid.py
+*The map as a grid to walk freely, a cell a step: where the cell lies from the player, "2 west,*
+
+| call | returns | does |
+|---|---|---|
+| `position(cell, origin, capital)` | value | Where a cell lies from the cell of the capital, or from where the grid opened for a player |
+
+## product\map\places.py
+*Where a place a line names lies on the map, said from the player's capital.*
+
+| call | returns | does |
+|---|---|---|
+| `title_order(words)` | value | How the language of the game writes a title with its tier, from its own templates: "$TIER|U$ |
+| `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
+| `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
+| `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction (`mapdata.Map.bearing`), the straight |
+| `tier(key, words)` | value | The word the game shows for the tier of a title, in its language: `kingdom` is Kingdom, |
+| `titled(key, title, words)` | value | A title as the game names it: with its tier, "the Kingdom of England", or by its name alone |
+| `de_jure(above)` | value | The de jure titles above a title, nearest first, each as `titled` names it: "de jure in |
+| `realm(realms, county)` | value | The realm that holds a county, "realm: the kingdom of England", or that it is not known |
+| `neighbours(names)` | value | - |
+
+## product\map\tallies.py
+*What a sighted player reads off the faith and the culture map: how many counties a faith, a rite*
+
+| call | returns | does |
+|---|---|---|
+| `mentions(raw, source, words)` | value | Does this line name a faith, a rite or a culture: by a link, or by the gui file filling it |
+| `holy_wars(faith, fought, faith_of)` | value | The holy wars rulers of this faith wage, which the ledger counts, and those waged against |
+
+## product\model\anchor.py
+*The anchor into the game model: from the exe to a database of the game state, without searching.*
+
+| call | returns | does |
+|---|---|---|
+| `load_model()` | value | - |
+| `store_model(model)` | nothing | - |
+| `vtables(pid, name=CLASS)` | list | Every vtable address of the class carrying exactly this RTTI name. |
+| `is_ref_database(address)` | bool of value | Does this address carry a believable TPdxRefDatabase? A table, and counts that are not |
+| `find_objects(pid, name=CLASS, valid=is_ref_database)` | value | Every believable object of this class, in the order memory gives them. |
+| `derive_global(pid, name=CLASS, valid=is_ref_database)` | 2-tuple | The offset of the global variable pointing at one of those objects. |
+| `object_of(pid, name=CLASS, valid=is_ref_database)` | value | The object, from the stored offset or else derived again. |
+| `database(pid)` | value | The character database. |
+
+## product\model\conversion.py
+*Which counties councils are converting now: the court chaplain's conversion of a county to his*
+
+| call | returns | does |
+|---|---|---|
+| `active(pid)` | list | Every conversion of faith or culture a council works now. |
+
+## product\model\counties.py
+*What the game holds per county now: its culture, its rite and so its faith, and its prosperity.*
+
+| call | returns | does |
+|---|---|---|
+| `layout()` | value | Where the counties stand for this build of the game, or None when not derived for it. |
+| `manager(pid, places)` | value | The county manager, a fixed distance from the faith database; it proves itself by its class. |
+| `objects(pid, places)` | list | The address of every county object, from the manager's table. |
+| `stored()` | value | - |
+| `keyed(pid)` | dict | County object -> its county key and the record of its title. The objects and their titles |
+| `read(keys)` | value | County key -> its rite, culture and prosperity, and who holds it, as the game holds them now. |
+| `holy_faiths(pid)` | value | Holy site number -> the numbers of the faiths that hold it holy, from the holy site records. |
+| `faiths_of_rites(pid)` | dict | Rite number -> the number of its faith, from the rite records. |
+
+## product\model\numbering.py
+*Which number means which culture, faith, religion or trait - read from the running game.*
+
+| call | returns | does |
+|---|---|---|
+| `on_disk(kind)` | value of set | Every key of this database as the files give it, mods merged in the engine's own order. |
+| `layout_of(pid, kind)` | value | The layout of a database for this build, derived first where it is not stored yet. |
+| `rows(pid, kind)` | dict | Number -> the address of its record, in a block database whose layout is known: the record |
+| `records_and_objects(pid, kind)` | dict | Number -> (its record, the object the record points at), in a database of the indirect |
+| `live(pid, cls, stride, own)` | dict | Slot -> its record, for every record that carries its own slot number, in a database of |
+| `keys_behind(chunks, at, key)` | dict | Number -> the key of the object the pointer at `at` of its record leads to, read at `key` |
+| `keys(pid, kind)` | dict | Number -> key, from the running game. Disk is used to prove the reading, never to make it. |
+| `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone: a few reads where |
+| `derive_layout(pid, kind)` | value | Where the key sits in a record of this database, kept under the key of this exe. |
+| `main(pid)` | nothing | - |
+
+## product\model\records.py
+*The game's databases as the product reads them: a record by its handle, a name, a character, the*
+
+| call | returns | does |
+|---|---|---|
+| `value_of(chunk, offset, form)` | value | - |
+| `stored()` | value | - |
+| `block_table(address)` | 2-tuple | Where each block of a database starts, and how many of its slots are filled. |
+| `records_for(pid, handles)` | 2-tuple | The bytes of each character's record, keyed by handle, with the wrong ones left out. |
+| `string_at(chunk, offset)` | NoneType of value | An MSVC string laid out in place: characters, then length, then capacity. |
+| `long_string_at(chunk, offset)` | NoneType of 2-tuple | (address, length) of a string too long to sit in the record, or None. |
+| `names_of(records, offset)` | value | The name of every record, following the pointer for the long ones, one bulk read per length. |
+| `fields_of(pid, handles)` | dict | The fields that stand in the record itself - culture, rite, house - of many characters at |
+| `character(pid, handle)` | value | Every field of one character: the scalars from the record, the rest through the pointers. |
+| `player(pid)` | 2-tuple | The handle of the character being played, and the name that goes with it. |
+
+## product\model\wars.py
+*The holy wars being fought now: who attacks, who defends, and the name the game gives each.*
+
+| call | returns | does |
+|---|---|---|
+| `holy(pid)` | list | Every holy war fought now, great or not. |
+
+## product\reader\hud.py
+*What the game keeps on the HUD beside its windows: the clock at the bottom, the icons in the top bar.*
+
+| call | returns | does |
+|---|---|---|
+| `running(nodes)` | value | Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only |
+| `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it? An event stops it as well, but only until it |
+| `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `REQUESTS` for the |
+| `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
+
+## product\reader\reader.py
+*The reader: one unit per keystroke, its keys taken from the game in the game's own window*
+
+| call | returns | does |
+|---|---|---|
+| `keys_waiting(answer)` | list | - |
+| `loop(reader)` | nothing | Reads the keys the hook reported, every key the game receives: the reader's are acted on, one |
+| `give_back()` | nothing | The game gets every key back, before anything is said about why. |
+| `main()` | nothing | python -m product.reader <pid> [--echo] [--mute] |
+
+## product\reader\readerbase.py
+*Where the reader stands and what it reads: the window on top or the one picked, its lines,*
+
+| call | returns | does |
+|---|---|---|
+| `gui_tables()` | value | The templates of every gui file, once, with the localisation and the widget classes warmed, |
+| `toast_text(pid, containers, above)` | value | The text of the toast showing now, from the text classes drawn in its containers, or None |
+
+## product\reader\readerkeys.py
+*The keys of the reader from `keys.json`, by their code as the hook reports them, and what*
+
+| call | returns | does |
+|---|---|---|
+| `codes_of(action, step=None)` | value | The key codes bound to one action of the reader, in the order of the file. |
+| `does(key)` | value | What a key of the reader does, in a sentence of the language file: its key there is the |
+
+## product\reader\screenkeys.py
+*The keys of the main screen: its drawn buttons with a shortcut, and the keys a window on top*
+
+| call | returns | does |
+|---|---|---|
+| `screen_buttons(game, nodes)` | value | Button -> its shortcut, for the buttons of the main screen, those that hang in no named |
+| `main_screen_keys(game, tables)` | 2-tuple | The keys of the game on the bare screen: every drawn button of the main screen with a |
+| `shared_keys(mine, screen)` | value | The keys a button of the window on top shares with a drawn button of the main screen, each |
+
+## product\reading\buttons.py
+*Buttons: their shortcuts, whether one is down, and what the game draws over one.*
+
+| call | returns | does |
+|---|---|---|
+| `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words: a |
+| `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |
+| `switched(source)` | value | What a click on this widget switches, in the game's own name for it, when every `onclick` |
+| `lender(button, by_address, by_parent, source_of)` | NoneType of value | The button whose shortcut this one answers to while it holds none itself: a drawn button |
+| `shortcuts(button, by_address, by_parent, source_of)` | list of value | The shortcuts of a button by name: the one the game holds in it or in a button beside it |
+| `own_keys(record, area)` | value | Shortcut -> the first button that holds it, for the drawn buttons of this window that the |
+| `keyed_buttons(window, tables, record, area)` | value | Every shortcut a drawn button of this window answers to, in the order of the window, |
+| `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
+| `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down as its gui file means it with `down`: its frame is one of the down |
+
+## product\reading\controls.py
+*Controls: the slider or dropdown a text is the value of, and the entries of an open dropdown.*
+
+| call | returns | does |
+|---|---|---|
+| `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of: the slider beside it under the same parent, or the |
+| `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom; a shut |
+
+## product\reading\filetips.py
+*Tooltips as the gui files write them: the explanation of a line, and the words for a picture*
+
+| call | returns | does |
+|---|---|---|
+| `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict for a line: the nearest one up the chain, when its |
+| `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
+| `tip_words(node, by_address, source_of, texted, tipped, words)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
+
+## product\reading\icons.py
+*The word for an icon the game draws in a text, as the game itself gives it.*
+
+| call | returns | does |
+|---|---|---|
+| `link_around(raw, at)` | value | The key of the innermost concept link that is open at this place of a text. |
+| `concept_name(concept, words)` | value | The name the localisation gives a concept, as a player reads it; '' for none. |
+| `own_concept(name)` | value | The concept an icon is the icon of, by the files: named as the icon less `_icon`, with an |
+| `near(said, before, after)` | value | Does the text say this word already, among the last three words before the icon or the |
+| `spoken(raw, words)` | value | A text as it is said: every icon its word (`word`), then the markup taken off. |
+| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.json` names; the concept of the |
+
+## product\reading\labels.py
+*Words for a value: a data function of the game as the concept or the words a player hears.*
+
+| call | returns | does |
+|---|---|---|
+| `words_of(word)` | value | A name in the game's spelling as words, a run of capitals kept: GetSoldierCount -> soldier |
+| `keys_taken(call, head)` | list of value | The quoted keys a call takes inside its own brackets, not those of a call nested in them, |
+| `name_of(model)` | value | A data function as words for the player, GetOptions -> options: the first call on an |
+| `label_of(model)` | value | What names a value or a list: the concept of the game that the words of its data function |
+| `words_table()` | value | The localisation, which `guimap.localization` reads once a run. |
+
+## product\reading\livewindow.py
+*A window of the running game as a record: the game as a reader holds it, and the widgets of*
+
+| call | returns | does |
+|---|---|---|
+| `record(game, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the harvest writes them and |
+
+## product\reading\pairing.py
 *Pairs the widget tree on disk with the widget tree the game actually built.*
 
 | call | returns | does |
@@ -385,57 +562,7 @@ returns a pair, passed on as one thing, costs a run.
 | `harvested_at()` | value | When the newest record in the harvest was measured: which harvest a report drawn from it |
 | `main()` | nothing | - |
 
-## product\paths.py
-*The single place paths come from.*
-
-| call | returns | does |
-|---|---|---|
-| `registry_value(branch, key, field, view=0)` | value of NoneType | One value from the registry, or None when the key or the value is not there. |
-| `mod_folders()` | list of value | The folders of the mods that are switched on, in load order. |
-| `require(name)` | value | Return a path, or stop with a sentence saying what needs to happen. |
-
-## product\places.py
-*Where a place a line names lies on the map, said from the player's capital.*
-
-| call | returns | does |
-|---|---|---|
-| `title_order(words)` | value | How the language of the game writes a title with its tier, from its own templates: "$TIER|U$ |
-| `links(raw)` | value | (kind, number, the words it is shown as) for every link in a raw text. The words run to the |
-| `tier_words(words)` | value | A word for a tier as the game shows it -> the first letters of the title keys of that tier: |
-| `position(shown, bearing, kilometres, days)` | value | Where a place lies from the capital: the direction (`mapdata.Map.bearing`), the straight |
-| `tier(key, words)` | value | The word the game shows for the tier of a title, in its language: `kingdom` is Kingdom, |
-| `titled(key, title, words)` | value | A title as the game names it: with its tier, "the Kingdom of England", or by its name alone |
-| `de_jure(above)` | value | The de jure titles above a title, nearest first, each as `titled` names it: "de jure in |
-| `realm(realms, county)` | value | The realm that holds a county, "realm: the kingdom of England", or that it is not known |
-| `neighbours(names)` | value | - |
-
-## product\reader.py
-*The reader: one unit per keystroke, its keys taken from the game in the game's own window*
-
-| call | returns | does |
-|---|---|---|
-| `keys_waiting(answer)` | list | - |
-| `loop(reader)` | nothing | Reads the keys the hook reported, every key the game receives: the reader's are acted on, one |
-| `give_back()` | nothing | The game gets every key back, before anything is said about why. |
-| `main()` | nothing | python -m product.reader <pid> [--echo] [--mute] |
-
-## product\readerbase.py
-*Where the reader stands and what it reads: the window on top or the one picked, its lines,*
-
-| call | returns | does |
-|---|---|---|
-| `gui_tables()` | value | The templates of every gui file, once, with the localisation and the widget classes warmed, |
-| `toast_text(pid, containers, above)` | value | The text of the toast showing now, from the text classes drawn in its containers, or None |
-
-## product\readerkeys.py
-*The keys of the reader from `keys.json`, by their code as the hook reports them, and what*
-
-| call | returns | does |
-|---|---|---|
-| `codes_of(action, step=None)` | value | The key codes bound to one action of the reader, in the order of the file. |
-| `does(key)` | value | What a key of the reader does, in a sentence of the language file: its key there is the |
-
-## product\reading.py
+## product\reading\reading.py
 *The reading rule: the units of a window as the lines a player hears, a list said once with*
 
 | call | returns | does |
@@ -446,39 +573,14 @@ returns a pair, passed on as one thing, costs a run.
 | `sentences(found, window)` | value | The units as the lines a player hears: a list said once with its count, a list inside a |
 | `stops(lines, record)` | value | Where each group of lines starts, the lines a jump lands on: a group is the largest container |
 
-## product\records.py
-*The game's databases as the product reads them: a record by its handle, a name, a character, the*
-
-| call | returns | does |
-|---|---|---|
-| `value_of(chunk, offset, form)` | value | - |
-| `stored()` | value | - |
-| `block_table(address)` | 2-tuple | Where each block of a database starts, and how many of its slots are filled. |
-| `records_for(pid, handles)` | 2-tuple | The bytes of each character's record, keyed by handle, with the wrong ones left out. |
-| `string_at(chunk, offset)` | NoneType of value | An MSVC string laid out in place: characters, then length, then capacity. |
-| `long_string_at(chunk, offset)` | NoneType of 2-tuple | (address, length) of a string too long to sit in the record, or None. |
-| `names_of(records, offset)` | value | The name of every record, following the pointer for the long ones, one bulk read per length. |
-| `fields_of(pid, handles)` | dict | The fields that stand in the record itself - culture, rite, house - of many characters at |
-| `character(pid, handle)` | value | Every field of one character: the scalars from the record, the rest through the pointers. |
-| `player(pid)` | 2-tuple | The handle of the character being played, and the name that goes with it. |
-
-## product\rightclick.py
+## product\reading\rightclick.py
 *Where a right click on a line goes.*
 
 | call | returns | does |
 |---|---|---|
 | `right_targets(record, by_address, source_of, area, addresses, words)` | value | Widget -> the widget a right click on it goes to: up from it, the first holder with a |
 
-## product\screenkeys.py
-*The keys of the main screen: its drawn buttons with a shortcut, and the keys a window on top*
-
-| call | returns | does |
-|---|---|---|
-| `screen_buttons(game, nodes)` | value | Button -> its shortcut, for the buttons of the main screen, those that hang in no named |
-| `main_screen_keys(game, tables)` | 2-tuple | The keys of the game on the bare screen: every drawn button of the main screen with a |
-| `shared_keys(mine, screen)` | value | The keys a button of the window on top shares with a drawn button of the main screen, each |
-
-## product\screenrules.py
+## product\reading\screenrules.py
 *What a screen file adds on top of the reading rule: the lines it puts first, and the lists*
 
 | call | returns | does |
@@ -487,74 +589,7 @@ returns a pair, passed on as one thing, costs a run.
 | `closes(model)` | value | Does a list filled from this data function say its end: one a screen file closes, or a |
 | `in_order(window, found)` | value | The units with what a screen file names first, first, by the data function of their list |
 
-## product\screens.py
-*The screen files: what the product says about a screen, and in which order.*
-
-| call | returns | does |
-|---|---|---|
-| `read(path)` | value | One screen file, parsed. |
-| `references(nodes)` | 3-tuple | What a screen file points at: its windows, its data functions, its widget names. |
-| `window_contents(node, text, names)` | nothing | Every attribute value and every widget name below this node. |
-| `check(folder=SCREENS)` | value | Every screen file against the gui files as they are on disk right now. |
-| `main()` | nothing | - |
-
-## product\search.py
-*Finding widgets in memory: the scan, the tree under a root, and the root of the interface.*
-
-| call | returns | does |
-|---|---|---|
-| `scan(from_address, to_address)` | 2-tuple | Address -> vtable for every widget-shaped object between two addresses, the whole memory when |
-| `skips(answer)` | value | What a scan or find left out, per kind with regions and bytes: the stacks of the DLL's own |
-| `skipped(*searches)` | value | What one or more searches left out, summed, as a clause, empty when nothing was, so that "not |
-| `tree(root)` | dict of value | Widget -> vtable under `root`, or nothing when the walk met a widget twice and `root` was a |
-| `chunks_of(addresses, size)` | 2-tuple | The first `size` bytes of each object, in the order asked, and how many could not be read. |
-| `object_size(addresses)` | 2-tuple | The size of one object of a class, as the commonest distance between neighbours from one |
-| `to_root(address, f_parent, widget_vtables)` | 2-tuple | Up until the parent carries no widget vtable, as far as the tree is deep, and the tree from |
-| `quick_root(fields, pid)` | 2-tuple | The root of the interface: up from seed widgets to their roots, the first tree of 1500 |
-| `regions(pid)` | value | The committed private memory regions of the game, asked from outside, so that a scan can be |
-| `seed_batches(pid)` | iterator | Per piece of memory of about 64 MB the widget addresses found and what the scan of it left |
-
-## product\speech.py
-*Thin seam to NVDA. Everything the user needs to hear passes through here.*
-
-| call | returns | does |
-|---|---|---|
-| `aloud()` | nothing | Let what is said reach NVDA: for the reader and a tool asked to speak, and nothing else. |
-| `client()` | value | - |
-| `nvda_running()` | value | - |
-| `silence()` | nothing | - |
-| `output(text, mode=REPLACE, braille=None)` | nothing | Speak, and write to the braille display in the same breath. |
-| `failure(where, what, remedy)` | value | The exit for a failure: one sentence carrying where, what, and what to do now. |
-
-## product\tallies.py
-*What a sighted player reads off the faith and the culture map: how many counties a faith, a rite*
-
-| call | returns | does |
-|---|---|---|
-| `mentions(raw, source, words)` | value | Does this line name a faith, a rite or a culture: by a link, or by the gui file filling it |
-| `holy_wars(faith, fought, faith_of)` | value | The holy wars rulers of this faith wage, which the ledger counts, and those waged against |
-
-## product\terminal.py
-*What a script prints, readable whatever the game holds.*
-
-| call | returns | does |
-|---|---|---|
-| `utf8()` | nothing | UTF-8 out, an unprintable character replaced rather than fatal, and a line at a time. |
-
-## product\textfields.py
-*Where a widget keeps its name and a text box its text, and how a string of the game is read.*
-
-| call | returns | does |
-|---|---|---|
-| `gui_names(names, gui)` | value | How many of these names stand in the gui files, or 0 when that is not most of at least |
-| `cstring(chunk, offset)` | NoneType of value | A string in the 32-byte layout of MSVC, in the object itself at a capacity of 15 and behind |
-| `gui_text()` | value | Every gui file the engine loads, as one text: what the name prediction looks names up in. |
-| `localization_text()` | value | Every sentence the localization gives, as one text: what the text prediction looks in. |
-| `name_field(chunks, gui)` | value | The name field: where most names stand literally in the gui files of the game. |
-| `text_field(text_boxes, translation, f_name)` | value | The text field: where most texts of the text boxes, read to the measured size of a text |
-| `text_boxes_of(nodes, pid)` | list | - |
-
-## product\tooltip.py
+## product\reading\tooltip.py
 *The tooltip the game itself shows, asked by moving the game's hover point and read from its root.*
 
 | call | returns | does |
@@ -565,15 +600,7 @@ returns a pair, passed on as one thing, costs a run.
 | `texts(game, top)` | value | The tooltip that is drawn now, line by line as the screen shows it; empty when none is. |
 | `at(game, x, y)` | value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
 
-## product\tooltiproot.py
-*The root outside the tree that holds the tooltip of now, reached from a global of the exe.*
-
-| call | returns | does |
-|---|---|---|
-| `tooltip_root(pid, fields, root)` | value | The root outside the tree that holds the tooltip being shown, two reads from a global of |
-| `tooltip_through(global_address, slot, root, f_name)` | NoneType of value | The tooltip root along a stored route, or None when the route no longer leads there. |
-
-## product\topwindow.py
+## product\reading\topwindow.py
 *Which windows the running game shows, the one on top first, and that window as its lines.*
 
 | call | returns | does |
@@ -582,30 +609,14 @@ returns a pair, passed on as one thing, costs a run.
 | `stack(pid, game, nodes)` | list | Every window a player sees now as (address, name), the one on top first by the draw order, a |
 | `live(pid, window=None, game=None, tables=None, nodes=None, here=None)` | 4-tuple | The window on top in the running game, or the one named, as its lines, with the record and |
 
-## product\units.py
+## product\reading\units.py
 *The units of a window: every text a player has on it, in the order the game draws, with what*
 
 | call | returns | does |
 |---|---|---|
 | `units(window, tables, record, area)` | value | Every unit this window says, in order, on the drawing area the record was taken on, a |
 
-## product\vtablemap.py
-*Hands the vtables of the widget classes to the channel, where the game has loaded them.*
-
-| call | returns | does |
-|---|---|---|
-| `module_base(number)` | value | Where ck3.exe is loaded. The vtable addresses from the exe are relative to it. |
-| `vtables()` | value | Vtable RVAs of the widget classes, from the exe as it is on disk right now. |
-| `configure(number)` | 2-tuple | - |
-
-## product\wars.py
-*The holy wars being fought now: who attacks, who defends, and the name the game gives each.*
-
-| call | returns | does |
-|---|---|---|
-| `holy(pid)` | list | Every holy war fought now, great or not. |
-
-## product\widgets.py
+## product\reading\widgets.py
 *The widgets of a window beside their source in the gui files, and which of them a player has.*
 
 | call | returns | does |
@@ -623,30 +634,19 @@ returns a pair, passed on as one thing, costs a run.
 | `around(button, by_address)` | value | Where a widget that belongs to a button hangs: under the button itself, under its parent, |
 | `state_word(state)` | value | `unavailable` in front of a line whose button the game has switched off, 0x02 in the |
 
-## product\widgettree.py
-*The widget tree of the running game, as the channel walks it: every widget with its place, its*
+## product\voice\speech.py
+*Thin seam to NVDA. Everything the user needs to hear passes through here.*
 
 | call | returns | does |
 |---|---|---|
-| `widgets(root)` | value | The whole tree with fields attached: address -> (vtable, x, y, width, height, parent, name, text). |
-| `settled(root, pause, walks)` | 2-tuple | The widgets from `root` down once they stand still: two walks `pause` seconds apart that |
-| `animation(moving)` | value | Did the last `ANIMATION` walks of `settled` each move exactly the same widgets? |
-| `grafted(nodes, root, below)` | value | `nodes` with everything from `root` down replaced by `below`, a later walk from `root`. |
-| `subtree(nodes, root)` | value | Every widget below this window, breadth first, with the depth and the sibling index kept. |
-| `strip_markup(text)` | value | Strips the game's markup codes; those do not appear in the localization files. |
-| `strings(addresses, field)` | value | The string each widget holds at `field`, as memory holds it, line ends included; a widget |
-| `class_map(pid, addresses)` | dict | Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list. |
+| `aloud()` | nothing | Let what is said reach NVDA: for the reader and a tool asked to speak, and nothing else. |
+| `client()` | value | - |
+| `nvda_running()` | value | - |
+| `silence()` | nothing | - |
+| `output(text, mode=REPLACE, braille=None)` | nothing | Speak, and write to the braille display in the same breath. |
+| `failure(where, what, remedy)` | value | The exit for a failure: one sentence carrying where, what, and what to do now. |
 
-## product\windowflags.py
-*Deriving the window flag and alpha by opening and closing a window, and which classes are*
-
-| call | returns | does |
-|---|---|---|
-| `window_classes_of(pid)` | set | Where the vtables of every class with Window in its name are loaded in this run. |
-| `visibility_fields(fields, named, player, size)` | value | The window flag and alpha in the `size` bytes of a window object, derived by opening |
-| `with_visibility(pid, fields, root, player)` | 2-tuple | Adds the two visibility offsets where this game state has the windows to derive them |
-
-## product\wording.py
+## product\voice\wording.py
 *The reader's own sentences, in the language the game shows.*
 
 | call | returns | does |

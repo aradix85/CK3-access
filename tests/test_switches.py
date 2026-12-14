@@ -7,7 +7,9 @@ state - which is why the pointer is anchored first.
 """
 import pytest
 
-from product import buttons, controls, guimap, onscreen, pairing, reading, units
+from product.disk import guimap
+from product.engine import onscreen, recorded
+from product.reading import buttons, controls, reading, units
 from tools.ck3 import readout, switches
 
 PICTURE, ICON_FRAME, BUTTON_FRAME, CHECKED = 200, 228, 284, 300
@@ -93,7 +95,7 @@ def test_a_choice_and_a_number_join_the_label_on_their_left_and_no_other() -> No
     assert said == ['Autosave Interval, Every year', 'Pan Speed, 50%', 'Select Saved Filter', 'Delete preset']
 
 
-def node(address: str, parent: str, kind: str) -> pairing.Harvested:
+def node(address: str, parent: str, kind: str) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': '', 'text': None,
             'own_rect': [0, 0, 0, 0], 'screen_rect': [0, 0, 0, 0], 'scale': [1, 1], 'alpha': 1.0, 'state': 0,
             'clipped': False}
@@ -109,7 +111,7 @@ def test_the_choice_of_a_dropdown_is_a_value_and_an_entry_of_an_open_one_is_not(
         next(one for one in tree if one['address'] == name)['screen_rect'] = [x, 600, width, 20]
     tree[5]['text'] = 'Every month'
     by_address = {one['address']: one for one in tree}
-    by_parent: dict[str, list[pairing.Harvested]] = {}
+    by_parent: dict[str, list[recorded.Harvested]] = {}
     for one in tree:
         by_parent.setdefault(one['parent'], []).append(one)
     acts = {name: controls.control(by_address[name], by_address, by_parent) for name in ('choice', 'entry', 'number', 'title')}
@@ -156,9 +158,9 @@ def test_a_button_is_down_by_its_frame_or_by_the_widget_beside_it_with_the_same_
 
 
 def test_a_record_from_before_the_state_was_kept_says_so() -> None:
-    old: pairing.Harvested = {'address': 'a', 'parent': 'top', 'class': 'PushButton'}  # type: ignore[typeddict-item]
-    new: pairing.Harvested = {**old, 'frame': None, 'checked': None}
-    newest: pairing.Harvested = {**new, 'shortcut': None}
+    old: recorded.Harvested = {'address': 'a', 'parent': 'top', 'class': 'PushButton'}  # type: ignore[typeddict-item]
+    new: recorded.Harvested = {**old, 'frame': None, 'checked': None}
+    newest: recorded.Harvested = {**new, 'shortcut': None}
     assert readout.not_kept({'tree': [old]}) == [readout.NO_STATE, readout.NO_KEYS]  # type: ignore[typeddict-item]
     assert readout.not_kept({'tree': [new]}) == [readout.NO_KEYS]  # type: ignore[typeddict-item]
     assert readout.not_kept({'tree': [newest]}) == []  # type: ignore[typeddict-item]

@@ -3,14 +3,16 @@ from typing import cast
 
 import pytest
 
-from product import guimap, pairing, rightclick, widgets
+from product.disk import guimap
+from product.engine import recorded
+from product.reading import rightclick, widgets
 
 PORTRAIT = '[DefaultOnCharacterRightClick(Character.GetID)]'
 ARMS = '[DefaultOnCoatOfArmsRightClick(Title.GetID)]'
 
 
-def widget(address: str, parent: str) -> pairing.Harvested:
-    return cast(pairing.Harvested, {'address': address, 'parent': parent})
+def widget(address: str, parent: str) -> recorded.Harvested:
+    return cast(recorded.Harvested, {'address': address, 'parent': parent})
 
 
 def gui(key: str, value: str) -> guimap.Node:
@@ -27,7 +29,7 @@ def test_the_right_click_on_the_kind_of_object_the_line_shows_goes_first(monkeyp
     sources: dict[int, guimap.Node | None] = {
         id(by['portrait']): gui('onrightclick', PORTRAIT), id(by['arms']): gui('onrightclick', ARMS),
         id(by['name']): gui('text', '[Character.GetUINameNoTooltip|U]'), id(by['label']): gui('text', 'LABEL')}
-    record = cast(pairing.Record, {'tree': tree})
+    record = cast(recorded.Record, {'tree': tree})
     found = rightclick.right_targets(record, by, sources, (1920, 1200), ['name', 'label'], {'LABEL': 'Claims'})
     # The name shows a character: its portrait. A text that shows no object keeps the nearest.
     assert found == {'name': 'portrait', 'label': 'arms'}

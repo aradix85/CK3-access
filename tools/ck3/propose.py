@@ -24,7 +24,8 @@ import os
 import sys
 from typing import TypedDict
 
-from product import guimap, paths
+from product import paths
+from product.disk import guimap
 
 
 class Text(TypedDict):
