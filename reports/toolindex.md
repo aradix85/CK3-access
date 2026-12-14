@@ -432,21 +432,37 @@ returns a pair, passed on as one thing, costs a run.
 | `holy_faiths(pid)` | value | Holy site number -> the numbers of the faiths that hold it holy, from the holy site records. |
 | `faiths_of_rites(pid)` | dict | Rite number -> the number of its faith, from the rite records. |
 
-## product\model\numbering.py
-*Which number means which culture, faith, religion or trait - read from the running game.*
+## product\model\numberdb.py
+*The databases that number cultures, faiths, religions, rites, traits, titles and holy sites: their*
 
 | call | returns | does |
 |---|---|---|
-| `on_disk(kind)` | value of set | Every key of this database as the files give it, mods merged in the engine's own order. |
+| `key_test(known)` | value | What a key of this database may look like: the characters the files use for it, plus digits |
+| `on_disk(kind)` | value of set | Every key of this database as the files give it, mods merged in the engine's own order, the |
+| `array_at(head, at)` | NoneType of 2-tuple | (address, count) of the pointer array sitting at this offset, or None. |
+| `members(found, how_many=8)` | NoneType of value | The first few entries of that array, or None when they are not pointers at all. |
+| `database_object(pid, kind)` | 2-tuple | The address of the object of this database, and its shape. |
+| `stored(kind)` | NoneType of value | The layout of this database stored for this build, or None. |
+
+## product\model\numbering.py
+*Which number means which culture, faith, religion, rite, trait, title or holy site, read from the*
+
+| call | returns | does |
+|---|---|---|
 | `layout_of(pid, kind)` | value | The layout of a database for this build, derived first where it is not stored yet. |
 | `rows(pid, kind)` | dict | Number -> the address of its record, in a block database whose layout is known: the record |
 | `records_and_objects(pid, kind)` | dict | Number -> (its record, the object the record points at), in a database of the indirect |
-| `live(pid, cls, stride, own)` | dict | Slot -> its record, for every record that carries its own slot number, in a database of |
+| `live(pid, cls, stride, own)` | dict | Slot -> its record, for every record in every block that carries its own slot number, in a |
 | `keys_behind(chunks, at, key)` | dict | Number -> the key of the object the pointer at `at` of its record leads to, read at `key` |
-| `keys(pid, kind)` | dict | Number -> key, from the running game. Disk is used to prove the reading, never to make it. |
-| `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone: a few reads where |
+| `keys(pid, kind)` | dict | Number -> key from the running game, the files proving the reading and never making it, the |
+| `key(pid, kind, number)` | NoneType of value | The key of one number of a block or an indirect database, read alone in a few reads, or None |
+
+## product\model\numberlayout.py
+*Derives where the key sits in a record of a numbering database, proven by the keys the files carry,*
+
+| call | returns | does |
+|---|---|---|
 | `derive_layout(pid, kind)` | value | Where the key sits in a record of this database, kept under the key of this exe. |
-| `main(pid)` | nothing | - |
 
 ## product\model\records.py
 *The game's databases as the product reads them: a record by its handle, a name, a character, the*
@@ -1073,6 +1089,13 @@ returns a pair, passed on as one thing, costs a run.
 | `counted()` | value | What the game asked since the previous `count`, which also starts the next interval. |
 | `drawn_after(game, wanted)` | value | - |
 | `back_to(game, baseline, first_key)` | value | Shut what opened with posted keys, and prove the state is back. |
+| `main(pid)` | nothing | - |
+
+## tools\ck3\numbercounts.py
+*Prints per numbering database how many numbers the running game holds, how many of them are keys*
+
+| call | returns | does |
+|---|---|---|
 | `main(pid)` | nothing | - |
 
 ## tools\ck3\openers.py

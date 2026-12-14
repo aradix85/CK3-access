@@ -9,7 +9,7 @@ import struct
 
 import pytest
 
-from product.model import numbering
+from product.model import numberdb, numbering, numberlayout
 
 
 def block_of(record: int, rows: int, own_at: int) -> bytes:
@@ -33,30 +33,30 @@ def test_a_number_may_carry_no_key_and_a_reading_of_nothing_still_fails(monkeypa
 
 
 def test_the_record_length_comes_from_the_record_s_own_number() -> None:
-    assert 1848 in numbering._own_number_strides(block_of(1848, 35, 16), 32)
+    assert 1848 in numberlayout._own_number_strides(block_of(1848, 35, 16), 32)
 
 
 def test_a_block_without_own_numbers_says_so() -> None:
     with pytest.raises(SystemExit, match='own number'):
-        numbering._own_number_strides(bytes(8192), 32)
+        numberlayout._own_number_strides(bytes(8192), 32)
 
 
 def test_a_key_the_game_founds_itself_is_well_formed() -> None:
-    shaped = numbering._key_test({'roman_rite', 'mozarabic_church', 'syriac_dyophysite'})     # no digit
+    shaped = numberdb.key_test({'roman_rite', 'mozarabic_church', 'syriac_dyophysite'})     # no digit
     assert shaped.match('dynamic_rite_151')
     assert not shaped.match('roman rite')
 
 
 def test_two_pointers_to_the_same_keys_are_no_tie() -> None:
     same = {0: 'akan', 1: 'kru'}
-    assert numbering._one_reading({(1848, 32, 304): same, (1848, 40, 24): dict(same)}) == (1848, 40, 24)
+    assert numberlayout._one_reading({(1848, 32, 304): same, (1848, 40, 24): dict(same)}) == (1848, 40, 24)
 
 
 def test_two_pointers_to_different_keys_are_a_tie() -> None:
     with pytest.raises(SystemExit, match='read different ones'):
-        numbering._one_reading({(1848, 32, 304): {0: 'akan'}, (1848, 40, 24): {0: 'kru'}})
+        numberlayout._one_reading({(1848, 32, 304): {0: 'akan'}, (1848, 40, 24): {0: 'kru'}})
 
 
 def test_a_multiple_of_the_record_reads_fewer_rows_and_loses() -> None:
     readings = {(1848, 40, 24): {n: f'k{n}' for n in range(32)}, (3696, 40, 24): {n: f'k{n}' for n in range(17)}}
-    assert numbering._one_reading(readings) == (1848, 40, 24)
+    assert numberlayout._one_reading(readings) == (1848, 40, 24)

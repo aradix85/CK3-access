@@ -4,7 +4,7 @@ Outcomes, newest day first. No release yet.
 
 ## 2026-12-14
 - What a player gets stands in product/, the measuring tools in tools/; a test holds the reader to exactly product/ and product/ to nothing of tools/. The reader says the same.
-- The reading rule, pairing, derivation, reader, gui reader and map layer are files of one subject each, none over 341 lines; the reader says the same and derives the same offsets.
+- The reading rule, pairing, numbering, derivation, reader, gui reader and map layer are files of one subject each, none over 341 lines; the reader says the same and derives the same offsets.
 - The window map, openers round, harvest, check and the tools of the character record are split the same way, each reading and reporting as before.
 - By hand: python -m tools.ck3.readout reads a harvested window, tools.ck3.showfields prints the derivation, tools.ck3.mapcounts the counts of the map.
 - product/ has one folder per capability, from disk to reader, and a test holds each folder to the ones below it; every file of code is on LF, also held by a test.

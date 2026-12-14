@@ -30,7 +30,7 @@ from product import paths, terminal
 from product.derivation import derive, tooltiproot
 from product.disk import screens
 from product.engine import hotkeys
-from product.model import numbering, records
+from product.model import numberdb, numbering, records
 from product.reading import livewindow
 from tools import restore_launcher
 from tools.ck3 import (
@@ -141,13 +141,13 @@ def who(pid: int, save: str) -> str:
 
 def numbers(pid: int) -> str:
     parts = []
-    for kind in numbering.CLASSES:
+    for kind in numberdb.CLASSES:
         try:
             found = numbering.keys(pid, kind)
         except SystemExit as stop:
             parts.append(f'{kind} stopped: {stop}')
             continue
-        known = numbering.on_disk(kind)
+        known = numberdb.on_disk(kind)
         parts.append(f'{kind} {len(found)} numbers, {sum(1 for key in found.values() if key in known)} of them on disk')
     return '; '.join(parts)
 

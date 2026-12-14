@@ -21,7 +21,7 @@ import sys
 from product import terminal
 from product.derivation import offsets
 from product.engine import channel
-from product.model import anchor, conversion, counties, numbering, records, wars
+from product.model import anchor, conversion, counties, numberdb, numbering, records, wars
 from tools.ck3 import savegame
 
 WINDOW = 1 << 16        # how far around the faith database the manager is looked for, either way
@@ -105,7 +105,7 @@ def save_rites(text: str) -> dict[int, int]:
 
 def find_manager(pid: int) -> int:
     """The offset of the county manager from the faith database: where its vtable stands."""
-    faith = anchor.object_of(pid, numbering.CLASSES['faith'][0])
+    faith = anchor.object_of(pid, numberdb.CLASSES['faith'][0])
     marks = set(anchor.vtables(pid, counties.MANAGER))
     for start in range(faith - WINDOW, faith + WINDOW, channel.READ_MOST):
         chunk = channel.read(start, channel.READ_MOST) or b''
@@ -143,7 +143,7 @@ def find_title(found: list[int], keys: set[str]) -> tuple[int, int]:
             if not records.POINTER[0] <= target < records.POINTER[1]:
                 continue
             titles[at][one] = channel.read(target, TITLE) or b''
-            for spot in range(0, len(titles[at][one]) - numbering.STRING, 8):
+            for spot in range(0, len(titles[at][one]) - numberdb.STRING, 8):
                 if records.string_at(titles[at][one], spot) in keys:
                     hinted[(at, spot)] += 1
     # A short key stands in place and hints where; a key longer than fifteen characters stands
@@ -268,7 +268,7 @@ def find_records(pid: int, cls: str, prefix: str, saved: Saved) -> dict[str, int
             raise SystemExit(f'no offset in a {prefix} record reads its {field} of the save at every record')
         found[f'{prefix}_{field}'] = at
     for field, said in texts.items():
-        at = next((at for at in range(0, stride - numbering.STRING + 1, 8)
+        at = next((at for at in range(0, stride - numberdb.STRING + 1, 8)
                    if records.names_of({n: chunks[n] for n in said}, at) == said),
                   None)
         if at is None:
@@ -277,7 +277,7 @@ def find_records(pid: int, cls: str, prefix: str, saved: Saved) -> dict[str, int
     # The type: a pointer to an object carrying the key the save writes.
     sample = {n: chunks[n] for n in list(types)[:SAMPLE]}
     for at in range(0, stride - 7, 8):
-        for spot in range(0, TITLE - numbering.STRING, 8):
+        for spot in range(0, TITLE - numberdb.STRING, 8):
             keys = numbering.keys_behind(sample, at, spot)
             if len(keys) == len(sample) and all(keys[n] == types[n] for n in sample):
                 found[f'{prefix}_type'], found[f'{prefix}_type_key'] = at, spot
@@ -289,13 +289,13 @@ def derive_layout(pid: int, save: str) -> dict[str, int]:
     text = savegame.unpack(savegame.named(save))
     held, rites = save_counties(text), save_rites(text)
     places: dict[str, int] = {'manager': find_manager(pid)}
-    address = anchor.object_of(pid, numbering.CLASSES['faith'][0]) + places['manager']
+    address = anchor.object_of(pid, numberdb.CLASSES['faith'][0]) + places['manager']
     places['table'], places['count'] = find_table(address, set(anchor.vtables(pid, counties.COUNTY)))
     found = counties.objects(pid, places)
     places['title'], places['title_key'] = find_title(found, set(held))
     pointers = channel.readmany([one + places['title'] for one in found], 8)
     titles = {one: struct.unpack('<Q', pointers[one + places['title']])[0] for one in found}
-    texts = channel.readmany([title + places['title_key'] for title in titles.values()], numbering.STRING)
+    texts = channel.readmany([title + places['title_key'] for title in titles.values()], numberdb.STRING)
     named = records.names_of({one: texts[title + places['title_key']] for one, title in titles.items()}, 0)
     chunks = {named[one]: chunk for one, chunk in channel.readmany(list(named), SPAN).items()
               if named.get(one) in held}

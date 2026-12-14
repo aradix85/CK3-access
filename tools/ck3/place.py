@@ -15,7 +15,7 @@ import sys
 
 from product import terminal
 from product.disk import mapdata
-from product.model import numbering, records
+from product.model import numberdb, numbering, records
 
 
 class Seats:
@@ -73,7 +73,7 @@ def main(pid: int) -> None:
 
     # The test that can fail: every title the files carry has to be reachable from some number.
     # A numbering off by one slot loses the lot, which is what the shifted read showed at 0 of 300.
-    on_disk = numbering.on_disk('title')
+    on_disk = numberdb.on_disk('title')
     held = set(seats.titles.values())
     reached = held & on_disk
     print(f'titles on disk    : {len(on_disk)}, reached from a number: {len(reached)}')

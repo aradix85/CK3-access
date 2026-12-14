@@ -15,7 +15,7 @@ from typing import NamedTuple
 
 from product.derivation import offsets
 from product.engine import channel
-from product.model import anchor, numbering, records
+from product.model import anchor, numberdb, numbering, records
 
 MANAGER = '.?AVCCountyManager@@'
 COUNTY = '.?AVCCountyData@@'
@@ -45,7 +45,7 @@ def layout() -> dict[str, int] | None:
 
 def manager(pid: int, places: dict[str, int]) -> int:
     """The county manager, a fixed distance from the faith database; it proves itself by its class."""
-    address = anchor.object_of(pid, numbering.CLASSES['faith'][0]) + places['manager']
+    address = anchor.object_of(pid, numberdb.CLASSES['faith'][0]) + places['manager']
     head = struct.unpack('<Q', channel.read_known(address, 8))[0]
     if head not in anchor.vtables(pid, MANAGER):
         raise SystemExit(f'no county manager {places["manager"]} bytes from the faith database; derive it again')
@@ -78,7 +78,7 @@ def keyed(pid: int) -> dict[int, Keyed]:
     pointers = channel.readmany([one + places['title'] for one in found], 8)
     titles = {one: struct.unpack('<Q', pointers[one + places['title']])[0] for one in found
               if one + places['title'] in pointers}
-    texts = channel.readmany([title + places['title_key'] for title in titles.values()], numbering.STRING)
+    texts = channel.readmany([title + places['title_key'] for title in titles.values()], numberdb.STRING)
     names = records.names_of({one: texts[title + places['title_key']] for one, title in titles.items()
                               if title + places['title_key'] in texts}, 0)
     record_of = {title: row for row, title in numbering.records_and_objects(pid, 'title').values()}
