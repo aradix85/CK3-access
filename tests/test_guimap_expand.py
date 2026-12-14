@@ -56,10 +56,11 @@ def test_a_local_template_is_looked_up_where_it_is_used(tmp_path: pathlib.Path) 
 
 
 def test_what_a_template_brings_stands_before_what_the_body_writes(tmp_path: pathlib.Path) -> None:
-    """The herd leaderboard writes a label and then `using = VisibleArmyComposition`; the game
-    built the template's icon and number first and the label last, in all eight rows, and in file
-    order each number landed on the label's key (measured 11 December 2026). Per body: a type's
-    template stands before the type's own children, and those before the instance's."""
+    """Per body a type's template stands before the type's own children, and those before the
+    instance's.
+
+    The herd leaderboard built the template's icon and number before its own label in all eight
+    rows (11 December 2026)."""
     tree = window(tmp_path, 'w', {'gui/window.gui': (
         'template army { icon = { name = "soldier" } textbox = { name = "count" } } '
         'types T { type row = hbox { textbox = { name = "typed" } using = army } } '
@@ -95,9 +96,8 @@ def test_a_repeat_with_the_same_slots_ends_and_a_nesting_with_its_own_does_not(
 
 def test_an_override_inside_the_content_of_a_slot_holds_for_that_content_only(
         tmp_path: pathlib.Path) -> None:
-    """The marriage window fills a slot of its list with a grid and, beside the grid, an override
-    for the rows of that grid; the event window shows that such an override stops at the content
-    it is written in. Until 10 December 2026 it counted nowhere."""
+    """An override written beside the grid that fills a slot, as in the marriage window, holds for
+    the rows of that grid and stops at the content it is written in, as the event window shows."""
     types = ('types T { type row = container { name = "row" block "box" { textbox = { name = "default_box" } } } '
              'type list = container { block "items" {} row = { name = "own_row" } } }')
     tree = window(tmp_path, 'w', {'gui/window.gui': types + (
@@ -131,10 +131,11 @@ def test_a_plugged_widget_is_found_by_the_name_its_type_gives_it(
 
 def test_a_widget_met_again_inside_itself_is_followed_as_deep_as_the_game_built_it(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The family tree of the dynasty: on disk the item ends at an empty node, in the game it goes
-    as many generations down as the dynasty has, and each of them has to find its source. Until
-    10 December 2026 the alignment stopped at the empty node: 121 of the 574 named widgets of the
-    harvested tree landed on their own name."""
+    """Each generation of the dynasty tree finds its source, where on disk the item ends at an empty
+    node.
+
+    Stopping at that node, 121 of the 574 named widgets landed on their own name (10 December
+    2026)."""
     tree = window(tmp_path, 'w', {'gui/window.gui': (
         'types T { type tree_item = container { name = "item" textbox = { name = "who" } '
         'container = { name = "kids" tree_item = {} } } } window = { name = "w" tree_item = {} }')})

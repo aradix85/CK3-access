@@ -23,8 +23,8 @@ def no_game(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> None:
 
 
 class SlowPipe:
-    """Shut for the first three looks and open after that, like a DLL slow to open its pipe. Asking
-    while it is shut speaks, as the real `channel.ask` does."""
+    """A pipe shut for the first three looks and open after that, like a DLL slow to open it, that
+    speaks when asked while shut, as the real `channel.ask` does."""
 
     def __init__(self) -> None:
         self.looks = 0

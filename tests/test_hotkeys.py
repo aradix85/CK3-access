@@ -110,9 +110,8 @@ def test_the_game_names_the_first_shortcut_and_the_gui_file_the_others() -> None
 
 
 def test_a_button_answers_to_the_shortcut_of_a_button_beside_it_that_does_the_same() -> None:
-    """The option of an event: the button with the text selects it, and so does the button without
-    a size beside it, which holds Shift+1. The one that holds Alt+1 previews the tooltip and lends
-    nothing, and on a dangerous option the game hides the one that selects."""
+    """The option of an event takes Shift+1 from the sizeless button beside it that also selects it,
+    not Alt+1 from the one that previews its tooltip, nor a hidden one on a dangerous option."""
     def node(kind: str, *clicks: str) -> guibuild.Node:
         return {'type': kind, 'attrs': [('onclick', click) for click in clicks], 'children': []}
 

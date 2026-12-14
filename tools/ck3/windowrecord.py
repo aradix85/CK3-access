@@ -91,7 +91,7 @@ def settled(nodes: widgettree.Nodes, address: int) -> widgettree.Nodes:
 
 def record_window(game: gamecontrol.Game, name: str, nodes: widgettree.Nodes, header: harvestrecord.Header, route: str,
                   attempts: int, file: str | None, started: float, views: list[str]) -> harvestrecord.Record:
-    """Everything this project can read of one drawn window, plus a capture. It stays open."""
+    """Everything this project can read of one drawn window, plus a capture, leaving it open."""
     windows = [a for a, k in nodes.items() if k[0] in game.window_classes]
     named = [a for a in windows if nodes[a][6] == name]
     address = onscreen.drawn_one(nodes, named, name)

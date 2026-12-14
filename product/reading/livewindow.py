@@ -26,8 +26,9 @@ class Game:
         self.window_classes = windowflags.window_classes_of(pid)
 
     def tree(self) -> widgettree.Nodes:
-        """The root is looked up once. Looking it up every round cost fifty seconds per window
-        on 23 August 2026; with the root remembered it is a few."""
+        """The whole tree from the root that was looked up once.
+
+        Looking the root up every round cost fifty seconds a window (23 August 2026)."""
         return widgettree.widgets(self.root)
 
 

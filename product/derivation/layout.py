@@ -239,8 +239,8 @@ def pos_field(chunks: dict[int, bytes], f_parent: int, f_size: int) -> int:
 
 def _scale_like(pairs: list[tuple[bytes, bytes]], offset: int) -> tuple[int, int]:
     """(pairs where the child's scale from above is its parent's two multiplied, how many of those
-    under a parent with a scale of its own) for a candidate offset. A scale is a number a widget
-    could be drawn at: a field of zeros or of whole numbers read as floats fails that."""
+    under a parent with a scale of its own) for a candidate offset, counting only scales a widget
+    could be drawn at, so that a field of zeros or of whole numbers read as floats fails."""
     held = scaled = 0
     for child, parent in pairs:
         own, above = pair(parent, offset)

@@ -167,8 +167,8 @@ def windows(pid: int) -> str:
 
 
 def said(label: str, step: Callable[[], str]) -> str | None:
-    """Run one check with what it prints on the way kept out, and say its outcome; a check that
-    stops says why. The outcome comes back, or None when it stopped."""
+    """Run one check with what it prints on the way kept out, say its outcome or why it stopped, and
+    give back the outcome, or None when it stopped."""
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             outcome: str | None = step()

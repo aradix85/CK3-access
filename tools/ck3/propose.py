@@ -106,7 +106,7 @@ def draft(window: str, table: guifiles.Table, local: guifiles.LocalTable, known:
 
 
 def comment(sentence: str, subject: str) -> str:
-    """The part a human reads. One line, so a long sentence is cut rather than wrapped."""
+    """The part a human reads, on one line, a long sentence cut rather than wrapped."""
     text = (subject + ': ' if subject else '') + sentence
     text = ' '.join(text.split())
     return '\t# ' + (text[:90] + '...' if len(text) > 90 else text)

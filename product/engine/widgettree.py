@@ -66,21 +66,12 @@ ANIMATION = 4
 
 
 def settled(root: int, pause: float, walks: int) -> tuple[Nodes, list[set[int]]]:
-    """The widgets from `root` down once they stand still: two walks `pause` seconds apart that
-    are the same in every field and in order. Returns that walk and an empty list; where it did
-    not come to rest, the last walk and, per walk, the widgets that differed from the walk before.
+    """The widgets from `root` down once two walks `pause` seconds apart are the same in every field
+    and in order, with an empty list, else the last walk with per walk the widgets that moved, once
+    `ANIMATION` walks moved the same ones or after `walks` walks.
 
-    **A window is drawn before its layout has run.** `rite_creation_window`, reached by its chain
-    on Ghur played, was recorded with "Marriage Doctrines" at y 389 where the screen had it at 914,
-    and the recogniser confirmed 2 of its 41 text boxes; a second later the tree put it at 911, and
-    it stayed there (measured 22 October 2026, twice).
-
-    **A widget that never stops is an animation, not a layout.** The icon of an empty building slot
-    in a nomad's domicile bobs a few points up and down for as long as the window stands, and that
-    stopped a chain round on Saru (measured 12 November 2026). So the wait also ends once
-    `ANIMATION` walks in a row moved exactly the same widgets (`animation`), and after `walks`
-    walks whatever moved; the caller reads the list to tell which it was.
-    """
+    A window is drawn before its layout has run: the recogniser confirmed 2 of the 41 text boxes of
+    `rite_creation_window` as first recorded (22 October 2026)."""
     before = widgets(root)
     moving: list[set[int]] = []
     for _ in range(walks):
@@ -162,15 +153,11 @@ _TEXT_VTABLES: dict[int, set[int]] = {}
 
 
 def _believed(nodes: Nodes, missing: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """The losses that are losses: all but a text lost - unreadable or cut short - on a widget whose
-    class has no text of its own. The DLL reads the text field of every widget, and on another
-    class that field holds something else: on 22 October 2026 on Harold the two texts of 262148
-    characters cut short were on `construct_progressbar` and `building_progressbar`, all 195 of
-    them a `ProgressBar`; on 4 November 2026 on Gyrth a walk of 78,525 widgets held 6121 texts it
-    could not read, every one on such a class, most of them a `FlowContainer`, a `ScrollBar` or a
-    `ScrollArea`. Nothing believes such a text, so its loss is no loss. A name is the widget's own on
-    every class. The classes are looked up once per walk and only when a text is lost, because
-    finding them reads the exe once per game."""
+    """The losses that are losses: all but a text lost on a widget whose class has no text of its
+    own, where the text field holds something else, the classes looked up only when a text is lost.
+
+    A walk of 78,525 widgets held 6121 unreadable texts, every one on such a class (4 November 2026,
+    Gyrth)."""
     if not any(why.startswith('text ') for _, why in missing):
         return missing
     pid = int(channel.ask('hello').split('\t')[1])
@@ -214,15 +201,8 @@ def strip_markup(text: str) -> str:
 
 
 def strings(addresses: Iterable[int], field: int) -> dict[int, str]:
-    """The string each widget holds at `field`, as memory holds it, line ends included; a widget
-    whose string cannot be read is missing from the answer. The text of a text box is one, and so
-    is the name of the shortcut of a button (`product\\engine\\hotkeys.py`).
-
-    The walk of the tree makes a space of every line end, because its answer is one line a widget
-    (`read_cstring` in dll\\channel.cpp). So a paragraph, a bullet and the title of a tooltip run
-    into what follows them. The string is an MSVC string at `field` in the widget: sixteen bytes
-    that are the text itself or a pointer to it, then its length, then its capacity, and a
-    capacity of fifteen means the text sits in those sixteen bytes."""
+    """The MSVC string each widget holds at `field`, line ends included, as the walk of the tree,
+    one line a widget, does not keep them, leaving out a widget whose string cannot be read."""
     found: dict[int, str] = {}
     for at, header in channel.readmany([address + field for address in addresses], 32).items():
         length = int.from_bytes(header[16:24], 'little')
@@ -236,7 +216,7 @@ def strings(addresses: Iterable[int], field: int) -> dict[int, str]:
 
 
 def class_map(pid: int, addresses: dict[int, int]) -> dict[int, str | None]:
-    """Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list."""
+    """Address -> class name through the vtable, from a dict {address: vtable}."""
     base = vtablemap.module_base(pid)
     names = {base + rva: name for rva, name in memory.widget_vtables().items()}
     return {address: names.get(vtable) for address, vtable in addresses.items()}

@@ -19,8 +19,8 @@ from tools.ck3 import inject
 
 
 def start(timeout: float = 60.0, arguments: str = '') -> tuple[int, str]:
-    """Arguments are passed on to the game; `-debug_mode` opens the console. That flag belongs to
-    research and never to the product."""
+    """Start the game with these arguments, `-debug_mode` opening the console, a flag of research and
+    never of the product."""
     number = inject.start_with_dll(paths.require('EXE'), paths.DLL, arguments)
     deadline = time.time() + timeout
     while time.time() < deadline:

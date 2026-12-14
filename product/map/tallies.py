@@ -34,8 +34,8 @@ DATABASES = {'FAITH': 'faith', 'RITE': 'rite', 'CULTURE': 'culture'}
 
 
 def mentions(raw: str, source: str | None, words: dict[str, str]) -> bool:
-    """Does this line name a faith, a rite or a culture: by a link, or by the gui file filling it
-    with the name of one? Asked of the files alone, before anything is read from the game."""
+    """Does this line name a faith, a rite or a culture by a link, or by the gui file filling it with
+    the name of one, asked of the files alone before anything is read from the game?"""
     return (any(kind in GROUPS for kind, _, _ in placenames.links(raw))
             or any(datatypes.kind_of(chain) in KINDS for chain in datatypes.chains(source, words)))
 
@@ -55,11 +55,11 @@ class Tallies:
 
     def named(self, raw: str, source: str | None, words: dict[str, str]) -> list[tuple[str, int, str]]:
         """(kind, number, as shown) for every faith, rite and culture the line names: by its links,
-        else by the name the gui file fills in, looked up by its name in the localisation, the
-        longest that stands in the text as whole words, or anywhere in a language that writes its
-        words together (`places.Places.stands_in`). The faith window heads itself "Roman Rite" so,
-        from the name of a rite; a faith shown by another name than its key's, Catholic for
-        Catholicism, has a link in its line."""
+        else by the longest name of the localisation that the gui file fills in and that stands in
+        the text (`placenames.PlaceNames.stands_in`).
+
+        The faith window heads itself by the name of a rite, "Roman Rite", and a faith shown by
+        another name than its key's, Catholic, has a link in its line."""
         found = [(kind, number, shown) for kind, number, shown in placenames.links(raw) if kind in GROUPS]
         if found:
             return found

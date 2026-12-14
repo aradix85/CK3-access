@@ -25,30 +25,12 @@ def window_classes() -> set[int]:
 
 def on_screen(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
               classes: dict[int, str | None], hover: bool = False) -> str | None:
-    """Why this widget cannot be clicked, or None when it can. `hover`: it appears when the mouse
-    enters it, so its own alpha of zero does not stand in the way (`onscreen.is_visible`).
+    """Why this widget cannot be clicked, or None when it can: its alpha up the chain, `hover`
+    letting its own be zero, its middle inside its list and the drawing area, nothing hiding it or
+    its window, and no later window over its middle.
 
-    **Alpha is not the same question as drawn, and that difference nearly cost a stray click.**
-    Measured 28 August 2026: all three widgets named `create_faith` pass the alpha and the size
-    test from a bare screen, and all three hang inside a window whose flag byte is 0x18 - shut.
-    A click at that point does not reach them; it lands on whatever really lies there, which is the
-    map. So the nearest window ancestor has to be drawn as well.
-
-    The four cheap tests come first and the channel questions last, because the disambiguation
-    below runs this over every widget carrying a name - one of them 225 times: the state byte along
-    the chain (0x08 on the widget or any ancestor, the nearest window included, is the game hiding
-    it), and then `window_above`, whether a later window lies over the middle.
-
-    **The edges come from the running game, and until 1 September 2026 they did not.** 1600x900
-    stood here as a constant. The drawing area became 1920x1200 that day, after which every
-    widget past x1600 or y900 was turned down as "off screen" - a sentence that reads like a
-    measurement while being an assumption. `load_button` on the front end sits at 845,931 and was
-    refused by it. `onscreen.drawing_area` asks Windows once per run instead. **And it is the middle
-    that has to be on screen, where the click goes, not the whole rectangle:** the three peace terms
-    tabs of the war overview reach 7 points past the bottom of 1200 and were refused until
-    23 October 2026, while their middle opened the terms. **The frame of a list asks the same of the
-    middle** (`geometry.middle_clipped`), since 10 December 2026.
-    """
+    By alpha alone the three `create_faith` widgets passed inside a shut window, and a click there
+    lands on the map (28 August 2026)."""
     if not onscreen.is_visible(nodes, address, hover):
         return wording.say('click_not_visible')
     if geometry.middle_clipped(nodes, address, scales, classes):
@@ -149,8 +131,8 @@ def middle(address: int, nodes: widgettree.Nodes, scales: geometry.Scales) -> tu
 
 def press(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
           classes: dict[int, str | None], right: bool = False) -> str | None:
-    """Click the middle of a widget, with the right button when `right`, but only if it is really
-    on screen. None, or why not."""
+    """Click the middle of a widget, with the right button when `right`, only where it is really on
+    screen: None, or why not."""
     reason = on_screen(address, nodes, scales, classes)
     if reason:
         return reason

@@ -12,23 +12,19 @@ REQUESTS, WARNINGS = 'diplomatic_items', 'alert_items'
 
 
 def running(nodes: widgettree.Nodes) -> bool:
-    """Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only
-    while it runs."""
+    """Is the clock running, by the pause icon, the first child of `pause_play_icons`, drawn only
+    while it runs?"""
     bar = next(a for a, k in nodes.items() if k[6] == 'pause_play_icons')
     return bool(onscreen.shown(nodes, [next(a for a, k in nodes.items() if k[5] == bar)]))
 
 
 def stopped_by_hand(nodes: widgettree.Nodes) -> bool:
-    """Is the clock stopped the way a space stops it? An event stops it as well, but only until it
-    is answered: with this tool gone and an event standing, answering it let the clock run eight
-    months (measured 5 November 2026 on Harold). The icon drawn while it stands by hand is the second
-    child of the widget two levels above `tutorial_highlight_bottom_right_bar`: a space turned it on
-    and off, also with an event standing, which kept the clock stopped (measured the same day).
+    """Is the clock stopped the way a space stops it, by the icon drawn while it stands by hand, the
+    second child of the widget two levels above `tutorial_highlight_bottom_right_bar`, which a
+    message that pauses also shows?
 
-    **A message that pauses shows the same icon**, with nothing pressed, and that pause is not by
-    hand: shutting the message starts the clock, and so does a space while it stands. A message that
-    comes while the clock already stands by hand leaves it standing when it shuts (measured
-    7 November 2026 on Harold)."""
+    A space turned that icon on and off, also with an event standing, whose own stop lasts only
+    until it is answered (5 November 2026, Harold)."""
     named = next(a for a, k in nodes.items() if k[6] == 'tutorial_highlight_bottom_right_bar')
     bar = nodes[nodes[named][5]][5]
     return bool(onscreen.shown(nodes, [[a for a, k in nodes.items() if k[5] == bar][1]]))
@@ -54,8 +50,7 @@ def icons_in(nodes: widgettree.Nodes, row: str) -> list[int]:
 
 def inside(nodes: widgettree.Nodes, address: int) -> bool:
     """Does the middle of this widget lie within the frame of every ancestor that cuts off its
-    children (`onscreen.CLIPS`)? Past that frame the game may still draw a little - one warning past
-    the edge of the top bar looked whole on the screen - so this errs on the side of out of reach."""
+    children (`onscreen.CLIPS`), erring towards out of reach where the game draws a little past it?"""
     chain = []
     above = nodes[address][5]
     while above in nodes:

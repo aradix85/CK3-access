@@ -1,40 +1,12 @@
-"""Thin seam to NVDA. Everything the user needs to hear passes through here.
+"""Thin seam to NVDA: everything a player hears passes through `output`, and a fault through
+`failure`.
 
-Two functions: `output` says something, `failure` says something went wrong. That is the whole
-layer, and it is meant to stay that way.
-
-Two modes:
-  REPLACE - silence anything speaking and speak. For an answer to a keystroke.
-  QUEUE   - join the back of the line. For a run of lines that belong together.
-
-Deliberately no interrupt-and-resume: it interrupts and then carries on with the old sentence,
-which feels as though nothing happened.
-
-Braille always goes with it. There is no call here that only speaks, because that is exactly how
-the Fallout 4 accessibility mod lost its braille display, and the Skyrim Access mod this project
-takes as a reference never calls brailleMessage at all. One omission in one place is enough to
-lose a whole channel. A braille text that differs from the speech is allowed but is the
-exception, and needs a reason at the call site; a shorter wording of the same sentence is not one.
-
-**Nothing speaks when there is nothing to say.** A keystroke that turns up an empty list stays
-quiet - decided 16 September 2026 - and there is no wrapper here that checks whether a handler
-produced anything. Only a real fault speaks, through `failure`.
-
-The client is a module attribute and is built on first use, so a test can put a recorder in its
-place and this file imports on a machine with no NVDA. That one indirection is all the seam has.
-It is NVDA only after `aloud`, which only what a player hears calls; anything else gets a recorder.
-
-The DLL can do more than this uses. nvdaController_speakSsml takes a symbol level and a priority
-- NORMAL 0, NEXT 1, NOW 2 - and setOnSsmlMarkReachedCallback reports back where the speech is.
-See nvdaController.h next to this file. Two measured facts before building on it: passing
-speakSsml's fourth parameter, asynchronous, as false blocks until the speech finishes and then
-returns error 1223; and NEXT can discard speech that is already waiting rather than merely
-overtaking it.
-
-No worker thread, and that is measured rather than skipped. The Skyrim Access mod hands its text
-to one because nvdaController_* reaches NVDA over SendMessage and would stall the game's input
-thread. This seam runs in its own process beside the game, and handing over a sentence costs
-0.44 ms (27 July 2026), so there is nothing to absorb.
+Two modes, REPLACE for an answer to a keystroke and QUEUE for lines that belong together, and no
+interrupt-and-resume. Braille always goes with the speech; a braille text that differs needs a
+reason at the call site. Nothing speaks when there is nothing to say (her decision, 16 September
+2026). The client is built on first use, NVDA only after `aloud` and a recorder otherwise, so a
+test needs no NVDA. No worker thread: from this process beside the game a sentence is handed over
+in 0.44 ms (27 July 2026).
 """
 import ctypes
 import os
@@ -68,7 +40,7 @@ def client() -> 'ctypes.WinDLL | Recorder':
 
 
 class Recorder:
-    """A stand-in client that keeps what it was given. For tests and for the beta gate."""
+    """A stand-in client that keeps what it was given, for tests and for the beta gate."""
 
     def __init__(self) -> None:
         self.spoken: list[str | None] = []

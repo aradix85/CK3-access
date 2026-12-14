@@ -74,7 +74,7 @@ def read(language: str) -> dict[str, str]:
 @functools.cache
 def table() -> tuple[str, dict[str, str]]:
     """(the language, key -> sentence): the reader's file for the language of the game, or the
-    English one where there is none. Read once a run."""
+    English one where there is none, read once a run."""
     language = gamewords.game_language()
     if not path(language).exists():
         language = WRITTEN
@@ -82,8 +82,8 @@ def table() -> tuple[str, dict[str, str]]:
 
 
 def fill(sentence: str, values: dict[str, object]) -> str:
-    """A sentence with its values in place: `$name$` and the game's `$name|U$`. A value the
-    sentence names and the caller does not give, and a format the game does not use here, stop."""
+    """A sentence with its values in place, `$name$` and the game's `$name|U$`, stopping at a value
+    the sentence names and the caller does not give, and at a format the game does not use here."""
     def value(found: re.Match[str]) -> str:
         text = str(values[found.group(1)])
         if found.group(2) is None:

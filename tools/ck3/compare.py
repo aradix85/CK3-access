@@ -258,6 +258,7 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
 
 def mentions(line: str, name: str) -> bool:
     """Does this line of a round name this window or view, and not one whose name ends in it?
+
     `accolade_view` got the reason of `create_accolade_view`, which had opened (26 November 2026)."""
     return re.search(rf'(?<!\w){re.escape(name)}(?!\w)', line) is not None
 

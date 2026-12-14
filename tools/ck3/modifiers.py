@@ -1,31 +1,13 @@
-"""Do system-level keys reach the game when it is in front? The first step of the modifier round.
+"""Do system-level keys reach the game when it is in front: the first step of the modifier round,
+real keys by SendInput only while the game is the foreground window, with the channel's `count`
+beside them.
 
     python -m tools.ck3.modifiers <pid>
 
-Start the game first, without -debug_mode: `python -m tools.ck3.start_game -loadsave=<save>`. This
-waits until a game is on screen, says through NVDA that it is about to take the foreground, takes it
-for a few seconds, and gives it back. Predictions that can fail: F1 by SendInput draws
-character_window, and shift+F1 by SendInput draws ledger_window and not character_window.
-
-Beside them the channel's `count` says what the game asked Windows about the keyboard: idle in
-front, during F1, and during shift+F1. With shift held through SendInput, GetKeyState moving is the
-positive control the counter of August 2026 never had; a posted shift does not set the key state
-that SendInput sets, which is the assumption this is here to settle.
-
-Measured 2 October 2026 on 1.20.0.3, without mods or debug mode: F1 drew character_window alone,
-shift+F1 ledger_window alone, and the state and the clock came back. The counter stood at nothing
-idle and during F1, and during shift+F1 GetKeyState was asked 44 times, every time for left shift;
-raw input was never read. So the game asks about shift only while it believes shift is down, which
-is why the counter of August could not move. The channel's `combo` now does the same without the
-foreground, by answering that question itself; this stays as the measurement with real keys.
-
-Every key goes in only while the game window is the foreground window, checked right before it,
-so nothing can land in the player's own window, and a shift that went down always goes up again.
-Windows are closed again with posted keys, which need no foreground, and the state has to come back.
-
-Shift goes in as left shift, the key a keyboard reports, and Windows has to hold it down before F1
-is sent. SDL lets go of a shift the moment GetKeyState says left shift is up (assumed from the SDL2
-source), so a shift Windows never held would make the game look deaf when the fault is ours.
+On a started game without -debug_mode it says through NVDA that it takes the foreground for a few
+seconds and gives it back, and a shift that went down always goes up. During shift+F1 GetKeyState
+was asked 44 times, every time for left shift, and never idle or during F1 (2 October 2026,
+1.20.0.3), which `combo` now answers itself without the foreground.
 """
 import ctypes
 import ctypes.wintypes as wt
@@ -107,7 +89,7 @@ class Keys:
                 self.down.append(vk)
 
     def release(self) -> None:
-        """A modifier left down would follow the player into her own window. Up is harmless anywhere."""
+        """Let the modifiers up, harmless anywhere, since one left down would follow the player into her own window."""
         for vk in reversed(self.down):
             self._send(vk, True)
         self.down = []

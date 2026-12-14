@@ -33,8 +33,8 @@ POINTER = range(0x10000, 1 << 47)
 
 
 def literal_frames(paired: list[pairing.Paired]) -> dict[int, int]:
-    """Icon -> the frame its gui file writes as a number. Hidden ones count: the frame is set when
-    the icon is built, not when it is drawn."""
+    """Icon -> the frame its gui file writes as a number, hidden ones too, since the frame is set
+    when the icon is built."""
     found: dict[int, int] = {}
     for source, built, _ in paired:
         if source is None or built['class'] != 'Icon':

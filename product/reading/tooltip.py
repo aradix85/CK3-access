@@ -36,9 +36,10 @@ NUMBER = re.compile(r'^[\d+\-.,%/ ]+$')
 
 
 def title(tip: Tip) -> str | None:
-    """What names a tooltip: its first line that is not a bare number, which names nothing. The
-    tooltip of a portrait has the opinion left of the name on its first row: "+42, Queen
-    Ældgyth Ælfgarsdohtor of England" (13 December 2026, Harold)."""
+    """What names a tooltip: its first line that is not a bare number, which names nothing.
+
+    The tooltip of a portrait puts the opinion left of the name, "+42, Queen Ældgyth" (13 December
+    2026, Harold)."""
     return next((line for line in tip.lines if not NUMBER.match(line)), None)
 
 
@@ -47,8 +48,8 @@ def root(game: livewindow.Game) -> int:
 
 
 def screen_order(rects: dict[int, tuple[float, float, float, float]]) -> list[int]:
-    """Boxes as the screen shows them: rows from the top, a row being boxes whose heights
-    overlap, and in a row from the left. Each rect is x, y, width, height."""
+    """Boxes, each as x, y, width, height, in the order the screen shows them: rows of boxes whose
+    heights overlap from the top, and in a row from the left."""
     rows: list[list[int]] = []
     bottom = -1.0
     for address in sorted(rects, key=lambda one: (rects[one][1], rects[one][0])):
@@ -98,15 +99,12 @@ def texts(game: livewindow.Game, top: int) -> Tip:
 
 
 def at(game: livewindow.Game, x: int, y: int) -> Tip:
-    """Move the hover point to (x, y) of the drawing area and give back the tooltip that comes,
-    then put the hover point back where the real pointer stands, so the tooltip does not stay
-    over what a click or a reading wants next. Nothing when the game is not in front: the move would not land, and what
-    stands under the root is then the tooltip of wherever the real pointer is.
+    """Move the hover point to (x, y) of the drawing area, give back the tooltip once its texts
+    differ from before and stand twice, or what stands after `WAIT`, and put the hover point back
+    where the real pointer is; nothing while the game is not in front, where the move does not land.
 
-    Done when the texts are other than before the move and the same twice in a row; a tooltip
-    that was already this one never changes, so after `WAIT` what stands is given back. Once the
-    tooltip of the number before stayed for a second and a half (measured 10 December 2026), so a
-    caller that knows what the tooltip should name checks it."""
+    The tooltip of the number before once stayed a second and a half, so a caller that knows what
+    it should name checks it (10 December 2026)."""
     if not gamewindow.in_front(game.pid):
         return NONE
     found = _at(game, x, y)

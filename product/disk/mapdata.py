@@ -168,9 +168,10 @@ class Map:
         return row.get('capital')
 
     def held(self, region: str) -> set[str]:
-        """The counties a region of the game holds: those it names, those under the titles it
-        names, those its provinces lie in, and those of the regions it holds. De jure as the files
-        give it, as the game itself takes it (its own note in `_geographical_regions.info`)."""
+        """The counties a region of the game holds: those it names, those under the titles it names
+        de jure as the files give it, those its provinces lie in, and those of the regions it holds.
+
+        De jure is how the game itself takes it (its own note in `_geographical_regions.info`)."""
         if region not in self._held:
             self._held[region] = set()          # a loop holds nothing more the second time round
             parts = self.regions.get(region, {})

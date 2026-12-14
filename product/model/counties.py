@@ -69,10 +69,8 @@ def stored() -> dict[str, int]:
 
 
 def keyed(pid: int) -> dict[int, Keyed]:
-    """County object -> its county key and the record of its title. The objects and their titles
-    stay while a game runs, so a caller keeps this and reads the values with it. A county points
-    at its title object, and the record of the title database points at that object too, so
-    every record is read once to find the county's own."""
+    """County object -> its county key and the record of its title, which stay while a game runs,
+    so that a caller keeps this and reads the values with it."""
     places = stored()
     found = objects(pid, places)
     pointers = channel.readmany([one + places['title'] for one in found], 8)
@@ -103,9 +101,11 @@ def read(keys: dict[int, Keyed]) -> dict[str, County]:
 
 class Realms:
     """Which realm holds a county now, as the realm map shows it: the de facto liege of its title,
-    and that one's, up to a title with none (measured 13 December 2026 on Harold: the number of the
-    liege's title in the title record, `countymodel.find_liege`). Where each title's record stands
-    and its key are read once a run; the lieges at every question, for they change in play."""
+    and that one's, up to a title with none, the records and keys read once a run and the lieges,
+    which change in play, at every question.
+
+    The record of a title holds the number of its liege's title (13 December 2026, Harold;
+    `countymodel.find_liege`)."""
 
     def __init__(self, pid: int) -> None:
         self.at = stored()['liege']
@@ -114,9 +114,8 @@ class Realms:
         self.number = {key: n for n, key in self.key.items()}
 
     def tops(self, keys: list[str]) -> dict[str, str]:
-        """Title key -> the key of the title at the top of its realm, itself for one with no
-        liege; a step a level for all of them at once. A key the game does not hold, a title of a
-        file a mod brings and the game left out, has no realm."""
+        """Title key -> the key of the title at the top of its realm, itself for one with no liege,
+        a level a step for all at once, leaving out a key the game does not hold."""
         climbing = {key: self.number[key] for key in keys if key in self.number}
         out: dict[str, str] = {}
         while climbing:

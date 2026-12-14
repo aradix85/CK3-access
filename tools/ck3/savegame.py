@@ -50,8 +50,7 @@ def is_text(content: str) -> bool:
 
 
 def unpack(path: str) -> str:
-    """The game state as text. The header before the zip differs in length per save, so it is
-    searched for and not assumed."""
+    """The game state as text, behind a header searched for, since its length differs per save."""
     state = _gamestate(pathlib.Path(path).read_bytes())
     if state is None:
         raise SystemExit(f'no zip in {os.path.basename(path)} - is this an ironman save?')

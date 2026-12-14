@@ -65,12 +65,11 @@ def clean(text: str | None) -> str:
 
 
 def category_of(record: recorded.Record, address: int) -> str | None:
-    """The category a row of the menu stands in: the name in the nearest group above it that holds
-    exactly one, six levels up in the harvested menu. None for a row of the flyout an expander
-    opens beside the menu (`more_interactions_...`), whose nearest group with a name is the whole
-    menu: that row belongs to the category whose expander opened it, and the flyout is why only
-    one opens at a time (measured 29 October 2026). Sorting by height put rows under the wrong
-    category, and so did the first name of the whole menu."""
+    """The category a row of the menu stands in, the name in the nearest group above it that holds
+    exactly one, or None for a row of the flyout an expander opens beside the menu, which belongs
+    to the category whose expander opened it.
+
+    Sorting by height put rows under the wrong category (29 October 2026)."""
     by_address = {int(w['address'], 16): w for w in record['tree']}
     walk = int(by_address[address]['parent'], 16)
     while walk in by_address:
@@ -83,10 +82,11 @@ def category_of(record: recorded.Record, address: int) -> str | None:
 
 
 def rows(record: recorded.Record) -> tuple[str, dict[int, tuple[str | None, str, int | None]]]:
-    """The character the menu stands open for, and every drawn row: address -> (category or None in
-    the flyout, text, state byte). The name is the heading that is drawn: on the player's own menu
-    that is `character_name_me`, "This is you", while `character_name` stays built, hidden, with the
-    name of the menu before it (measured 29 October 2026 on Saru)."""
+    """The character the menu stands open for, by the heading that is drawn, and every drawn row:
+    address -> (category or None in the flyout, text, state byte).
+
+    On the player's own menu `character_name` stays built and hidden with the name of the menu
+    before (29 October 2026, Saru)."""
     by_address = {w['address']: w for w in record['tree']}
     name = next(clean(w['text']) for w in record['tree']
                 if w['name'] in ('character_name', 'character_name_me') and w['text']
@@ -103,8 +103,8 @@ def rows(record: recorded.Record) -> tuple[str, dict[int, tuple[str | None, str,
 
 
 def read_menu(game: gamecontrol.Game, tables: guimap.Tables, source: str) -> Character:
-    """Every row of the menu standing open, opened from `source`. **One category is expanded at a
-    time:** pressing a second expander shut the first (29 October 2026), so each is pressed and read in turn."""
+    """Every row of the menu standing open, opened from `source`, each expander pressed and read in
+    turn, since pressing a second one shut the first (29 October 2026)."""
     found: dict[str, tuple[str, int | None, bool]] = {}
     pressed: set[str] = set()
     expanders: set[str] = set()
@@ -148,8 +148,9 @@ def read_menu(game: gamecontrol.Game, tables: guimap.Tables, source: str) -> Cha
 
 
 def menu_shown(nodes: widgettree.Nodes, menus: list[int], shown: bool, limit: float) -> bool:
-    """Wait until the menu is drawn, or gone. It stands built before the click and was drawn
-    0.02 to 0.05 seconds after it, so its state byte is read rather than the tree walked."""
+    """Wait until the menu is drawn, or gone, by its state byte rather than a walk of the tree.
+
+    It stands built before the click and was drawn 0.02 to 0.05 seconds after it."""
     start = time.perf_counter()
     while time.perf_counter() - start < limit:
         if bool(onscreen.shown(nodes, menus)) == shown:

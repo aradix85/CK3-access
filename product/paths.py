@@ -51,8 +51,8 @@ def _find_game() -> str | None:
 
 
 def _find_docs() -> str | None:
-    """The Documents folder comes from the registry, because it can be moved or redirected to
-    OneDrive. A Dutch Windows shows it as Documenten, but the folder keeps its name."""
+    """The Documents folder from the registry, since it can be moved or redirected to OneDrive and a
+    Dutch Windows shows it as Documenten."""
     personal = registry_value(winreg.HKEY_CURRENT_USER,
                               r'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders',
                               'Personal')

@@ -151,29 +151,13 @@ class Unseen(TypedDict):
 
 
 def unseen(record: harvestrecord.Record, found: list[units.Unit]) -> tuple[int, int, list[Unseen]]:
-    """(units the recogniser reads back at their place, units too short to judge, the others): the
-    other direction, whether the reader says what is not there to see. A unit is read back when
-    the recognised lines that lie over its rectangle carry its text, by the same rule as `judged`
-    with the two sides changed round. A unit of fewer than `SHORTEST` characters is not judged:
-    the recogniser does not read a loose number beside an icon (`brief\\herkenning.md`).
+    """(units the recogniser reads back at their place by the rule of `judged` turned round, units
+    shorter than `SHORTEST` that are not judged, the others each with the first reason that fits):
+    whether the reader says what is not there to see, which only `outside the capture` and `under
+    its own window` can be.
 
-    Each of the others says why, the first that fits:
-    - `scrolled out of view`: its middle lies outside the scroll area it sits in, a row of a list
-      one scrolls to, which the reader says on purpose;
-    - `outside the capture`: its middle lies outside the screen and no scroll area holds it;
-    - `read elsewhere`: the recogniser reads its text at another place in the capture;
-    - `nothing is read there`: no recognised line lies over it;
-    - `under its own window`: a line read there is carried by another text widget of the record;
-    - `covered from outside`: the lines read there belong to no widget of the record, so a tooltip
-      or another window lay over it when the capture was made.
-    Only the second and the fifth can be the reader saying what a player does not see.
-
-    Measured 4 December 2026 over the 222 records along a player's route, 9640 units: 3680 read
-    back, 1843 too short, 4000 scrolled out of view, none outside the capture, 32 read elsewhere, 5
-    with nothing read there, 26 under their own window and 54 covered from outside. The 26 were
-    read one by one: a tooltip over a row whose visible part was still read, a paragraph the
-    recogniser split, an icon read as a letter, and one number, 2163 in the tree where the
-    capture of 4 November shows 2143, a record made with the clock running."""
+    Of 9640 units along a player's route none lay outside the capture, and the 26 under their own
+    window were each read one by one and explained (4 December 2026)."""
     width, height = record['size']
     by_address = {node['address']: node for node in record['tree']}
     lines = [(flat(seen['text']), seen['rect']) for seen in record['recognised'] if flat(seen['text'])]

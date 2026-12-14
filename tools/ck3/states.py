@@ -126,9 +126,8 @@ def save(pid: int, suffix: str = '') -> str:
 
 
 def console(pid: int, command: str) -> list[str]:
-    """Type one command into the console and shut it again, with the checks of
-    `gamecontrol.Game.command`: the console proven open, and the text proven in the field before Enter.
-    What error.log added afterwards comes back."""
+    """Type one command into the console with the checks of `gamecontrol.Game.command`, shut it
+    again, and give back what error.log added."""
     game = gamecontrol.Game(pid)
     said = game.command(command)
     game.set_console(False)
@@ -159,9 +158,10 @@ def holder(save_name: str, title: str) -> int:
 
 
 def new(pid: int, title: str, suffix: str = '') -> tuple[str, str]:
-    """From the setup screen: start at random, play the holder of the title, save. Both saves.
-    `suffix` goes behind the name of the second, for a state whose name an older save carries:
-    the save refuses to overwrite one (Ghur 867 made again on 1.21, 24 November 2026)."""
+    """From the setup screen, start at random, play the holder of the title, and save both, `suffix`
+    behind the name of the second, since a save refuses a name an older one carries.
+
+    So Ghur 867 was made again on 1.21 (24 November 2026)."""
     if wait(pid) != 'setup':
         raise SystemExit('this is not the setup screen of a bookmark')
     _click_text(pid, SETUP, tries=1)

@@ -49,17 +49,18 @@ def window_of(pid: int) -> tuple[int, int, int]:
 
 
 def in_front(pid: int) -> bool:
-    """Is a window of that process the foreground window? Only then does the game take a posted
-    move as its hover point; behind another window that point stays with the real pointer
-    (measured 9 December 2026)."""
+    """Is a window of that process the foreground window, the only case in which the game takes a
+    posted move as its hover point?
+
+    Behind another window the hover point stayed with the real pointer (9 December 2026)."""
     owner = w.DWORD()
     _user32.GetWindowThreadProcessId(_user32.GetForegroundWindow(), ctypes.byref(owner))
     return owner.value == pid
 
 
 def pointer(pid: int) -> tuple[int, int]:
-    """Where the real pointer stands, in points of the game's drawing area. That is where the
-    game's hover point rests by itself, so it is where a tool puts it back."""
+    """Where the real pointer stands in points of the game's drawing area, where the hover point
+    rests by itself and a tool puts it back."""
     hwnd, _, _ = window_of(pid)
     point = w.POINT()
     _user32.GetCursorPos(ctypes.byref(point))

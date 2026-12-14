@@ -87,15 +87,12 @@ Step = tuple[str, str]
 
 
 def route_of(route: str, window: str) -> tuple[str, str, list[Step]] | None:
-    """(source, its press, the steps) of a `hand:` route as the record of `window` keeps it, so the
-    route can be walked again (`keyround.window_keys_round`). A step's target is the window the
-    next step is pressed in, and the last one's is `window`, also where that is the window it is
-    pressed in: the holding view is recorded as a press on a district leaves it, and read back as
-    a step without a target that route recorded nothing (4 December 2026).
+    """(source, its press, the steps) of a `hand:` route as the record of `window` keeps it, each
+    step's target the window the next is pressed in and the last one's `window`, or None for a
+    route this tool cannot walk again (`keyround.window_keys_round`).
 
-    None for a route this tool cannot walk again: one from a window that stood open already, one
-    with a step it does not take, such as a place on the map clicked with the real mouse, and one
-    written before this tool."""
+    Read back with the last step without a target, the holding view's route recorded nothing
+    (4 December 2026)."""
     if not route.startswith('hand: ') or route.startswith('hand: standing:'):
         return None
     how, *rest = route[len('hand: '):].split(', ')
@@ -186,10 +183,9 @@ def press_named(game: gamecontrol.Game, source: str, name: str) -> tuple[widgett
 
 def walk(game: gamecontrol.Game, source: str, steps: list[Step], route: str, tables: guimap.Tables,
          reached: Callable[[str, widgettree.Nodes, str, list[str]], None]) -> str | None:
-    """In `source`, standing open, press each step in turn, and hand every window a step brings up
-    to `reached`, with the route so far and the views the pressed widget opens by the files whose
-    name is no window name. None once the last step is done, else why the walk stopped; the caller puts the
-    state back. A hover's foreground and pointer go back before this returns."""
+    """In `source`, standing open, press each step in turn and hand every window a step brings up to
+    `reached`, with the route so far and the views the pressed widget opens: None once the last step
+    is done, else why it stopped, with a hover's foreground and pointer given back."""
     known = tables[2]
     pointer: Pointer | None = None
     try:

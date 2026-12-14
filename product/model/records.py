@@ -98,8 +98,8 @@ def block_table(address: int) -> tuple[tuple[int, ...], int]:
 
 
 def _layout(pid: int) -> tuple[anchor.Model, tuple[int, ...], int]:
-    """Where every record starts, from the block table, and how long a record is. The second block
-    has to start at slot `BLOCK`, which is the proof of that number."""
+    """Where every record starts, from the block table, and how long a record is, the second block
+    starting at slot `BLOCK` as the proof of that number."""
     model = anchor.load_model()
     starts, _ = block_table(anchor.database(pid))
     model['record_length'] = _record_length(starts[0], model)

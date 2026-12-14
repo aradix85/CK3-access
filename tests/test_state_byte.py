@@ -104,11 +104,11 @@ def test_a_record_is_drawn_by_the_same_rule() -> None:
 
 
 def test_everything_in_a_scroll_area_on_screen_is_read() -> None:
-    """Her decision of 27 October 2026: everything a player would want to know is read, so what
-    sits in a scroll area counts by that scroll area. The long description of `debug.1000` stood
-    1153 points high in a box that shows a third of it, and the reader said nothing of it; a row
-    scrolled out of view, even below the drawing area, is one a player scrolls to. A scroll area
-    that lies outside the drawing area itself is parked, and stays silent."""
+    """What sits in a scroll area counts by that scroll area, also a row scrolled below the drawing
+    area, while a scroll area outside the drawing area is parked and stays silent (her decision,
+    27 October 2026).
+
+    The reader said nothing of a description 1153 points high in a box showing a third of it."""
     def at(address: str, parent: str, kind: str, rect: list[float]) -> recorded.Harvested:
         return {**record_widget(address, parent, 0x00, 1.0), 'class': kind, 'screen_rect': rect,
                 'clipped': True}

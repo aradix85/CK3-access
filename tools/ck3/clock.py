@@ -90,14 +90,11 @@ ON_MAP = {'combat_window': ('combat_widget', 'CombatMapIcon.OnClick'),
 
 
 def set_clock(game: gamecontrol.Game, on: bool, baseline: set[str] | None = None) -> None:
-    """Start the clock, or stop it by hand, and prove it on the bar at the bottom. A space is
-    given three seconds to show: one second was once too short, so the next space turned the clock
-    back again (measured 5 November 2026 on Harold).
+    """Start the clock, or stop it by hand, proven on the bar at the bottom, a space given three
+    seconds to show, and starting giving way to a window beyond `baseline` that came up meanwhile.
 
-    **Starting gives way to a window that comes up beyond `baseline`:** an answer can bring an
-    event a second or more later, which stops the clock before it is drawn and keeps a space from
-    starting it; after a rejected request an event stood up that way (measured the same day). The
-    caller's next round answers it."""
+    One second was once too short, and the next space turned the clock back (5 November 2026,
+    Harold)."""
 
     def done() -> bool:
         nodes, _, drawn = game.state()
@@ -117,20 +114,18 @@ def set_clock(game: gamecontrol.Game, on: bool, baseline: set[str] | None = None
 
 
 def at_war(nodes: widgettree.Nodes) -> bool:
-    """Is the player at war? The button that raises all armies is drawn while they are and have
-    raised none (`[And( Character.IsAtWar, Not(Character.HasRaisedRegiments))]`, read in hud.gui),
-    and this raises none. On the day a letter was answered with its first option a faction took
-    Harold to war, and the clock ran eighteen months of it, until he lost England, with no window to
-    say so (measured 5 November 2026). **The button is not drawn in the diplomatic map mode either**,
-    which the character window's diplomacy button switches on: there this said no war while Harold
-    was at war (measured 7 November 2026)."""
+    """Is the player at war, by the button that raises all armies, drawn while they are and have
+    raised none (read in hud.gui) but not in the diplomatic map mode?
+
+    Without this the clock once ran eighteen months of a war until Harold lost England (5 November
+    2026)."""
     button = [a for a, k in nodes.items() if k[6] == 'tutorial_highlight_raise_troops']
     return bool(onscreen.shown(nodes, button))
 
 
 def request_icons(game: gamecontrol.Game, nodes: widgettree.Nodes) -> list[int]:
-    """The icons of the requests that a click could reach. Each grows from nothing as it comes in,
-    so one still growing is left for the next round."""
+    """The icons of the requests that a click could reach, leaving one that is still growing in for
+    the next round."""
     icons = hud.icons_in(nodes, hud.REQUESTS)
     if not icons:
         return []
@@ -141,8 +136,7 @@ def request_icons(game: gamecontrol.Game, nodes: widgettree.Nodes) -> list[int]:
 
 def map_spot(game: gamecontrol.Game, nodes: widgettree.Nodes, window: str) -> tuple[int, int] | None:
     """Where a click on the map opens `window` (`ON_MAP`): the middle of the first button below its
-    widget that a click reaches, in the order of the tree, or None while none is drawn there. The
-    battle's button is the widget's one child; a contract's sits two levels down."""
+    widget that a click reaches, in the order of the tree, or None while none is drawn there."""
     drawn = onscreen.shown(nodes, [a for a, k in nodes.items() if k[6] == ON_MAP[window][0]])
     if not drawn:
         return None
@@ -169,25 +163,12 @@ def middle(nodes: widgettree.Nodes, address: int) -> tuple[int, int]:
 
 
 def click_request(game: gamecontrol.Game, right: bool = False) -> tuple[widgettree.Nodes, set[str]]:
-    """Click the first request icon, or with `right` take it away with a right click: the tree
-    then, and the windows that came up. Done when a window came up or the icons grew fewer. The icon
-    is asked anew, for the bar builds its icons anew, and between the round that saw them and the
-    click a request can run out: once an icon was gone by then, address and all (measured
-    5 November 2026 on Harold).
+    """Click the first request icon, asked anew, or with `right` take it away, until a window came
+    up or the icons grew fewer, giving back the tree and the windows that came up; a right click on
+    the first warning first while the request lies past the frame of the bar (`hud.inside`).
 
-    **A right click takes away an icon its window left standing**, as a player does: a war ending
-    shows its result in a window that only shuts, and the icon stayed for two months until a right
-    click took it away (`DiplomaticItem.OnRightClick`; measured 5 November 2026 on Harold, twice).
-
-    **The warnings stand in front of the requests, in one widget with `scissor`**, and enough of
-    them push a request past what is drawn: with thirteen warnings the request stood at x 1379,
-    under the resources, and a click there opened nothing; a right click on a warning took it away
-    and brought the request 72 points nearer (`GUIAlertItem.OnRightClick`; measured 5 November 2026
-    on Harold). A request with its middle at 1163 was out of reach too, and once a click on a
-    request icon brought up the military view, whose button sits among the resources. So while its
-    middle lies past the frame of that widget, 720 wide from x 401 (`inside`), the first warning
-    goes, as a player clears the bar to reach a request; inside it, a click that brings nothing up
-    while the icon stands is a fault."""
+    With thirteen warnings in front a request stood under the resources and a click opened nothing,
+    and a right click on a warning brought it 72 points nearer (5 November 2026, Harold)."""
     while True:
         nodes, _, before = game.state()
         icons = request_icons(game, nodes)
@@ -216,10 +197,11 @@ def click_request(game: gamecontrol.Game, right: bool = False) -> tuple[widgettr
 
 def option(game: gamecontrol.Game, window: str,
            tables: guimap.Tables) -> tuple[chaingoals.Goal, clickmap.Spot, tuple[int, int]] | None:
-    """The first answer in `window` that a click reaches, or None. An option the game has switched
-    off is no spot (`buttonpress.reachable_spots`): the first option a click reached in "A Vision in
-    the Night" asked for learning 12, and five presses on it answered nothing (measured 5 November
-    2026 on Harold)."""
+    """The first answer in `window` that a click reaches and the game has not switched off, or None
+    (`buttonpress.reachable_spots`).
+
+    A switched-off option asking for learning 12 answered nothing to five presses (5 November 2026,
+    Harold)."""
     for call in ANSWERS:
         goal = chaingoals.Goal('call', call)
         reachable = buttonpress.reachable_spots(game, window, goal, tables)[1]
@@ -302,8 +284,9 @@ def main() -> None:
                                            or not harvestrecord.player_record(window))
 
     def done() -> bool:
-        """Every window named is recorded. Asked before the clock is started again: answering
-        after the last one let it run two months more (measured 8 November 2026 on Harold)."""
+        """Is every window named recorded, asked before the clock is started again?
+
+        Answering after the last one let it run two months more (8 November 2026, Harold)."""
         return bool(goals) and not any(wanted(goal) for goal in goals)
 
     # Icons standing before the clock runs did not come while it ran, and are said so: the icon of a

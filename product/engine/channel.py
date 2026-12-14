@@ -37,7 +37,7 @@ class Gone(OSError):
 
 
 def _queue(file: io.FileIO) -> int:
-    """Bytes waiting on the pipe. A pipe that cannot be asked is broken, and says so."""
+    """Bytes waiting on the pipe, or a hard stop for a pipe that cannot be asked."""
     handle = msvcrt.get_osfhandle(file.fileno())
     ready = wintypes.DWORD()
     if not _k32.PeekNamedPipe(handle, None, 0, None, ctypes.byref(ready), None):
@@ -51,7 +51,7 @@ def _drain(file: io.FileIO) -> None:
 
 
 def _connect() -> io.FileIO:
-    """Open the pipe, waiting for a free instance. `ask` decides whether a shut pipe is said."""
+    """Open the pipe, waiting for a free instance, and leave saying a shut pipe to `ask`."""
     for _ in range(20):
         try:
             return open(PIPE, 'r+b', buffering=0)
@@ -61,12 +61,8 @@ def _connect() -> io.FileIO:
 
 
 def alive() -> bool:
-    """Is the link there? Asked without speaking, for a caller that expects it to be gone.
-
-    `ask` says it out loud when there is no link to begin with, and that is right: for anything that
-    needs the game, a missing link is the one failure with nothing left underneath it to report.
-    Waiting for the game to go or to come up is the case where the link is expected to be missing.
-    """
+    """Is the link there, asked without speaking, for a caller waiting for the game to go or to
+    come up, where `ask` would say a missing link out loud?"""
     try:
         with open(PIPE, 'r+b', buffering=0):
             return True
@@ -172,8 +168,8 @@ def ask(command: str, timeout: float = 60.0, errors_ok: bool = False) -> str:
 
 
 def read(address: int, count: int) -> bytes | None:
-    """Raw bytes, or None where the game holds nothing readable. Any other refusal of the DLL - a
-    count over its limit, a command it does not know - is a fault and stops here."""
+    """Raw bytes, or None where the game holds nothing readable, any other refusal of the DLL
+    stopping here as a fault."""
     line = ask(f'read {address:x} {int(count)}', timeout=20, errors_ok=True).split('\n')[0].strip()
     if line == 'error: unreadable':
         return None

@@ -7,8 +7,8 @@ from product.disk import guifiles, guiparse
 
 
 class Node(TypedDict):
-    """A widget expanded: its attributes as (key, value), and its children built the same way.
-    `repeats` stands on the empty node of a widget met again inside itself (`build`)."""
+    """A widget expanded: its attributes as (key, value), its children built the same way, and on
+    the empty node of a widget met again inside itself `repeats` (`build`)."""
     type: str | None
     attrs: list[tuple[str | None, str | None]]
     children: 'list[Node]'

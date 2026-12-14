@@ -41,9 +41,11 @@ def test_a_widget_that_does_not_restack_is_not_looked_for_elsewhere() -> None:
 
 
 def test_the_row_written_in_an_item_repeats_and_the_header_beside_it_does_not() -> None:
-    """The treasury budget window: a header row and, in `item`, a row per law group, both an hbox.
-    On class and order alone the header repeated and six numbers landed on its keys (measured
-    11 December 2026)."""
+    """In the treasury budget window the row per law group written in `item` repeats, not the header
+    row beside it, both an hbox.
+
+    On class and order alone the header repeated and six numbers landed on its keys (11 December
+    2026)."""
     header, row = on_disk('hbox'), on_disk('hbox')
     box: guibuild.Node = {'type': 'vbox', 'attrs': [], 'children': [header, {'type': 'item', 'attrs': [], 'children': [row]}]}
     items = frozenset(alignment.item_templates(box, lambda kind: kind))

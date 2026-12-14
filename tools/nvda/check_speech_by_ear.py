@@ -1,12 +1,7 @@
-"""Speech layer checked by ear. It announces itself; you need not read along.
-Start it with check_speech_by_ear.bat in the same folder.
+"""Speech layer checked by ear in three rounds of one thing each, queue, replace and braille,
+started with check_speech_by_ear.bat in this folder and announcing itself.
 
-**Not a pytest test, and the name says so on purpose.** It speaks through NVDA and sleeps for a
-minute; under the old name `test_speech.py` pytest would collect it, importing it would run it,
-and a test run would start talking. What it proves needs ears, which is exactly what the
-automatic suite in tests\\ cannot do.
-
-Three rounds, each testing exactly one thing: 1 queue, 2 replace, 3 braille."""
+Its name keeps pytest from collecting it, since it speaks through NVDA and sleeps for a minute."""
 import time
 
 from product.voice import speech

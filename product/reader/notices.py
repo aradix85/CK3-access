@@ -55,7 +55,7 @@ class Watch:
         self.rebase()
 
     def look(self, nodes: widgettree.Nodes) -> None:
-        """Take the addresses from a walk of the tree. They stay: the game builds these once."""
+        """Take the addresses from a walk of the tree, which stay, since the game builds these once."""
         self.nodes = nodes
         self.windows = {a: k[6] for a, k in nodes.items() if k[0] in self.game.window_classes and k[6]}
         self.rows = [a for a, k in nodes.items() if k[6] == hud.REQUESTS]
@@ -136,10 +136,9 @@ class Watch:
         return found
 
     def stop_clock(self) -> bool:
-        """Stop a running clock by hand, as she decided for a request and a result (5 November
-        2026): the game does not pause for them and a request runs out. Not while a message
-        stands, whose own pause a space would let go (`brief\\ongevraagd.md`, de klok). True when
-        the clock stands by hand afterwards."""
+        """Stop a running clock by hand for a request or a result, which the game does not pause for,
+        but not while a message stands, whose own pause a space would let go; True when it stands
+        by hand afterwards (her decision, 5 November 2026; `brief\\ongevraagd.md`, de klok)."""
         drawn, running, _ = self.drawn_now()
         if MESSAGE in drawn or not running:
             return not running
@@ -151,9 +150,9 @@ class Watch:
         return False
 
     def bar(self) -> tuple[list[tuple[str, int]], widgettree.Nodes]:
-        """The top bar as lines for a player with no window open: every warning and request a
-        click reaches, left to right as the game draws them, then how many lie out of view; and
-        the tree they were found in, for the click. The court event goes last."""
+        """The top bar as lines for a player with no window open, every warning and request a click
+        reaches left to right as the game draws them, the court event last, then how many lie out of
+        view, and the tree they were found in, for the click."""
         nodes = self.game.tree()
         self.look(nodes)
         lines: list[tuple[str, int]] = []

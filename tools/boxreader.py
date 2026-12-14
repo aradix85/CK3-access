@@ -1,23 +1,8 @@
-"""Reads one known box on the NPU. Two to three times faster than the same route on the CPU.
+"""Reads one known box on the NPU, for many boxes of a tree in a row, with the model of `ocr.py`
+compiled per width bucket and kept on disk.
 
-When to use this: when the widget tree already knows where a box is and you read many of them in a
-row. The same recognition on the CPU takes about 6 ms; this route does an ordinary box in 2.1 ms. For
-a single box that difference is nothing, for a whole window full of boxes it adds up.
-
-The same model as `ocr.py` - PP-OCRv6 `tiny` - so that the two routes cannot drift apart. The
-difference is in the execution: the NPU only accepts models with a fixed input shape. The model is
-therefore converted to OpenVINO's intermediate form and compiled per width bucket; that happens by
-itself and is kept on disk.
-
-Why width buckets and not one fixed width, measured 29 July 2026: a box is scaled to height 48, and
-`Rally Points` at 512x21 then becomes 1170 points wide. Squeeze that into 320 and it reads `al is`;
-into 640, `Rally oints`; at 1280 it reads correctly. One fixed width of 320 therefore cost exactly
-the wide box, and those are not rare - an event line is wide. The cost scales with the width: 2.12
-ms at 320, 4.05 at 640, 5.14 at 1280, so the narrowest bucket that fits is the right one. Compiling
-costs 0.7 s per new bucket and lands in the model cache afterwards.
-
-Do not quantise for the NPU: measured, int8 costs three errors over 35 boxes there and buys almost
-no time. On the CPU int8 is worth it (35 ms down to 7 ms).
+An ordinary box takes 2.1 ms here against 6 on the CPU; one fixed width of 320 read `Rally Points`
+as `al is`, and int8 cost three errors over 35 boxes for almost no time (29 July 2026).
 """
 import os
 import pathlib

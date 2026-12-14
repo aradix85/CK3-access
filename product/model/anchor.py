@@ -59,9 +59,9 @@ class Name(TypedDict):
 
 
 class Model(TypedDict, total=False):
-    """`reports\\model.json`. This module writes the globals, `model` the character record and the
-    player, `numbering` the layouts of the other databases, `countymodel` where the counties stand;
-    each part is there once it is derived."""
+    """`reports\\model.json`, each part there once it is derived: the globals by this module, the
+    character record and the player by `modelderive`, the layouts of the other databases by
+    `numberlayout`, and where the counties stand by `countymodel`."""
     key: str
     globals: dict[str, int]
     number_field_in_record: int
@@ -102,8 +102,8 @@ def vtables(pid: int, name: str = CLASS) -> list[int]:
 
 
 def is_ref_database(address: int) -> bool:
-    """Does this address carry a believable TPdxRefDatabase? A table, and counts that are not
-    absurd. The stack copies fall away here by themselves: they have an empty table."""
+    """Does this address carry a believable TPdxRefDatabase, a table with counts that are not absurd,
+    which the stack copies with their empty table are not?"""
     b = channel.read(address, HEAD['room'] + 4)
     if b is None:
         return False

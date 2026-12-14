@@ -95,8 +95,8 @@ def spoken(raw: str, words: dict[str, str]) -> str:
 
 
 def word(name: str, link: str | None, before: str, after: str, words: dict[str, str]) -> str:
-    """The word for one icon between these texts: a state `icons.json` names; the concept of the
-    link around it; or, before a number it is the unit of, the concept it is the icon of. Not a
+    """The word for one icon between these texts: a state `icons.json` names, the concept of the
+    link around it, or before a number it is the unit of the concept it is the icon of, but not a
     word the text says right beside it, and nothing where the game names the icon nowhere."""
     if name in STATES:
         return wording.say(f'icon_{name}')

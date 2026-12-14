@@ -20,9 +20,11 @@ def english() -> Iterator[None]:
 
 @pytest.fixture(autouse=True)
 def heard(monkeypatch: pytest.MonkeyPatch) -> speech.Recorder:
-    """A recorder in place of the NVDA client in every test, put back afterwards. **No test may
-    reach NVDA**: one that opened the map grid without asking for this recorder had NVDA say "at
-    your capital: Huntingdonshire" aloud on every full run, heard by her on 13 December 2026."""
+    """A recorder in place of the NVDA client in every test, put back afterwards, so that no test
+    reaches NVDA.
+
+    A test without it had NVDA say "at your capital: Huntingdonshire" on every full run, heard by her
+    on 13 December 2026."""
     recorder = speech.Recorder()
     monkeypatch.setattr(speech, '_client', recorder)
     return recorder

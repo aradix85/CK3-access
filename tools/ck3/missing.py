@@ -169,8 +169,7 @@ def state_of(window: str, record: Mapping[str, object] | None, baseline: set[str
 
 def keys_not_pressed(played: set[str]) -> dict[str, list[str]]:
     """Window -> the bindings a key round would press in it, for every window with a player record
-    and no row in `reports\\window_keys.json`. `window_bindings` files a key under the innermost
-    window it sits in, so a nested window without a record comes back too, and is left out."""
+    and no row in `reports\\window_keys.json`, leaving out a nested window without a record."""
     left = played - set(json.loads(pathlib.Path(windowkeys.WINDOW_KEYS).read_text(encoding='utf-8')))
     bound = hotkeys.shortcut_file()
     out = {}
@@ -182,10 +181,9 @@ def keys_not_pressed(played: set[str]) -> dict[str, list[str]]:
 
 
 def older_than_files(records: Mapping[str, harvestrecord.Record | harvestrecord.Refused]) -> dict[str, str]:
-    """Window -> its player and route, for every opened player record whose gui file is newer than
-    the record: a patch rewrote what the capture shows (her decision of 7 December 2026 to keep the
-    harvest on the newest version). The file is the one that declares the window; a shared template
-    it uses is not followed."""
+    """Window -> its player and route, for every opened player record older than the gui file that
+    declares the window, which a patch rewrote (her decision, 7 December 2026, to keep the harvest
+    on the newest version)."""
     game = os.path.join(paths.require('GAME'), 'game')
     out = {}
     for window, record in sorted(records.items()):

@@ -256,10 +256,10 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `alive()` | bool | Is the link there? Asked without speaking, for a caller that expects it to be gone. |
+| `alive()` | bool | Is the link there, asked without speaking, for a caller waiting for the game to go or to |
 | `close()` | nothing | - |
 | `ask(command, timeout=60.0, errors_ok=False)` | value | Asks the channel one question and returns the answer as text. |
-| `read(address, count)` | NoneType of value | Raw bytes, or None where the game holds nothing readable. Any other refusal of the DLL - a |
+| `read(address, count)` | NoneType of value | Raw bytes, or None where the game holds nothing readable, any other refusal of the DLL |
 | `read_known(address, count)` | value | `read` for an address the caller knows the game holds: unreadable there is a fault, and it |
 | `readmany(addresses, count)` | value | Raw bytes per address, in as few questions as both limits allow; an address where the game |
 | `field_for(addresses, offset, width=1)` | dict | One field of many objects, as a whole number, keyed by the object. |
@@ -270,10 +270,10 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `window_classes()` | value | - |
-| `on_screen(address, nodes, scales, classes, hover=False)` | value of NoneType | Why this widget cannot be clicked, or None when it can. `hover`: it appears when the mouse |
+| `on_screen(address, nodes, scales, classes, hover=False)` | value of NoneType | Why this widget cannot be clicked, or None when it can: its alpha up the chain, `hover` |
 | `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
 | `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
-| `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, but only if it is really |
+| `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, only where it is really on |
 
 ## product\engine\gamewindow.py
 *The window of the game as Windows holds it: which one it is, and the drawing area inside it.*
@@ -281,8 +281,8 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `window_of(pid)` | 3-tuple | The largest visible window of that process, with its outer size. |
-| `in_front(pid)` | value | Is a window of that process the foreground window? Only then does the game take a posted |
-| `pointer(pid)` | 2-tuple | Where the real pointer stands, in points of the game's drawing area. That is where the |
+| `in_front(pid)` | value | Is a window of that process the foreground window, the only case in which the game takes a |
+| `pointer(pid)` | 2-tuple | Where the real pointer stands in points of the game's drawing area, where the hover point |
 | `client_size(hwnd)` | 2-tuple | The drawing area inside the window, without title bar and border. |
 | `borders(hwnd)` | 2-tuple | Where the drawing area starts inside the window: title bar and border. |
 
@@ -308,25 +308,25 @@ returns a pair, passed on as one thing, costs a run.
 | `written()` | value | `keys.json`: every key of the reader, and the keys of the shortcut file that are no key of |
 | `shortcut_file()` | value | Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding |
 | `bound()` | value | The shortcut file, read once: it does not change while the game runs. |
-| `use_place(place)` | nothing | Publish where a button keeps the name of its shortcut, as the derivation holds it. None on |
+| `use_place(place)` | nothing | Publish where a button keeps the name of its shortcut, as the derivation holds it, None |
 | `names_at(buttons, place)` | dict | Button -> the string it holds at `place`, for those that hold one. |
 | `names_for(addresses, classes)` | dict | Button -> the name of its shortcut, for the buttons among `addresses` that carry one the |
-| `key_of(key)` | value | The virtual key for one key as the shortcut file or the map spells it: F1, c, 0, BACKSPACE. |
-| `code(written_as)` | value | A key with what is held, as the hook reports it: `Ctrl+Down`, `alt+t`. KeyError for a |
+| `key_of(key)` | value | The virtual key for one key as the shortcut file or the map spells it, F1, c, 0, BACKSPACE, |
+| `code(written_as)` | value | A key with what is held, `Ctrl+Down` or `alt+t`, as the hook reports it, or a KeyError for a |
 | `pressed(name)` | value of NoneType | What the hook reports when the key of this shortcut is pressed, or None for a shortcut |
-| `spelled(written_as)` | NoneType of value | A key as the shortcut file or `keys.json` writes it, as a player reads it: `ctrl+2` is |
-| `key_word(part)` | value | One key, as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`; |
+| `spelled(written_as)` | NoneType of value | A key as the shortcut file or `keys.json` writes it, as a player reads it, `ctrl+2` as |
+| `key_word(part)` | value | One key as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`, a |
 | `keys(names)` | value | The keys a player presses for these shortcuts, each as it is said, `Ctrl+2`: those that |
 | `either(found)` | value | Keys for the same thing, as they are said together: `B or Backspace`. |
 | `said(names)` | value | The keys a player presses for these shortcuts, as they are said together; empty when none |
-| `words(name)` | value | What a shortcut of the game does, by the name the game gives it: `tab_2` is tab 2, |
+| `words(name)` | value | What a shortcut of the game does, by the name the game gives it, `tab_2` as tab 2, and a |
 
 ## product\engine\memory.py
 *What the executable says about the game's classes, and the Windows calls that read its memory.*
 
 | call | returns | does |
 |---|---|---|
-| `image_size()` | value | How far the exe reaches once it is loaded, from its own header (SizeOfImage): the end of |
+| `image_size()` | value | How far the exe reaches once it is loaded, from its own header (SizeOfImage), the end of where |
 | `widget_vtables()` | dict | Vtable RVAs of every class descending from CPdxGuiWidget, taken from the exe. |
 | `vtables_by_name(part)` | value | Vtable RVAs of classes whose RTTI name contains `part`, case sensitive. |
 | `type_name_count()` | value | How many RTTI type names the exe contains. |
@@ -355,7 +355,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `module_base(number)` | value | Where ck3.exe is loaded. The vtable addresses from the exe are relative to it. |
+| `module_base(number)` | value | Where ck3.exe is loaded, the base the vtable addresses from the exe are relative to. |
 | `vtables()` | value | Vtable RVAs of the widget classes, from the exe as it is on disk right now. |
 | `configure(number)` | 2-tuple | - |
 
@@ -365,13 +365,13 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `widgets(root)` | value | The whole tree with fields attached: address -> (vtable, x, y, width, height, parent, name, text). |
-| `settled(root, pause, walks)` | 2-tuple | The widgets from `root` down once they stand still: two walks `pause` seconds apart that |
+| `settled(root, pause, walks)` | 2-tuple | The widgets from `root` down once two walks `pause` seconds apart are the same in every field |
 | `animation(moving)` | value | Did the last `ANIMATION` walks of `settled` each move exactly the same widgets? |
 | `grafted(nodes, root, below)` | value | `nodes` with everything from `root` down replaced by `below`, a later walk from `root`. |
 | `subtree(nodes, root)` | value | Every widget below this window, breadth first, with the depth and the sibling index kept. |
 | `strip_markup(text)` | value | Strips the game's markup codes; those do not appear in the localization files. |
-| `strings(addresses, field)` | value | The string each widget holds at `field`, as memory holds it, line ends included; a widget |
-| `class_map(pid, addresses)` | dict | Address -> class name, through the vtable. `addresses` is a dict {address: vtable}, not a list. |
+| `strings(addresses, field)` | value | The MSVC string each widget holds at `field`, line ends included, as the walk of the tree, |
+| `class_map(pid, addresses)` | dict | Address -> class name through the vtable, from a dict {address: vtable}. |
 
 ## product\map\grid.py
 *The map as a grid to walk freely, a cell a step: where the cell lies from the player, "2 west,*
@@ -406,7 +406,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `mentions(raw, source, words)` | value | Does this line name a faith, a rite or a culture: by a link, or by the gui file filling it |
+| `mentions(raw, source, words)` | value | Does this line name a faith, a rite or a culture by a link, or by the gui file filling it with |
 | `holy_wars(faith, fought, faith_of)` | value | The holy wars rulers of this faith wage, which the ledger counts, and those waged against |
 
 ## product\model\anchor.py
@@ -417,7 +417,7 @@ returns a pair, passed on as one thing, costs a run.
 | `load_model()` | value | - |
 | `store_model(model)` | nothing | - |
 | `vtables(pid, name=CLASS)` | list | Every vtable address of the class carrying exactly this RTTI name. |
-| `is_ref_database(address)` | bool of value | Does this address carry a believable TPdxRefDatabase? A table, and counts that are not |
+| `is_ref_database(address)` | bool of value | Does this address carry a believable TPdxRefDatabase, a table with counts that are not absurd, |
 | `find_objects(pid, name=CLASS, valid=is_ref_database)` | value | Every believable object of this class, in the order memory gives them. |
 | `derive_global(pid, name=CLASS, valid=is_ref_database)` | 2-tuple | The offset of the global variable pointing at one of those objects. |
 | `object_of(pid, name=CLASS, valid=is_ref_database)` | value | The object, from the stored offset or else derived again. |
@@ -439,7 +439,7 @@ returns a pair, passed on as one thing, costs a run.
 | `manager(pid, places)` | value | The county manager, a fixed distance from the faith database; it proves itself by its class. |
 | `objects(pid, places)` | list | The address of every county object, from the manager's table. |
 | `stored()` | value | - |
-| `keyed(pid)` | dict | County object -> its county key and the record of its title. The objects and their titles |
+| `keyed(pid)` | dict | County object -> its county key and the record of its title, which stay while a game runs, |
 | `read(keys)` | value | County key -> its rite, culture and prosperity, and who holds it, as the game holds them now. |
 | `holy_faiths(pid)` | value | Holy site number -> the numbers of the faiths that hold it holy, from the holy site records. |
 | `faiths_of_rites(pid)` | dict | Rite number -> the number of its faith, from the rite records. |
@@ -504,8 +504,8 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `running(nodes)` | value | Is the clock running? The first child of `pause_play_icons` is the pause icon, drawn only |
-| `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it? An event stops it as well, but only until it |
+| `running(nodes)` | value | Is the clock running, by the pause icon, the first child of `pause_play_icons`, drawn only |
+| `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it, by the icon drawn while it stands by hand, the |
 | `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `REQUESTS` for the |
 | `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
 
@@ -597,7 +597,7 @@ returns a pair, passed on as one thing, costs a run.
 | `own_concept(name)` | value | The concept an icon is the icon of, by the files: named as the icon less `_icon`, with an |
 | `near(said, before, after)` | value | Does the text say this word already, among the last three words before the icon or the |
 | `spoken(raw, words)` | value | A text as it is said: every icon its word (`word`), then the markup taken off. |
-| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.json` names; the concept of the |
+| `word(name, link, before, after, words)` | value | The word for one icon between these texts: a state `icons.json` names, the concept of the |
 
 ## product\reading\labels.py
 *Words for a value: a data function of the game as the concept or the words a player hears.*
@@ -659,11 +659,11 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `title(tip)` | value | What names a tooltip: its first line that is not a bare number, which names nothing. The |
+| `title(tip)` | value | What names a tooltip: its first line that is not a bare number, which names nothing. |
 | `root(game)` | value | - |
-| `screen_order(rects)` | list | Boxes as the screen shows them: rows from the top, a row being boxes whose heights |
+| `screen_order(rects)` | list | Boxes, each as x, y, width, height, in the order the screen shows them: rows of boxes whose |
 | `texts(game, top)` | value | The tooltip that is drawn now, line by line as the screen shows it; empty when none is. |
-| `at(game, x, y)` | value | Move the hover point to (x, y) of the drawing area and give back the tooltip that comes, |
+| `at(game, x, y)` | value | Move the hover point to (x, y) of the drawing area, give back the tooltip once its texts |
 
 ## product\reading\topwindow.py
 *Which windows the running game shows, the one on top first, and that window as its lines.*
@@ -700,7 +700,7 @@ returns a pair, passed on as one thing, costs a run.
 | `state_word(state)` | value | `unavailable` in front of a line whose button the game has switched off, 0x02 in the |
 
 ## product\voice\speech.py
-*Thin seam to NVDA. Everything the user needs to hear passes through here.*
+*Thin seam to NVDA: everything a player hears passes through `output`, and a fault through*
 
 | call | returns | does |
 |---|---|---|
@@ -719,14 +719,14 @@ returns a pair, passed on as one thing, costs a run.
 | `path(language)` | value | - |
 | `read(language)` | value | Key -> sentence, from the reader's file for one language. |
 | `table()` | 2-tuple | (the language, key -> sentence): the reader's file for the language of the game, or the |
-| `fill(sentence, values)` | value | A sentence with its values in place: `$name$` and the game's `$name|U$`. A value the |
+| `fill(sentence, values)` | value | A sentence with its values in place, `$name$` and the game's `$name|U$`, stopping at a value |
 | `form(sentences, language, key, count)` | value | The sentence for a key: the key itself, or for a count its form for that number. |
 | `say(key, count=None, **values)` | value | The sentence for a key in the language of the game, its values in place; `count` picks |
 | `has(key)` | value | Does the file hold a sentence for this key: for the keys the game names, such as the words |
 | `decimal(number, places)` | value | A number with a fraction, written with the decimal point of the language. |
 
 ## tools\boxreader.py
-*Reads one known box on the NPU. Two to three times faster than the same route on the CPU.*
+*Reads one known box on the NPU, for many boxes of a tree in a row, with the model of `ocr.py`*
 
 | call | returns | does |
 |---|---|---|
@@ -921,13 +921,13 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `set_clock(game, on, baseline=None)` | nothing | Start the clock, or stop it by hand, and prove it on the bar at the bottom. A space is |
-| `at_war(nodes)` | value | Is the player at war? The button that raises all armies is drawn while they are and have |
-| `request_icons(game, nodes)` | list | The icons of the requests that a click could reach. Each grows from nothing as it comes in, |
+| `set_clock(game, on, baseline=None)` | nothing | Start the clock, or stop it by hand, proven on the bar at the bottom, a space given three |
+| `at_war(nodes)` | value | Is the player at war, by the button that raises all armies, drawn while they are and have |
+| `request_icons(game, nodes)` | list | The icons of the requests that a click could reach, leaving one that is still growing in for |
 | `map_spot(game, nodes, window)` | NoneType of value | Where a click on the map opens `window` (`ON_MAP`): the middle of the first button below its |
 | `middle(nodes, address)` | 2-tuple | - |
-| `click_request(game, right=False)` | 2-tuple | Click the first request icon, or with `right` take it away with a right click: the tree |
-| `option(game, window, tables)` | 2-tuple of NoneType | The first answer in `window` that a click reaches, or None. An option the game has switched |
+| `click_request(game, right=False)` | 2-tuple | Click the first request icon, asked anew, or with `right` take it away, until a window came |
+| `option(game, window, tables)` | 2-tuple of NoneType | The first answer in `window` that a click reaches and the game has not switched off, or None |
 | `answer(game, baseline, tables)` | nothing | Answer every window beyond the bare screen, and shut what an answer leaves standing. |
 | `main()` | nothing | - |
 
@@ -981,10 +981,10 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `route_of(route, window)` | NoneType of 3-tuple | (source, its press, the steps) of a `hand:` route as the record of `window` keeps it, so the |
+| `route_of(route, window)` | NoneType of 3-tuple | (source, its press, the steps) of a `hand:` route as the record of `window` keeps it, each |
 | `hover_point(game, source, name)` | value of 2-tuple | The middle of the drawn widget `name` in `source`, or why there is none. |
 | `press_named(game, source, name)` | 2-tuple of 3-tuple | In `source`, standing open, click the first widget called `name` that a click reaches, and |
-| `walk(game, source, steps, route, tables, reached)` | value of NoneType | In `source`, standing open, press each step in turn, and hand every window a step brings up |
+| `walk(game, source, steps, route, tables, reached)` | value of NoneType | In `source`, standing open, press each step in turn and hand every window a step brings up to |
 | `main()` | nothing | - |
 | `along(pid, game, windows, tables, source, how, steps)` | nothing | Walk one route and write its records, with the game, the map and the gui tables handed in. |
 
@@ -1013,7 +1013,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `start_with_dll(exe_path, dll_path, arguments)` | value | Starts exe_path suspended, loads dll_path into it, resumes the process. Returns the pid. |
+| `start_with_dll(exe_path, dll_path, arguments)` | value | Start exe_path suspended, load dll_path into it, resume it, and give back its pid, the game |
 
 ## tools\ck3\interactions.py
 *Who has which interaction switched on, read off the game's own menu, per character.*
@@ -1021,10 +1021,10 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `clean(text)` | value | A widget's text as the menu shows it: markup stripped, whitespace folded; no text is empty. |
-| `category_of(record, address)` | value | The category a row of the menu stands in: the name in the nearest group above it that holds |
-| `rows(record)` | 2-tuple | The character the menu stands open for, and every drawn row: address -> (category or None in |
-| `read_menu(game, tables, source)` | dict | Every row of the menu standing open, opened from `source`. **One category is expanded at a |
-| `menu_shown(nodes, menus, shown, limit)` | bool | Wait until the menu is drawn, or gone. It stands built before the click and was drawn |
+| `category_of(record, address)` | value | The category a row of the menu stands in, the name in the nearest group above it that holds |
+| `rows(record)` | 2-tuple | The character the menu stands open for, by the heading that is drawn, and every drawn row: |
+| `read_menu(game, tables, source)` | dict | Every row of the menu standing open, opened from `source`, each expander pressed and read in |
+| `menu_shown(nodes, menus, shown, limit)` | bool | Wait until the menu is drawn, or gone, by its state byte rather than a walk of the tree. |
 | `main()` | nothing | - |
 
 ## tools\ck3\journeys.py
@@ -1064,7 +1064,7 @@ returns a pair, passed on as one thing, costs a run.
 | `group_of(window, path, chained)` | str | The first group in `GROUPS` that fits this window. |
 | `state_of(window, record, baseline, mapped)` | str of value | Where a window without a player record stands, in the words the record or the map use. |
 | `keys_not_pressed(played)` | value | Window -> the bindings a key round would press in it, for every window with a player record |
-| `older_than_files(records)` | value | Window -> its player and route, for every opened player record whose gui file is newer than |
+| `older_than_files(records)` | value | Window -> its player and route, for every opened player record older than the gui file that |
 | `reckon()` | 5-tuple | Every window of the map without a player record, by group; every view a button on disk |
 | `main()` | nothing | - |
 
@@ -1093,7 +1093,7 @@ returns a pair, passed on as one thing, costs a run.
 | `derive_player(pid, number)` | value | Where the module keeps the handle of the character being played, searched on all four bytes |
 
 ## tools\ck3\modifiers.py
-*Do system-level keys reach the game when it is in front? The first step of the modifier round.*
+*Do system-level keys reach the game when it is in front: the first step of the modifier round,*
 
 | call | returns | does |
 |---|---|---|
@@ -1146,7 +1146,7 @@ returns a pair, passed on as one thing, costs a run.
 | `numbers(pid)` | value | - |
 | `seat(pid)` | value | - |
 | `windows(pid)` | value | - |
-| `said(label, step)` | value | Run one check with what it prints on the way kept out, and say its outcome; a check that |
+| `said(label, step)` | value | Run one check with what it prints on the way kept out, say its outcome or why it stopped, and |
 | `main()` | nothing | - |
 
 ## tools\ck3\place.py
@@ -1164,7 +1164,7 @@ returns a pair, passed on as one thing, costs a run.
 | `texts(node, context=(), inside=None, out=None)` | value | Every text a window holds, in file order, with its subject and the list it sits in. |
 | `says(value, localization)` | value | What this text will say: the sentence behind a key, or the function that fills it. |
 | `draft(window, table, local, known, localization)` | 2-tuple | One window as a screen file to correct. |
-| `comment(sentence, subject)` | value | The part a human reads. One line, so a long sentence is cut rather than wrapped. |
+| `comment(sentence, subject)` | value | The part a human reads, on one line, a long sentence cut rather than wrapped. |
 | `main()` | nothing | - |
 
 ## tools\ck3\quit_game.py
@@ -1174,13 +1174,13 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `ready(pid)` | 2-tuple | The root of the running game's tree and its window classes, with everything `look` and |
 | `look(root, pid, window_classes)` | 4-tuple | The tree of this moment, with what is drawn, where it is, and what class each node is. |
-| `press(nodes, scales, classes, name)` | value of NoneType | Click the widget with this name that is really on screen. Returns None, or why not. |
+| `press(nodes, scales, classes, name)` | value of NoneType | Click the copy of the widget with this name that `click.on_screen` finds on screen: None, or |
 | `listed(drawn)` | value | - |
 | `escape_to(root, pid, window_classes, menus)` | 4-tuple | Escape until one of `menus` is drawn, and what is drawn then; stop if it does not come. |
 | `exit_save_since(moment)` | value | - |
 | `log_says_quit(moment)` | bool of value | The game's own log names a quit from inside the game, written since `moment`. |
-| `gone()` | bool | Wait until the channel stops answering, which is the game being gone. It asks `alive`, |
-| `shut_console(root)` | nothing | The console draws the developers' toolbar, and over the pause menu that toolbar covers Exit |
+| `gone()` | bool | Wait until the channel stops answering, asked through `alive`, since the game being gone is |
+| `shut_console(root)` | nothing | Shut the console with its key, as `gamecontrol.Game.set_console` does, since its toolbar |
 | `quit_game(pid)` | nothing | - |
 
 ## tools\ck3\readout.py
@@ -1212,7 +1212,7 @@ returns a pair, passed on as one thing, costs a run.
 | `newest_readable_save()` | value | The newest save that was stored as text. |
 | `named(save)` | value | A save by its path, or by any part of its file name in the save folder. |
 | `is_text(content)` | value | - |
-| `unpack(path)` | value | The game state as text. The header before the zip differs in length per save, so it is |
+| `unpack(path)` | value | The game state as text, behind a header searched for, since its length differs per save. |
 | `block(text, build_key)` | NoneType of value | The content between the braces of `key={ ... }`, with braces counted so that nested |
 | `character_index(text)` | dict | Character number -> where its block starts, in one pass. |
 | `player(text)` | value | The character number of the player. |
@@ -1232,7 +1232,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `start(timeout=60.0, arguments='')` | 2-tuple | Arguments are passed on to the game; `-debug_mode` opens the console. That flag belongs to |
+| `start(timeout=60.0, arguments='')` | 2-tuple | Start the game with these arguments, `-debug_mode` opening the console, a flag of research and |
 
 ## tools\ck3\states.py
 *Play states: wait until a game is up, save it, type into the console, play someone else.*
@@ -1241,9 +1241,9 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `wait(pid)` | str | 'game' once a game is on screen, 'menu' on the main menu, 'setup' on the setup screen of a |
 | `save(pid, suffix='')` | value | Save through the pause menu; the name of the new save comes back. |
-| `console(pid, command)` | value | Type one command into the console and shut it again, with the checks of |
+| `console(pid, command)` | value | Type one command into the console with the checks of `gamecontrol.Game.command`, shut it |
 | `holder(save_name, title)` | value | The running number of whoever holds the title, out of a save of that game. |
-| `new(pid, title, suffix='')` | 2-tuple | From the setup screen: start at random, play the holder of the title, save. Both saves. |
+| `new(pid, title, suffix='')` | 2-tuple | From the setup screen, start at random, play the holder of the title, and save both, `suffix` |
 | `main()` | nothing | - |
 
 ## tools\ck3\switches.py
@@ -1251,7 +1251,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `literal_frames(paired)` | value | Icon -> the frame its gui file writes as a number. Hidden ones count: the frame is set when |
+| `literal_frames(paired)` | value | Icon -> the frame its gui file writes as a number, hidden ones too, since the frame is set |
 | `anchor(literal, own, behind)` | value | (where a widget points at what it draws, where an icon keeps its frame behind that). |
 | `switch_place(own, far)` | value | (the byte of a check button that says checked, where a button keeps its frame behind its |
 | `derive_places(game)` | 4-tuple | (picture, icon frame, button frame, checked) of the running game, with the character window |
@@ -1263,11 +1263,11 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `entries(text)` | iterator | Every top-level `key = { ... }`: its key, its first-level `key = value` pairs, and the keys of |
-| `event_files()` | value | Every event file the engine loads, as (layer, virtual, full). Unlike the databases in |
+| `event_files()` | value | Every event file the engine loads, as (layer, virtual, full), subfolders included. |
 | `read(branch)` | iterator | Every entry of a folder, as the engine merges it, with the file it comes from. |
 | `events()` | value | Window -> how many events a player sees in it. |
 | `messages()` | dict | Message type -> its place, whether it pauses by default, its group, and its messages. |
-| `unnamed(kinds, settings)` | list | The message types a player's own settings (`messagetypes_custom.txt`, as text) do not name. A |
+| `unnamed(kinds, settings)` | list | The message types a player's own settings (`messagetypes_custom.txt`, as text) do not name, |
 | `interactions()` | value | What the recipient of an interaction the AI can send gets, -> the interactions. |
 | `warnings()` | value | Important action type -> its actions; an `alert` stands in the top bar, `action` in the list |
 | `main()` | nothing | - |
@@ -1321,7 +1321,7 @@ returns a pair, passed on as one thing, costs a run.
 | `capture(pid, name)` | dict | The window as pixels and everything the recogniser reads in it, refused when smaller than the |
 | `confirmed(tree, lines, size)` | 3-tuple | (text boxes that should be on screen, how many the recogniser reads back, how many lie outside |
 | `settled(nodes, address)` | value | The tree with the window at `address` as it stands once it stopped moving, an animation taken |
-| `record_window(game, name, nodes, header, route, attempts, file, started, views)` | dict | Everything this project can read of one drawn window, plus a capture. It stays open. |
+| `record_window(game, name, nodes, header, route, attempts, file, started, views)` | dict | Everything this project can read of one drawn window, plus a capture, leaving it open. |
 
 ## tools\ck3\windowroutes.py
 *The routes of the window map, per window how it opens, and every window the gui files declare.*
@@ -1341,7 +1341,7 @@ returns a pair, passed on as one thing, costs a run.
 | `partial(line, text)` | value of float | How much of `line` is found in one stretch of `text`, 0 to 1. |
 | `carried(line, texts)` | bool of value | Do these texts carry this recognised line - inside one, made up of several, or nearly one? |
 | `judged(record, found, says)` | value | The recognised lines of one record, sorted by the counting rule above. |
-| `unseen(record, found)` | 3-tuple | (units the recogniser reads back at their place, units too short to judge, the others): the |
+| `unseen(record, found)` | 3-tuple | (units the recogniser reads back at their place by the rule of `judged` turned round, units |
 | `around(verdicts)` | set | The lines without a widget that stand at one place in `EVERYWHERE` windows or more. |
 | `said_not_seen(wanted, tables)` | nothing | Print, per record along a player's route or per window named, what the reader says that |
 | `main()` | nothing | - |
@@ -1358,7 +1358,7 @@ returns a pair, passed on as one thing, costs a run.
 | `main()` | nothing | - |
 
 ## tools\nvda\check_speech_by_ear.py
-*Speech layer checked by ear. It announces itself; you need not read along.*
+*Speech layer checked by ear in three rounds of one thing each, queue, replace and braille,*
 
 | call | returns | does |
 |---|---|---|

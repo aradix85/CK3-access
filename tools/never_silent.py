@@ -57,7 +57,7 @@ class _Enough(Exception):
 
 
 def _raises(call: Callable[[], object], expected: type[BaseException]) -> bool:
-    """Does `call` raise `expected`? Here that exception is the outcome the proof wants."""
+    """Does `call` raise `expected`, the outcome the proof wants?"""
     try:
         call()
     except expected:

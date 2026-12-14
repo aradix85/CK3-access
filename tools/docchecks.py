@@ -17,8 +17,8 @@ NOT_OURS = {'git': 'a program', 'effect': "the game's own console"}
 
 
 def _documents() -> list[str]:
-    """The markdown in the project root, in `brief\\` and the commands under `.claude\\skills`. On a
-    clone only the first is there."""
+    """The markdown in the project root, in `brief\\` and the commands under `.claude\\skills`, of
+    which a clone holds only the first."""
     return sorted(glob.glob(os.path.join(paths.PROJECT, '*.md'))
                   + glob.glob(os.path.join(paths.PROJECT, 'brief', '*.md'))
                   + glob.glob(os.path.join(paths.PROJECT, '.claude', 'skills', '*', 'SKILL.md')))

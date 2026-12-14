@@ -67,10 +67,10 @@ def test_closing_the_tooltips_only_changes_the_view_and_a_key_goes_in_once() -> 
 
 
 def test_after_a_patch_only_a_window_whose_keys_differ_is_named() -> None:
-    """A round writes one key in several rows, with where it went in, and older rounds wrote the
-    mouse button down; neither makes a window differ. On 1.21.1 the domicile stopped declaring its
-    own Escape and first tab, and that does (read 4 December 2026). A window that kept no key has
-    nothing for a round to press, as the empty shell `holding_tracks_view` since 1.21."""
+    """Only a window whose keys differ is named, not one with a key in several rows or a mouse button
+    an older round wrote, and not one that kept no key, as the empty shell `holding_tracks_view`.
+
+    On 1.21.1 the domicile stopped declaring its own Escape and first tab (4 December 2026)."""
     shut, back = row('close_window', ['GetVariableSystem.Clear']), row('go_back', ['OpenFromViewHistory'])
     kept = {'same': {'keys': [['go_back', 'B', 'nothing'], ['go_back_3', 'mb4', 'nothing'],
                               ['close_window', 'ESCAPE', 'shut the window'], ['go_back again', 'B', 'nothing']]},

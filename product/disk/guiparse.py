@@ -70,7 +70,7 @@ def parse(text: str) -> list[Entry]:
 
 
 def _block(found: list[Token], at: int, out: list[Entry]) -> tuple[int, list[Entry]]:
-    """Entries until the matching `}` or the end of the file. Returns where it stopped."""
+    """Entries until the matching `}` or the end of the file, and where it stopped."""
     while at < len(found):
         kind, body = found[at][0], found[at][1]
         if body == '}' and kind == 'punct':

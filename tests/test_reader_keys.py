@@ -99,10 +99,9 @@ def test_escape_is_always_the_games(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_a_key_the_window_shares_with_the_main_screen_presses_the_button_of_the_window(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """In the activity planner Alt+T is the travel option and on the main screen the culture
-    window, and the game opens the culture window. The window on top goes first: the reader
-    keeps the key and presses the button of the window; while its help is shown the key is the
-    game's again, and leaves the help."""
+    """A key the window on top shares with the main screen, Alt+T in the activity planner, presses
+    the button of the window, where the game would open the culture window, and while the help is
+    shown it is the game's again."""
     monkeypatch.setattr(hotkeys, '_BOUND', {'travel_option': 'alt+t', 'hud_culture': 'alt+T', 'close_window': 'ESCAPE',
                                             'pause': 'SPACE', 'confirm': 'RETURN', 'go_back_3': 'mb4'})
     alt_t = hotkeys.ALT | ord('T')
@@ -191,8 +190,8 @@ def test_shift_with_an_arrow_is_claimed_only_while_the_map_grid_is_open(monkeypa
 
 def test_right_opens_the_items_of_a_row_under_it_and_left_folds_them_away(monkeypatch: pytest.MonkeyPatch,
                                                                            heard: speech.Recorder) -> None:
-    """The menu of interactions folds each category's interactions into its row: "Diplomacy, 4
-    interactions" (measured 13 December 2026 on Harold). One row is open at a time."""
+    """Each category's interactions fold into its row, "Diplomacy, 4 interactions", one row open at a
+    time (13 December 2026, Harold)."""
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
     found = reader.Reader.__new__(reader.Reader)
     diplomacy: reading.Line = {'say': 'Diplomacy, 2 interactions', 'explain': None, 'inner': [

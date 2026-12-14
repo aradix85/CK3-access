@@ -50,8 +50,8 @@ def test_a_nameless_button_is_answered_for_by_its_parent() -> None:
 
 
 def test_every_onclick_fires_not_only_the_last() -> None:
-    """Measured 21 October 2026: a click and a shortcut fire every onclick of a block, in order.
-    The ledger's own shortcut button opens the ledger first and folds the menu after it."""
+    """A click and a shortcut fire every onclick of a block, in order, as the ledger's shortcut
+    button opens the ledger and then folds the menu (21 October 2026)."""
     first, second = "[ToggleGameView('ledger')]", "[GetVariableSystem.Clear( 'extra_buttons_expand' )]"
     source: guibuild.Node = {'type': 'button_normal', 'children': [],
                            'attrs': [('name', 'ledger_shortcut'), ('onclick', first), ('onclick', second)]}

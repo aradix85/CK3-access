@@ -805,7 +805,7 @@
  },
  {
   "name": "docstrings whose first paragraph is more than one sentence",
-  "claimed": 101,
+  "claimed": 0,
   "measure": "long_docstrings",
   "counting_rule": "module, class and function docstrings of the Python in codechecks.code_files whose first paragraph, up to the first empty line, holds codechecks.SENTENCE_END: a full stop, question or exclamation mark, then space and a capital, backtick, quote, bracket or asterisk; may only fall, to zero",
   "falls_only": true

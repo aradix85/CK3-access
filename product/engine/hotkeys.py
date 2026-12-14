@@ -45,7 +45,7 @@ SIGNS = {'+': 'PLUS', '-': 'MINUS', '=': 'EQUALS'}
 
 def shortcut_file() -> dict[str, str]:
     """Binding -> its keys as `game/gui/shortcuts.shortcuts` spells them, empty for a binding
-    without keys. Read at every call, so a patch that rebinds a key is followed."""
+    without keys, read at every call so that a patch that rebinds a key is followed."""
     text = pathlib.Path(os.path.join(paths.require('GAME'), 'game', 'gui', 'shortcuts.shortcuts')).read_text(encoding='utf-8-sig')
     return dict(re.findall(r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"([^"]*)"', text, re.MULTILINE))
 
@@ -62,9 +62,8 @@ def bound() -> dict[str, str]:
 
 
 def use_place(place: int | None) -> None:
-    """Publish where a button keeps the name of its shortcut, as the derivation holds it. None on
-    a game where it could not be found: then no button says a key, where a wrong place would say
-    a wrong one."""
+    """Publish where a button keeps the name of its shortcut, as the derivation holds it, None
+    where it could not be found, so that no button says a key rather than a wrong one."""
     global PLACE
     PLACE = place
 
@@ -97,8 +96,8 @@ NAMED_KEYS = {'TAB': 9, 'BACKSPACE': 8, 'RETURN': 13, 'ENTER': 13, 'ESCAPE': 27,
 
 
 def key_of(key: str) -> int:
-    """The virtual key for one key as the shortcut file or the map spells it: F1, c, 0, BACKSPACE.
-    A spelling it does not know raises KeyError, and the caller says which."""
+    """The virtual key for one key as the shortcut file or the map spells it, F1, c, 0, BACKSPACE,
+    or a KeyError for a spelling it does not know, which the caller says."""
     key = key.upper()
     if re.fullmatch(r'F\d{1,2}', key):
         return 0x6F + int(key[1:])
@@ -108,7 +107,7 @@ def key_of(key: str) -> int:
 
 
 def code(written_as: str) -> int:
-    """A key with what is held, as the hook reports it: `Ctrl+Down`, `alt+t`. KeyError for a
+    """A key with what is held, `Ctrl+Down` or `alt+t`, as the hook reports it, or a KeyError for a
     spelling it does not know, a mouse button among them."""
     *held, key = written_as.split('+')
     return key_of(key) + sum(HELD[part.upper()] for part in held)
@@ -124,9 +123,8 @@ def pressed(name: str) -> int | None:
 
 
 def spelled(written_as: str) -> str | None:
-    """A key as the shortcut file or `keys.json` writes it, as a player reads it: `ctrl+2` is
-    Ctrl+2, `RETURN` Enter, `shift+Q` Shift+Q. None for a binding without a key and for a mouse
-    button."""
+    """A key as the shortcut file or `keys.json` writes it, as a player reads it, `ctrl+2` as
+    Ctrl+2 and `RETURN` as Enter, or None for a binding without a key and for a mouse button."""
     parts = ['+'] if written_as == '+' else written_as.split('+')
     if not written_as or any(part.lower() in NO_KEY for part in parts):
         return None
@@ -134,10 +132,9 @@ def spelled(written_as: str) -> str | None:
 
 
 def key_word(part: str) -> str:
-    """One key, as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`;
-    a letter, a digit and F1 to F24 as they are written, and a name the file does not know with
-    its first letter a capital. Until 13 December 2026 every name but eight was said that way, so
-    the shortcut file's bindings on a numpad digit, `_kp_1`, would have been "Kp_1"."""
+    """One key as the language file says it, `key_RETURN`, a digit of the numpad `key_KP_digit`, a
+    letter, a digit and F1 to F24 as they are written, and a name the file does not know with its
+    first letter a capital."""
     name = SIGNS.get(part, part.upper())
     if wording.has(f'key_{name}'):
         return wording.say(f'key_{name}')
@@ -177,10 +174,9 @@ def said(names: Iterable[str]) -> str:
 
 
 def words(name: str) -> str:
-    r"""What a shortcut of the game does, by the name the game gives it: `tab_2` is tab 2,
-    `close_window` closes the window. The game names its shortcuts nowhere in words
-    (`brief\invoer.md`, waar de betekenis vandaan komt), so a name the language file does not
-    know is said as it is, with spaces for its underscores."""
+    r"""What a shortcut of the game does, by the name the game gives it, `tab_2` as tab 2, and a
+    name the language file does not know as it is with spaces for its underscores, since the game
+    names its shortcuts nowhere in words (`brief\invoer.md`, waar de betekenis vandaan komt)."""
     base, number = re.fullmatch(r'(.*?)(?:_(\d+))?', name).groups()     # type: ignore[union-attr]
     if wording.has(f'shortcut_{base}'):
         return wording.say(f'shortcut_{base}', number=number or '').strip()

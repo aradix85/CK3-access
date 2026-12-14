@@ -57,22 +57,11 @@ def look(root: int, pid: int, window_classes: set[int]) -> tuple[widgettree.Node
 
 
 def press(nodes: widgettree.Nodes, scales: geometry.Scales, classes: dict[int, str | None], name: str) -> str | None:
-    """Click the widget with this name that is really on screen. Returns None, or why not.
+    """Click the copy of the widget with this name that `click.on_screen` finds on screen: None, or
+    why none of them, since this route may never become a hard kill.
 
-    **Taking the first widget with the right name is what broke this.** Measured 20 September
-    2026: after an aborted window round the pause menu was drawn and this still reported three
-    times over that the confirmation never came up. A name is not an address - `GUI.CreateWidget`
-    leaves a parked second window object of the same name behind, and a posted click lands on
-    whatever lies on top rather than on what you pointed at. `click.on_screen` asks both
-    questions per copy: alpha along the parent chain, clipping, a size, a middle inside the
-    drawing area, the state byte along the chain (the game hiding it, or its window not drawn), and
-    whether a window later in the tree lies over its middle. The copy that answers None is the one
-    on screen.
-
-    **A refusal carries the reason**, because a shutdown route that says only "it did not work"
-    leaves the game standing with nothing to go on - and this is the one route that may never be
-    replaced by a hard kill.
-    """
+    Taking the first widget of the name clicked a parked copy, and the confirmation never came up
+    (20 September 2026)."""
     found = [a for a, k in nodes.items() if k[6] == name]
     if not found:
         return f'there is no widget called {name}'
@@ -137,8 +126,8 @@ def log_says_quit(moment: float) -> bool:
 
 
 def gone() -> bool:
-    """Wait until the channel stops answering, which is the game being gone. It asks `alive`,
-    because here the link disappearing is what success looks like."""
+    """Wait until the channel stops answering, asked through `alive`, since the game being gone is
+    success here."""
     seconds: int = 40
     for _ in range(seconds):
         if not channel.alive():
@@ -149,9 +138,8 @@ def gone() -> bool:
 
 
 def shut_console(root: int) -> None:
-    """The console draws the developers' toolbar, and over the pause menu that toolbar covers Exit
-    to Desktop: measured 21 October 2026 on 1.20.1.2, after a console round of the harvest, which
-    ends with the console open. Its key shuts it, as in `gamecontrol.Game.set_console`."""
+    """Shut the console with its key, as `gamecontrol.Game.set_console` does, since its toolbar
+    covers Exit to Desktop over the pause menu (21 October 2026, 1.20.1.2)."""
     if not gamecontrol.console_drawn(widgettree.widgets(root)):
         return
     channel.ask('sendkey 192')

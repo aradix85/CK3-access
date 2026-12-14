@@ -14,7 +14,7 @@ _psapi = ctypes.WinDLL('psapi', use_last_error=True)
 
 
 def module_base(number: int) -> int:
-    """Where ck3.exe is loaded. The vtable addresses from the exe are relative to it."""
+    """Where ck3.exe is loaded, the base the vtable addresses from the exe are relative to."""
     handle = memory.kernel32.OpenProcess(0x0410, False, number)
     if not handle:
         raise OSError(f'cannot open the game process: {int(number)}')

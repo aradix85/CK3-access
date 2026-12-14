@@ -67,9 +67,9 @@ def entries(text: str) -> Iterator[Entry]:
 
 
 def event_files() -> list[tuple[str, str, str]]:
-    """Every event file the engine loads, as (layer, virtual, full). Unlike the databases in
-    `common`, the events folder has subfolders, and most events sit in them: the top level alone held
-    523 of them (counted 9 November 2026)."""
+    """Every event file the engine loads, as (layer, virtual, full), subfolders included.
+
+    The top level alone held 523 of them, most events sitting deeper (9 November 2026)."""
     layers = [('game', os.path.join(paths.require('GAME'), 'game', 'events'))]
     layers += [('mod', os.path.join(folder, 'events')) for folder in paths.mod_folders()]
     found: list[tuple[str, str, str]] = []
@@ -110,10 +110,11 @@ def messages() -> dict[str, dict[str, str | bool | int]]:
 
 
 def unnamed(kinds: Iterable[str], settings: str) -> list[str]:
-    """The message types a player's own settings (`messagetypes_custom.txt`, as text) do not name. A
-    patch adds types, and those come where the game puts them by default, not where the player put
-    the rest: on 1.21 fifteen, feed or toast without a pause, beside 195 set to a popup that pauses
-    (found 30 November 2026)."""
+    """The message types a player's own settings (`messagetypes_custom.txt`, as text) do not name,
+    which a patch adds where the game puts them by default.
+
+    On 1.21 fifteen came as feed or toast without a pause beside 195 popups that pause (30 November
+    2026)."""
     named = {name for _, _, blocks in entries(settings) for name in blocks}
     return [kind for kind in kinds if kind not in named]
 
