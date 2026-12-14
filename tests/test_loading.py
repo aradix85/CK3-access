@@ -5,7 +5,7 @@ below is one shape `tools\\check.py` must let through or report, written to a fi
 """
 import pathlib
 
-from tools import check
+from tools import codechecks
 
 DEFINES = '''"""A module."""
 import os
@@ -29,7 +29,7 @@ if __name__ == '__main__':
 def found(tmp_path: pathlib.Path, source: str) -> list[str]:
     path = tmp_path / 'script.py'
     path.write_text(source, encoding='utf-8')
-    return check.loading_work([str(path)])
+    return codechecks.loading_work([str(path)])
 
 
 def test_a_module_that_only_defines_passes(tmp_path: pathlib.Path) -> None:
@@ -43,4 +43,4 @@ def test_work_at_the_top_level_is_reported(tmp_path: pathlib.Path) -> None:
 
 
 def test_every_script_of_the_project_only_defines() -> None:
-    assert check.loading_work(check.scripts()) == []
+    assert codechecks.loading_work(codechecks.scripts()) == []

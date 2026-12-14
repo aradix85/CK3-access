@@ -694,46 +694,71 @@ returns a pair, passed on as one thing, costs a run.
 | `read_box_conf(screenshot, x, y, width, height)` | 2-tuple | Returns (text, confidence) of one box. |
 
 ## tools\check.py
-*Recomputes the checkable numbers in the documentation and reports what has drifted.*
+*Recomputes the checkable numbers of the documents and reports what drifted, after the checks of*
 
 | call | returns | does |
 |---|---|---|
+| `quoted_numbers(claims, measured)` | 3-tuple | Claims a document repeats, checked against the file that repeats them, a quoting file |
+| `raised(claims)` | list | The counters that may only fall and stand higher than in the last commit of `reports\claims.json`. |
+| `stale_reports()` | list of value | A report drawn from the harvest that describes another harvest than the one on disk: the |
+| `main(all_of_them)` | value | The checks that need nothing but this repository first, then the claims, which stop at the |
+
+## tools\codechecks.py
+*The checks of the code: which files are code and which the repository holds, what loading a*
+
+| call | returns | does |
+|---|---|---|
+| `ignored(relative)` | value | Does `.gitignore` exclude this path, as `git init` asks it, the file read once? |
+| `repo_files()` | value | Counts what a `git init` would take into the repo: everything .gitignore does not exclude. |
+| `code_files()` | list | Every file of code the repository holds: the Python of the product, the tools and the tests, and the C++ of the DLL. |
+| `long_files()` | value | How many files of code are longer than `LONGEST` lines. |
+| `long_docstrings()` | value | How many docstrings of the Python code have a first paragraph of more than one sentence. |
+| `python_in(*folders)` | value | Every Python file under these folders of the project. |
+| `scripts()` | value | Every Python file of the product, the tools and the tests. |
+| `loading_work(files)` | value | Every statement at the top level of these files that does work as the file is loaded, where |
+
+## tools\docchecks.py
+*The checks of the documents: every path and channel command they name exists, every script*
+
+| call | returns | does |
+|---|---|---|
+| `channel_commands()` | value | Every command the DLL accepts, read out of its dispatch chain. |
+| `channel_names()` | 2-tuple | Command names the documents claim, checked against the DLL both ways: a backticked phrase of |
+| `document_paths()` | 2-tuple | Every project path a document names, checked against the disk, a bare name with an |
+| `script_runs()` | 2-tuple | How the documents and the scripts say to start a script, checked against the packages: a |
+| `changelog_size()` | value | Entries of CHANGELOG.md that are too long, lines that are no entry, and days with too many. |
+
+## tools\gamemeasures.py
+*The measures of the claims about the game: its executable, gui files, databases, map and*
+
+| call | returns | does |
+|---|---|---|
+| `type_names_in_exe()` | value | - |
+| `widget_vtables()` | value | - |
+| `gui_merged(with_mods)` | value | Gui files as the engine sees them: the three layers merged, mods on top. |
+| `gui_templates(scope)` | value | Templates in the merged set, `global` for `type` and `template`, else `local_type` and |
+| `gui_windows()` | value | - |
+| `gui_dlc(what)` | value | How the gui set gates content behind an expansion, over the merged files: `checks`, or the |
+| `database_entries(kind, what)` | value | Entries of one of the game's databases as the engine merges them, `keys`, or those |
+| `cultures_numbered(save)` | value | Cultures whose number in this save is their place in the file order, for a save named |
+| `unseen_texts(what)` | value | Texts in the harvest that are in the tree but not on the screen: `texts` the text boxes with |
+| `mod_windows(part)` | value | Windows in the map whose gui file is not part of the game itself, which has to stay zero. |
+| `map_layer(what)` | value | A count of the static map layer, recomputed from the game files, all held after the first call. |
+| `shortcuts(what)` | value | How many key bindings the game defines, by kind: all, named, unbound, plain, or with a |
+| `shortcut_words(what)` | value | How far a shortcut can be given a meaning from disk: the bindings a widget declares, those a |
+
+## tools\measures.py
+*The measures of the claims that need nothing but this disk: sizes, lines, files, JSON and the harvest.*
+
+| call | returns | does |
+|---|---|---|
+| `expanded(part)` | value | Placeholders instead of absolute paths, so a claim is not tied to one machine, `<workshop>` |
 | `bytes_of(part)` | value | - |
 | `lines_of(part)` | value | - |
 | `files_in(part, pattern)` | value | - |
 | `json_field(part, *keys)` | value | - |
 | `json_keys(part, *skip)` | value | - |
-| `type_names_in_exe()` | value | - |
-| `widget_vtables()` | value | - |
-| `channel_commands()` | value | Every command the DLL accepts, read out of its dispatch chain. |
-| `channel_names()` | 2-tuple | Command names the documents claim, checked against the DLL - both directions. |
-| `gui_merged(with_mods)` | value | Gui files as the engine sees them: the three layers merged, mods on top. |
-| `gui_templates(scope)` | value | Templates in the merged set. `type` and `template` are global, `local_type` and |
-| `gui_windows()` | value | - |
-| `gui_dlc(what)` | value | How the gui set gates content behind an expansion, counted over the merged files. |
-| `database_entries(kind, what)` | value | Entries of one of the game's databases, merged the way the engine merges them. |
-| `cultures_numbered(save)` | value | Cultures whose number in this save is their place in the file order. |
-| `ignored(relative)` | value | Does `.gitignore` exclude this path? The same question `git init` asks. |
-| `repo_files()` | value | Counts what a `git init` would take into the repo: everything .gitignore does not exclude. |
-| `unseen_texts(what)` | value | Texts in the harvest that are in the tree but not on the screen. |
-| `document_paths()` | 2-tuple | Every project path named in a document, checked against the disk. |
-| `mod_windows(part)` | value | Windows in the map whose gui file is not part of the game itself. |
-| `harvest_total(part, field)` | value | A number summed over the harvest records: how big the round was, and how good. |
-| `map_layer(what)` | value | A count of the static map layer, recomputed from the game files. |
-| `shortcuts(what)` | value | How many key bindings the game defines, counted by kind. |
-| `shortcut_words(what)` | value | How far a shortcut can be given a meaning from disk alone. |
-| `code_files()` | list | Every file of code the repository holds: the Python of the product, the tools and the tests, and the C++ of the DLL. |
-| `long_files()` | value | How many files of code are longer than `LONGEST` lines. |
-| `long_docstrings()` | value | How many docstrings of the Python code have a first paragraph of more than one sentence. |
-| `quoted_numbers(claims, measured)` | 3-tuple | Claims that a document repeats, checked against the file that repeats them. |
-| `script_runs()` | 2-tuple | How the documents and the scripts themselves say to start a script, checked against the package. |
-| `python_in(*folders)` | value | Every Python file under these folders of the project. |
-| `scripts()` | value | Every Python file of the product, the tools and the tests. |
-| `loading_work(files)` | value | Every statement at the top level of these files that does work as the file is loaded. |
-| `raised(claims)` | list | The counters that may only fall and stand higher than in the last commit of `reports\claims.json`. |
-| `changelog_size()` | value | Entries of CHANGELOG.md that are too long, lines that are not one entry, and days with too many. |
-| `stale_reports()` | list of value | A report drawn from the harvest that describes another harvest than the one on disk. |
-| `main(all_of_them)` | value | The checks that need nothing but this repository first, then the claims, which stop at the |
+| `harvest_total(part, field)` | value | A number summed over the harvest records: the windows opened, or a field such as `boxes` |
 
 ## tools\never_silent.py
 *The proof behind the beta gate: a failure speaks instead of falling silent.*
