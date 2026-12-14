@@ -7,7 +7,16 @@ import time
 
 from product.disk import guimap
 from product.engine import channel, click, hotkeys, memory, onscreen, vtablemap, widgettree
-from tools.ck3 import gamecontrol, shortcutround, windowkeys, windowroutes
+from tools.ck3 import (
+    chainstep,
+    gamecontrol,
+    harvestrecord,
+    roundguard,
+    shortcutround,
+    windowkeys,
+    windowopen,
+    windowroutes,
+)
 
 
 def shown_texts(game: gamecontrol.Game, name: str, text_classes: set[int]) -> tuple[str, ...] | None:
@@ -98,11 +107,11 @@ def window_keys_round(game: gamecontrol.Game, names: list[str],
 
     A window built by `GUI.CreateWidget` takes none of its own keys: five such windows did
     nothing on any key (22 October 2026, Ghur played)."""
-    from tools.ck3 import hand, harvest  # both import this module
+    from tools.ck3 import hand  # it imports this module
     click.game_classes = game.window_classes      # a click asks what lies over its button
     with open(windowroutes.OUT, encoding='utf-8') as file:
         on_disk: dict[str, windowroutes.Route] = json.load(file)['windows']
-    windows = {**harvest.click_routes(on_disk), **{n: r for n, r in on_disk.items() if r.get('shortcut')},
+    windows = {**windowopen.click_routes(on_disk), **{n: r for n, r in on_disk.items() if r.get('shortcut')},
                **by_hand}
     tables = guimap.tables()
     # The hand route a record keeps goes before a chain from the files: it is the one that opened the
@@ -110,15 +119,15 @@ def window_keys_round(game: gamecontrol.Game, names: list[str],
     # failed where the hand route opened it (measured 9 November 2026 on Harold).
     hands: dict[str, tuple[str, str, list[hand.Step]]] = {}
     for name in set(names) - set(windows):
-        path = pathlib.Path(harvest.OUT, name + '.json')
+        path = pathlib.Path(harvestrecord.OUT, name + '.json')
         if path.exists():
-            record: harvest.Record | harvest.Refused = json.loads(path.read_text(encoding='utf-8'))
+            record: harvestrecord.Record | harvestrecord.Refused = json.loads(path.read_text(encoding='utf-8'))
             walked = hand.route_of(record['route'], name) if record['opened'] else None
             if walked and walked[2]:
                 hands[name] = walked
             elif walked:
                 windows[name] = windowroutes.pressed(walked[1])
-    chains = harvest.player_chains([n for n in names if n not in windows and n not in hands], set(windows), tables)
+    chains = chainstep.player_chains([n for n in names if n not in windows and n not in hands], set(windows), tables)
     back: windowroutes.Route = {'click': True}       # shut on Escape until the bare screen is back
     bound = {n: k for n, k in hotkeys.shortcut_file().items() if k.strip()}
     plan = windowkeys.window_bindings()
@@ -133,17 +142,17 @@ def window_keys_round(game: gamecontrol.Game, names: list[str],
         return texts
 
     def to_bare(why: str) -> None:
-        if not harvest.close_window(game, back, baseline):
+        if not windowopen.close_window(game, back, baseline):
             raise SystemExit(f'{why}, and the bare screen did not come back; shut it by hand')
 
     def open_along(name: str) -> bool:
         """Open `name` along its player route; True once it is drawn, else the bare screen back."""
         if name in hands:
             source, how, steps = hands[name]
-            if (harvest.open_window(game, source, windowroutes.pressed(how), baseline)[0] is not None
+            if (windowopen.open_window(game, source, windowroutes.pressed(how), baseline)[0] is not None
                     and hand.walk(game, source, steps, f'hand: {how}', tables, lambda *_: None) is None):
                 return True
-        elif harvest.open_along(game, name, windows, chains, baseline, tables)[0] is not None:
+        elif chainstep.open_along(game, name, windows, chains, baseline, tables)[0] is not None:
             return True
         to_bare(f'{name} did not open')
         return False
@@ -207,7 +216,7 @@ def window_keys_round(game: gamecontrol.Game, names: list[str],
                     raise SystemExit(f'after {keys} in {name} the state did not come back')
             before = drawn_texts(name)
         out[name] = results
-        if not harvest.close_window(game, windows.get(name, back), baseline):
+        if not windowopen.close_window(game, windows.get(name, back), baseline):
             raise SystemExit(f'after {name} the state did not come back; shut it by hand')
-        harvest.require_pause(game, f'after {name}')
+        roundguard.require_pause(game, f'after {name}')
     return out

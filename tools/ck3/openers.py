@@ -19,7 +19,7 @@ from product import paths, terminal
 from product.disk import guimap
 from product.engine import click, onscreen, widgettree
 from tools.ck3 import buttonpress, chaingoals, gamecontrol, viewbuttons
-from tools.ck3.harvest import free_memory, game_date, require_pause
+from tools.ck3.roundguard import free_memory, game_date, require_pause
 
 USAGE = ('usage: python -m tools.ck3.openers <pid> [--beside | <button> <button> ...], '
          'or <pid> --chain <window> <target>')

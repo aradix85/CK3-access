@@ -15,7 +15,7 @@ comes up. An icon in the top bar is clicked, and the window it brings up is reco
 the clock was still running when the icon came. A window the game shows by itself is recorded when
 it has no record from a player route yet. Then every window beyond the bare screen is answered -
 an event with its first option, a request with its reject button, which takes its icon away - and
-the rest is shut with Escape (`harvest.close_window`); an icon its window leaves standing, as the
+the rest is shut with Escape (`windowopen.close_window`); an icon its window leaves standing, as the
 result of a war does, goes with a right click. An event holds the date with the clock
 running until it is answered, so answering is what keeps the date moving.
 
@@ -54,10 +54,13 @@ from tools.ck3 import (
     chaingoals,
     clickmap,
     gamecontrol,
-    harvest,
+    harvestrecord,
     keyround,
+    roundguard,
     shortcutround,
     windowkeys,
+    windowopen,
+    windowrecord,
     windowroutes,
 )
 
@@ -246,7 +249,7 @@ def answer(game: gamecontrol.Game, baseline: set[str], tables: guimap.Tables) ->
                 break
         idle = 0 if answered else idle + 1
         time.sleep(2.0)
-    if not harvest.close_window(game, {'click': True}, baseline):
+    if not windowopen.close_window(game, {'click': True}, baseline):
         raise SystemExit(f"the state did not come back: {', '.join(sorted(game.state()[2] - baseline))} still drawn")
 
 
@@ -254,7 +257,7 @@ def main() -> None:
     if len(sys.argv) < 4:
         raise SystemExit(__doc__)
     pid, speed, minutes = int(sys.argv[1]), sys.argv[2], float(sys.argv[3])
-    out = paths.WORK if '--try' in sys.argv else harvest.OUT
+    out = paths.WORK if '--try' in sys.argv else harvestrecord.OUT
     war = '--war' in sys.argv
     goals = [a for a in sys.argv[4:] if not a.startswith('--')]
     game = gamecontrol.Game(pid)
@@ -262,7 +265,7 @@ def main() -> None:
     if hud.running(game.tree()):
         raise SystemExit('the clock is running: pause the game first')
     tables = guimap.tables()
-    windows: dict[str, windowroutes.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
+    windows: dict[str, windowroutes.Route] = json.loads(pathlib.Path(harvestrecord.MAP).read_text(encoding='utf-8'))['windows']
     # Escape shuts no event, so one standing at the start would count as the bare screen.
     drawn = game.bare()
     baseline = {window for window in drawn if option(game, window, tables) is None}
@@ -271,32 +274,32 @@ def main() -> None:
     recorded: set[str] = set()
 
     def record(window: str, nodes: widgettree.Nodes, route: str, started: float) -> None:
-        header = harvest.header(game, baseline)
+        header = windowrecord.header(game, baseline)
         if header['player'] != player:
             # Around the end of a war the six places disagreed once and agreed again at the next
             # question (measured 4 November 2026 on Harold).
             time.sleep(1.0)
-            header = harvest.header(game, baseline)
+            header = windowrecord.header(game, baseline)
             if header['player'] != player:
                 raise SystemExit(f"the player is no longer {int(player)} but {header['player_name']} ({int(header['player'])})")
-        found = harvest.record_window(game, window, nodes, header, route, 1,
+        found = windowrecord.record_window(game, window, nodes, header, route, 1,
                                        (windows.get(window) or {}).get('file'), started, [])
         path = os.path.join(out, window + '.json')
-        if out == harvest.OUT and os.path.exists(path):
+        if out == harvestrecord.OUT and os.path.exists(path):
             aside = os.path.join(paths.PROJECT, 'harvest-{}-{}replaced'.format(
-                time.strftime('%Y-%m-%d'), '' if harvest.player_record(window) else 'console-'))
+                time.strftime('%Y-%m-%d'), '' if harvestrecord.player_record(window) else 'console-'))
             os.makedirs(aside, exist_ok=True)
             os.replace(path, os.path.join(aside, window + '.json'))
         pathlib.Path(path).write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding='utf-8')
         recorded.add(window)
         print(f"{window}: {int(found['widgets'])} widgets, {int(found['confirmed'])}/{int(found['boxes'])} "
               f'text boxes confirmed; {route}')
-        if out == harvest.OUT:
+        if out == harvestrecord.OUT:
             windowkeys.store_window_keys(pid, {window: keyround.keys_in_place(game, window)})
 
     def wanted(window: str) -> bool:
-        return window not in recorded and (out != harvest.OUT or window in goals
-                                           or not harvest.player_record(window))
+        return window not in recorded and (out != harvestrecord.OUT or window in goals
+                                           or not harvestrecord.player_record(window))
 
     def done() -> bool:
         """Every window named is recorded. Asked before the clock is started again: answering
@@ -313,12 +316,12 @@ def main() -> None:
     try:
         set_clock(game, True, baseline)
         while time.time() < deadline and not done():
-            if harvest.free_memory() < harvest.FREE_MEMORY_FLOOR:
-                raise SystemExit(f'{harvest.free_memory():.1f} GB free, below the floor of {harvest.FREE_MEMORY_FLOOR:.1f}')
+            if roundguard.free_memory() < roundguard.FREE_MEMORY_FLOOR:
+                raise SystemExit(f'{roundguard.free_memory():.1f} GB free, below the floor of {roundguard.FREE_MEMORY_FLOOR:.1f}')
             channel.ask('hello')
             nodes, _, drawn = game.state()
             if not war and at_war(nodes):
-                raise SystemExit(f'{harvest.game_date(nodes)}: the player is at war; end it, or run with --war')
+                raise SystemExit(f'{roundguard.game_date(nodes)}: the player is at war; end it, or run with --war')
             icons = request_icons(game, nodes)
             standing = len(hud.icons_in(nodes, hud.REQUESTS))
             fresh = drawn - baseline
@@ -326,7 +329,7 @@ def main() -> None:
                            for s in [map_spot(game, nodes, g)] if s), None)
             if on_map and not icons and not fresh:
                 window, (x, y) = on_map
-                date = harvest.game_date(nodes)
+                date = roundguard.game_date(nodes)
                 set_clock(game, False)
                 started = time.time()
                 channel.ask(f'mouse {x} {y}')
@@ -348,11 +351,11 @@ def main() -> None:
                 elif stood is None:
                     stood = time.time()
                 elif time.time() - stood > IDLE:
-                    print(f'{harvest.game_date(nodes)}: the clock stood {IDLE} seconds with nothing open; started again')
+                    print(f'{roundguard.game_date(nodes)}: the clock stood {IDLE} seconds with nothing open; started again')
                     set_clock(game, True, baseline)
                     stood = None
                 continue
-            date, ran = harvest.game_date(nodes), hud.running(nodes)
+            date, ran = roundguard.game_date(nodes), hud.running(nodes)
             came = (f"the clock {'running' if ran else 'stopped'} as it came" if not (icons and earlier)
                     else 'standing before the clock ran')
             waited = f', {time.time() - stood:.1f} seconds after it stopped' if stood else ''
@@ -388,7 +391,7 @@ def main() -> None:
                 break
         else:
             raise SystemExit('the clock is not stopped by hand: something stood at every try')
-        print(f"stopped on {harvest.game_date(game.tree())}; recorded {', '.join(sorted(recorded)) or 'nothing'} into {out}")
+        print(f"stopped on {roundguard.game_date(game.tree())}; recorded {', '.join(sorted(recorded)) or 'nothing'} into {out}")
 
 
 if __name__ == '__main__':

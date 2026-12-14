@@ -1,4 +1,4 @@
-"""`harvest.unpaused` without the game: a date that stands is not a clock that stands.
+"""`roundguard.unpaused` without the game: a date that stands is not a clock that stands.
 
 On 3 December 2026 five hand routes on Vitale Faliero each began on a date that a message held:
 the message pauses with the icon of a stop by hand, the Escape that brings a round to its bare
@@ -12,7 +12,7 @@ import pytest
 
 from product.engine import widgettree
 from product.reader import hud
-from tools.ck3 import gamecontrol, harvest
+from tools.ck3 import gamecontrol, roundguard
 
 DATE = '12th of May, 1067 AD'
 
@@ -34,7 +34,7 @@ class Standing:
 def unpaused(dates: list[str], drawn: set[str], by_hand: bool, monkeypatch: pytest.MonkeyPatch) -> str | None:
     monkeypatch.setattr(time, 'sleep', lambda _: None)
     monkeypatch.setattr(hud, 'stopped_by_hand', lambda _: by_hand)
-    return harvest.unpaused(cast(gamecontrol.Game, Standing(dates, drawn)))
+    return roundguard.unpaused(cast(gamecontrol.Game, Standing(dates, drawn)))
 
 
 def test_a_clock_stopped_by_hand_with_a_date_that_stands_is_paused(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -42,7 +42,7 @@ def test_a_clock_stopped_by_hand_with_a_date_that_stands_is_paused(monkeypatch: 
 
 
 def test_a_message_that_holds_the_date_is_no_pause(monkeypatch: pytest.MonkeyPatch) -> None:
-    why = unpaused([DATE, DATE], {harvest.MESSAGE}, True, monkeypatch)
+    why = unpaused([DATE, DATE], {roundguard.MESSAGE}, True, monkeypatch)
     assert why is not None and 'a message stands' in why
 
 
@@ -60,4 +60,4 @@ def test_a_round_stops_with_the_reason_and_where(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(time, 'sleep', lambda _: None)
     monkeypatch.setattr(hud, 'stopped_by_hand', lambda _: False)
     with pytest.raises(SystemExit, match='after trade_window: the clock is not stopped by hand'):
-        harvest.require_pause(cast(gamecontrol.Game, Standing([DATE], set())), 'after trade_window')
+        roundguard.require_pause(cast(gamecontrol.Game, Standing([DATE], set())), 'after trade_window')

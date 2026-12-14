@@ -4,7 +4,7 @@ from typing import cast
 
 from product.engine import recorded
 from product.reading import units
-from tools.ck3 import harvest, witness
+from tools.ck3 import harvestrecord, witness
 
 
 def widget(address: str, text: str | None, rect: list[float], parent: str = 'w') -> recorded.Harvested:
@@ -18,10 +18,10 @@ def unit(address: str, text: str) -> units.Unit:
             'state': None, 'explain': None, 'address': address, 'parent': 'w'}
 
 
-def record(tree: list[recorded.Harvested], lines: list[tuple[str, list[int]]]) -> harvest.Record:
+def record(tree: list[recorded.Harvested], lines: list[tuple[str, list[int]]]) -> harvestrecord.Record:
     window = widget('w', None, [100.0, 100.0, 400.0, 400.0], parent='root')
     window['class'] = 'Window'
-    return cast(harvest.Record, {'size': [1920, 1200], 'tree': [window, *tree],
+    return cast(harvestrecord.Record, {'size': [1920, 1200], 'tree': [window, *tree],
                                  'recognised': [{'text': text, 'rect': rect} for text, rect in lines]})
 
 
@@ -76,8 +76,8 @@ def test_a_line_of_a_paragraph_is_carried_and_another_text_is_not() -> None:
 
 
 def test_the_screen_around_the_windows_is_what_three_of_them_show_at_one_place() -> None:
-    date = cast(harvest.Recognised, {'text': '21st of April, 868 AD', 'rect': [1538, 1172, 176, 26]})
-    tooltip = cast(harvest.Recognised, {'text': 'Click to view', 'rect': [300, 400, 100, 22]})
+    date = cast(harvestrecord.Recognised, {'text': '21st of April, 868 AD', 'rect': [1538, 1172, 176, 26]})
+    tooltip = cast(harvestrecord.Recognised, {'text': 'Click to view', 'rect': [300, 400, 100, 22]})
     verdicts = {name: cast(witness.Verdict, {'no_widget': [date] + [tooltip] * (name == 'a')}) for name in 'abc'}
     assert witness.around(verdicts) == {(witness.flat(date['text']), 76, 58)}
 

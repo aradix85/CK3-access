@@ -10,7 +10,7 @@ runs, so it cannot age the way a list kept by hand does: on 24 October 2026 TE D
 199 windows without a player record, and covered most of the rest with one sentence.
 
 A window has a player record when its harvest record opened it along a key, a click, a chain, by
-hand, or because the game showed it by itself (`harvest.player_route`). The console builds a window
+hand, or because the game showed it by itself (`harvestrecord.player_route`). The console builds a window
 without its data context, so a record `GUI.CreateWidget` made does not count.
 
 **The group says how a player gets there, read off the files; the first that fits wins.**
@@ -40,7 +40,7 @@ for play too, and the report gives both reasons apart.
 not on disk: `OpenGameView('inventory')` names no window, and only a round that presses it sees
 which one comes up. So the report lists every view a button on disk opens that no round has
 reached yet, with the windows that carry such a button, and does not guess the window; a view a
-round reached comes with the windows it brought up (`harvest.reached_views`).
+round reached comes with the windows it brought up (`harvestrecord.reached_views`).
 
 Beside its group every window carries its state: a console record, a record of a window that did
 not open with the reason, drawn always (in every record's baseline), never tried with the reason
@@ -62,7 +62,7 @@ from product import paths, terminal
 from product.disk import guimap
 from product.engine import hotkeys
 from product.reading import pairing
-from tools.ck3 import chaingoals, harvest, windowkeys
+from tools.ck3 import chaingoals, harvestrecord, windowkeys
 
 REPORT = os.path.join(paths.REPORTS, 'missing.json')
 GROUPS = ('developer', 'multiplayer', 'decided', 'event', 'interaction', 'chain', 'no window route on disk')
@@ -182,7 +182,7 @@ def keys_not_pressed(played: set[str]) -> dict[str, list[str]]:
     return out
 
 
-def older_than_files(records: Mapping[str, harvest.Record | harvest.Refused]) -> dict[str, str]:
+def older_than_files(records: Mapping[str, harvestrecord.Record | harvestrecord.Refused]) -> dict[str, str]:
     """Window -> its player and route, for every opened player record whose gui file is newer than
     the record: a patch rewrote what the capture shows (her decision of 7 December 2026 to keep the
     harvest on the newest version). The file is the one that declares the window; a shared template
@@ -190,7 +190,7 @@ def older_than_files(records: Mapping[str, harvest.Record | harvest.Refused]) ->
     game = os.path.join(paths.require('GAME'), 'game')
     out = {}
     for window, record in sorted(records.items()):
-        if not record['opened'] or not harvest.player_route(record):
+        if not record['opened'] or not harvestrecord.player_route(record):
             continue
         written = os.path.getmtime(os.path.join(game, str(record['file'])))
         if time.strftime('%Y-%m-%d %H:%M', time.localtime(written)) > str(record['measured']):
@@ -208,20 +208,20 @@ def reckon() -> tuple[dict[str, dict[str, Missing]], dict[str, list[str]], dict[
     **A harvest can be older than the map**, and then it holds a window the game has dropped:
     1.21 renamed `succession_law_change_window`, and its record stopped this report at the first
     window it could not find on disk (24 November 2026). Such a record is named and left out."""
-    mapped: dict[str, dict[str, object]] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
-    every = harvest.records_on_disk()
+    mapped: dict[str, dict[str, object]] = json.loads(pathlib.Path(harvestrecord.MAP).read_text(encoding='utf-8'))['windows']
+    every = harvestrecord.records_on_disk()
     gone = sorted(set(every) - set(mapped))
     records = {window: record for window, record in every.items() if window in mapped}
     baseline: set[str] = set()
     for record in records.values():
         if record['opened']:
             baseline.update(record['baseline'])
-    played = {w for w, r in records.items() if harvest.player_route(r)}
+    played = {w for w, r in records.items() if harvestrecord.player_route(r)}
     keyed = {w for w, m in mapped.items() if m.get('shortcut')}
     routes = chaingoals.chain_routes(played | keyed, guimap.tables())
     chained = {row['target'] for row in routes if row['target']}
     on_disk = {row['view']: sorted(row['sources']) for row in routes if row['view'] and not row['target']}
-    reached = harvest.reached_views(records, harvest.measured_buttons())
+    reached = harvestrecord.reached_views(records, harvestrecord.measured_buttons())
     out: dict[str, dict[str, Missing]] = {group: {} for group in GROUPS}
     for window in sorted(set(mapped) - played):
         gui_file = str(mapped[window]['file'])
@@ -236,7 +236,7 @@ def main() -> None:
     groups, views, reached, keys, gone = reckon()
     total = sum(len(windows) for windows in groups.values())
     to_do = sum(len(windows) for group, windows in groups.items() if group not in FALL_AWAY)
-    older = older_than_files(harvest.records_on_disk())
+    older = older_than_files(harvestrecord.records_on_disk())
     report = {'harvest': pairing.harvested_at(), 'without a player record': total,
               'still to do for play': to_do + len(keys),
               'still to do, by reason': {'no player record yet': to_do,

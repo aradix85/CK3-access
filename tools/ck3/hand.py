@@ -59,11 +59,15 @@ from product.voice import speech
 from tools.ck3 import (
     buttonpress,
     chaingoals,
+    chainstep,
     gamecontrol,
-    harvest,
+    harvestrecord,
     keyround,
     modifiers,
+    roundguard,
     windowkeys,
+    windowopen,
+    windowrecord,
     windowroutes,
 )
 
@@ -175,7 +179,7 @@ def press_named(game: gamecontrol.Game, source: str, name: str) -> tuple[widgett
     for address in [a for a in nodes if a in under and nodes[a][6] == name]:
         why = click.press(address, nodes, scales, classes)
         if why is None:
-            return (*harvest.came_up(game, before, 6), None)
+            return (*chainstep.came_up(game, before, 6), None)
         refused.append(why)
     return nodes, set(), f"no {name} in {source} takes a click: {', '.join(sorted(set(refused))) or 'none is there'}"
 
@@ -212,7 +216,7 @@ def walk(game: gamecontrol.Game, source: str, steps: list[Step], route: str, tab
                 goal = (chaingoals.goal_of(call[len('goal:'):], tables) if call.startswith('goal:')
                         else chaingoals.Goal('right', call[len('right:'):]) if call.startswith('right:')
                         else chaingoals.Goal('call', call))
-                nodes, opened, spot, why = harvest.chain_press(game, source, goal, tables, showing if at else None)
+                nodes, opened, spot, why = chainstep.chain_press(game, source, goal, tables, showing if at else None)
                 pressed = (spot['name'] or spot['class']) if spot else None
                 fires = spot['fires'] if spot else []
             print(f"in {source} pressed {pressed}; "
@@ -240,8 +244,8 @@ def main() -> None:
         raise SystemExit("a step holds ', ', which a route cannot keep: give the call up to its comma")
     game = gamecontrol.Game(pid)
     click.game_classes = game.window_classes
-    harvest.require_pause(game)
-    windows: dict[str, windowroutes.Route] = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
+    roundguard.require_pause(game)
+    windows: dict[str, windowroutes.Route] = json.loads(pathlib.Path(harvestrecord.MAP).read_text(encoding='utf-8'))['windows']
     along(pid, game, windows, guimap.tables(), source, how, steps)
 
 
@@ -262,24 +266,24 @@ def along(pid: int, game: gamecontrol.Game, windows: dict[str, windowroutes.Rout
         opened_source, _, drawn = game.state()
         if source not in drawn:
             raise SystemExit(f"{source} does not stand open; drawn: {', '.join(sorted(drawn))}")
-        attempts, header = 1, harvest.header(game, set())
+        attempts, header = 1, windowrecord.header(game, set())
     else:
         row = windowroutes.pressed(how)
         baseline = game.bare()
-        header = harvest.header(game, baseline)
-        opened_source, attempts = harvest.open_window(game, source, row, baseline)
+        header = windowrecord.header(game, baseline)
+        opened_source, attempts = windowopen.open_window(game, source, row, baseline)
         if opened_source is None:
-            harvest.close_window(game, back, baseline)
+            windowopen.close_window(game, back, baseline)
             raise SystemExit(f'{source} did not open along {how}')
-    records: list[harvest.Record] = []
+    records: list[harvestrecord.Record] = []
     noted: list[tuple[str, str]] = []
     if not steps:
-        records.append(harvest.record_window(game, source, opened_source, header, f'hand: {how}', attempts,
+        records.append(windowrecord.record_window(game, source, opened_source, header, f'hand: {how}', attempts,
                                              (windows.get(source) or {}).get('file'), started, []))
 
     def reached(target: str, nodes: widgettree.Nodes, route: str, views: list[str]) -> None:
-        if target == steps[-1][1] or not harvest.player_record(target):
-            records.append(harvest.record_window(game, target, nodes, header, route, attempts,
+        if target == steps[-1][1] or not harvestrecord.player_record(target):
+            records.append(windowrecord.record_window(game, target, nodes, header, route, attempts,
                                                  (windows.get(target) or {}).get('file'), started, views))
         else:
             noted.extend((target, view) for view in views)
@@ -287,16 +291,16 @@ def along(pid: int, game: gamecontrol.Game, windows: dict[str, windowroutes.Rout
     why = walk(game, source, steps, f'hand: {how}', tables, reached)
     if why:
         print(f'stopped: {why}')
-    if not standing and not harvest.close_window(game, row if row.get('event') else back, baseline):
+    if not standing and not windowopen.close_window(game, row if row.get('event') else back, baseline):
         raise SystemExit('the state did not come back; nothing written')
     for window, view in noted:
-        harvest.note_view(window, view)
+        harvestrecord.note_view(window, view)
     for record in records:
         record['seconds'] = round(time.time() - started, 1)
-        path = os.path.join(harvest.OUT, record['window'] + '.json')
+        path = os.path.join(harvestrecord.OUT, record['window'] + '.json')
         if os.path.exists(path):
             aside = os.path.join(paths.PROJECT, 'harvest-{}-{}replaced'.format(
-                time.strftime('%Y-%m-%d'), '' if harvest.player_record(record['window']) else 'console-'))
+                time.strftime('%Y-%m-%d'), '' if harvestrecord.player_record(record['window']) else 'console-'))
             os.makedirs(aside, exist_ok=True)
             os.replace(path, os.path.join(aside, record['window'] + '.json'))
         pathlib.Path(path).write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8')

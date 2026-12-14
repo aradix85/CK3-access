@@ -4,7 +4,7 @@ import pathlib
 
 import pytest
 
-from tools.ck3 import compare, harvest
+from tools.ck3 import compare, harvestrecord
 
 
 def record(exe: str, names: list[str], route: str = 'shortcut F2') -> dict[str, object]:
@@ -90,7 +90,7 @@ def test_a_window_keeps_the_record_it_had_until_a_newer_one_replaces_it(
     out, aside = tmp_path / 'harvest', tmp_path / 'aside'
     out.mkdir()
     aside.mkdir()
-    monkeypatch.setattr(harvest, 'OUT', str(out))
+    monkeypatch.setattr(harvestrecord, 'OUT', str(out))
     (aside / 'siege_window.json').write_text(json.dumps(record('1.20', ['header'])), encoding='utf-8')
     (aside / 'siege_window.jpg').write_bytes(b'capture')
     (out / 'siege_window.json').write_text(json.dumps({'window': 'siege_window', 'opened': False, 'reason': 'hidden'}),

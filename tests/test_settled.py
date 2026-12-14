@@ -13,7 +13,7 @@ from collections.abc import Iterable, Iterator
 import pytest
 
 from product.engine import widgettree
-from tools.ck3 import harvest
+from tools.ck3 import windowrecord
 
 SCREEN = 9
 WINDOW = 1
@@ -66,14 +66,14 @@ def test_other_widgets_moving_from_walk_to_walk_is_no_animation(monkeypatch: pyt
 def test_the_harvest_records_an_animation_as_it_stands(monkeypatch: pytest.MonkeyPatch,
                                                        capsys: pytest.CaptureFixture[str]) -> None:
     walks(monkeypatch, (tree(height, 0) for height in itertools.cycle([-0.2, -3.8, -1.3])))
-    assert harvest.settled(tree(5, 5), WINDOW)[3][2] == 0
+    assert windowrecord.settled(tree(5, 5), WINDOW)[3][2] == 0
     assert '1 widgets below 1 never stand still' in capsys.readouterr().out
 
 
 def test_the_harvest_stops_at_a_window_that_keeps_changing(monkeypatch: pytest.MonkeyPatch) -> None:
     walks(monkeypatch, (tree(read // 2, (read + 1) // 2) for read in itertools.count()))
     with pytest.raises(SystemExit, match='still moving'):
-        harvest.settled(tree(5, 5), WINDOW)
+        windowrecord.settled(tree(5, 5), WINDOW)
 
 
 def test_the_walk_of_a_window_takes_its_place_in_the_tree() -> None:

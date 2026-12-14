@@ -44,7 +44,7 @@ from product.derivation import offsets
 from product.disk import guimap
 from product.engine import onscreen, recorded, widgettree
 from product.reading import reading, units, widgets
-from tools.ck3 import harvest
+from tools.ck3 import harvestrecord
 
 SWAP = str.maketrans({'0': 'o', '1': 'l', 'i': 'l', '|': 'l', '5': 's', '8': 'b'})
 NEAR = 6            # points a recognised box may lie beside the widget that carries it
@@ -67,8 +67,8 @@ class Verdict(TypedDict):
     seen: int
     said: int
     unsaid: list[Unsaid]
-    elsewhere: list[harvest.Recognised]
-    no_widget: list[harvest.Recognised]
+    elsewhere: list[harvestrecord.Recognised]
+    no_widget: list[harvestrecord.Recognised]
 
 
 def flat(text: str) -> str:
@@ -107,7 +107,7 @@ def carried(line: str, texts: list[str]) -> bool:
     return sum(covered) / len(line) >= ENOUGH or any(partial(line, text) >= ENOUGH for text in texts)
 
 
-def judged(record: harvest.Record, found: list[units.Unit], says: list[str]) -> Verdict:
+def judged(record: harvestrecord.Record, found: list[units.Unit], says: list[str]) -> Verdict:
     """The recognised lines of one record, sorted by the counting rule above."""
     width, height = record['size']
     by_address = {node['address']: node for node in record['tree']}
@@ -150,7 +150,7 @@ class Unseen(TypedDict):
     reason: str
 
 
-def unseen(record: harvest.Record, found: list[units.Unit]) -> tuple[int, int, list[Unseen]]:
+def unseen(record: harvestrecord.Record, found: list[units.Unit]) -> tuple[int, int, list[Unseen]]:
     """(units the recogniser reads back at their place, units too short to judge, the others): the
     other direction, whether the reader says what is not there to see. A unit is read back when
     the recognised lines that lie over its rectangle carry its text, by the same rule as `judged`
@@ -225,7 +225,7 @@ def around(verdicts: dict[str, Verdict]) -> set[tuple[str, int, int]]:
     return {place for place, windows in places.items() if windows >= EVERYWHERE}
 
 
-def _place(line: harvest.Recognised) -> tuple[str, int, int]:
+def _place(line: harvestrecord.Recognised) -> tuple[str, int, int]:
     return flat(line['text']), line['rect'][0] // CELL, line['rect'][1] // CELL
 
 
@@ -233,8 +233,8 @@ def said_not_seen(wanted: list[str], tables: guimap.Tables) -> None:
     """Print, per record along a player's route or per window named, what the reader says that
     the recogniser does not read back, and with `--lines` each such unit."""
     totals: collections.Counter[str] = collections.Counter()
-    for window, record in sorted(harvest.records_on_disk().items()):
-        if not record['opened'] or (wanted and window not in wanted) or (not wanted and not harvest.player_route(record)):
+    for window, record in sorted(harvestrecord.records_on_disk().items()):
+        if not record['opened'] or (wanted and window not in wanted) or (not wanted and not harvestrecord.player_route(record)):
             continue
         found = units.units(window, tables, record, (record['size'][0], record['size'][1]))
         back, short, others = unseen(record, found)
@@ -257,14 +257,14 @@ def main() -> None:
         said_not_seen(wanted, tables)
         return
     verdicts: dict[str, Verdict] = {}
-    for window, record in sorted(harvest.records_on_disk().items()):
+    for window, record in sorted(harvestrecord.records_on_disk().items()):
         if wanted and window not in wanted:
             continue
         if not record['opened']:
             if wanted:
                 raise SystemExit(f'{window} was not opened in the harvest, so there is nothing to lay beside it')
             continue
-        if not wanted and (not harvest.player_route(record) or record['exe'] != build):
+        if not wanted and (not harvestrecord.player_route(record) or record['exe'] != build):
             continue
         found = units.units(window, tables, record, (record['size'][0], record['size'][1]))
         verdict = judged(record, found, [line['say'] for line in reading.sentences(found, window)])

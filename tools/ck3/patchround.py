@@ -35,7 +35,7 @@ from product.reading import livewindow, pairing
 from tools import restore_launcher
 from tools.ck3 import (
     gamecontrol,
-    harvest,
+    harvestrecord,
     model,
     place,
     savegame,
@@ -78,7 +78,7 @@ def to_open_again() -> str:
     rounds = json.loads(pathlib.Path(windowkeys.WINDOW_KEYS).read_text(encoding='utf-8'))
     keys = [f"{window} lost {', '.join(gone) or 'none'} and gained {', '.join(new) or 'none'}" for window, (gone, new)
             in sorted(windowkeys.keys_moved(rounds, windowkeys.window_bindings(), hotkeys.shortcut_file()).items())]
-    mapped = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
+    mapped = json.loads(pathlib.Path(harvestrecord.MAP).read_text(encoding='utf-8'))['windows']
     new_windows = sorted(set(windowroutes.windows_on_disk()) - set(mapped))
     return '; '.join(f'{len(found)} {what}{": " if found else ""}{", ".join(found)}' for what, found in (
         ('harvested windows pair with the files otherwise than in git', sank),

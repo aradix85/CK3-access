@@ -5,7 +5,7 @@ import time
 from collections.abc import Callable
 
 from product.engine import channel, hotkeys
-from tools.ck3 import gamecontrol, windowroutes
+from tools.ck3 import gamecontrol, roundguard, windowroutes
 
 # The keys a round presses on a bare screen. The F row, plus every binding in shortcuts.shortcuts
 # without a modifier whose name says it can bring something up there: situations 0, character
@@ -74,8 +74,6 @@ def shortcut_round(game: gamecontrol.Game, presses: list[Press] | None = None) -
                    for code, name in sorted(KEYS.items())]
     baseline = game.bare()
     print('  bare screen: {}'.format(', '.join(sorted(baseline)) or 'nothing drawn'))
-    # Imported here because harvest imports this module.
-    from tools.ck3.harvest import require_pause
     for name, press, twice in presses:
         press()
         time.sleep(1.8)
@@ -105,7 +103,7 @@ def shortcut_round(game: gamecontrol.Game, presses: list[Press] | None = None) -
             # stops rather than adapts.
             raise SystemExit('after {} the state did not come back; still drawn: {}. '
                              'Shut it by hand before starting again'.format(name, ', '.join(sorted(restored - baseline))))
-        require_pause(game, f'after {name}')
+        roundguard.require_pause(game, f'after {name}')
         print(f"  {name!s:<10} {', '.join(sorted(added)) or 'no change'}")
     return out
 

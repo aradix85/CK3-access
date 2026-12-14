@@ -36,7 +36,7 @@ from product import terminal
 from product.engine import channel, gamewindow
 from product.voice import speech
 from tools.ck3 import gamecontrol, states
-from tools.ck3.harvest import paused, require_pause
+from tools.ck3.roundguard import paused, require_pause
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
 kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)

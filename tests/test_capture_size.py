@@ -8,11 +8,11 @@ from PIL import Image
 
 from product.engine import onscreen
 from tools import windowgrab
-from tools.ck3 import harvest
+from tools.ck3 import windowrecord
 
 
 def test_a_capture_smaller_than_the_drawing_area_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(onscreen, 'DRAWING_AREA', (1920, 1200))
     monkeypatch.setattr(windowgrab, 'grab', lambda _pid: (Image.new('RGB', (1280, 800)), 1280, 800))
     with pytest.raises(SystemExit, match='1280x800 where the drawing area is 1920x1200'):
-        harvest.capture(7, 'menatarms_view')
+        windowrecord.capture(7, 'menatarms_view')

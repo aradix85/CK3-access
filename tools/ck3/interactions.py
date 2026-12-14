@@ -33,7 +33,15 @@ from product.disk import guimap
 from product.engine import channel, click, onscreen, recorded, widgettree
 from product.model import records
 from product.reading import livewindow
-from tools.ck3 import buttonpress, chaingoals, clickmap, gamecontrol, harvest, windowroutes
+from tools.ck3 import (
+    buttonpress,
+    chaingoals,
+    clickmap,
+    gamecontrol,
+    roundguard,
+    windowopen,
+    windowroutes,
+)
 
 MENU = 'character_interaction_menu_window'
 RIGHT = chaingoals.Goal('right', 'DefaultOnCharacterRightClick')
@@ -156,14 +164,14 @@ def main() -> None:
     pid = int(sys.argv[1])
     game = gamecontrol.Game(pid)
     click.game_classes = game.window_classes
-    harvest.require_pause(game)
+    roundguard.require_pause(game)
     _, player_name = records.player(pid)
     baseline = game.bare()
     tables = guimap.tables()
     seen: dict[str, Character] = {}
     for argument in sys.argv[2:]:
         source, key, *step = argument.split(':', 2)
-        nodes, _ = harvest.open_window(game, source, windowroutes.pressed(key), baseline)
+        nodes, _ = windowopen.open_window(game, source, windowroutes.pressed(key), baseline)
         if nodes is None:
             raise SystemExit(f'{source} did not open along {key}')
         if step:
@@ -185,7 +193,7 @@ def main() -> None:
             channel.ask('sendkey 27')
             if not menu_shown(nodes, menus, False, 3.0):
                 raise SystemExit('the menu did not shut on Escape')
-        if not harvest.close_window(game, {'click': True}, baseline):
+        if not windowopen.close_window(game, {'click': True}, baseline):
             raise SystemExit('the state did not come back')
     report = json.loads(pathlib.Path(OUT).read_text(encoding='utf-8')) if os.path.exists(OUT) else {}
     report[player_name] = {**report.get(player_name, {}), **seen}

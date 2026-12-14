@@ -16,8 +16,8 @@ class OnDisk(TypedDict):
 
 
 class Route(TypedDict, total=False):
-    """One window of `reports\\windows.json`, or a click route that `harvest.click_routes` builds
-    from `reports\\openers.json`: what `harvest.open_window` and `close_window` go by. Phase 0 writes
+    """One window of `reports\\windows.json`, or a click route that `windowopen.click_routes` builds
+    from `reports\\openers.json`: what `windowopen.open_window` and `close_window` go by. Phase 0 writes
     the declaration, the shortcut and the console round; a click route carries the button, the view
     it opens when that view has no window name, and the window to open first with the key that
     opens it."""

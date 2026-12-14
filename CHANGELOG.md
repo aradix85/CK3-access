@@ -9,6 +9,7 @@ Outcomes, newest day first. No release yet.
 - The reader is a base class with its state and one subclass per subject of keys, eight files, the longest 341 lines; every key heard in the game as before.
 - The window map is six files of one subject each, the longest 213 lines; its key plan reads as before.
 - The openers round is five files of one subject each, the longest 254 lines; its buttons and chains read off disk as before.
+- The harvest is six files of one subject each, the longest 250 lines, its stop conditions in one of them; what it derives off disk reads as before.
 - product/ has one folder per capability, from disk to reader, and a test holds each folder to the ones below it; every file of code is on LF, also held by a test.
 
 ## 2026-12-13
@@ -270,7 +271,7 @@ Outcomes, newest day first. No release yet.
 - Harold: an AI request as the AI sent it, the succession with an heir in its ordinary form and the destiny choice; 75 windows still to do for play.
 - The marriage offer and the invitation to another's activity are closed without a harvest: nine years on Harold brought no offer, F9 no activity.
 - The watcher stops the clock by hand when it ends, so answering an event afterwards does not start it, and it passes over options the game switched off.
-- harvest.header gives what every record of a round shares, for the harvest, the hand route and the clock alike.
+- windowrecord.header gives what every record of a round shares, for the harvest, the hand route and the clock alike.
 - Decided, not built: the reader stops the clock for every request or result in the top bar, and says how many items lie out of view.
 
 ## 2026-11-04

@@ -48,7 +48,7 @@ from product.derivation import offsets
 from product.disk import guimap
 from product.engine import click
 from product.model import records
-from tools.ck3 import gamecontrol, hand, harvest
+from tools.ck3 import gamecontrol, hand, harvestrecord
 
 REPORT = os.path.join(paths.REPORTS, 'compare.json')
 SHOWN = 6           # names a sentence spells out before it only counts
@@ -89,7 +89,7 @@ def set_aside(folder: str, windows: list[str]) -> None:
     os.makedirs(folder, exist_ok=True)
     for window in windows:
         for suffix in ('.json', '.jpg'):
-            source = os.path.join(harvest.OUT, window + suffix)
+            source = os.path.join(harvestrecord.OUT, window + suffix)
             target = os.path.join(folder, window + suffix)
             if os.path.exists(target):
                 raise SystemExit(f'{target} exists already: a baseline is never written over')
@@ -109,13 +109,13 @@ def put_back(folder: str, windows: list[str]) -> None:
     stood as still to do, 26 of them after the round of 1.21, each recorded on 1.20 along a
     player's route. It goes over the refusal a round left, never over a record that opened."""
     for window in windows:
-        target = os.path.join(harvest.OUT, window + '.json')
+        target = os.path.join(harvestrecord.OUT, window + '.json')
         if os.path.exists(target) and json.loads(pathlib.Path(target).read_text(encoding='utf-8'))['opened']:
             raise SystemExit(f'the harvest holds a record of {window} that opened: it is not written over')
         for suffix in ('.json', '.jpg'):
             source = os.path.join(folder, window + suffix)
             if os.path.exists(source):
-                os.replace(source, os.path.join(harvest.OUT, window + suffix))
+                os.replace(source, os.path.join(harvestrecord.OUT, window + suffix))
             elif suffix == '.json':
                 raise SystemExit(f'{folder} holds no record of {window}')
         print(f'{window}: put back')
@@ -123,12 +123,12 @@ def put_back(folder: str, windows: list[str]) -> None:
 
 def compared(folder: str) -> dict[str, tuple[str, str]]:
     """Window -> (kind, sentence), for every record of `folder` that came from a player route."""
-    now = harvest.records_on_disk()
-    mapped = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
+    now = harvestrecord.records_on_disk()
+    mapped = json.loads(pathlib.Path(harvestrecord.MAP).read_text(encoding='utf-8'))['windows']
     out = {}
     for path in sorted(pathlib.Path(folder).glob('*.json')):
         old = json.loads(path.read_text(encoding='utf-8'))
-        if not harvest.player_route(old):
+        if not harvestrecord.player_route(old):
             continue
         # A window the map of this build does not know has no route to try: the patch took it away.
         out[str(old['window'])] = (verdict(old, now.get(old['window'])) if old['window'] in mapped else
@@ -175,12 +175,12 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
     the clicks, the hand routes in this process, and one round for the chains, which go last
     because one whose source this state cannot open costs minutes. Started once per window the
     round spent a minute of every eighty seconds loading (24 November 2026)."""
-    mapped = json.loads(pathlib.Path(harvest.MAP).read_text(encoding='utf-8'))['windows']
+    mapped = json.loads(pathlib.Path(harvestrecord.MAP).read_text(encoding='utf-8'))['windows']
     player = records.player(pid)[1]
     build = offsets.build_key()
     left = []
-    for window, old in sorted(harvest.records_on_disk().items()):
-        if not harvest.player_route(old) or old['player_name'] != player:  # type: ignore[typeddict-item]
+    for window, old in sorted(harvestrecord.records_on_disk().items()):
+        if not harvestrecord.player_route(old) or old['player_name'] != player:  # type: ignore[typeddict-item]
             continue
         # A record of this build is opened again only when its window is named: that is how a
         # record is renewed once the harvest writes a field it did not, as the state of a switch
@@ -195,11 +195,11 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
     for path in sorted(pathlib.Path(folder).glob('*.json')):
         old = json.loads(path.read_text(encoding='utf-8'))
         window = str(old['window'])
-        if not harvest.player_route(old) or old['player_name'] != player or window not in mapped:
+        if not harvestrecord.player_route(old) or old['player_name'] != player or window not in mapped:
             continue
         if wanted and window not in wanted:
             continue
-        target = os.path.join(harvest.OUT, window + '.json')
+        target = os.path.join(harvestrecord.OUT, window + '.json')
         if os.path.exists(target):
             if window not in wanted or json.loads(pathlib.Path(target).read_text(encoding='utf-8'))['opened']:
                 continue
@@ -218,7 +218,7 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
         click.game_classes = game.window_classes
         tables = guimap.tables()
         for arguments, window in by_hand:
-            if os.path.exists(os.path.join(harvest.OUT, window + '.json')):
+            if os.path.exists(os.path.join(harvestrecord.OUT, window + '.json')):
                 continue                    # an earlier route of this round brought it up already
             steps = [(step, target) for step, _, target in (part.partition('=') for part in arguments[3:])]
             heard = io.StringIO()
@@ -238,7 +238,7 @@ def again(folder: str, pid: int, wanted: list[str]) -> None:
     # the line of its own route, the refusal a round of `harvest` wrote, or a round that stopped.
     kept = []
     for arguments, window in todo:
-        target = os.path.join(harvest.OUT, window + '.json')
+        target = os.path.join(harvestrecord.OUT, window + '.json')
         now = json.loads(pathlib.Path(target).read_text(encoding='utf-8')) if os.path.exists(target) else None
         if now and now['opened']:
             continue

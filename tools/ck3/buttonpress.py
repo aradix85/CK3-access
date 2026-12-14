@@ -7,7 +7,7 @@ from product.disk import guimap
 from product.engine import channel, click, onscreen, recorded, widgettree
 from product.reading import livewindow, pairing
 from tools.ck3 import chaingoals, clickmap, gamecontrol, viewbuttons
-from tools.ck3.harvest import FREE_MEMORY_FLOOR, free_memory, game_date
+from tools.ck3.roundguard import FREE_MEMORY_FLOOR, free_memory, game_date
 
 SETTLE = 1.8
 

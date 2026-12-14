@@ -790,6 +790,19 @@ returns a pair, passed on as one thing, costs a run.
 | `unhiding(source, goal, tables)` | list | The states that show a hidden trigger: every `visible` condition above a block of `source` that |
 | `chain_routes(start, tables)` | value | Which windows can be reached by acting inside a window a player can already open, disk |
 
+## tools\ck3\chainstep.py
+*The chain round: a window reached by pressing inside another that opens along a player route,*
+
+| call | returns | does |
+|---|---|---|
+| `came_up(game, before, looks)` | 2-tuple | The tree and the windows drawn beyond `before`, asked once a second until one is there, |
+| `chain_press(game, source, goal, tables, showing=None)` | 4-tuple | In `source`, standing open, presses what reaches `goal`, a hidden trigger shown first by its |
+| `window_shows(game, nodes, names, text)` | bool | Does one of the drawn windows called `names` show `text` in a widget nothing hides, case |
+| `player_chains(names, direct, tables)` | value | Window -> the chain route that opens it, for each of `names` no key or click opens, as |
+| `open_along(game, name, direct, chained, baseline, tables)` | value of 2-tuple | Opens `name` along a player route, its key or click or the chain from a window that opens |
+| `chain_step(game, route, source, direct, chained, windows, baseline, header, tables)` | 2-tuple | One chain route from one of its sources: opens the source, presses what reaches the goal, |
+| `chain_round(game, pid, windows, wanted, baseline, header, player, player_name)` | nothing | Every chain route the files offer from a window this round can open itself, as deep as the |
+
 ## tools\ck3\clickmap.py
 *Where a click lands in a recorded window: the buttons that take one, in draw order, and their rows.*
 
@@ -876,40 +889,24 @@ returns a pair, passed on as one thing, costs a run.
 | `along(pid, game, windows, tables, source, how, steps)` | nothing | Walk one route and write its records, with the game, the map and the gui tables handed in. |
 
 ## tools\ck3\harvest.py
-*Phase 1 of the sweep: harvest one window at a time, raw.*
+*Phase 1 of the sweep: harvests one window at a time, raw, every widget with every field, a*
 
 | call | returns | does |
 |---|---|---|
-| `free_memory()` | value | Free physical memory in gigabytes, straight from Windows. |
-| `game_date(nodes)` | value of NoneType | The date the game is showing, from the widget that carries it. |
-| `unpaused(game)` | str of NoneType | Why the clock cannot be trusted to stand through a round, or None when it can. Measured, not |
-| `paused(game)` | value | - |
-| `require_pause(game, where='')` | nothing | Stop with a sentence unless the clock stands for a round (`unpaused`); `where` says after |
-| `header(game, baseline)` | dict | What every record of one round shares, read now: when, the build, the date, the bare |
-| `capture(pid, name)` | dict | The window as pixels, plus everything the recogniser reads in it, with positions. |
-| `confirmed(tree, lines, size)` | 3-tuple | (text boxes that should be on screen, how many the recogniser reads back, how many lie |
-| `click_routes(windows)` | value | Window -> the button that opens it, from `reports\openers.json`. |
-| `open_window(game, name, row, baseline)` | 2-tuple | Open one window along the route phase 0 found for it, and prove it is drawn. |
-| `close_window(game, row, baseline)` | bool | Shut it again and wait until the state before it is back. Anything left open contaminates |
-| `answer_event(game, baseline)` | nothing | Press the first option of every window standing that the baseline does not have. |
-| `settled(nodes, address)` | value | The tree with the window at `address` as it stands once it has stopped moving |
-| `record_window(game, name, nodes, header, route, attempts, file, started, views)` | dict | Everything this project can read of one drawn window, plus a capture. It stays open. |
-| `harvest(game, name, row, baseline, header)` | 2-tuple | One window, from opening to the state coming back. Returns the record, or a reason. |
-| `stop_checks(pid, player, player_name, before)` | nothing | The three conditions asked before every window: memory, the channel, and the player. |
-| `came_up(game, before, looks)` | 2-tuple | The tree and the windows drawn beyond `before`, asked once a second until one is there, |
-| `chain_press(game, source, goal, tables, showing=None)` | 4-tuple | In `source`, standing open, press what reaches `goal` and wait for what comes up: the tree |
-| `window_shows(game, nodes, names, text)` | bool | Does one of the drawn windows called `names` show `text` anywhere in it, in a widget nothing |
-| `player_chains(names, direct, tables)` | value | Window -> the chain route that opens it, for each of `names` that no key or click opens, as |
-| `open_along(game, name, direct, chained, baseline, tables)` | value of 2-tuple | Open `name` along a player route: its key or click, or the chain from a window that opens |
-| `chain_step(game, route, source, direct, chained, windows, baseline, header, tables)` | 2-tuple | One chain route from one of its sources: open the source along its own route, press what |
-| `player_route(record)` | value | Did this record open its window the way a player does - by a key, a click, a chain, by hand, |
+| `harvest(game, name, row, baseline, header)` | 2-tuple | One window, from opening to the state coming back, as its record and a reason or None. |
+| `main()` | nothing | - |
+
+## tools\ck3\harvestrecord.py
+*The records of the harvest: their shape, and what is on disk of them.*
+
+| call | returns | does |
+|---|---|---|
+| `player_route(record)` | value | Did this record open its window as a player does, by a key, a click, a chain, by hand or by |
 | `player_record(name)` | value | Has `name` a record from a player route, and not only one the console made, or a refusal? |
 | `records_on_disk()` | value | Every record of the harvest, opened or refused, by its window. |
-| `measured_buttons()` | value | The buttons of the click round, as `reports\openers.json` keeps them. |
-| `reached_views(records, buttons)` | dict | View -> the windows a press of it brought up, for every view a round pressed whose windows |
+| `measured_buttons()` | value | The buttons of the click round, as the openers report keeps them. |
+| `reached_views(records, buttons)` | dict | View -> the windows a press of it brought up, for every view whose windows all have a |
 | `note_view(window, view)` | nothing | Write `view` into the record of `window`, which a press of it was seen to bring up; the record |
-| `chain_round(game, pid, windows, wanted, baseline, header, player, player_name)` | nothing | Every chain route the files offer from a window this round can open by itself: by a key, a |
-| `main()` | nothing | - |
 
 ## tools\ck3\inject.py
 *Starts a program suspended and loads our DLL into it before it runs its first line of code.*
@@ -1060,6 +1057,18 @@ returns a pair, passed on as one thing, costs a run.
 | `read(window, tables=None)` | 2-tuple | One harvested window as the lines it says, and what its record does not keep (`not_kept`), |
 | `main()` | nothing | - |
 
+## tools\ck3\roundguard.py
+*What keeps a round honest: free memory, a clock that stands, the channel, and the same player.*
+
+| call | returns | does |
+|---|---|---|
+| `free_memory()` | value | Free physical memory in gigabytes, straight from Windows. |
+| `game_date(nodes)` | value of NoneType | The date the game shows, from `date_text_sp`, the one text widget carrying a month name |
+| `unpaused(game)` | str of NoneType | Why the clock cannot be trusted to stand through a round, or None: no message may stand, the |
+| `paused(game)` | value | - |
+| `require_pause(game, where='')` | nothing | Stops with a sentence unless the clock stands for a round (`unpaused`), `where` saying after |
+| `stop_checks(pid, player, player_name, before)` | nothing | The three conditions asked before every window: memory, the channel, and the player. |
+
 ## tools\ck3\savegame.py
 *Reads the game state from a save file - the answer key for searching in memory.*
 
@@ -1157,6 +1166,27 @@ returns a pair, passed on as one thing, costs a run.
 | `create_round(game, windows, limit=None)` | value | Tries every window with GUI.CreateWidget, and clears it again at once. |
 | `unmapped(pid, game=None)` | 3-tuple | (windows the running game built that the gui files do not declare, the live names, the |
 | `main()` | nothing | - |
+
+## tools\ck3\windowopen.py
+*Opening a window along its route, a key, a click, an event or the console, and shutting it*
+
+| call | returns | does |
+|---|---|---|
+| `click_routes(windows)` | value | Window -> the button that opens it, from the openers report, with the window it sits in |
+| `open_window(game, name, row, baseline)` | 2-tuple | Opens one window along its route and proves it drawn by its flag, polling the window objects |
+| `close_window(game, row, baseline)` | bool | Shuts it again until the state before it is back, a question of the game answered yes and |
+| `answer_event(game, baseline)` | nothing | Presses the first option of every window standing that the baseline does not have, as a |
+
+## tools\ck3\windowrecord.py
+*The record of one drawn window: every widget with every field, a capture, and what the*
+
+| call | returns | does |
+|---|---|---|
+| `header(game, baseline)` | dict | What every record of one round shares, read now: when, the build, the date, the bare |
+| `capture(pid, name)` | dict | The window as pixels and everything the recogniser reads in it, refused when smaller than the |
+| `confirmed(tree, lines, size)` | 3-tuple | (text boxes that should be on screen, how many the recogniser reads back, how many lie outside |
+| `settled(nodes, address)` | value | The tree with the window at `address` as it stands once it stopped moving, an animation taken |
+| `record_window(game, name, nodes, header, route, attempts, file, started, views)` | dict | Everything this project can read of one drawn window, plus a capture. It stays open. |
 
 ## tools\ck3\windowroutes.py
 *The routes of the window map, per window how it opens, and every window the gui files declare.*
