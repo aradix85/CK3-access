@@ -43,10 +43,10 @@ def title(tip: Tip) -> str | None:
     return next((line for line in tip.lines if not NUMBER.match(line)), None)
 
 
-def naming(tip: Tip, value: str) -> str | None:
+def naming(tip: Tip, value: str, named: bool = False) -> str | None:
     """What the game's tooltip on a bare number says it with: its title where that names the number,
     "Diplomacy: 9 (Average)", else the title before the number, "Vassals 3.8"; None where it has no
-    name for it.
+    name for it, or, `named` by a concept already, where its title does not name the number itself.
 
     A tooltip that shows the number itself before its title shows the row of the window, its title
     the word beside the number, so only a later line can name it: the soldiers of an army have "0,
@@ -54,6 +54,8 @@ def naming(tip: Tip, value: str) -> str | None:
     heading = title(tip)
     if heading is None or names(heading, value):
         return heading
+    if named:
+        return None
     if not any(names(line, value) for line in tip.lines[:tip.lines.index(heading)]):
         return f'{heading} {value}'
     return next((line for line in tip.lines if not NUMBER.match(line) and names(line, value)), None)

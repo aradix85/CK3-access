@@ -3,7 +3,8 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-15
-- A number no concept names says the title of the game's tooltip on it: the skills as Diplomacy: 9 (Average), the income of the realm window as Vassals 8.5.
+- A number says the title of the game's tooltip on it, Diplomacy: 9 (Average) and Prowess: 5 (Poor); where no concept names it, the title before it, Vassals 8.5.
+- A number whose gui text is a localisation key is named by the data function of that key: the votes as number of approvers 1, the lifestyle skills as Diplomacy 24.
 - A number whose tooltip shows it beside another word says the line that names it: the soldiers of an army, Total Soldiers: 0/0, where they said Low Quality 0.
 
 ## 2026-12-14

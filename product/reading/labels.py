@@ -8,6 +8,8 @@ CHAIN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
 # then it is a number written with its type, '(int32)0', and names nothing.
 QUOTED = re.compile(r"'([^'(][^']*)'")
 ANY_QUOTED = re.compile(r"'[^']*'")
+# A call without arguments inside a chain, `Character.MakeScope().ScriptValue`, is still one chain.
+EMPTY_CALL = re.compile(r'\(\s*\)')
 # The words of a call that counts: `GetNumberOfValidInteractionsWithFilter`, `GetTabItemsCount`.
 COUNTS = re.compile(r'^(number|num)\b|\bcount\b')
 # A call on an object that hands something to another call rather than giving the value: the
@@ -85,8 +87,8 @@ def name_of(model: str) -> str:
 def own_name(model: str) -> tuple[str | None, str]:
     """(a data function as words of its own, None where those are only a generic name such as
     value; the kind of object it is called on): the first call on an object, without verbs,
-    wrappers, conditions and format tail, and a key it takes itself instead."""
-    call = model.strip('[]').split('|')[0].strip()
+    wrappers, conditions, lookup and format tail, and a key it takes itself instead."""
+    call = EMPTY_CALL.sub('', model.strip('[]').split('|')[0].strip())
     found: list[str] = CHAIN.findall(ANY_QUOTED.sub('', call))      # no groups, so whole matches
     chains = [one for one in found
               if one.split('.')[-1] not in PLUMBING and not CONDITION.match(one.split('.')[-1])]
@@ -96,7 +98,7 @@ def own_name(model: str) -> tuple[str | None, str]:
     word = head.split('.')[-1]
     for prefix in VERBS:
         word = word.removeprefix(prefix)
-    for suffix in ('String', 'Text'):
+    for suffix in ('String', 'Text', 'ByIndex'):
         if word.endswith(suffix) and len(word) > len(suffix):
             word = word[:-len(suffix)]
 
@@ -118,6 +120,13 @@ def label_of(model: str) -> str:
     Over the 271 harvested windows 25 of the 135 names of a number have a concept, and 20 of
     the 128 names of a list (13 December 2026)."""
     return concept_of(model) or name_of(model)
+
+
+def names_itself(model: str) -> bool:
+    """Does a concept of the game name this data function by its own words, Prowess for
+    `Character.GetProwess`, and not only by the kind of object it is called on, as Skill names
+    `SkillItem.GetValue` without saying which skill?"""
+    return own_name(model)[0] is not None and concept_of(model) is not None
 
 
 def concept_of(model: str) -> str | None:

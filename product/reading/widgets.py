@@ -39,11 +39,16 @@ def live_order(by_parent: dict[str, list[recorded.Harvested]],
     return out
 
 
-def fills(source: guibuild.Node | None) -> str | None:
-    """The data function the gui file puts in this widget, if it puts one there."""
+def fills(source: guibuild.Node | None, words: dict[str, str]) -> str | None:
+    """The data function the gui file puts in this widget, itself or through the localisation key
+    it writes there, whose text the game shows in its place.
+
+    Over the 271 harvested windows 922 bare numbers had a key whose text carries the data function,
+    such as `LAW_CHANGE_WINDOW_NUM_APPROVE`, and none a key that names another key (15 December 2026)."""
     if source is None:
         return None
     value = guibuild.written(source)
+    value = words.get(value, value) if value else None
     return value if value and '[' in value else None
 
 

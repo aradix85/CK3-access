@@ -11,7 +11,7 @@ import pytest
 
 from product.disk import guibuild
 from product.engine import onscreen, recorded
-from product.reading import labels, reading, screenrules, units, widgets
+from product.reading import filetips, labels, reading, screenrules, units, widgets
 
 
 @pytest.mark.parametrize(('call', 'name'), [
@@ -47,9 +47,45 @@ def test_a_number_is_named_after_what_it_is_and_not_after_how_it_is_chosen(call:
     (("[FaithWindow.GetNumberOfValidInteractionsWithFilter( Character.Self, ConcatIfNeitherEmpty( "
       "'interaction_category_', PdxGuiWidget.AccessParent.GetName ) )]"), 'number of valid interactions with filter'),
     ("[GetTabItemsCount('family')]", 'family'),
+    # A call without arguments keeps its chain whole, and a lookup by place says nothing of the
+    # value: they said "make scope" and "succession order by index" (15 December 2026).
+    ("[Character.MakeScope().ScriptValue( 'governor_efficiency_presented' )|V0]", 'governor efficiency presented'),
+    ('[AppointmentCandidateCharacterList.GetSuccessionOrderByIndex( CharacterListItem.GetIndex )|0]',
+     'succession order'),
 ])
 def test_the_value_is_what_an_object_gives_and_its_own_key_says_which(call: str, name: str) -> None:
     assert labels.name_of(call) == name
+
+
+def test_a_text_written_as_a_key_is_filled_by_the_data_function_of_its_localisation() -> None:
+    """The gui file of the voting window writes a key whose text carries the number, as the game
+    shows it: it said "17" and says "number of approvers 17" (15 December 2026)."""
+    words = {'LAW_CHANGE_WINDOW_NUM_APPROVE': '@law_approve_icon! #P [LawChangeWindow.GetNumberOfApprovers]#!',
+             'CANCEL': 'Cancel'}
+    approve: guibuild.Node = {'type': 'text_single', 'attrs': [('text', 'LAW_CHANGE_WINDOW_NUM_APPROVE')], 'children': []}
+    fills = widgets.fills(approve, words)
+    assert fills == words['LAW_CHANGE_WINDOW_NUM_APPROVE']
+    assert labels.label_of(fills) == 'number of approvers'
+    assert widgets.fills({'type': 'text_single', 'attrs': [('text', 'CANCEL')], 'children': []}, words) is None
+    assert widgets.fills({'type': 'text_single', 'attrs': [('text', '[Character.GetGold|0]')], 'children': []},
+                         words) == '[Character.GetGold|0]'
+
+
+def test_a_concept_names_a_number_by_the_own_words_of_its_data_function() -> None:
+    """`SkillItem.GetValue` says only value, so Skill, its kind, names it, but not which skill, and
+    the title before the number in the game's tooltip goes first; Prowess names `GetProwess` itself.
+
+    A tooltip on the number is asked either way (15 December 2026)."""
+    assert labels.own_name('[SkillItem.GetValue]') == (None, 'SkillItem')
+    assert labels.label_of('[SkillItem.GetValue]') == 'Skill'
+    assert not labels.names_itself('[SkillItem.GetValue]')
+    assert labels.names_itself('[Character.GetProwess|0]')
+    assert not labels.names_itself('[Character.GetMilitaryStrengthText]')     # no concept
+    tipped: guibuild.Node = {'type': 'text_single', 'attrs': [('tooltip', 'SKILL_TT')], 'children': []}
+    number = cast(recorded.Harvested, {'address': 'n', 'parent': ''})
+    source_of: dict[int, guibuild.Node | None] = {id(number): tipped}
+    assert filetips.names_number(number, {'n': number}, source_of, {})
+    assert not filetips.names_number(number, {'n': number}, {id(number): None}, {})
 
 
 def test_a_value_is_named_by_the_concept_of_the_game_in_its_language(monkeypatch: pytest.MonkeyPatch) -> None:

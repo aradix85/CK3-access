@@ -301,10 +301,11 @@ class ReaderBase:
                 say = say.replace(line.get('shown', say), named, 1)
         value = line.get('value')
         if value:
-            # A number whose only name was the words of its data function, or none, takes the line of
-            # the game's tooltip on it that names it, "Diplomacy: 9 (Average)", or the title before it
-            # where none does, "Vassals 8.5" for "value breakdown 8.5" (14 December 2026, Harold).
-            named = tooltip.naming(self.tip(line), value)
+            # A number takes the line of the game's tooltip on it that names it, "Diplomacy: 9
+            # (Average)", and where none does and no concept names it, the title before it, "Vassals
+            # 8.5" for "value breakdown 8.5" (14 December 2026, Harold); "Prowess 5" said less than
+            # "Prowess: 5 (Poor)" (15 December 2026, Doge Domenico).
+            named = tooltip.naming(self.tip(line), value, line.get('concept', False))
             if named:
                 say = say.replace(line.get('shown', value), named, 1)
         # A picture folded into the line stands after the line's own words, so the last stand-ins

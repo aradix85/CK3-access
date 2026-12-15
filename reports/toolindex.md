@@ -582,7 +582,7 @@ returns a pair, passed on as one thing, costs a run.
 | `explanation(address, by_address, source_of, localization)` | value of NoneType | The tooltip the gui files predict for a line: the nearest one up the chain, when its |
 | `tooltip_of(node, source_of, localization)` | 2-tuple | (does the gui file hang a tooltip on this very widget, its sentence when that is whole). |
 | `shows_tip(source, witnessed)` | bool of value | Does the gui file hang a tooltip on this widget that the window does not show to be off |
-| `names_number(node, fills, by_address, source_of, witnessed)` | bool | Is this bare number one the game's tooltip names: no concept names it by its data function, |
+| `names_number(node, by_address, source_of, witnessed)` | bool | Is this bare number one the game's tooltip may name: does a tooltip hang on it or on a holder |
 | `at_times(node, button, by_address, source_of)` | bool | Does a `visible` condition hang on this widget or on one between it and its button: is it a |
 | `tip_words(node, by_address, source_of, texted, tipped, words, witnessed)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
 
@@ -606,8 +606,10 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `words_of(word)` | value | A name in the game's spelling as words, a run of capitals kept: GetSoldierCount -> soldier |
 | `keys_taken(call, head)` | list of value | The quoted keys a call takes inside its own brackets, not those of a call nested in them, |
-| `name_of(model)` | value | A data function as words for the player, GetOptions -> options: the first call on an |
+| `name_of(model)` | value | A data function as words for the player, GetOptions -> options: its own words |
+| `own_name(model)` | 2-tuple | (a data function as words of its own, None where those are only a generic name such as |
 | `label_of(model)` | value | What names a value or a list: the concept of the game that the words of its data function |
+| `names_itself(model)` | value | Does a concept of the game name this data function by its own words, Prowess for |
 | `concept_of(model)` | value | The concept of the game that the words of a data function name, in the language of the game, |
 | `words_table()` | value | The localisation, which `gamewords.localization` reads once a run. |
 
@@ -663,6 +665,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `title(tip)` | value | What names a tooltip: its first line that is not a bare number, which names nothing. |
+| `naming(tip, value, named=False)` | value of NoneType | What the game's tooltip on a bare number says it with: its title where that names the number, |
 | `names(heading, value)` | value | Does this title name the number itself, its digits standing in it as a number of their own: |
 | `root(game)` | value | - |
 | `screen_order(rects)` | list | Boxes, each as x, y, width, height, in the order the screen shows them: rows of boxes whose |
@@ -695,7 +698,7 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `models(node, chain=(), out=None)` | value | Per widget on disk, the data models of the repeated containers above it, outermost first, |
 | `live_order(by_parent, top)` | value | The live widgets depth first in child order - the order the game draws them in. |
-| `fills(source)` | NoneType of value | The data function the gui file puts in this widget, if it puts one there. |
+| `fills(source, words)` | NoneType of value | The data function the gui file puts in this widget, itself or through the localisation key |
 | `appears(source)` | value | Does the gui file raise this widget's alpha when the mouse enters it, so that it is there |
 | `on_screen(node, by_address, area, hover=False)` | bool of value | Is this widget there for a player: in the drawing area by itself or by its scroll area, |
 | `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept, since the files do |

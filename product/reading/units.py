@@ -43,6 +43,7 @@ class Unit(TypedDict):
     shown: NotRequired[str]             # for `tip`: the words that stand in its text until that tooltip is read
     hover: NotRequired[bool]            # its widget appears when the mouse enters it (`appears`)
     value: NotRequired[str]             # a bare number the game's tooltip on it names (`names_number`)
+    concept: NotRequired[bool]          # for `value`: a concept names it already (`names_itself`)
 
 
 def units(window: str, tables: guimap.Tables, record: recorded.Record,
@@ -89,7 +90,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
             drawn_over = marked.get(button['address'], [])
         unit: Unit = {'text': text, 'model': chain[-1] if chain else None, 'models': chain,
                       'rows': widgets.rows_of(node, by_address, source_of),
-                      'fills': None if tip else widgets.fills(source),
+                      'fills': None if tip else widgets.fills(source, words),
                       'source': None if tip else guibuild.written(source) if source else None,
                       'name': node['name'],
                       'state': widgets.state_word(state),
@@ -102,8 +103,10 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         if tip and tip[1] is None:
             unit['tip'], unit['shown'] = True, text
         elif (not tip and labels.NUMBER.match(text) and any(char.isdigit() for char in text)
-              and filetips.names_number(node, unit['fills'], by_address, source_of, witnessed)):
+              and filetips.names_number(node, by_address, source_of, witnessed)):
             unit['value'] = text
+            if unit['fills'] and labels.names_itself(unit['fills']):
+                unit['concept'] = True
         if hover:
             unit['hover'] = True
         out.append(unit)

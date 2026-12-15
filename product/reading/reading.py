@@ -29,6 +29,7 @@ class Line(TypedDict):
     # The pictures folded into this line whose tooltip names them: (address, stand-in, appears on hover).
     folded: NotRequired[list[tuple[str, str, bool]]]
     value: NotRequired[str]             # a bare number the game's tooltip names, said as `shown` until it is read
+    concept: NotRequired[bool]          # for `value`: a concept names it already (`names_itself`)
 
 
 def spoken(unit: units.Unit) -> str:
@@ -130,6 +131,8 @@ def _line(say: str, unit: units.Unit) -> Line:
         line['tip'], line['shown'] = True, unit['shown']
     if 'value' in unit:
         line['value'], line['shown'] = unit['value'], named(unit)
+    if unit.get('concept'):
+        line['concept'] = True
     if unit.get('hover'):
         line['hover'] = True
     return line
