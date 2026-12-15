@@ -3,6 +3,7 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-15
+- A button's own text is paired last under it with the button's key, as the game builds it: groups of messages, decisions and doctrines are now lists, each group one row.
 - A button whose frame says it is up is no longer said selected for a widget beside it: every page of the encyclopedia and every travel option said selected.
 - A number says the title of the game's tooltip on it, Diplomacy: 9 (Average) and Prowess: 5 (Poor); where no concept names it, the title before it, Vassals 8.5.
 - A number whose gui text is a localisation key is named by the data function of that key: the votes as number of approvers 1, the lifestyle skills as Diplomacy 24.

@@ -1,5 +1,5 @@
-"""`alignment.align_children` without the game: a widget that restacks itself is found behind its
-siblings, and no other widget is.
+"""`alignment` without the game: the children of a widget in the order the game builds them, and a
+widget that restacks itself found behind its siblings, and no other widget.
 
 The holding view of 1.21 declares its building window before its content, and the window calls
 `PdxGuiWidget.StackTop` once it is shown: from then on the tree has the content first (measured
@@ -53,6 +53,16 @@ def test_the_row_written_in_an_item_repeats_and_the_header_beside_it_does_not() 
     built = live('HBoxLayout', 'HBoxLayout', 'HBoxLayout', 'HBoxLayout')
     paired = alignment.align_children(alignment.widget_children(box, lambda kind: kind), built, lambda kind: kind, items)
     assert [source is row for source, _ in paired] == [False, True, True, True]
+
+
+def test_the_text_a_button_carries_in_button_text_stands_last() -> None:
+    """The encyclopedia writes two texts in a vertical tab whose type writes its own text first, and
+    the game built the type's text after them: the 0x20 bit of the texts under 153 harvested buttons
+    fitted that order on 147 and file order on none (15 December 2026)."""
+    caption, low, high = on_disk('textbox'), on_disk('textbox'), on_disk('textbox')
+    tab: guibuild.Node = {'type': 'button', 'attrs': [], 'children': [
+        {'type': guibuild.BUTTON_TEXT, 'attrs': [], 'children': [caption]}, low, high]}
+    assert [child is caption for child in alignment.widget_children(tab, lambda kind: kind)] == [False, False, True]
 
 
 def test_two_windows_that_were_shown_both_stand_behind() -> None:

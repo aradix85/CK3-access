@@ -145,7 +145,21 @@ def build(key: str | None, body: list[guiparse.Entry], scope: str, templates: Te
                 else build(entry['key'], entry['body'], where, templates, effective, depth + 1,
                            in_tooltip or entry['key'] == 'tooltipwidget',
                            above + ((entry, effective),), built))
+    _caption(node)
     return node
+
+
+def _caption(node: Node) -> None:
+    """Give the widgets of a button's `buttonText` block the button's own text, which the game
+    shows there, in front of what the block writes itself."""
+    text = [(name, value) for name, value in node['attrs'] if name in ('text', 'raw_text') and value]
+    for block in node['children']:
+        if text and block['type'] == BUTTON_TEXT:
+            for widget in block['children']:
+                widget['attrs'][:0] = text
+
+
+BUTTON_TEXT = 'buttonText'      # the block that holds the widget a button shows its text in
 
 
 def _same(one: Overrides, other: Overrides) -> bool:

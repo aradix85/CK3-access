@@ -55,6 +55,16 @@ def test_a_local_template_is_looked_up_where_it_is_used(tmp_path: pathlib.Path) 
     assert names(tree) == ['w', 'from_part']
 
 
+def test_a_button_shows_its_own_text_in_the_widget_of_its_button_text(tmp_path: pathlib.Path) -> None:
+    """Over the harvest, with the text there, 1190 of 1190 plain keys matched the screen and the
+    drawn texts no file explains in player windows went from 420 to 66 (15 December 2026)."""
+    tree = window(tmp_path, 'w', {
+        'gui/shared.gui': 'types Shared { type tab = button { buttonText = { textbox = { name = "caption" } } } }',
+        'gui/window.gui': 'window = { name = "w" tab = { text = "TAB_KEY" } }'})
+    caption = tree['children'][0]['children'][0]['children'][0]
+    assert (guibuild.attribute(caption, 'name'), guibuild.written(caption)) == ('caption', 'TAB_KEY')
+
+
 def test_what_a_template_brings_stands_before_what_the_body_writes(tmp_path: pathlib.Path) -> None:
     """Per body a type's template stands before the type's own children, and those before the
     instance's.

@@ -23,23 +23,35 @@ CLASS_OF: dict[str | None, str] = {
 
 
 def widget_children(node: guibuild.Node, root: guifiles.Root) -> list[guibuild.Node]:
-    """The children of a node that can reach the live tree in file order, walking through blocks
-    that are not widgets, leaving out the tooltips the engine builds only on hover, and with the
-    scrollbar of a scroll area last, where the engine puts it.
+    """The children of a node that can reach the live tree in file order, leaving out the tooltips
+    the engine builds only on hover, with the scrollbar of a scroll area and the text a button
+    carries in `buttonText` last, where the engine puts them.
 
     With the scrollbar first the ledger lost the source of eleven category buttons and all below
-    them (30 August 2026)."""
-    out: list[guibuild.Node] = []
+    them (30 August 2026); with `buttonText` where the file writes it, the 0x20 bit of the texts
+    under 153 harvested buttons fitted that order on none and the order with it last on 147
+    (15 December 2026)."""
+    widgets, own_text = _children(node, root)
+    if root(node['type']) == 'scrollarea' and len(widgets) > 1:
+        widgets.sort(key=lambda child: root(child['type']) == 'scrollbar')
+    return widgets + own_text
+
+
+def _children(node: guibuild.Node, root: guifiles.Root) -> tuple[list[guibuild.Node], list[guibuild.Node]]:
+    """(the widgets under a node through blocks that are not widgets, those of them a `buttonText`
+    block brings), each in file order."""
+    widgets: list[guibuild.Node] = []
+    own_text: list[guibuild.Node] = []
     for child in node['children']:
         if child['type'] == 'tooltipwidget':
             continue
         if root(child['type']) in CLASS_OF:
-            out.append(child)
-        else:
-            out += widget_children(child, root)
-    if root(node['type']) == 'scrollarea' and len(out) > 1:
-        out.sort(key=lambda child: root(child['type']) == 'scrollbar')
-    return out
+            widgets.append(child)
+            continue
+        inner, text = _children(child, root)
+        (own_text if child['type'] == guibuild.BUTTON_TEXT else widgets).extend(inner)
+        own_text += text
+    return widgets, own_text
 
 
 def item_templates(node: guibuild.Node, root: guifiles.Root) -> set[int]:
