@@ -68,12 +68,24 @@ def keys_taken(call: str, head: str) -> list[str]:
 
 
 def name_of(model: str) -> str:
-    """A data function as words for the player, GetOptions -> options: the first call on an
-    object, without verbs, wrappers, conditions and format tail, a key it takes itself instead,
-    and its type instead of a generic name.
+    """A data function as words for the player, GetOptions -> options: its own words
+    (`own_name`), or the kind of object it is called on where those are only a generic name.
 
     A bare call around an object only formats it: the total unmet need of a trade market said
     "(int32)0", its last quoted argument (12 December 2026, Harold)."""
+    own, kind = own_name(model)
+    if own is not None:
+        return own
+    for suffix in ('Item', 'Window', 'View', 'Data'):
+        if kind.endswith(suffix) and len(kind) > len(suffix):
+            kind = kind[:-len(suffix)]
+    return words_of(kind).strip()
+
+
+def own_name(model: str) -> tuple[str | None, str]:
+    """(a data function as words of its own, None where those are only a generic name such as
+    value; the kind of object it is called on): the first call on an object, without verbs,
+    wrappers, conditions and format tail, and a key it takes itself instead."""
     call = model.strip('[]').split('|')[0].strip()
     found: list[str] = CHAIN.findall(ANY_QUOTED.sub('', call))      # no groups, so whole matches
     chains = [one for one in found
@@ -91,19 +103,12 @@ def name_of(model: str) -> str:
     spelled = words_of(word)
     taken = keys_taken(call, head)
     if taken and not COUNTS.search(spelled):
-        return taken[0].replace('_', ' ').strip()
-    parts = spelled.lower().split()
-    if any(part in GENERIC for part in parts):
+        return taken[0].replace('_', ' ').strip(), kind
+    if any(part in GENERIC for part in spelled.lower().split()):
         quoted: list[str] = QUOTED.findall(call)    # one group, so its text per match
         if quoted:
-            return quoted[-1].replace('_', ' ').strip()
-    if spelled.lower() in GENERIC:
-        word = kind
-        for suffix in ('Item', 'Window', 'View', 'Data'):
-            if word.endswith(suffix) and len(word) > len(suffix):
-                word = word[:-len(suffix)]
-        spelled = words_of(word)
-    return spelled.strip()
+            return quoted[-1].replace('_', ' ').strip(), kind
+    return (None if spelled.lower() in GENERIC else spelled.strip()), kind
 
 
 def label_of(model: str) -> str:
