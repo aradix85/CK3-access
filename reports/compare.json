@@ -1,13 +1,41 @@
 {
  "baseline": "harvest-1.21.1.1",
  "counts": {
-  "same": 3,
-  "changed": 1
+  "changed": 10,
+  "same": 10
  },
  "windows": {
+  "anonymous_letter_event": {
+   "kind": "changed",
+   "says": "2 names new (event_option_pick_telemetry, toggle_event_option_pick_telemetry), 37 kept"
+  },
+  "army_automation_options_view": {
+   "kind": "same",
+   "says": "the same 13 names"
+  },
   "army_window": {
    "kind": "same",
    "says": "the same 87 names"
+  },
+  "big_event_window": {
+   "kind": "changed",
+   "says": "3 names new (event_option_pick_telemetry, event_option_pick_telemetry_spacer, toggle_event_option_pick_telemetry), 269 kept"
+  },
+  "character_interaction_confirmation_window": {
+   "kind": "changed",
+   "says": "9 names new (coverage_category, coverage_complete, interaction_window_trade_monopoly_picker, market, name, owner_character and 3 more), 195 kept"
+  },
+  "competitors_leaderboard_window": {
+   "kind": "same",
+   "says": "the same 87 names"
+  },
+  "domicile_window": {
+   "kind": "same",
+   "says": "the same 102 names"
+  },
+  "duel_event": {
+   "kind": "changed",
+   "says": "3 names new (event_option_pick_telemetry, event_option_pick_telemetry_spacer, toggle_event_option_pick_telemetry), 117 kept"
   },
   "hired_troop_detail_view": {
    "kind": "same",
@@ -17,9 +45,45 @@
    "kind": "same",
    "says": "the same 1 names"
   },
+  "holding_type_selection_view": {
+   "kind": "changed",
+   "says": "1 gone (scrollbar_fade), 21 kept"
+  },
   "holding_view": {
    "kind": "changed",
    "says": "5 names new (build_new_district_once_affordable_icon, build_new_once_affordable_icon, district_type_subheader, main_building_upgradability, selection_glow), 178 kept"
+  },
+  "letter_event": {
+   "kind": "changed",
+   "says": "2 names new (event_option_pick_telemetry, toggle_event_option_pick_telemetry), 34 kept"
+  },
+  "military_view": {
+   "kind": "same",
+   "says": "the same 78 names"
+  },
+  "scheme_preparations_event": {
+   "kind": "changed",
+   "says": "3 names new (event_option_pick_telemetry, event_option_pick_telemetry_spacer, toggle_event_option_pick_telemetry), 109 kept"
+  },
+  "tolls_subwindow": {
+   "kind": "same",
+   "says": "the same 13 names"
+  },
+  "trade_market_window": {
+   "kind": "same",
+   "says": "the same 82 names"
+  },
+  "trade_route_planner_window": {
+   "kind": "changed",
+   "says": "5 names new (filter_buttons, not_two_markets, route_impact, route_market_summaries, show_all_holdings_checkbox), 86 kept"
+  },
+  "trade_window": {
+   "kind": "changed",
+   "says": "1 names new (automate_distribution_routes), 71 kept"
+  },
+  "trader_planner_character_list_window": {
+   "kind": "same",
+   "says": "the same 44 names"
   }
  }
 }

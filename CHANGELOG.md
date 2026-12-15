@@ -2,6 +2,9 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-16
+- The 1.21.2 round done: 20 windows recorded again, the rewritten ones heard in the game, events too; the player's place derived on a patrician, where one of six held another character.
+
 ## 2026-12-15
 - A fresh clone works alone: line endings kept by .gitattributes, the channel commands in the README, no pointer to private notes, and check.py stops with a sentence.
 - Checked on 1.21.2: every derived place held, the character record moved eight bytes and was found again by itself, and nothing in the product had to change.

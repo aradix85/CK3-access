@@ -1,5 +1,5 @@
 {
- "harvest": "2026-12-15 22:27",
+ "harvest": "2026-12-16 00:02",
  "without a player record": 81,
  "still to do for play": 0,
  "still to do, by reason": {
@@ -494,28 +494,12 @@
  "windows whose keys no round pressed": 0,
  "keys not pressed": {},
  "records of a window the map no longer knows": [],
- "player records older than their gui file": 21,
+ "player records older than their gui file": 5,
  "older records": {
-  "anonymous_letter_event": "SU_rI_: hand: event:ep3_contract_event.0555",
-  "army_automation_options_view": "SU_rI_: hand: F3, MilitaryView.ShowArmyAutomationOptions in military_view",
   "army_reorganization_window": "Harold: hand: standing:two armies of Harold in London from the console, and a posted click on their stack on the map, which selects both, ArmyWindow.ToggleReorganizationWindow in army_window",
   "attach_to_army_window": "Harold: hand: standing:armies of Denmark, added as defender to Harold's wars from the console, beside Harold's own in London; posted clicks on the stack on the map until one own army is selected, ArmyWindow.ToggleAttachToWindow in army_window",
-  "big_event_window": "SU_rI_: hand: event:debug.1003",
   "character_ally_list_subview": "Harold: hand: standing:F1 and the coat of arms of the claim on Denmark, a claim from the console, with the wars ended and the armies disbanded, right:DefaultOnCharacterRightClick@Svend in title_view_window, InteractionItem.OnClick@Declare War in character_interaction_menu_window, DeclareWarInteractionWindow.ShowAlliesForCharacter in declare_war_window",
-  "character_interaction_confirmation_window": "SU_rI_: hand: F1, right:DefaultOnCharacterRightClick in character_window, InteractionItem.OnClick@Sway (Scheme) in character_interaction_menu_window",
-  "competitors_leaderboard_window": "Vitale: hand: F5, TradeWindow.GetCompetitorsLeaderboard.Toggle in trade_window",
   "declare_war_window": "Harold: hand: standing:F1 and the coat of arms of the claim on Denmark, a claim from the console, with the wars ended and the armies disbanded; a right click on King Svend's portrait in title_view_window and Declare War in his menu",
-  "domicile_window": "Andronikos: shortcut alt+D",
-  "duel_event": "SU_rI_: hand: event:mpo_nomad_events.1022",
-  "holding_type_selection_view": "Harold: hand: standing:alt+S, then ctrl+3 for the empty holding in the county row, HoldingView.OnConstructHoldingClick in holding_view",
-  "letter_event": "SU_rI_: hand: event:debug.1004",
-  "military_view": "SU_rI_: shortcut F3",
-  "scheme_preparations_event": "SU_rI_: hand: event:scheme_critical_moments.0001",
-  "task_contract": "Hereweard: hand: standing:a posted click on task_contract_icon at the camp on the map, there two days after the start",
-  "tolls_subwindow": "Domenico: hand: alt+S, goal:trade_market_window in holding_view, button:toll_level_button in trade_market_window",
-  "trade_market_window": "SU_rI_: chain county_view_market_button in holding_view",
-  "trade_route_planner_window": "Vitale: hand: F5, TradeWindow.PlanNewTradeRoute in trade_window",
-  "trade_window": "SU_rI_: shortcut F5",
-  "trader_planner_character_list_window": "Vitale: hand: F5, TradeWindow.PlanNewTradeRoute in trade_window, TradeRoutePlanner.ToggleTraderSelection in trade_route_planner_window"
+  "task_contract": "Hereweard: hand: standing:a posted click on task_contract_icon at the camp on the map, there two days after the start"
  }
 }

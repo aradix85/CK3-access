@@ -1,44 +1,32 @@
 {
- "caption of the widget above": 504,
- "data function": 6112,
- "data function through key": 2113,
- "data functions together": 8225,
- "harvest": "2026-12-12 16:51",
- "key quoting another key": 35,
- "named live widgets": 90710,
- "named live widgets on their own name": 88661,
- "no key on disk": 299,
- "no source on disk": 585,
+ "caption of the widget above": 83,
+ "data function": 6367,
+ "data function through key": 2141,
+ "data functions together": 8508,
+ "harvest": "2026-12-16 00:02",
+ "key quoting another key": 37,
+ "named live widgets": 90803,
+ "named live widgets on their own name": 88767,
+ "no key on disk": 16,
+ "no source on disk": 510,
  "no source on disk, per window": {
-  "activity_list": 3,
   "activity_locale_window": 6,
   "character_filter_window": 39,
-  "court_window": 1,
-  "decisions_view": 6,
   "diverge_culture_window": 8,
   "dynasty_customization_window": 88,
   "dynasty_house_customization_window": 88,
   "emitter_node_window": 1,
   "environment_debug_window": 8,
-  "epidemics_window": 3,
   "flag_preview_window": 3,
   "hybridize_culture_window": 8,
   "ledger_window": 1,
-  "legend_creation": 1,
-  "legends_window": 2,
-  "mainline_rite_tenets_window": 6,
   "map_debug_menu": 43,
   "rename_popup": 8,
   "rite_creation_window": 8,
   "ruler_designer": 96,
   "texture_node_window": 1,
   "title_customization_window": 96,
-  "trade_route_planner_window": 1,
-  "window_barbershop": 8,
-  "window_message_settings": 31,
-  "window_personal_beliefs": 1,
-  "window_silk_road": 18,
-  "window_situation_list": 2
+  "window_barbershop": 8
  },
  "on their own name, per window": {
   "accolade_attribute_selection_view": [
@@ -94,7 +82,7 @@
    595
   ],
   "activity_window": [
-   2461,
+   2467,
    2473
   ],
   "add_tradition_window": [
@@ -118,8 +106,8 @@
    7
   ],
   "anonymous_letter_event": [
-   49,
-   51
+   51,
+   53
   ],
   "appoint_court_character_filter_window": [
    58,
@@ -182,8 +170,8 @@
    111
   ],
   "big_event_window": [
-   553,
-   555
+   564,
+   566
   ],
   "blackmail_interaction_window": [
    411,
@@ -246,8 +234,8 @@
    30
   ],
   "character_interaction_confirmation_window": [
-   1202,
-   1204
+   1217,
+   1219
   ],
   "character_interaction_menu_window": [
    336,
@@ -398,8 +386,8 @@
    514
   ],
   "duel_event": [
-   198,
-   200
+   201,
+   203
   ],
   "dynastic_cycle_participant_groups": [
    659,
@@ -534,12 +522,12 @@
    1
   ],
   "holding_type_selection_view": [
-   32,
-   32
+   31,
+   31
   ],
   "holding_view": [
-   586,
-   586
+   630,
+   630
   ],
   "holy_site_creation_window": [
    96,
@@ -558,7 +546,7 @@
    181
   ],
   "ingame_load_ingame": [
-   321,
+   322,
    322
   ],
   "ingame_pausemenu": [
@@ -642,8 +630,8 @@
    223
   ],
   "letter_event": [
-   48,
-   50
+   50,
+   52
   ],
   "levy_view": [
    36,
@@ -794,8 +782,8 @@
    120
   ],
   "scheme_preparations_event": [
-   253,
-   261
+   263,
+   271
   ],
   "scheme_successful_event": [
    118,
@@ -914,16 +902,16 @@
    217
   ],
   "trade_market_window": [
-   298,
-   298
+   299,
+   299
   ],
   "trade_route_planner_window": [
-   212,
-   214
+   216,
+   218
   ],
   "trade_window": [
-   210,
-   213
+   212,
+   215
   ],
   "trader_planner_character_list_window": [
    94,
@@ -1066,7 +1054,7 @@
    570
   ],
   "window_silk_road": [
-   222,
+   228,
    229
   ],
   "window_situation": [
@@ -1126,43 +1114,43 @@
    86
   ]
  },
- "paired": 9820,
+ "paired": 9897,
  "placeholder, code fills it": 1,
- "plain key": 1117,
- "plain key agrees": 1117,
- "sentence in the file": 143,
- "sentence in the file agrees": 143,
- "texts": 10405,
+ "plain key": 1190,
+ "plain key agrees": 1190,
+ "sentence in the file": 145,
+ "sentence in the file agrees": 145,
+ "texts": 10407,
  "top functions": {
   "Add_int32": 36,
   "ArmyComposition": 47,
   "ChangeGHWTargetWindowTitleItem": 172,
   "Character": 917,
   "CharacterListFilter": 82,
+  "CharacterListFilterOption": 82,
   "CharacterListItem": 122,
+  "CharacterListSortItem": 36,
   "Decision": 38,
   "DoctrineType": 115,
   "DynastyHouse": 43,
   "DynastyPerk": 60,
   "EncyclopediaEntry": 2500,
-  "HouseAspiration": 34,
   "SaveGameItem": 52,
-  "SelectLocalization": 133,
-  "Select_CString": 155,
+  "SelectLocalization": 134,
+  "Select_CString": 165,
   "SituationCatalystEntry": 226,
-  "SituationHistoryEntry": 34,
   "SituationPhase": 113,
   "TenetType": 64,
   "War": 51
  },
- "unexplained": 885,
+ "unexplained": 527,
  "unexplained bare number in player windows": 408,
  "unexplained bare number in player windows, drawn": 0,
- "unexplained in developer windows": 58,
- "unexplained in player windows": 827,
- "unexplained in player windows, drawn": 406,
- "unexplained with data context": 710,
- "widgets in harvest": 186092,
+ "unexplained in developer windows": 56,
+ "unexplained in player windows": 471,
+ "unexplained in player windows, drawn": 52,
+ "unexplained with data context": 416,
+ "widgets in harvest": 186295,
  "windows": 271,
- "with data context": 8680
+ "with data context": 8757
 }
