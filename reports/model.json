@@ -1,31 +1,31 @@
 {
- "key": "115219576-1796396062",
+ "key": "114965112-1797350111",
  "number_field_in_record": 24,
  "number_mask": 16777215,
  "fields": {
-  "culture": 152,
-  "rite": 156,
-  "dynasty_house": 320
+  "culture": 160,
+  "rite": 164,
+  "dynasty_house": 328
  },
  "evidence": {
   "culture": "69 of 69 in the record",
   "rite": "80 of 80 in the record",
   "dynasty_house": "71 of 71 in the record",
-  "gold": "74 of 74 through the pointer at +0x198",
-  "piety": "80 of 80 through the pointer at +0x198",
-  "prestige": "80 of 80 through the pointer at +0x198",
-  "current_strength": "80 of 80 through the pointer at +0x1a8",
-  "strength": "80 of 80 through the pointer at +0x1a8",
-  "strength_for_liege": "48 of 48 through the pointer at +0x1a8",
-  "strength_without_hires": "80 of 80 through the pointer at +0x1a8",
-  "levy": "59 of 59 through the pointer at +0x1a8",
-  "power": "80 of 80 through the pointer at +0x1a8",
-  "max_power": "80 of 80 through the pointer at +0x1a8",
-  "balance": "70 of 70 through the pointer at +0x198",
-  "liege_tax": "59 of 59 through the pointer at +0x1a8",
-  "dread": "38 of 38 through the pointer at +0x1a8",
-  "domain_limit": "78 of 78 through the pointer at +0x1a8",
-  "realm_capital": "61 of 61 through the pointer at +0x1a8"
+  "gold": "74 of 74 through the pointer at +0x1a0",
+  "piety": "80 of 80 through the pointer at +0x1a0",
+  "prestige": "80 of 80 through the pointer at +0x1a0",
+  "current_strength": "80 of 80 through the pointer at +0x1b0",
+  "strength": "80 of 80 through the pointer at +0x1b0",
+  "strength_for_liege": "48 of 48 through the pointer at +0x1b0",
+  "strength_without_hires": "80 of 80 through the pointer at +0x1b0",
+  "levy": "59 of 59 through the pointer at +0x1b0",
+  "power": "80 of 80 through the pointer at +0x1b0",
+  "max_power": "80 of 80 through the pointer at +0x1b0",
+  "balance": "70 of 70 through the pointer at +0x1a0",
+  "liege_tax": "59 of 59 through the pointer at +0x1b0",
+  "dread": "38 of 38 through the pointer at +0x1b0",
+  "domain_limit": "78 of 78 through the pointer at +0x1b0",
+  "realm_capital": "61 of 61 through the pointer at +0x1b0"
  },
  "name": {
   "offset": 8,
@@ -33,91 +33,91 @@
  },
  "indirect": {
   "gold": {
-   "pointer": 408,
+   "pointer": 416,
    "offset": 256,
    "form": "fixed64"
   },
   "piety": {
-   "pointer": 408,
+   "pointer": 416,
    "offset": 272,
    "form": "fixed64"
   },
   "prestige": {
-   "pointer": 408,
+   "pointer": 416,
    "offset": 304,
    "form": "fixed64"
   },
   "current_strength": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 104,
    "form": "int32"
   },
   "strength": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 108,
    "form": "int32"
   },
   "strength_for_liege": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 112,
    "form": "int32"
   },
   "strength_without_hires": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 116,
    "form": "int32"
   },
   "levy": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 120,
    "form": "int32"
   },
   "power": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 136,
    "form": "fixed64"
   },
   "max_power": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 128,
    "form": "fixed64"
   },
   "balance": {
-   "pointer": 408,
+   "pointer": 416,
    "offset": 688,
    "form": "fixed64"
   },
   "liege_tax": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 32,
    "form": "fixed64"
   },
   "dread": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 896,
    "form": "fixed64"
   },
   "domain_limit": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 1032,
    "form": "int32"
   },
   "realm_capital": {
-   "pointer": 424,
+   "pointer": 432,
    "offset": 528,
    "form": "int32"
   }
  },
- "derived_on": "2026-12-07, 80 characters, 0 records unreadable or reused, against Ghurshah_Suri_of_the_Ghurid_Shahdom_868_04_211_21_1_1_1207_1052.ck3",
+ "derived_on": "2026-12-15, 80 characters, 0 records unreadable or reused, against Ghurshah_Suri_of_the_Ghurid_Shahdom_868_04_211_21_2_1215_2209.ck3",
  "globals": {
-  ".?AV?$TPdxRefDatabase@VCCulture@@$07@@": 112016776,
-  ".?AV?$TPdxRefDatabase@VCFaith@@$07@@": 112015912,
-  ".?AV?$TPdxRefDatabase@VCReligion@@$07@@": 112013696,
-  ".?AVCTraitDatabase@@": 110215448,
-  ".?AV?$TPdxRefDatabase@VCCharacter@@$07@@": 110186312,
-  ".?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@": 112012704,
-  ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 112015920,
-  ".?AV?$TPdxRefDatabase@VCHolySite@@$07@@": 112013688,
+  ".?AV?$TPdxRefDatabase@VCCulture@@$07@@": 111760016,
+  ".?AV?$TPdxRefDatabase@VCFaith@@$07@@": 111759144,
+  ".?AV?$TPdxRefDatabase@VCReligion@@$07@@": 111756896,
+  ".?AVCTraitDatabase@@": 109958624,
+  ".?AV?$TPdxRefDatabase@VCCharacter@@$07@@": 109929480,
+  ".?AV?$TPdxRefDatabase@VCLandedTitle@@$07@@": 111755928,
+  ".?AV?$TPdxRefDatabase@VCRite@@$07@@": 111759136,
+  ".?AV?$TPdxRefDatabase@VCHolySite@@$07@@": 111756920,
   ".?AV?$TPdxRefDatabase@VCActiveCouncilTask@@$07@@": 112013632,
   ".?AV?$TPdxRefDatabase@VCWar@@$07@@": 112013648
  },
@@ -155,14 +155,15 @@
   }
  },
  "player_spots": [
-  "5d8b538",
-  "5d8b5d0",
-  "5d8b690",
-  "5d8b6b8",
-  "5db15a0"
+  "5d4a538",
+  "5d4a5d0",
+  "5d4a690",
+  "5d4a6b8",
+  "5d705c0",
+  "6a9fed0"
  ],
- "player_derived_on": "2026-12-07 14:42 against character 35274, keeping the places that also held the player before (2026-12-07 11:32 against character 37773, keeping the places that also held the player before (2026-12-07 10:53 against character 19429))",
- "player_key": "115219576-1796396062",
+ "player_derived_on": "2026-12-15 22:22 against character 37773, keeping the places that also held the player before (2026-12-15 22:09 against character 19429)",
+ "player_key": "114965112-1797350111",
  "counties": {
   "manager": 13056,
   "table": 32,

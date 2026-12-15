@@ -537,7 +537,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `widget_children(node, root)` | value | The children of a node that can reach the live tree in file order, walking through blocks |
+| `widget_children(node, root)` | value | The children of a node that can reach the live tree in file order, leaving out the tooltips |
 | `item_templates(node, root)` | value | Which of `widget_children(node)` a data model repeats: the widgets written inside an `item` |
 | `restacks(node)` | value | Does this widget put itself on top of its siblings when one of its states runs? |
 | `align_children(disk, live, root, items=frozenset())` | value | The children of one widget aligned in file order, or with a widget that calls |
@@ -556,7 +556,7 @@ returns a pair, passed on as one thing, costs a run.
 | `own_keys(record, area)` | value | Shortcut -> the first button that holds it, for the drawn buttons of this window that the |
 | `keyed_buttons(window, tables, record, area)` | value | Every shortcut a drawn button of this window answers to, in the order of the window, |
 | `is_down(node, by_address, by_parent, source_of)` | value | Does this text stand on a button that is down: the tab that is open, a part that is unfolded? |
-| `button_down(button, by_address, by_parent, source_of)` | bool | Is this button down as its gui file means it with `down`: its frame is one of the down |
+| `button_down(button, by_address, by_parent, source_of)` | bool of value | Is this button down as its gui file means it with `down`: where the file names a down frame |
 
 ## product\reading\conditions.py
 *What a condition of the gui files comes to in a window, by the widgets the game shows or hides*

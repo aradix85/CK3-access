@@ -1,7 +1,7 @@
 [
  {
   "name": "size of ck3.exe",
-  "claimed": 115219576,
+  "claimed": 114965112,
   "measure": "bytes",
   "arguments": [
    "<game>\\binaries\\ck3.exe"
@@ -10,7 +10,7 @@
  },
  {
   "name": "RTTI type names according to memory.py",
-  "claimed": 62391,
+  "claimed": 62443,
   "measure": "type_names",
   "counting_rule": "memory.type_name_count() on the exe: unique MSVC RTTI type names, compared case sensitively",
   "quoted_in": ["brief\\boom.md"]
@@ -24,7 +24,7 @@
  },
  {
   "name": "gui files, game layer",
-  "claimed": 442,
+  "claimed": 443,
   "measure": "files",
   "arguments": [
    "<game>\\game\\gui",
@@ -57,17 +57,17 @@
  },
  {
   "name": "gui files in the game folder, total",
-  "claimed": 584,
+  "claimed": 585,
   "measure": "files",
   "arguments": [
    "<game>",
    "*.gui"
   ],
-  "counting_rule": "every file with the gui suffix under the game folder: 442 game layer, 49 engine layer, 92 jomini layer and one developer file for the tweaker; this count is not tied to a folder and therefore cannot go quietly too low"
+  "counting_rule": "every file with the gui suffix under the game folder: 443 game layer, 49 engine layer, 92 jomini layer and one developer file for the tweaker; this count is not tied to a folder and therefore cannot go quietly too low"
  },
  {
   "name": "English localization files",
-  "claimed": 1353,
+  "claimed": 1354,
   "measure": "files",
   "arguments": [
    "<game>\\game\\localization\\english",
@@ -95,7 +95,7 @@
  },
  {
   "name": "map_data\\definition.csv",
-  "claimed": 424628,
+  "claimed": 424698,
   "measure": "bytes",
   "arguments": [
    "<game>\\game\\map_data\\definition.csv"
@@ -104,7 +104,7 @@
  },
  {
   "name": "map_data\\adjacencies.csv",
-  "claimed": 22211,
+  "claimed": 22269,
   "measure": "bytes",
   "arguments": [
    "<game>\\game\\map_data\\adjacencies.csv"
@@ -113,7 +113,7 @@
  },
  {
   "name": "00_landed_titles.txt",
-  "claimed": 1378023,
+  "claimed": 1378052,
   "measure": "bytes",
   "arguments": [
    "<game>\\game\\common\\landed_titles\\00_landed_titles.txt"
@@ -152,7 +152,7 @@
  },
  {
   "name": "model field culture",
-  "claimed": 152,
+  "claimed": 160,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\model.json",
@@ -163,7 +163,7 @@
  },
  {
   "name": "model field rite",
-  "claimed": 156,
+  "claimed": 164,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\model.json",
@@ -174,14 +174,14 @@
  },
  {
   "name": "model field dynasty house",
-  "claimed": 320,
+  "claimed": 328,
   "measure": "json_field",
   "arguments": [
    "<project>\\reports\\model.json",
    "fields",
    "dynasty_house"
   ],
-  "counting_rule": "offset relative to the handle field, from model.json; 312 on 1.19.0.6, and 1.20 put eight bytes in front of it"
+  "counting_rule": "offset relative to the handle field, from model.json; 312 on 1.19.0.6, 1.20 put eight bytes in front of it, and 1.21.2 eight more, as it did before culture and rite"
  },
  {
   "name": "expansions on disk",
@@ -215,7 +215,7 @@
  },
  {
   "name": "texts the reading rule says over the harvest",
-  "claimed": 10379,
+  "claimed": 10380,
   "measure": "unseen_texts",
   "arguments": ["texts"],
   "counting_rule": "every widget in a harvested record whose text is not empty once the game's markup is stripped, summed over the records that hold a window; refusal records carry no tree and do not count. Since the comparison round of 24 November 2026 the harvest is mixed: records of 1.21.1 and 1.21.0.3 beside those of 1.20.1.2 that no round has replaced yet, so every number over it moves with each round"
@@ -246,7 +246,7 @@
  },
  {
   "name": "text boxes in the harvest round",
-  "claimed": 5461,
+  "claimed": 5460,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -256,7 +256,7 @@
  },
  {
   "name": "text boxes the recogniser confirmed",
-  "claimed": 4761,
+  "claimed": 4762,
   "measure": "harvest_total",
   "arguments": [
    "<project>\\harvest",
@@ -285,16 +285,16 @@
  },
  {
   "name": "gui files as the engine sees them, vanilla",
-  "claimed": 563,
+  "claimed": 564,
   "measure": "gui_merged",
   "arguments": [
    false
   ],
-  "counting_rule": "the three layers merged on their shared virtual path, so a file the game layer replaces is counted once: 443 game, 71 jomini, 49 engine. Lower than the 584 counted on disk because 21 virtual paths exist in two layers"
+  "counting_rule": "the three layers merged on their shared virtual path, so a file the game layer replaces is counted once: 444 game, 71 jomini, 49 engine. Lower than the 585 counted on disk because 21 virtual paths exist in two layers"
  },
  {
   "name": "gui files as the engine sees them, with mods",
-  "claimed": 563,
+  "claimed": 564,
   "measure": "gui_merged",
   "arguments": [
    true
@@ -304,7 +304,7 @@
  },
  {
   "name": "global gui templates",
-  "claimed": 3400,
+  "claimed": 3410,
   "measure": "gui_templates",
   "arguments": [
    "global"
@@ -323,7 +323,7 @@
  },
  {
   "name": "windows with a name in the merged gui set",
-  "claimed": 303,
+  "claimed": 304,
   "measure": "gui_windows",
   "counting_rule": "four shapes, one entry per name: a `window = { name = ... }` block at any depth; a block whose type resolves through its inheritance chain to `window` and which carries a name, at any depth; a type definition that inherits from `window` and carries the name itself; and, since 1.21, a name kept in a `block` of the type that a use may rename with `blockoverride`. **The closed test is `windowmap.unmapped`**, which asks the running game: the engine builds every window up front, so the live tree is the whole list. On 1.21.0.3 the game built three the map lacked until the fourth shape was read, and none after (24 November 2026); 1.21 added 22 windows to the 282 of 1.20.1.2 and removed succession_law_change_window",
   "quoted_in": ["README.md", "brief\\vensters.md"]

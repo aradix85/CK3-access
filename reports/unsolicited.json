@@ -1,9 +1,9 @@
 {
  "events": {
-  "character_event": 6317,
+  "character_event": 6320,
   "activity_window": 1416,
-  "letter_event": 704,
-  "big_event_window": 202,
+  "letter_event": 706,
+  "big_event_window": 203,
   "court_event": 193,
   "scheme_successful_event": 179,
   "scheme_failed_event": 166,
@@ -1184,6 +1184,18 @@
    "group": "war",
    "messages": 1
   },
+  "merchant_company_looted": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "battle",
+   "messages": 2
+  },
+  "merchant_company_loot": {
+   "display": "feed",
+   "auto_pause": false,
+   "group": "battle",
+   "messages": 2
+  },
   "voting_session": {
    "display": "toast",
    "auto_pause": false,
@@ -1642,6 +1654,7 @@
    "request_trade_monopoly_for_trade_league_interaction",
    "expel_rival_leagues_interaction",
    "gdp_invite_to_republic_interaction",
+   "break_trade_monopoly_interaction",
    "decommission_mandala_temple_interaction"
   ],
   "a window": [
@@ -1906,6 +1919,7 @@
    "action_new_criminal_task_contract",
    "action_new_governance_issue",
    "action_new_tier_3_governance_issue",
+   "action_new_republic_contract",
    "action_patrician_in_debt",
    "action_can_construct_trade_posts",
    "action_can_steal_trade_post",

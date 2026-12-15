@@ -21,7 +21,7 @@ NVDA. No game files are copied or redistributed.
   included, from inside the process to map the interface — it never takes focus.
 - **It survives patches:** every memory offset is derived from the running game and rechecked at start.
 - **Events are read aloud live**, with the key that answers them.
-- **303 windows are mapped**, on 1.21.0.3 and the same 303 on 1.21.1, checked against what the running game builds. 271 are
+- **304 windows are mapped** on 1.21.2, checked against what the running game builds. 271 are
   harvested and joined to the `.gui` files, every one a player opens along the player's route with
   the keys inside it pressed; 266 of those records are of 1.21, the rest of 1.20.
   `python -m tools.ck3.missing` writes which windows have no such record, and why, to
@@ -196,7 +196,8 @@ the engine built that the map lacks.
 
 **The tree and the files are joined by structure, not by name** (`product/reading/alignment.py`), because most
 widgets that show text have no name. `guiparse` is the only gui reader, and the expansion follows the engine's rules,
-among them that every `onclick` of a block fires, in order, on a click and on a shortcut alike.
+among them that every `onclick` of a block fires, in order, on a click and on a shortcut alike, and that a button's
+own text stands last under it and shows the button's text.
 
 ### 6.6 Presentation
 
