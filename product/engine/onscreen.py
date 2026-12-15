@@ -99,7 +99,7 @@ def flags_for(addresses: Iterable[int]) -> dict[int, int]:
     """The state byte of many objects, a bit pattern of which only `HIDDEN` decides what is drawn.
 
     The bits were laid beside the gui files over all 294 named window objects on two states
-    (3 October 2026, 1.20.0.3; `brief\\zichtbaarheid.md`)."""
+    (3 October 2026, 1.20.0.3)."""
     return channel.field_for(addresses, offset('flag'))
 
 

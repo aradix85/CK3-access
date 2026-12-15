@@ -6,8 +6,8 @@ Usage:
 Writes `reports\missing.json` and prints the total with how many are still to do for play, every
 group with its windows, the views on disk and the keys no round pressed. The
 list is reckoned from the map (`reports\windows.json`), the harvest and the gui files every time it
-runs, so it cannot age the way a list kept by hand does: on 24 October 2026 TE DOEN named 3 of the
-199 windows without a player record, and covered most of the rest with one sentence.
+runs, so it cannot age the way a list kept by hand does: on 24 October 2026 the to-do list named 3
+of the 199 windows without a player record, and covered most of the rest with one sentence.
 
 A window has a player record when its harvest record opened it along a key, a click, a chain, by
 hand, or because the game showed it by itself (`harvestrecord.player_route`). The console builds a window
@@ -48,7 +48,7 @@ the map gives, or, for a window in `DECIDED`, the reason given there.
 
 **The keys no round has pressed come last:** a window with a player record whose files declare
 keys a key round may press (`windowkeys.presses_for`) and that has no row in
-`reports\window_keys.json` yet. On 24 October 2026 TE DOEN still counted nine of those by hand
+`reports\window_keys.json` yet. On 24 October 2026 the to-do list still counted nine of those by hand
 from two days before, and ten had no round.
 """
 import json

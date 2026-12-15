@@ -1,7 +1,6 @@
 r"""Derives where a switch keeps its state: the frame a button draws and the byte of a check button.
 
-Two steps, and no click (measured 11 December 2026 on Ghur played, 1.21.1.1,
-`brief\zichtbaarheid.md`):
+Two steps, and no click (measured 11 December 2026 on Ghur played, 1.21.1.1):
   1. the pointer from a widget to what it draws is anchored to the gui files: an icon whose file
      writes `frame` as a number holds that number behind one pointer, at one place (`anchor`);
   2. behind that same pointer there is, over every check button of the tree, exactly one pair of

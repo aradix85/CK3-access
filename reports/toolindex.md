@@ -758,7 +758,7 @@ returns a pair, passed on as one thing, costs a run.
 | `quoted_numbers(claims, measured)` | 3-tuple | Claims a document repeats, checked against the file that repeats them, a quoting file |
 | `raised(claims)` | list | The counters that may only fall and stand higher than in the last commit of `reports\claims.json`. |
 | `stale_reports()` | list of value | A report drawn from the harvest that describes another harvest than the one on disk: the |
-| `main(all_of_them)` | value | The checks that need nothing but this repository first, then the claims, which stop at the |
+| `main(all_of_them)` | int of value | The checks that need nothing but this repository first, then the claims, which stop at the |
 
 ## tools\codechecks.py
 *The checks of the code: which files are code and which the repository holds, what loading a*

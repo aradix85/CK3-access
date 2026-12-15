@@ -78,7 +78,7 @@ user32.ClientToScreen.argtypes = [wt.HWND, ctypes.POINTER(wt.POINT)]
 user32.GetCursorPos.argtypes = [ctypes.POINTER(wt.POINT)]
 user32.SetCursorPos.argtypes = [ctypes.c_int, ctypes.c_int]
 # How long the pointer rests before the game has run its hover state: a second and a half was enough
-# for a button and a portrait (brief\invoer.md, hovering).
+# for a button and a portrait.
 HOVER_SECONDS: float = 1.5
 
 # One step as this tool takes it: what to press, and the window that comes up, or '' for a step that

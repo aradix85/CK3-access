@@ -168,7 +168,7 @@ def said(names: Iterable[str]) -> str:
 def words(name: str) -> str:
     r"""What a shortcut of the game does, by the name the game gives it, `tab_2` as tab 2, and a
     name the language file does not know as it is with spaces for its underscores, since the game
-    names its shortcuts nowhere in words (`brief\invoer.md`, waar de betekenis vandaan komt)."""
+    names its shortcuts nowhere in words."""
     base, number = re.fullmatch(r'(.*?)(?:_(\d+))?', name).groups()     # type: ignore[union-attr]
     if wording.has(f'shortcut_{base}'):
         return wording.say(f'shortcut_{base}', number=number or '').strip()

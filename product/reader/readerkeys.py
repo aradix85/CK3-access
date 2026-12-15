@@ -19,7 +19,7 @@ class Key(TypedDict, total=False):
 
 # **Every key of the reader stands in `keys.txt`**: the reader claims from it and Ctrl+F1 reads
 # it out, with what it does from the language file (`does`), so no key is written down twice (her
-# demand of 11 December 2026). Why each of them is free: `brief\invoer.md`, wat er gebonden is.
+# demand of 11 December 2026); each is one the game leaves free in its shortcut file.
 KEYS: list[Key] = hotkeys.WRITTEN['keys']
 # A key as the DLL reports and swallows it is its code plus what is held (`hotkeys.code`), so a
 # claimed key is claimed bare: ctrl+up is another key than up and stays with the game.
@@ -37,7 +37,7 @@ JUMP_UP, JUMP_DOWN = codes_of('jump', -1)[0], codes_of('jump', 1)[0]
 LEFT, RIGHT = codes_of('adjust', -1)[0], codes_of('adjust', 1)[0]
 EXPLAIN, BACK, TOGGLE, HELP, WHERE = (codes_of(action)[0] for action in ('explain', 'back', 'toggle', 'help', 'where'))
 # Enter with a modifier is a click with that modifier: the player holds the key for real, and a
-# click posted meanwhile counts as one with it (measured 10 December 2026, `brief\invoer.md`).
+# click posted meanwhile counts as one with it (measured 10 December 2026).
 PRESS = codes_of('press')
 ENTER = PRESS[0]
 CONTEXT = codes_of('context')       # Shift+F10 and the Applications key, the right click of Windows

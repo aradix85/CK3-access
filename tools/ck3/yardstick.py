@@ -5,7 +5,7 @@ Usage:
     python -m tools.ck3.yardstick compare <old file> <new file>
 
 A refactor writes the file before its change and after it, and the two must be the same line for
-line; the C++ reader is held to the same file later (`BRIEF.md`, TE DOEN, de code ordenen).
+line; the C++ reader is held to the same file later.
 
 **What a window writes.** A line `window <name>`, then one row per thing the reader takes from
 the record, in the reader's order: `kept` for each sentence on what the record does not keep

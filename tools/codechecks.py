@@ -41,7 +41,7 @@ def repo_files() -> int:
     return count
 
 
-LONGEST = 400           # lines in one file of code: one group of functions (`BRIEF.md`, regels)
+LONGEST = 400           # lines in one file of code: one group of functions (README, how the code is written)
 # Where a sentence ends inside a paragraph: a full stop, question or exclamation mark, then space and
 # what starts a sentence.
 SENTENCE_END = re.compile(r'[.!?]["\')`*]*\s+[A-Z`"(\'*]')

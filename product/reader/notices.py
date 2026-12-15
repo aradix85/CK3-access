@@ -2,7 +2,7 @@
 
 The game announces nothing by sound. An event builds a new window object, which the layer counts of
 the reader notice; everything else arrives in a place that was already there, and none of it grows
-a layer (`brief\\ongevraagd.md`):
+a layer:
 
   a window the game built beforehand and now shows   a message, a request that opens itself, the
                                                      result of a war, an activity;
@@ -20,7 +20,7 @@ once a row changed, to count the icons a click reaches.
 
 The words for what the game shows only as an icon are the reader's own, in the language file
 (`wording`, `notice_`); the sentence for the icons out of view is her choice of two proposals,
-5 November 2026 (`brief\\presentatie.md`).
+5 November 2026.
 """
 import time
 from collections.abc import Container
@@ -146,7 +146,7 @@ class Watch:
     def stop_clock(self) -> bool:
         """Stop a running clock by hand for a request or a result, which the game does not pause for,
         but not while a message stands, whose own pause a space would let go; True when it stands
-        by hand afterwards (her decision, 5 November 2026; `brief\\ongevraagd.md`, de klok)."""
+        by hand afterwards (her decision, 5 November 2026)."""
         drawn, running, _ = self.drawn_now()
         if MESSAGE in drawn or not running:
             return not running

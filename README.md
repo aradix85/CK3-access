@@ -109,7 +109,25 @@ tool is on it. Beyond the standard library it needs numpy and PIL alone, to read
 
 An injected DLL exposing primitives over a named pipe: read memory, walk the widget tree, post a
 left or right click, a key, a character or a key combination. It contains no game knowledge and no
-speech.
+speech. Its commands, one request per line, `product/engine/channel.py` asking them:
+- `hello`: the process id and the build time of the DLL.
+- `set <parent> <position> <size> <name> <text> <children> <count>`: the seven field offsets of the
+  walk, in hex; `tree` refuses until `set` and `vtables` came.
+- `vtables <address> ...`: the widget vtables; `scan <from> <to>` finds the addresses that hold one.
+- `tree <address>`: walk the tree from there; what the walk loses stands on a line `missing`.
+- `read <address> <count>`: raw bytes, at most 65536; `readmany <count> <address> ...` the same for
+  many addresses.
+- `mouse <x> <y>` and `rmouse <x> <y>` post a left or right click; `hover <x> <y>` only the move,
+  for a tooltip, with the game in front.
+- `mousedown <x> <y>`, `drag <x> <y>` and `mouseup <x> <y>`: a drag in parts, a pause between them.
+- `wheel <x> <y> <ticks>` and `wheelup <x> <y> <ticks>`: the wheel on a point, 1 to 100 ticks.
+- `sendkey <code>` posts a key, `sendchar <code>` types a character, and `combo <ms> <modifier> <key>`
+  holds Shift, Ctrl or Alt for the game without taking the foreground.
+- `find <hex>`: a byte pattern in all memory, never starting with a zero byte; `findin <from> <to> <hex>`
+  the same between bounds.
+- `keys on`, `keys off`, `swallow <codes>` and `waitkey <ms>`: intercept keys and hold them back; a
+  key is its code plus 256, 512 and 1024 for Ctrl, Shift and Alt. `count` counts how often the game
+  asks Windows about the keyboard, a measuring instrument.
 - Tested without the game: `tests/test_channel.py` drives every command through the real pipe
   against a fake widget tree, also under AddressSanitizer. The build stops on any warning.
 - A limit either grows or announces itself, never silently. The walk queues each widget once, so a

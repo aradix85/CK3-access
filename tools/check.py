@@ -125,7 +125,12 @@ def main(all_of_them: bool) -> int:
     drifted = []
     measured: dict[str, object] = {}
     for claim in claims:
-        measured[claim['name']] = value = MEASURES[claim['measure']](*claim.get('arguments', []))
+        try:
+            measured[claim['name']] = value = MEASURES[claim['measure']](*claim.get('arguments', []))
+        except FileNotFoundError as lacking:
+            print(f"STOPPED {claim['name']} needs {lacking.filename}, which this machine lacks, so the numbers "
+                  'from here on are not measured (README, 7.4).')
+            return 1
         matches = str(value) == str(claim['claimed'])
         if all_of_them or not matches:
             print('{} {}: the document says {}, measured {}'.format('   ' if matches else 'DRIFTED', claim['name'],

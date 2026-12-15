@@ -13,7 +13,7 @@ READER = 'product.reader.__main__'      # what python -m product.reader runs
 # and the module beside them, `paths`.
 LAYERS = ['disk', 'voice', 'engine', 'derivation', 'model', 'map', 'reading', 'reader']
 # What the product may name from outside itself and the standard library: the province map, read by
-# `mapdata`, until the C++ version reads it without them (`BRIEF.md`, TE DOEN, de spelersversie).
+# `mapdata`, until the C++ version reads it without them.
 INSTALLED = {'numpy', 'PIL'}
 
 

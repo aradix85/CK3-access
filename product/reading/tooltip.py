@@ -2,7 +2,7 @@
 
 The game builds a tooltip only for what lies under its hover point, and with the game in front a
 posted move sets that point without a click and without the real pointer (`hover`; measured
-9 December 2026, `brief\\invoer.md`). The text then stands under `_tooltip_root_`, outside the tree,
+9 December 2026). The text then stands under `_tooltip_root_`, outside the tree,
 and which of the texts there is the tooltip of now is what `onscreen.shown` says: the root keeps
 the text of its last tooltip.
 

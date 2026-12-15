@@ -1,0 +1,4 @@
+# Every file is checked out byte for byte as it was committed - the code on LF, what a tool writes
+# into reports/ on CRLF - whatever core.autocrlf says on the machine that clones. Git for Windows
+# turns LF into CRLF by default, and a fresh clone failed tests/test_line_endings.py (15 December 2026).
+* -text

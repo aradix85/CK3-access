@@ -3,6 +3,7 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-15
+- A fresh clone works alone: line endings kept by .gitattributes, the channel commands in the README, no pointer to private notes, and check.py stops with a sentence.
 - Checked on 1.21.2: every derived place held, the character record moved eight bytes and was found again by itself, and nothing in the product had to change.
 - A button's own text is paired last under it with the button's key, as the game builds it: groups of messages, decisions and doctrines are now lists, each group one row.
 - A button whose frame says it is up is no longer said selected for a widget beside it: every page of the encyclopedia and every travel option said selected.
