@@ -301,12 +301,12 @@ class ReaderBase:
                 say = say.replace(line.get('shown', say), named, 1)
         value = line.get('value')
         if value:
-            # A number whose only name was the words of its data function, or none, takes the title of
-            # the game's tooltip on it, "Diplomacy: 9 (Average)", or that title before it where the
-            # title does not name it, "Vassals 8.5" for "value breakdown 8.5" (14 December 2026, Harold).
-            named = tooltip.title(self.tip(line))
+            # A number whose only name was the words of its data function, or none, takes the line of
+            # the game's tooltip on it that names it, "Diplomacy: 9 (Average)", or the title before it
+            # where none does, "Vassals 8.5" for "value breakdown 8.5" (14 December 2026, Harold).
+            named = tooltip.naming(self.tip(line), value)
             if named:
-                say = say.replace(line.get('shown', value), named if tooltip.names(named, value) else f'{named} {value}', 1)
+                say = say.replace(line.get('shown', value), named, 1)
         # A picture folded into the line stands after the line's own words, so the last stand-ins
         # are its, and the line's own picture in front is never taken for one of them. A title the
         # line says already is not said twice: the picture of a dynasty perk is named by the perk,

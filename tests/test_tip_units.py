@@ -130,21 +130,34 @@ def test_a_picture_folded_into_a_line_says_its_own_title_there(monkeypatch: pyte
 
 def test_a_number_without_a_name_says_the_title_that_names_it(monkeypatch: pytest.MonkeyPatch) -> None:
     """The skills of the character window said "9, 14, 7, 10, 8", their names only in the tooltip
-    of their holder, and the advantage of a commander "character list 20" (13 December 2026)."""
+    of their holder, and the advantage of a commander "character list 20" (13 December 2026), and
+    the soldiers of an army "Low Quality 0", the title of their tooltip naming the quality beside
+    them, where a later line names them (15 December 2026)."""
     titles = {'skill': ['Diplomacy: 9 (Average)', 'Base: 6'], 'advantage': ['Advantage', 'Leading your own army: +20'],
-              'level': ['Level 19']}
+              'level': ['Level 19'], 'soldiers': ['0', 'Low Quality', 'Total Soldiers: 0/0', '• Levies: 0'],
+              'income': ['Vassals', 'Temples in your Domain', '0.8', 'Total:', '3.8'], 'quality': ['0', 'Low Quality']}
     monkeypatch.setattr(reader.Reader, 'tip', lambda _self, line: tooltip.Tip(titles[line['address']], []))
     found = reader.Reader.__new__(reader.Reader)
     found.lines = [{'say': '9', 'explain': None, 'address': 'skill', 'value': '9', 'shown': '9'},
                    {'say': 'unavailable, character list 20', 'explain': None, 'address': 'advantage', 'value': '20',
                     'shown': 'character list 20'},
-                   {'say': '9', 'explain': None, 'address': 'level', 'value': '9', 'shown': '9'}]
+                   {'say': '9', 'explain': None, 'address': 'level', 'value': '9', 'shown': '9'},
+                   {'say': 'soldier count 0', 'explain': None, 'address': 'soldiers', 'value': '0',
+                    'shown': 'soldier count 0'},
+                   {'say': 'value breakdown 3.8', 'explain': None, 'address': 'income', 'value': '3.8',
+                    'shown': 'value breakdown 3.8'},
+                   {'say': 'soldier count 0', 'explain': None, 'address': 'quality', 'value': '0',
+                    'shown': 'soldier count 0'}]
     said = []
-    for at in range(3):
+    for at in range(len(found.lines)):
         found.at = at
         said.append(found.said())
-    # the title names the number, or it goes before the number: not 9 for 19
-    assert said == ['Diplomacy: 9 (Average)', 'unavailable, Advantage 20', 'Level 19 9']
+    # the title names the number, or it goes before the number: not 9 for 19, not a part of the
+    # breakdown that equals the whole, and a total standing apart under "Total:" names nothing; a
+    # title beside the number itself in the tooltip is a neighbour's, and without a later line that
+    # names the number its data function says it
+    assert said == ['Diplomacy: 9 (Average)', 'unavailable, Advantage 20', 'Level 19 9', 'Total Soldiers: 0/0',
+                    'Vassals 3.8', 'soldier count 0']
     assert tooltip.names('Advantage: +20', '+20') and tooltip.names('Gold: 2.0', '2.0')
     assert not tooltip.names('Level 19', '9') and not tooltip.names('Cost 9.5', '9')
 
