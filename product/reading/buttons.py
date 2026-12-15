@@ -180,11 +180,12 @@ def is_down(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
 def button_down(button: recorded.Harvested, by_address: dict[str, recorded.Harvested],
                 by_parent: dict[str, list[recorded.Harvested]],
                 source_of: dict[int, guibuild.Node | None]) -> bool:
-    """Is this button down as its gui file means it with `down`: its frame is one of the down
-    frames and not also its up frame, or a widget beside it shows under the same condition?
+    """Is this button down as its gui file means it with `down`: where the file names a down frame
+    apart from its up frame, the frame it draws says so, and else a widget beside it that shows
+    under the same condition.
 
-    Over the harvest all 25 clickable buttons whose frames say nothing have such a widget
-    beside them (11 December 2026)."""
+    A neighbour heard over such a frame made 28 drawn buttons in 6 harvested windows selected,
+    every page of the encyclopedia among them (15 December 2026)."""
     source = source_of.get(id(button))
     if source is None:
         return False
@@ -192,8 +193,8 @@ def button_down(button: recorded.Harvested, by_address: dict[str, recorded.Harve
     if 'down' not in attrs:
         return False
     down = {attrs[key] for key in DOWN_FRAMES if key in attrs}
-    if button.get('frame') is not None and str(button['frame']) in down and attrs.get('upframe') not in down:
-        return True
+    if button.get('frame') is not None and down and attrs.get('upframe') not in down:
+        return str(button['frame']) in down
     for address in widgets.around(button, by_address):
         for other in by_parent.get(address, []):
             beside = source_of.get(id(other))

@@ -147,11 +147,12 @@ def task(frame: int | None, glow_state: int, frames: dict[str, str]) -> bool:
     return buttons.button_down(tree[2], by_address, {'holder': tree[1:], 'top': tree[:1]}, source_of)
 
 
-def test_a_button_is_down_by_its_frame_or_by_the_widget_beside_it_with_the_same_condition() -> None:
+def test_a_button_is_down_by_its_frame_or_where_that_says_nothing_by_the_widget_beside_it() -> None:
     clear = {'upframe': '1', 'downframe': '4'}
     same = {'upframe': '1', 'downframe': '1'}
     assert task(4, onscreen.HIDDEN, clear)              # the frame says it
     assert not task(1, onscreen.HIDDEN, clear)
+    assert not task(1, 0, clear)                        # the frame says up, whatever shows beside it
     assert task(1, 0, same)                             # the frame says nothing, the glow is shown
     assert not task(1, onscreen.HIDDEN, same)
     assert task(None, 0, clear)                         # a record from before the frame was read
