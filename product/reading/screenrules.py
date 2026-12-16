@@ -62,7 +62,7 @@ def _function(value: str | None) -> str:
 
 def in_order(window: str, found: list[units.Unit]) -> list[units.Unit]:
     """The units with what a screen file names first, first: a whole list by its data function, or the
-    first text with this function or widget name, and the rest in their order.
+    first text with this function or widget name, all its paragraphs, and the rest in their order.
 
     A window no file names is read as the kind it holds the list of, so an event in an activity as
     any event."""
@@ -72,7 +72,7 @@ def in_order(window: str, found: list[units.Unit]) -> list[units.Unit]:
     places = [len(wanted)] * len(found)
     for rank, name in enumerate(wanted):
         of_list = [at for at, unit in enumerate(found) if _calls(unit['model'], name)]
-        single = [at for at, unit in enumerate(found) if unit['name'] == name or _calls(unit['fills'], name)]
-        for at in of_list or single[:1]:
+        first = next((unit['address'] for unit in found if unit['name'] == name or _calls(unit['fills'], name)), None)
+        for at in of_list or [at for at, unit in enumerate(found) if unit['address'] == first]:
             places[at] = min(places[at], rank)
     return [unit for _, unit in sorted(zip(places, found, strict=True), key=lambda one: one[0])]

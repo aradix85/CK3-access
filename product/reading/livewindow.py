@@ -12,6 +12,10 @@ from product.engine import geometry, hotkeys, onscreen, recorded, widgettree
 # many walks as it stands (`record`).
 STILL = 0.1
 STILL_WALKS = 40
+# Up to this many letters a text is a label, whose line end only lays it out, "Guest" over "Purohit
+# Farhang"; a longer one has paragraphs, effects or requirements, each a line of its own (measured
+# 16 December 2026 on Ghur, a feast and a decision).
+LABEL = 40
 
 
 class Game:
@@ -72,6 +76,13 @@ def widget_records(nodes: widgettree.Nodes, family: list[tuple[int, int, int]], 
             for a, d, i in family]
 
 
+def keep_line_ends(tree: list[recorded.Harvested], field: int) -> None:
+    """Gives every text longer than a label its own line ends, which the walk of the tree gives as spaces."""
+    long = {int(one['address'], 16): one for one in tree if len(widgettree.strip_markup(one['text'] or '')) > LABEL}
+    for at, text in widgettree.strings(long, field).items():
+        long[at]['text'] = text
+
+
 def record(game: Game, window: str, address: int | None = None,
            nodes: widgettree.Nodes | None = None) -> tuple[recorded.Record, widgettree.Nodes, geometry.Scales,
                                                         dict[int, str | None]]:
@@ -121,4 +132,6 @@ def record(game: Game, window: str, address: int | None = None,
         walk = nodes[walk][5]
     scales = geometry.scales_for(needed)
     classes = widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed})
-    return {'tree': widget_records(nodes, family, scales, classes)}, nodes, scales, classes
+    tree = widget_records(nodes, family, scales, classes)
+    keep_line_ends(tree, game.fields['text'])
+    return {'tree': tree}, nodes, scales, classes

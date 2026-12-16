@@ -659,6 +659,7 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches, shortcuts)` | dict | One widget as a record holds it, with every field this project can read, the state of a |
 | `widget_records(nodes, family, scales, classes)` | list | Every widget of a window's family (`widgettree.subtree`) as a record holds it, its state byte, |
+| `keep_line_ends(tree, field)` | nothing | Gives every text longer than a label its own line ends, which the walk of the tree gives as spaces. |
 | `record(game, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the harvest writes them and |
 
 ## product\reading\pairing.py

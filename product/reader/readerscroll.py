@@ -100,6 +100,8 @@ class Scrolling(readerbase.ReaderBase):
         if self.ground is None or self.window is None:
             return
         anchor = next((at for at in range(self.at, -1, -1) if self.lines[at].get('address')), None)
+        while anchor and self.lines[anchor - 1].get('address') == self.lines[anchor]['address']:
+            anchor -= 1         # the first paragraph of a text of more
         stood, past = (self.spot_of(self.lines[anchor], area), self.at - anchor) if anchor is not None else (None, self.at)
         here = next((address for address, name in self.stacked if name == self.window), None)
         _, self.lines, self.record, self.ground = topwindow.live(

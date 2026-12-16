@@ -75,7 +75,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     tipped: set[str] = set()
     totals = unbuilt.totals(record)
     for node in widgets.live_order(by_parent, top, source_of):
-        text = icons.spoken(node['text'] or '', words)
+        text, *paragraphs = _paragraphs(node['text'], words)
         if node['address'] in required:
             text = f"{required[node['address']]} {text}"
         checked = node.get('checked')
@@ -129,6 +129,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         if hover:
             unit['hover'] = True
         out.append(unit)
+        out += [{**unit, 'text': one, 'keys': '', 'marks': []} for one in paragraphs]
     _name_kin(out, tipped, descent.kin(widgets.EXPANDED[window], record, by_address, source_of), record, by_address, source_of)
     # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
     # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
@@ -143,6 +144,12 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         if unit['address'] in targets:
             unit['right'] = targets[unit['address']]
     return out
+
+
+def _paragraphs(text: str | None, words: dict[str, str]) -> list[str]:
+    """The lines of a text as they are said, each with its own icons, empty ones left out: the effects
+    and requirements of a decision one by one, "met: You are the Top Liege"; [''] for no text."""
+    return [line for line in (icons.spoken(one, words) for one in (text or '').split('\n')) if line] or ['']
 
 
 TITLE = 18          # points, the smallest letter a title has; a plain text has 15
