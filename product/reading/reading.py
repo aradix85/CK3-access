@@ -38,6 +38,10 @@ def spoken(unit: units.Unit) -> str:
 
     Of 93 bare numbers in ten windows with data, 83 carry a data function (19 September 2026)."""
     said = named(unit)
+    if 'child_of' in unit:
+        said = f"{said}, {wording.say('line_child_of', parent=unit['child_of'])}"
+    if 'children' in unit:
+        said = f"{said}, {wording.say('line_children', count=unit['children'])}"
     if unit.get('chosen'):
         said = f"{said}, {wording.say('line_selected')}"
     if unit.get('keys'):

@@ -9,6 +9,7 @@ from product.reading import (
     buttons,
     conditions,
     controls,
+    descent,
     filetips,
     icons,
     labels,
@@ -45,6 +46,8 @@ class Unit(TypedDict):
     hover: NotRequired[bool]            # its widget appears when the mouse enters it (`appears`)
     value: NotRequired[str]             # a bare number the game's tooltip on it names (`names_number`)
     concept: NotRequired[bool]          # for `value`: a concept names it already (`names_itself`)
+    child_of: NotRequired[str]          # the name in a family tree: the name of the parent it stands under
+    children: NotRequired[int]          # and how many children the tree shows under it
 
 
 def units(window: str, tables: guimap.Tables, record: recorded.Record,
@@ -115,6 +118,8 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         if hover:
             unit['hover'] = True
         out.append(unit)
+    _name_kin([unit for unit in out if unit['address'] not in tipped],
+              descent.kin(widgets.EXPANDED[window], record, by_address, source_of), by_address)
     # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
     # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
     # a row of the same list, which moving would cut in two.
@@ -126,3 +131,22 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         if unit['address'] in targets:
             unit['right'] = targets[unit['address']]
     return out
+
+
+def _name_kin(found: list[Unit], kin: dict[str, descent.Kin], by_address: dict[str, recorded.Harvested]) -> None:
+    """Gives the name of every person in a family tree, the first of these texts in their item that
+    the gui file asks of it, the name of the parent they stand under and the number of children under them.
+
+    The founder stands under a header with the name of the dynasty, and without the question his ten
+    children were each "child of Godwin Dynasty" (16 December 2026, Harold)."""
+    names: dict[str, Unit] = {}
+    for unit in found:
+        person = descent.person_of(unit['address'], kin, by_address) if kin else None
+        if person is not None and f'{kin[person].item}.' in (unit['fills'] or ''):
+            names.setdefault(person, unit)
+    for person, unit in names.items():
+        _, parent, children = kin[person]
+        if parent in names:
+            unit['child_of'] = names[parent]['text']
+        if children:
+            unit['children'] = children

@@ -5,7 +5,17 @@ import time
 from collections.abc import Container
 
 from product.disk import guimap, guiparse
-from product.engine import channel, click, geometry, memory, onscreen, recorded, widgettree
+from product.engine import (
+    channel,
+    click,
+    gamewindow,
+    geometry,
+    memory,
+    onscreen,
+    pan,
+    recorded,
+    widgettree,
+)
 from product.map import grid, placenames, places, tallies
 from product.reader import hud, notices, readerkeys, screenkeys
 from product.reading import buttons, labels, livewindow, reading, tooltip, topwindow
@@ -318,6 +328,7 @@ class ReaderBase:
 
         Two seconds after a posted click on a check box the tooltip root was empty, so the hover
         point stays where the click put it (11 December 2026, Ghur played)."""
+        ground = self.in_view(address, ground)
         if tooltip.cleared(self.game, *click.middle(int(address, 16), *ground[:2])):
             why = click.press(int(address, 16), *ground, right=right)
         else:
@@ -329,6 +340,14 @@ class ReaderBase:
         time.sleep(OPENS)       # the game acts on a posted click a frame later, and then lays out
         return True
 
+    def in_view(self, address: str, ground: topwindow.Ground) -> topwindow.Ground:
+        """The tree with this widget dragged into view where it hangs in a zoom area (`pan.into_view`),
+        kept for the lines that were read from it."""
+        moved = (pan.into_view(int(address, 16), *ground), *ground[1:])
+        if ground is self.ground:
+            self.ground = moved
+        return moved
+
     def tip(self, line: reading.Line) -> tooltip.Tip:
         """The tooltip the game itself shows for the widget of this line (`tip_on`)."""
         return self.tip_on(line.get('address'), line.get('hover', False))
@@ -339,7 +358,7 @@ class ReaderBase:
         when the mouse enters."""
         if not address or self.ground is None:
             return tooltip.NONE
-        nodes, scales, classes = self.ground
+        nodes, scales, classes = self.in_view(address, self.ground) if gamewindow.in_front(self.pid) else self.ground
         if click.on_screen(int(address, 16), nodes, scales, classes, hover):
             return tooltip.NONE
         return tooltip.at(self.game, *click.middle(int(address, 16), nodes, scales))

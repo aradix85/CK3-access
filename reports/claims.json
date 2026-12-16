@@ -222,14 +222,14 @@
  },
  {
   "name": "harvested texts that are in the tree but not on the screen",
-  "claimed": 498,
+  "claimed": 496,
   "measure": "unseen_texts",
   "arguments": ["all"],
-  "counting_rule": "of those texts, the ones the reading rule skips: the rectangle falls outside the drawing area of that record - for a widget in a scroll area, the rectangle of that scroll area, since a player scrolls to what lies in it (her rule of 27 October 2026) - or an ancestor sits at alpha zero, or an ancestor carries 0x08 in its state byte - the game hiding it. The union is smaller than the sum because a text can fail two at once"
+  "counting_rule": "of those texts, the ones the reading rule skips: the rectangle falls outside the drawing area of that record - for a widget in a scroll area or a zoom area, the rectangle of that area, since a player scrolls to what lies in it (her rule of 27 October 2026) - or an ancestor sits at alpha zero, or an ancestor carries 0x08 in its state byte - the game hiding it. The union is smaller than the sum because a text can fail two at once"
  },
  {
   "name": "files that go into the repo",
-  "claimed": 247,
+  "claimed": 250,
   "measure": "repo_files",
   "counting_rule": "files under the project folder that .gitignore does not exclude, the same set git ls-files plus git ls-files --others --exclude-standard gives"
  },

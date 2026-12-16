@@ -119,12 +119,18 @@ def screen_size(nodes: widgettree.Nodes, address: int, scales: Scales) -> tuple[
     return width * own * combined, height * own * combined
 
 
+def moves(kind: str | None) -> bool:
+    """Does a widget of this class show a part of what it holds, the rest a scroll or a drag away: a
+    scroll area, or a zoom area, the dynasty tree?"""
+    return bool(kind) and ('Scroll' in str(kind) or kind == 'ZoomArea')
+
+
 def frame(nodes: widgettree.Nodes, address: int, scales: Scales,
           classes: dict[int, str | None]) -> tuple[float, float, float, float] | None:
-    """The box of the nearest scroll area with a size above a widget, or None outside any list."""
+    """The box of the nearest scroll or zoom area with a size above a widget (`moves`), or None."""
     p = nodes[address][5]
     while p in nodes:
-        if 'Scroll' in (classes.get(p) or ''):
+        if moves(classes.get(p)):
             ax, ay = screen_pos(nodes, p, scales)
             aw, ah = screen_size(nodes, p, scales)
             if aw > 1 and ah > 1:
@@ -163,11 +169,11 @@ def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classe
 
 
 def scroll_box(node: recorded.Harvested, by_address: dict[str, recorded.Harvested]) -> list[float] | None:
-    """The rectangle of the nearest scroll area above the widget, or None outside any: `frame`, for
-    a widget as a record holds it."""
+    """The rectangle of the nearest scroll or zoom area above the widget, or None outside any:
+    `frame`, for a widget as a record holds it."""
     above = by_address.get(node['parent'])
     while above is not None:
-        if 'Scroll' in (above['class'] or '') and above['screen_rect'][2] > 1 and above['screen_rect'][3] > 1:
+        if moves(above['class']) and above['screen_rect'][2] > 1 and above['screen_rect'][3] > 1:
             return above['screen_rect']
         above = by_address.get(above['parent'])
     return None

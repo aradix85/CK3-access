@@ -118,6 +118,9 @@ l_english:
  line_not_checked: "not checked"
  line_selected: "selected"
  line_unavailable: "unavailable"
+ line_child_of: "child of $parent$"
+ line_children_one: "$count$ child"
+ line_children_other: "$count$ children"
  list_count: "$count$ $items$:"
  # A picture without words whose tooltip the game fills in, without a name of its own: said until
  # the reader stands on it and reads the title of that tooltip.

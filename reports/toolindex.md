@@ -283,10 +283,11 @@ returns a pair, passed on as one thing, costs a run.
 | `screen_pos(nodes, address, scales)` | 2-tuple | The place on screen: the own position plus that of every parent, each times the scale from |
 | `scale_anchors()` | value | Per scaled container, by its own name or the nearest name above it, whether the centring |
 | `screen_size(nodes, address, scales)` | 2-tuple | The size as it is drawn: the own size times the own scale times the scale from above. |
-| `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll area with a size above a widget, or None outside any list. |
+| `moves(kind)` | value | Does a widget of this class show a part of what it holds, the rest a scroll or a drag away: a |
+| `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll or zoom area with a size above a widget (`moves`), or None. |
 | `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list, not wholly in the box of the nearest scroll |
 | `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
-| `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll area above the widget, or None outside any: `frame`, for |
+| `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll or zoom area above the widget, or None outside any: |
 
 ## product\engine\hotkeys.py
 *The keys: which key the game binds a shortcut to, which shortcut a button carries, and how a*
@@ -336,6 +337,14 @@ returns a pair, passed on as one thing, costs a run.
 | `drawn_one(nodes, candidates, name)` | value | Of several window objects carrying the same name, the one `shown` says is drawn, since |
 | `shown_in_record(node, by_address, hover=False)` | bool | `shown` and `is_visible` together for a widget as a record holds it: nothing up the chain |
 | `is_visible(nodes, address, hover=False)` | bool | Is nothing up the parent chain at alpha zero, the widget's own alpha not counting with |
+
+## product\engine\pan.py
+*Drags a zoom area, the dynasty tree, until a widget in it stands in view, as a player drags it with*
+
+| call | returns | does |
+|---|---|---|
+| `stroke(frame, taken, goal, area)` | NoneType of 2-tuple | One drag, from a spot of the frame that no box in `taken` covers to a point of the drawing |
+| `into_view(address, nodes, scales, classes)` | value | The tree after this widget was dragged into view, the same tree where it stands there |
 
 ## product\engine\vtablemap.py
 *Hands the vtables of the widget classes to the channel, where the game has loaded them.*
@@ -579,6 +588,14 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of: the slider beside it under the same parent, or the |
 | `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom; a shut |
+
+## product\reading\descent.py
+*Who descends from whom: the dynasty tree, a list of children whose items hold that list again,*
+
+| call | returns | does |
+|---|---|---|
+| `kin(tree, record, by_address, source_of)` | dict | Per person drawn in such a tree, by the address of their item, whose child they are and how |
+| `person_of(address, people, by_address)` | value of NoneType | The item of the person this widget belongs to, the nearest at or above it, or None. |
 
 ## product\reading\filetips.py
 *Tooltips as the gui files write them: the explanation of a line, and the words for a picture*
