@@ -155,6 +155,7 @@ l_english:
  click_hidden: "hidden by the game"
  click_covered: "covered by $window$"
  click_a_window: "a window"
+ click_a_tooltip: "a tooltip"
 
  # A failure is said as three parts: where, what went wrong, and what the player can do now.
  where_reader: "the reader"

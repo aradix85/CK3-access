@@ -677,6 +677,10 @@ returns a pair, passed on as one thing, costs a run.
 | `naming(tip, value, named=False)` | value of NoneType | What the game's tooltip on a bare number says it with: its title where that names the number, |
 | `names(heading, value)` | value | Does this title name the number itself, its digits standing in it as a number of their own: |
 | `root(game)` | value | - |
+| `holds(box, x, y)` | value | - |
+| `drawn_boxes(game)` | list | Where every tooltip that is drawn now stands, one under another for a tooltip in a tooltip. |
+| `spot_away(boxes, x, y, area)` | value | The point to take the hover point to so that these tooltips go: of the middles of the four |
+| `cleared(game, x, y)` | bool | Is (x, y) free of tooltips, the hover point taken away first where one lies over it, since a |
 | `screen_order(rects)` | list | Boxes, each as x, y, width, height, in the order the screen shows them: rows of boxes whose |
 | `texts(game, top)` | value | The tooltip that is drawn now, line by line as the screen shows it; empty when none is. |
 | `at(game, x, y)` | value | Move the hover point to (x, y) of the drawing area, give back the tooltip once its texts |

@@ -336,7 +336,10 @@ class ReaderBase:
 
         Two seconds after a posted click on a check box the tooltip root was empty, so the hover
         point stays where the click put it (11 December 2026, Ghur played)."""
-        why = click.press(int(address, 16), *ground, right=right)
+        if tooltip.cleared(self.game, *click.middle(int(address, 16), *ground[:2])):
+            why = click.press(int(address, 16), *ground, right=right)
+        else:
+            why = wording.say('click_covered', window=wording.say('click_a_tooltip'))
         if why:
             speech.failure(wording.say('where_click'), wording.say('not_clickable', why=why),
                            wording.say('not_clickable_remedy'))

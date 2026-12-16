@@ -72,6 +72,52 @@ def root(game: livewindow.Game) -> int:
     return tooltiproot.tooltip_root(game.pid, game.fields, game.root)
 
 
+Box = tuple[float, float, float, float]      # x, y, width, height on the drawing area
+
+
+def holds(box: Box, x: float, y: float) -> bool:
+    left, top, width, height = box
+    return left <= x < left + width and top <= y < top + height
+
+
+def drawn_boxes(game: livewindow.Game) -> list[Box]:
+    """Where every tooltip that is drawn now stands, one under another for a tooltip in a tooltip."""
+    top = root(game)
+    below = widgettree.widgets(top)
+    drawn = onscreen.shown(below, [a for a, node in below.items() if node[5] == top])
+    spots = geometry.scales_for([top, *drawn])
+    return [(*geometry.screen_pos(below, a, spots), *geometry.screen_size(below, a, spots)) for a in drawn]
+
+
+def spot_away(boxes: list[Box], x: float, y: float, area: tuple[int, int]) -> tuple[int, int]:
+    """The point to take the hover point to so that these tooltips go: of the middles of the four
+    quarters of the drawing area the one farthest from (x, y), outside every tooltip if one is."""
+    width, height = area
+    spots = [(width * across // 4, height * down // 4) for across in (1, 3) for down in (1, 3)]
+    return max(spots, key=lambda spot: (not any(holds(box, *spot) for box in boxes),
+                                        (spot[0] - x) ** 2 + (spot[1] - y) ** 2))
+
+
+def cleared(game: livewindow.Game, x: float, y: float) -> bool:
+    """Is (x, y) free of tooltips, the hover point taken away first where one lies over it, since a
+    tooltip that has stood a while keeps the hover point inside it and catches a click?
+
+    With the pointer resting on the head of the title window "Kingdom" lay over the row "Kingdom of
+    England": a hover on the row kept it, one elsewhere took it away within half a second (16
+    December 2026, Harold)."""
+    boxes = drawn_boxes(game)
+    if not any(holds(box, x, y) for box in boxes):
+        return True
+    away = spot_away(boxes, x, y, onscreen.drawing_area())
+    channel.ask(f'hover {away[0]} {away[1]}')
+    deadline = time.time() + WAIT
+    while time.time() < deadline:
+        time.sleep(STEP)
+        if not any(holds(box, x, y) for box in drawn_boxes(game)):
+            return True
+    return False
+
+
 def screen_order(rects: dict[int, tuple[float, float, float, float]]) -> list[int]:
     """Boxes, each as x, y, width, height, in the order the screen shows them: rows of boxes whose
     heights overlap from the top, and in a row from the left."""
@@ -139,6 +185,8 @@ def at(game: livewindow.Game, x: int, y: int) -> Tip:
 
 
 def _at(game: livewindow.Game, x: int, y: int) -> Tip:
+    if not cleared(game, x, y):
+        return NONE
     top = root(game)
     before = texts(game, top)
     channel.ask(f'hover {int(x)} {int(y)}')
