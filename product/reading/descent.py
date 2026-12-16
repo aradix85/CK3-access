@@ -5,7 +5,7 @@ from collections.abc import Container
 from typing import NamedTuple
 
 from product.disk import guibuild
-from product.engine import onscreen, recorded
+from product.engine import hotkeys, onscreen, recorded
 
 CHILDREN = '.GetChildren]'      # the data function of such a list ends so
 
@@ -40,6 +40,32 @@ def kin(tree: guibuild.Node, record: recorded.Record, by_address: dict[str, reco
              if id(source_of.get(id(node))) in people and onscreen.shown_in_record(node, by_address)}
     above = {address: person_of(by_address[address]['parent'], drawn, by_address) for address in drawn}
     return {address: Kin(drawn[address], parent, sum(1 for one in above.values() if one == address)) for address, parent in above.items()}
+
+
+def state_of(node: recorded.Harvested, text: str, stands_in: bool) -> str | None:
+    """What a picture beside a person says of them without its tooltip, dead or You: the sentence its
+    gui file gives, or the name of the picture where that is a state; nothing for a button, and
+    nothing where the name only says it is an icon."""
+    if node['class'] in hotkeys.BUTTONS and stands_in:
+        return None
+    if not stands_in:
+        return text
+    name = (node['name'] or '').removeprefix('is_').replace('_', ' ')
+    return name if name and not name.endswith('icon') else None
+
+
+def portraits(record: recorded.Record, kin: dict[str, Kin], by_address: dict[str, recorded.Harvested],
+              source_of: dict[int, guibuild.Node | None]) -> dict[str, str]:
+    """Per person the drawn button that opens them, the one that takes a click on a character."""
+    out: dict[str, str] = {}
+    for node in record['tree']:
+        source = source_of.get(id(node))
+        if source is None or not any(key == 'onclick' and 'DefaultOnCharacterClick' in str(value) for key, value in source['attrs']):
+            continue
+        person = person_of(node['address'], kin, by_address)
+        if person is not None and onscreen.shown_in_record(node, by_address):
+            out.setdefault(person, node['address'])
+    return out
 
 
 def person_of(address: str, people: Container[str], by_address: dict[str, recorded.Harvested]) -> str | None:

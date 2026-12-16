@@ -609,6 +609,8 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `kin(tree, record, by_address, source_of)` | dict | Per person drawn in such a tree, by the address of their item, whose child they are and how |
+| `state_of(node, text, stands_in)` | NoneType of value | What a picture beside a person says of them without its tooltip, dead or You: the sentence its |
+| `portraits(record, kin, by_address, source_of)` | value | Per person the drawn button that opens them, the one that takes a click on a character. |
 | `person_of(address, people, by_address)` | value of NoneType | The item of the person this widget belongs to, the nearest at or above it, or None. |
 
 ## product\reading\filetips.py

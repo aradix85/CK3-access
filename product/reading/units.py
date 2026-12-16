@@ -48,7 +48,11 @@ class Unit(TypedDict):
     hover: NotRequired[bool]            # its widget appears when the mouse enters it (`appears`)
     value: NotRequired[str]             # a bare number the game's tooltip on it names (`names_number`)
     concept: NotRequired[bool]          # for `value`: a concept names it already (`names_itself`)
-    child_of: NotRequired[str]          # the name in a family tree: the name of the parent it stands under
+    person: NotRequired[str]            # the item of the person in a family tree this unit belongs to
+    named: NotRequired[bool]            # the name of that person, with the four below
+    states: NotRequired[list[str]]      # what the pictures beside it say: dead, You
+    portrait: NotRequired[str]          # the button that opens them
+    child_of: NotRequired[str]          # the name of the parent they stand under
     title: NotRequired[bool]            # the title of the window, where it does not come first by itself
     children: NotRequired[int]          # and how many children the tree shows under it
 
@@ -125,8 +129,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         if hover:
             unit['hover'] = True
         out.append(unit)
-    _name_kin([unit for unit in out if unit['address'] not in tipped],
-              descent.kin(widgets.EXPANDED[window], record, by_address, source_of), by_address)
+    _name_kin(out, tipped, descent.kin(widgets.EXPANDED[window], record, by_address, source_of), record, by_address, source_of)
     # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
     # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
     # a row of the same list, which moving would cut in two.
@@ -169,20 +172,36 @@ def _mark_title(found: list[Unit], sizes: dict[str, float]) -> None:
         found[-max(large)[1]]['title'] = True
 
 
-def _name_kin(found: list[Unit], kin: dict[str, descent.Kin], by_address: dict[str, recorded.Harvested]) -> None:
-    """Gives the name of every person in a family tree, the first of these texts in their item that
-    the gui file asks of it, the name of the parent they stand under and the number of children under them.
+def _name_kin(found: list[Unit], tipped: set[str], kin: dict[str, descent.Kin], record: recorded.Record,
+              by_address: dict[str, recorded.Harvested], source_of: dict[int, guibuild.Node | None]) -> None:
+    """Gives every unit of a person in a family tree that person, and the name, the first text of their
+    item that the gui file asks of it, what its line says besides: the states its pictures show, the
+    parent they stand under, the number of children under them and the button of their portrait.
 
     The founder stands under a header with the name of the dynasty, and without the question his ten
     children were each "child of Godwin Dynasty" (16 December 2026, Harold)."""
+    if not kin:
+        return
     names: dict[str, Unit] = {}
+    states: dict[str, list[str]] = {}
     for unit in found:
-        person = descent.person_of(unit['address'], kin, by_address) if kin else None
-        if person is not None and f'{kin[person].item}.' in (unit['fills'] or ''):
-            names.setdefault(person, unit)
+        person = descent.person_of(unit['address'], kin, by_address)
+        if person is None:
+            continue
+        unit['person'] = person
+        if unit['address'] not in tipped:
+            if f'{kin[person].item}.' in (unit['fills'] or ''):
+                names.setdefault(person, unit)
+        elif state := descent.state_of(by_address[unit['address']], unit['text'], bool(unit.get('tip'))):
+            states.setdefault(person, []).append(state)
+    portraits = descent.portraits(record, kin, by_address, source_of)
     for person, unit in names.items():
         _, parent, children = kin[person]
+        unit['named'] = True
+        unit['states'] = states.get(person, [])
         if parent in names:
             unit['child_of'] = names[parent]['text']
         if children:
             unit['children'] = children
+        if person in portraits:
+            unit['portrait'] = portraits[person]

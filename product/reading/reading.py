@@ -37,7 +37,7 @@ def spoken(unit: units.Unit) -> str:
     function, then selected and its keys.
 
     Of 93 bare numbers in ten windows with data, 83 carry a data function (19 September 2026)."""
-    said = named(unit)
+    said = ', '.join((named(unit), *unit.get('states', [])))
     if 'child_of' in unit:
         said = f"{said}, {wording.say('line_child_of', parent=unit['child_of'])}"
     if 'children' in unit:
@@ -173,6 +173,23 @@ def _folded(line: Line, found: list[units.Unit]) -> Line:
     return line
 
 
+def _person(whole: list[units.Unit]) -> list[Line]:
+    """The units of one person in a family tree as one line, their name with what the tree says of them,
+    the rest of them folded into it, and a click on it one on their portrait.
+
+    The Carolingians, 106 people, were 495 lines (16 December 2026, Rimbert)."""
+    name = next((unit for unit in whole if unit.get('named')), None)
+    if name is None:
+        return [_line(spoken(unit), unit) for unit in whole]
+    line = _line(spoken(name), name)
+    if 'portrait' in name:
+        line['address'] = name['portrait']
+    rest = [_line(spoken(unit), unit) for unit in whole if unit is not name]
+    if rest:
+        line['inner'] = rest
+    return [line]
+
+
 def sentences(found: list[units.Unit], window: str) -> list[Line]:
     """The units as the lines a player hears: a list said once with its count, a list inside a
     row folded into that row, and a list of one row said as that row.
@@ -197,6 +214,13 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
     at = 0
     while at < len(found):
         chain = found[at]['models']
+        person = found[at].get('person')
+        if person:
+            start = at
+            while at < len(found) and found[at].get('person') == person:
+                at += 1
+            out += _person(found[start:at])
+            continue
         if not chain:
             out.append(_line(spoken(found[at]), found[at]))
             at += 1

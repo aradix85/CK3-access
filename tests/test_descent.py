@@ -58,6 +58,33 @@ def test_the_name_says_whose_child_and_how_many_children() -> None:
     assert reading.spoken(unit) == 'Harold, child of Earl Godwine, 1 child'
 
 
+def test_a_person_is_one_line_with_the_rest_folded_into_it() -> None:
+    def unit(text: str, person: str, **more: object) -> units.Unit:
+        found: units.Unit = {'text': text, 'model': 'trees', 'models': ('trees',), 'rows': ('row',), 'fills': None, 'name': '',
+                             'state': None, 'explain': None, 'address': text, 'parent': 'p', 'person': person}
+        found.update(more)      # type: ignore[typeddict-item]
+        return found
+
+    found = [unit('portrait', 'harold'), unit('Harold', 'harold', named=True, states=['dead'], children=1, portrait='opens him'),
+             unit('Hide Children', 'harold'), unit('Magnus', 'magnus', named=True, states=[], child_of='Harold')]
+    lines = reading.sentences(found, 'dynasty_tree_view')
+    assert [line['say'] for line in lines] == ['Harold, dead, 1 child', 'Magnus, child of Harold']
+    assert [line['say'] for line in lines[0]['inner']] == ['portrait', 'Hide Children']
+    assert lines[0]['address'] == 'opens him'               # Enter opens the person
+    assert 'inner' not in lines[1]
+
+
+def test_a_picture_beside_a_person_says_a_state_and_a_button_does_not() -> None:
+    dead = _widget('a', 'p')
+    dead['class'], dead['name'] = 'Icon', 'is_dead'
+    assert descent.state_of(dead, 'is dead', True) == 'dead'
+    dead['name'] = 'relation_icon'
+    assert descent.state_of(dead, 'relation icon', True) is None
+    dead['class'], dead['name'] = 'PushButton', 'show_hide'
+    assert descent.state_of(dead, 'show hide', True) is None
+    assert descent.state_of(dead, 'You', False) == 'You'
+
+
 AREA = (1920, 1200)
 FRAME: pan.Box = (0, 0, 1920, 1200)
 

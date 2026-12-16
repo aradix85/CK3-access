@@ -11,7 +11,7 @@ Outcomes, newest day first. No release yet.
 - Any window that holds an event is read from title and letter to its options, by its list of options and not by name, so an activity or an event window of a patch too.
 - A line with a dropdown and a check button sets both, as every message in the message settings: left and right choose, Enter ticks; an unfolded line stays open and stood on.
 - An entry out of view in an open dropdown is scrolled to, and a list of more columns that is not all built says its name without a count it cannot know.
-- The dynasty tree says who is whose child and how many children, also for members out of view, and drags one into view itself before it reads their tooltip or clicks.
+- The dynasty tree says each person in one line, Emperor Karl the Great, dead, child of Emperor Pepin, 8 children, and drags one out of view into it: 106 people in 115 lines.
 - A tooltip that stands fast under the mouse no longer catches a click or gives a picture its title: the reader takes it away first, or says the line is covered by a tooltip.
 - A grid that fills row by row is read row by row, the terms of a republic as 5, 10, 15, 20, where the game builds it in another order; a state shared in one line is said once.
 - The 1.21.2 round done: 20 windows recorded again, the rewritten ones heard in the game; the player's place derived on a patrician, where one of six held another character.
