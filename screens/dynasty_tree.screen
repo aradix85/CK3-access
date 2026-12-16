@@ -1,0 +1,16 @@
+# Dynasty tree - how the tree of a dynasty is read aloud.
+#
+# Exceptions only: whatever this file does not name is read in the order the gui files give.
+# Check it with: python -m tools.ck3.screencheck
+
+screen = {
+	name = "dynasty tree"
+	say = "Dynasty tree"
+
+	window = "dynasty_tree_view"
+
+	# The name of the dynasty stands in a corner the file writes last, after every member.
+	order = {
+		read = "[Dynasty.GetBaseNameNoTooltip]"
+	}
+}

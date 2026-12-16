@@ -8,7 +8,7 @@
 # every index, and a reader that counts would quietly read the wrong field.
 #
 # The format is the game's own: key = value, blocks, # for a comment.
-# Check it with: python -m tools.ck3.screens
+# Check it with: python -m tools.ck3.screencheck
 #
 # **What of this file the reader actually applies.** `order` decides which lines come first, and
 # `close = after` says the end of the options: the end of every other list is silent (her
@@ -27,10 +27,15 @@ screen = {
 	name = "event"
 	say = "Event"
 
-	# Three windows, one way of reading. They differ in decoration, not in what they hold.
+	# One way of reading for every window that holds an event, by the list of its options: they
+	# differ in decoration, not in what they hold, and an activity or a patch brings another. The
+	# windows named here are the ones the check lays beside the gui files.
 	window = "character_event"
 	window = "fullscreen_event"
 	window = "letter_event"
+	window = "big_event_window"
+	window = "visit_settlement_window"
+	window = "activity_window"
 
 	# The reading order. What is not named here follows after it, in file order - which is where
 	# the people in the picture, the artifacts and the travel line come from.
@@ -40,9 +45,13 @@ screen = {
 	# you have to hear before every event.
 	order = {
 		read = "[EventWindowData.GetTitle]"
+		read = "[EventWindowData.GetOpening]"		# a letter opens, and is signed
 		read = "[EventWindowData.GetDescription]"
+		read = "[EventWindowData.GetSigned]"
+		read = "[EventWindowData.GetSignature]"
 		read = "[EventWindowData.GetOptions]"
 	}
+	holds = "[EventWindowData.GetOptions]"
 
 	# The options. This is the part that has to be right: an event without its options is a
 	# message, and this one is waiting for an answer.

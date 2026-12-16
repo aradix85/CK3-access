@@ -49,6 +49,7 @@ class Unit(TypedDict):
     value: NotRequired[str]             # a bare number the game's tooltip on it names (`names_number`)
     concept: NotRequired[bool]          # for `value`: a concept names it already (`names_itself`)
     child_of: NotRequired[str]          # the name in a family tree: the name of the parent it stands under
+    title: NotRequired[bool]            # the title of the window, where it does not come first by itself
     children: NotRequired[int]          # and how many children the tree shows under it
 
 
@@ -132,11 +133,40 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     first = next((index for index, unit in enumerate(out) if unit['address'] not in tipped), 0)
     if not out[first:] or not any(unit['models'][:1] == out[first]['models'][:1] != () for unit in out[:first]):
         out = out[first:first + 1] + out[:first] + out[first + 1:]
+    _mark_title(out, {unit['address']: _size(source_of.get(id(by_address[unit['address']]))) for unit in out
+                      if unit['address'] not in tipped})
     targets = rightclick.right_targets(record, by_address, source_of, area, [unit['address'] for unit in out], words)
     for unit in out:
         if unit['address'] in targets:
             unit['right'] = targets[unit['address']]
     return out
+
+
+TITLE = 18          # points, the smallest letter a title has; a plain text has 15
+
+
+def _size(source: guibuild.Node | None) -> float:
+    """The size of the letters the gui file gives a text, 0 where it writes none or works it out."""
+    written = guibuild.attribute(source, 'fontsize') if source else None
+    try:
+        return float(written or 0)
+    except ValueError:
+        return 0
+
+
+def _mark_title(found: list[Unit], sizes: dict[str, float]) -> None:
+    """Marks the title of the window where the first text is smaller than a title: the largest text of
+    at least that size that is no number and in no list, for `reading.titled`.
+
+    Of 257 harvested windows 229 began with their largest text; the domicile began with "5 scene
+    items:" and an activity with the description of its event (16 December 2026)."""
+    if not found or sizes.get(found[0]['address'], 0) >= TITLE:
+        return
+    large = [(size, -at) for at, unit in enumerate(found) if (size := sizes.get(unit['address'], 0)) >= TITLE
+             and not unit['models'] and any(char.isalpha() for char in unit['text'])
+             and not labels.NUMBER.match(unit['text'].split()[-1])]
+    if large:
+        found[-max(large)[1]]['title'] = True
 
 
 def _name_kin(found: list[Unit], kin: dict[str, descent.Kin], by_address: dict[str, recorded.Harvested]) -> None:

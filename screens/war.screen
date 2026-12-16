@@ -1,0 +1,17 @@
+# War overview - how the window of a war is read aloud.
+#
+# Exceptions only: whatever this file does not name is read in the order the gui files give.
+# Check it with: python -m tools.ck3.screencheck
+
+screen = {
+	name = "war"
+	say = "War"
+
+	window = "war_overview_window"
+
+	# The name of the war stands in the middle, as large as the headings of the two sides beside it,
+	# and the file writes the side on the left first.
+	order = {
+		read = "[WarOverviewWindow.GetWar.GetName]"
+	}
+}

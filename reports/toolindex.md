@@ -678,6 +678,7 @@ returns a pair, passed on as one thing, costs a run.
 | `together(found, state=None)` | value | Units said in one line, a state they share with the one before, `state` at first, said once: |
 | `labelled(found)` | value | The value of a control and the nearest text on its line, its label, as one unit, label |
 | `joined(found)` | value | A bare number and the text beside it under the same parent as one unit, label first: |
+| `titled(found)` | value | The units with the title of the window in front (`units.TITLE`), moved only now, with the number |
 | `sentences(found, window)` | value | The units as the lines a player hears: a list said once with its count, a list inside a |
 | `stops(lines, record)` | value | Where each group of lines starts, the lines a jump lands on: a group is the largest container |
 
@@ -693,9 +694,9 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `screen_rules()` | value | Per window, the lines a screen file puts first (`order`), collecting on the way the lists |
+| `screen_rules()` | value | Per window, the lines a screen file puts first (`order`), collecting on the way the list by |
 | `closes(model)` | value | Does a list filled from this data function say its end: one a screen file closes, or a |
-| `in_order(window, found)` | value | The units with what a screen file names first, first, by the data function of their list |
+| `in_order(window, found)` | list | The units with what a screen file names first, first: a whole list by its data function, or the |
 
 ## product\reading\ticks.py
 *What the red cross and the green tick of the game say where no text does: a choice that cannot be*
@@ -1335,7 +1336,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `window_contents(node, text, names)` | nothing | Every attribute value and every widget name below this node. |
+| `window_contents(node, text, names)` | nothing | Every attribute value below this node, a localisation key with its sentence, whose data |
 | `check(folder=screens.SCREENS)` | value | Every screen file against the gui files as they are on disk right now. |
 | `main()` | nothing | - |
 

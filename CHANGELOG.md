@@ -7,6 +7,8 @@ Outcomes, newest day first. No release yet.
 - A requirement to create a title says met or not met, as the tick or cross before it: You have the approval of the Head of Faith was said behind a cross too.
 - The reader scrolls along: a line out of view comes into view before it is said, so its tooltip and Enter work, and rows the game had not built yet are built and read on.
 - A list counts all its rows and not only the built ones, 220 candidates for a marriage where it said 5; a row is found again by its place, since the game fills its widgets again.
+- A window begins with its title, the largest text: the domicile began with a count of scenes, an activity with the text of its event, and the war overview with Defenders.
+- Any window that holds an event is read from title and letter to its options, by its list of options and not by name, so an activity or an event window of a patch too.
 - A line with a dropdown and a check button sets both, as every message in the message settings: left and right choose, Enter ticks; an unfolded line stays open and stood on.
 - An entry out of view in an open dropdown is scrolled to, and a list of more columns that is not all built says its name without a count it cannot know.
 - The dynasty tree says who is whose child and how many children, also for members out of view, and drags one into view itself before it reads their tooltip or clicks.

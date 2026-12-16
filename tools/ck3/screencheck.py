@@ -9,15 +9,16 @@ import glob
 import os
 import sys
 
-from product.disk import guibuild, guimap, screens
+from product.disk import gamewords, guibuild, guimap, screens
 
 
 def window_contents(node: guibuild.Node, text: list[str], names: set[str]) -> None:
-    """Every attribute value and every widget name below this node."""
+    """Every attribute value below this node, a localisation key with its sentence, whose data
+    functions fill the widget, and every widget name."""
     for key, value in node['attrs']:
         if value is None:
             continue
-        text.append(value)
+        text += [value, gamewords.localization().get(value, '')]
         if key == 'name':
             names.add(value)
     for child in node['children']:

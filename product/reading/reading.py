@@ -137,6 +137,12 @@ def joined(found: list[units.Unit]) -> list[units.Unit]:
     return out
 
 
+def titled(found: list[units.Unit]) -> list[units.Unit]:
+    """The units with the title of the window in front (`units.TITLE`), moved only now, with the number
+    that belongs to it: the name in the character window lost its age when it went first before."""
+    return sorted(found, key=lambda unit: not unit.get('title'))
+
+
 def _line(say: str, unit: units.Unit) -> Line:
     """A line that stands for one unit: what explains it, where a click and a right click on it
     go, what it carries, and what its gui file writes into it."""
@@ -173,7 +179,7 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
 
     Unfolded, 56 of the 94 lines of the message settings counted a list of one, her decision
     of 21 September 2026."""
-    found = screenrules.in_order(window, joined(labelled(found)))
+    found = screenrules.in_order(window, titled(joined(labelled(found))))
 
     def row_at(unit: units.Unit, depth: int) -> str:
         """The live widget the unit stands in at this depth of lists, or the unit itself."""

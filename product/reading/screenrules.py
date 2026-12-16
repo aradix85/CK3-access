@@ -9,12 +9,14 @@ from product.disk import guiparse
 from product.reading import units
 
 SCREENS: dict[str, list[str]] | None = None
+HOLDING: dict[str, list[str]] = {}
 CLOSED: set[str] = set()
 
 
 def screen_rules() -> dict[str, list[str]]:
-    """Per window, the lines a screen file puts first (`order`), collecting on the way the lists
-    it says the end of (`close = after`, `CLOSED`).
+    """Per window, the lines a screen file puts first (`order`), collecting on the way the list by
+    which it knows any other window of its kind (`holds`, `HOLDING`) and the lists it says the end of
+    (`close = after`, `CLOSED`).
 
     The end of a list is silent but under the options of an event, her decision, which took
     the closing lines over the 271 harvested windows from 148 to 4 (13 December 2026)."""
@@ -29,6 +31,8 @@ def screen_rules() -> dict[str, list[str]]:
                 if entry['key'] == 'order' and entry['body']:
                     order = [_function(line['value']) for line in entry['body']
                              if line['key'] == 'read' and line['value']]
+                if entry['key'] == 'holds':
+                    HOLDING[_function(entry['value'])] = order
                 if entry['key'] == 'list' and entry['body']:
                     said = {line['key']: line['value'] for line in entry['body'] if line['value']}
                     if said.get('close') == 'after':
@@ -43,7 +47,12 @@ def closes(model: str) -> bool:
     data model built from it, as `DataModelSkipLast(EventWindowData.GetOptions, '(int32)1')` in
     the preparations of a scheme."""
     screen_rules()
-    return any(re.search(rf'\b{re.escape(function)}\b', _function(model)) for function in CLOSED)
+    return any(_calls(model, function) for function in CLOSED)
+
+
+def _calls(value: str | None, function: str) -> bool:
+    """Does what the gui file writes call this data function, by itself or inside another?"""
+    return value is not None and re.search(rf'\b{re.escape(function)}(?!\w)', value) is not None
 
 
 def _function(value: str | None) -> str:
@@ -52,19 +61,18 @@ def _function(value: str | None) -> str:
 
 
 def in_order(window: str, found: list[units.Unit]) -> list[units.Unit]:
-    """The units with what a screen file names first, first, by the data function of their list
-    or text or by their widget name, and the rest in their order."""
-    wanted = screen_rules().get(window, [])
-    if not wanted:
-        return found
-    rank = {name: place for place, name in enumerate(wanted)}
+    """The units with what a screen file names first, first: a whole list by its data function, or the
+    first text with this function or widget name, and the rest in their order.
 
-    def place_of(unit: units.Unit) -> int:
-        for key in (_function(unit['model']) if unit['model'] else None,
-                    _function(unit['fills']) if unit['fills'] else None,
-                    unit['name']):
-            if key and key in rank:
-                return rank[key]
-        return len(wanted)
-
-    return sorted(found, key=place_of)
+    A window no file names is read as the kind it holds the list of, so an event in an activity as
+    any event."""
+    rules = screen_rules()
+    wanted = rules.get(window) or next(
+        (order for function, order in HOLDING.items() if any(_calls(unit['model'], function) for unit in found)), [])
+    places = [len(wanted)] * len(found)
+    for rank, name in enumerate(wanted):
+        of_list = [at for at, unit in enumerate(found) if _calls(unit['model'], name)]
+        single = [at for at, unit in enumerate(found) if unit['name'] == name or _calls(unit['fills'], name)]
+        for at in of_list or single[:1]:
+            places[at] = min(places[at], rank)
+    return [unit for _, unit in sorted(zip(places, found, strict=True), key=lambda one: one[0])]

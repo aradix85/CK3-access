@@ -135,8 +135,8 @@ class Lines(readerscroll.Scrolling):
         names = [name for _, name in self.stacked]
         if self.lines and self.window in names:
             place = wording.say('stack_place', place=names.index(self.window) + 1, count=len(names))
-            # The first line of the domicile counts its scenes, "5 scene items:", and its colon
-            # leads to nothing here (heard 13 December 2026 on Andronikos).
+            # A window without a title may begin with the count of a list, "3 future phases:", and
+            # its colon leads to nothing here.
             speech.output(f"{self.said().removesuffix(':')}, {place}")
 
     def own_key(self, code: int) -> None:

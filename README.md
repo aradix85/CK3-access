@@ -234,9 +234,10 @@ onto the widget and reading the tooltip root (`product/reading/tooltip.py`), 0.1
 the hover point then goes back to the real pointer, never to an edge, where it scrolls the map.
 
 **Screen files** under `screens/` hold exceptions only, in the game's own format; whatever they do not
-name is read in gui-file order, so a stale file costs detail, never the screen. `product/disk/screens.py`
-checks every reference against the expanded gui tree. One block is applied, `order`: a button says
-its own key, so none is written there.
+name is read in gui-file order, so a stale file costs detail, never the screen. `python -m tools.ck3.screencheck`
+checks every reference against the expanded gui tree. One block is applied, `order`, in the windows a file
+names and in any window that holds the list it names under `holds`, so a patch's new event window is read
+as an event. The title of a window needs no file: it is the largest text, from 18 points up.
 
 ### 6.7 Speech
 
