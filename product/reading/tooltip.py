@@ -19,6 +19,11 @@ from product.reading import icons, livewindow
 
 WAIT = 1.0      # seconds a tooltip is given to stand; an icon's stood after 0.13 (12 December 2026)
 STEP = 0.05
+# After the hover point went back to the pointer, what lies under the pointer shows its own tooltip
+# within this many seconds. Asked sooner, the county under the mouse was taken for the tooltip of a
+# button in a feast, "The Saffarid Grand Amirate" (measured 16 December 2026 on Ghur: 0.2).
+REST = 0.25
+_back = 0.0     # when the hover point last went back
 # Afterwards the hover point goes back to where the real pointer stands, which is where the game
 # keeps it by itself. **Not to a corner:** a hover point at an edge of the screen scrolls the map,
 # and after resting at (1, 1) and three other edges the camera stood over the clouds (measured
@@ -176,11 +181,14 @@ def at(game: livewindow.Game, x: int, y: int) -> Tip:
 
     The tooltip of the number before once stayed a second and a half, so a caller that knows what
     it should name checks it (10 December 2026)."""
+    global _back
     if not gamewindow.in_front(game.pid):
         return NONE
+    time.sleep(max(0.0, _back + REST - time.time()))
     found = _at(game, x, y)
     back = gamewindow.pointer(game.pid)
     channel.ask(f'hover {back[0]} {back[1]}')
+    _back = time.time()
     return found
 
 
