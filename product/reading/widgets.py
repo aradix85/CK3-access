@@ -160,7 +160,7 @@ BUTTON_ABOVE = 3        # a text sits in its button, or at most this many layout
 
 def state_word(state: int, crossed: bool = False) -> str | None:
     """`unavailable` in front of a line whose button the game has switched off, 0x02 in the
-    state byte, or has drawn its red cross on (`buttons.crossed`), or nothing.
+    state byte, or has drawn its red cross on (`ticks.crossed`), or nothing.
 
     The save button of the save dialog went from 0x00 to 0x06 and back as its name field was
     emptied and filled (20 September 2026)."""

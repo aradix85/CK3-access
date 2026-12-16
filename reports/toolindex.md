@@ -549,7 +549,6 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words: a |
-| `crossed(record, by_address, source_of, area)` | value | The buttons the game draws its red cross on while a condition holds, though they still take a |
 | `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |
 | `switched(source)` | value | What a click on this widget switches, in the game's own name for it, when every `onclick` |
 | `lender(button, by_address, by_parent, source_of)` | NoneType of value | The button whose shortcut this one answers to while it holds none itself: a drawn button |
@@ -660,6 +659,14 @@ returns a pair, passed on as one thing, costs a run.
 | `screen_rules()` | value | Per window, the lines a screen file puts first (`order`), collecting on the way the lists |
 | `closes(model)` | value | Does a list filled from this data function say its end: one a screen file closes, or a |
 | `in_order(window, found)` | value | The units with what a screen file names first, first, by the data function of their list |
+
+## product\reading\ticks.py
+*What the red cross and the green tick of the game say where no text does: a choice that cannot be*
+
+| call | returns | does |
+|---|---|---|
+| `crossed(record, by_address, source_of, area)` | value | The buttons and pictures the game draws its red cross on while a condition holds, though they |
+| `requirements(record, by_address, source_of, area)` | value | Text -> "met:" or "not met:" for a text its gui file sets alone beside a tick and a cross, of |
 
 ## product\reading\tooltip.py
 *The tooltip the game itself shows, asked by moving the game's hover point and read from its root.*

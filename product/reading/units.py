@@ -14,6 +14,7 @@ from product.reading import (
     labels,
     pairing,
     rightclick,
+    ticks,
     widgets,
 )
 from product.voice import wording
@@ -57,12 +58,15 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     out: list[Unit] = []
     keyed: set[str] = set()
     marked = buttons.marks(record, by_address, source_of, area)
-    barred = buttons.crossed(record, by_address, source_of, area)
+    barred = ticks.crossed(record, by_address, source_of, area)
+    required = ticks.requirements(record, by_address, source_of, area)
     texted = widgets.holding_text(record, by_address)
     witnessed = conditions.witnessed(record['tree'], source_of, by_address)
     tipped: set[str] = set()
     for node in widgets.live_order(by_parent, top, source_of):
         text = icons.spoken(node['text'] or '', words)
+        if node['address'] in required:
+            text = f"{required[node['address']]} {text}"
         checked = node.get('checked')
         if checked is not None:
             text = wording.say('line_checked' if checked else 'line_not_checked')
@@ -94,7 +98,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
                       'fills': None if tip else widgets.fills(source, words),
                       'source': None if tip else guibuild.written(source) if source else None,
                       'name': node['name'],
-                      'state': widgets.state_word(state, button is not None and button['address'] in barred),
+                      'state': widgets.state_word(state, (button or node)['address'] in barred),
                       'explain': (tip[1] if tip else None) or filetips.explanation(node['address'], by_address, source_of, words),
                       'address': node['address'], 'parent': node['parent'],
                       'rect': node['screen_rect'],

@@ -4,7 +4,7 @@ from typing import TypedDict
 
 from product.disk import guibuild, guimap
 from product.engine import hotkeys, onscreen, recorded
-from product.reading import filetips, icons, labels, pairing, widgets
+from product.reading import filetips, icons, labels, pairing, ticks, widgets
 
 MARK_COVERS = 0.9       # a mark lies over at least this share of its button
 # The last word of a mark's name when it only says how the mark is drawn.
@@ -44,31 +44,6 @@ def marks(record: recorded.Record, by_address: dict[str, recorded.Harvested],
         if len(said) > 1 and said[-1] in DRAWN_AS:
             said = said[:-1]
         found.setdefault(button['address'], []).append(' '.join(said))
-    return found
-
-
-CROSS = 'icon_cross.dds'        # the red cross of the game, on a choice that cannot be made
-
-
-def crossed(record: recorded.Record, by_address: dict[str, recorded.Harvested],
-            source_of: dict[int, guibuild.Node | None], area: tuple[int, int]) -> set[str]:
-    """The buttons the game draws its red cross on while a condition holds, though they still take a
-    click, such as a decision that is not possible, leaving out a cross with a tooltip, a line itself.
-
-    Without the condition every save said unavailable, for the cross in the picture that says its
-    achievements are off (16 December 2026)."""
-    found: set[str] = set()
-    for node in record['tree']:
-        source = source_of.get(id(node))
-        if (source is None or not (guibuild.attribute(source, 'texture') or '').endswith(CROSS)
-                or not (guibuild.attribute(source, 'visible') or '').startswith('[')
-                or any(guibuild.attribute(source, key) for key in ('tooltip', 'raw_tooltip'))
-                or not widgets.on_screen(node, by_address, area)):
-            continue
-        hangs_in = by_address.get(node['parent'])
-        button = widgets.button_of(hangs_in, by_address) if hangs_in is not None else None
-        if button is not None:
-            found.add(button['address'])
     return found
 
 
@@ -158,7 +133,7 @@ def keyed_buttons(window: str, tables: guimap.Tables, record: recorded.Record, a
     by_address = {node['address']: node for node in record['tree']}
     by_parent, top = pairing.live_tree(record)
     order = widgets.live_order(by_parent, top, source_of)
-    barred = crossed(record, by_address, source_of, area)
+    barred = ticks.crossed(record, by_address, source_of, area)
     text_on: dict[str, str] = {}
     for node in order:
         text = icons.spoken(node['text'] or '', words)
