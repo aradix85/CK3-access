@@ -2,21 +2,24 @@
 slider, a dropdown, a row that unfolds, and Ctrl+Tab.
 """
 
-from product.reader import notices, readerbase
-from product.reading import controls, livewindow, reading, tooltip
+from product.reader import notices, readerscroll
+from product.reading import controls, livewindow, tooltip
 from product.voice import speech, wording
 
 
-class Lines(readerbase.ReaderBase):
+class Lines(readerscroll.Scrolling):
     """The keys that step through the lines and act on them, and what the reader does when a key of
     the game goes by or something arrives by itself."""
 
     def move(self, step: int) -> None:
-        """One unit further, or nothing at all at the ends."""
+        """One unit further, the rows between built and the unit in view (`Scrolling`), or nothing at
+        all at the ends."""
+        self.build(step)
         goal = self.at + step
         if not self.lines or goal < 0 or goal >= len(self.lines):
             return
         self.at = goal
+        self.show(step)
         self.claim()
         speech.output(self.said())
 
@@ -27,6 +30,7 @@ class Lines(readerbase.ReaderBase):
         if not ahead:
             return
         self.at = ahead[0] if step > 0 else ahead[-1]
+        self.show(step)
         self.claim()
         speech.output(self.said())
 
@@ -38,6 +42,7 @@ class Lines(readerbase.ReaderBase):
     def press(self) -> None:
         """Enter: a click on the control of the line or on its own widget, and the line read again and
         said, so the new state is heard."""
+        self.show(1)
         if not self.lines or self.ground is None:
             return
         line = self.lines[self.at]
@@ -107,9 +112,7 @@ class Lines(readerbase.ReaderBase):
                     row -= len(opened)
             self.at = row
             if step > 0:
-                items: list[reading.Line] = [{**item, 'within': row} for item in self.lines[row]['inner']]
-                self.lines[row + 1:row + 1] = items
-                self.stops = [stop + len(items) if stop > row else stop for stop in self.stops]
+                self.unfold(row)
                 self.at = row + 1
         self.claim()
         speech.output(self.said())

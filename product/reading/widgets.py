@@ -27,13 +27,17 @@ def models(node: guibuild.Node, chain: tuple[str, ...] = (),
     return out
 
 
+FIXED_GRID = 'FixedGridBox'       # builds only the rows in view, and fills their widgets again
+
+
 def live_order(by_parent: dict[str, list[recorded.Harvested]], top: recorded.Harvested,
                source_of: dict[int, guibuild.Node | None]) -> list[recorded.Harvested]:
     """The live widgets depth first in child order, the order the game draws them in, but the items
-    of a grid that fills row by row (`flipdirection`) by their place, row by row from the left.
+    of a fixed grid, and of any grid that fills row by row (`flipdirection`), by their place.
 
-    The game builds such a grid in another order: in 13 of the 16 harvested ones with more than one
-    row and column the children did not stand row by row (16 December 2026)."""
+    The game builds these in another order: 13 of the 16 harvested grids with more than one row and
+    column did not stand row by row, and once it has used the rows of a list again that was scrolled,
+    the ninth came before the first (16 December 2026, the character finder)."""
     out: list[recorded.Harvested] = []
     work = [top]
     while work:
@@ -43,6 +47,8 @@ def live_order(by_parent: dict[str, list[recorded.Harvested]], top: recorded.Har
         source = source_of.get(id(node))
         if source is not None and guibuild.attribute(source, 'flipdirection') == 'yes':
             children = sorted(children, key=lambda item: (round(item['screen_rect'][1]), item['screen_rect'][0]))
+        elif node['class'] == FIXED_GRID:
+            children = sorted(children, key=lambda item: (round(item['screen_rect'][0]), item['screen_rect'][1]))
         work += reversed(children)
     return out
 

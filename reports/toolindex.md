@@ -346,6 +346,18 @@ returns a pair, passed on as one thing, costs a run.
 | `stroke(frame, taken, goal, area)` | NoneType of 2-tuple | One drag, from a spot of the frame that no box in `taken` covers to a point of the drawing |
 | `into_view(address, nodes, scales, classes)` | value | The tree after this widget was dragged into view, the same tree where it stands there |
 
+## product\engine\scroll.py
+*Turns the wheel over a scroll area, as a player does, so that what lies outside its frame comes in.*
+
+| call | returns | does |
+|---|---|---|
+| `areas(nodes, address, classes)` | value | The scroll areas with a size above this widget, the nearest first. |
+| `content(nodes, area)` | value | What the area scrolls, its first child. |
+| `spot(area, nodes, scales, classes)` | 2-tuple of NoneType | A point in the frame of the area and in no scroll area inside it, which would take the wheel. |
+| `turn(area, points, over, nodes)` | value | The tree after the area moved this many points towards its end, or towards its start when |
+| `changed(area, before, after, classes)` | value | Did the turn build, drop, fill again or lay elsewhere a widget in the area, so that what was |
+| `spot_in(nodes, address, area, scales)` | 2-tuple | Where a widget stands, from the start of what this area scrolls when it lies in there, which no |
+
 ## product\engine\vtablemap.py
 *Hands the vtables of the widget classes to the channel, where the game has loaded them.*
 
@@ -719,6 +731,16 @@ returns a pair, passed on as one thing, costs a run.
 | `screens(pid, game, nodes, parts)` | value | The blocks a player sees (`blocks`), as (address, name), the one on top first (`seen`): out of |
 | `seen(pid, nodes, candidates, named_as)` | list | Of `candidates`, those a player sees, as (address, name) of what `named_as` reads each as, the |
 | `live(pid, window=None, game=None, tables=None, nodes=None, here=None)` | 4-tuple | The window on top in the running game, or the one named, as its lines, with the record and |
+
+## product\reading\unbuilt.py
+*The rows of a fixed grid the game has not built: it builds a row only once it comes into view, while*
+
+| call | returns | does |
+|---|---|---|
+| `order(record)` | value | Per widget its place in drawing order, depth first. |
+| `gaps(record, places)` | value | Every such stretch in a drawn grid inside a scroll area, in drawing order. |
+| `pitch(rows, height, by_parent)` | value | How far apart the rows of a grid of this height stand, and of a single row how high it or the |
+| `totals(record)` | value | Per fixed grid of one column whose rows are not all built, how many there are: its height by the |
 
 ## product\reading\units.py
 *The units of a window: every text a player has on it, in the order the game draws, with what*

@@ -180,6 +180,11 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
         rows_up = unit['rows']
         return rows_up[depth - 1] if len(rows_up) >= depth else unit['address']
 
+    def counted(rows_of: dict[str, units.Unit]) -> int:
+        """How many rows a list has, by these rows of it, each with a unit that stands in it: the ones
+        there are, or the whole where the game built only a part (`unbuilt.totals`)."""
+        return max([len(rows_of), *(unit.get('totals', {}).get(row, 0) for row, unit in rows_of.items())])
+
     out: list[Line] = []
     at = 0
     while at < len(found):
@@ -224,15 +229,15 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
                 # and the months of its income chart after Remove (13 December 2026).
                 at_line = max((index for index, unit in enumerate(own) if place[id(unit)] < place[id(members[0])]),
                               default=0)
-                inner_rows = {row_at(one, base + 1) for one in members}
-                if len(inner_rows) == 1:
+                inner_rows = {row_at(one, base + 1): one for one in members}
+                if counted(inner_rows) == 1:
                     # One visible entry is said in full: the chosen value of a dropdown - "New
                     # Heir, Toast" - or the one county of a duchy, and a count would hide exactly
                     # what the row is about.
                     said_here[at_line] += ', ' + together(members, own[at_line]['state'] if own else None)
                     joined_in.setdefault(at_line, []).extend(members)
                 else:
-                    said_here[at_line] += f', {len(inner_rows)} {labels.label_of(model_inner)}'
+                    said_here[at_line] += f', {counted(inner_rows)} {labels.label_of(model_inner)}'
                     # The items go with the row, one line each, for the reader to open there.
                     items: dict[str, list[units.Unit]] = {}
                     for one in members:
@@ -249,10 +254,11 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
                     lines[-1]['inner'] = folded[index]
         model = firsts[0]['models'][-1]
         word = labels.label_of(model)
-        if len(firsts) == 1:
+        count = counted(dict(zip(rows, firsts, strict=True)))
+        if count == 1:
             out += lines
             continue
-        out.append({'say': wording.say('list_count', count=len(firsts), items=word), 'explain': None, 'opens': True})
+        out.append({'say': wording.say('list_count', count=count, items=word), 'explain': None, 'opens': True})
         out += lines
         if screenrules.closes(outer):
             out.append({'say': wording.say('list_end', items=word), 'explain': None})

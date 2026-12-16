@@ -16,6 +16,7 @@ from product.reading import (
     pairing,
     rightclick,
     ticks,
+    unbuilt,
     widgets,
 )
 from product.voice import wording
@@ -27,6 +28,7 @@ class Unit(TypedDict):
     model: str | None           # the innermost list it belongs to, or None
     models: tuple[str, ...]     # every list around it, outermost first
     rows: tuple[str, ...]       # per list around it, the row it stands in, as a live address
+    totals: NotRequired[dict[str, int]]     # row -> how many rows its list has, where not all are built
     fills: str | None           # the data function its gui file puts in it
     source: NotRequired[str | None]     # what its gui file writes into it: data functions or a key
     name: str
@@ -66,6 +68,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     texted = widgets.holding_text(record, by_address)
     witnessed = conditions.witnessed(record['tree'], source_of, by_address)
     tipped: set[str] = set()
+    totals = unbuilt.totals(record)
     for node in widgets.live_order(by_parent, top, source_of):
         text = icons.spoken(node['text'] or '', words)
         if node['address'] in required:
@@ -108,6 +111,9 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
                       'label_side': controls.EITHER if checked is not None else controls.LEFT if act and not tip else None,
                       'chosen': checked is None and buttons.is_down(node, by_address, by_parent, source_of),
                       'act': None if tip else act, 'keys': said, 'marks': drawn_over}
+        of = {row: totals[by_address[row]['parent']] for row in unit['rows'] if by_address[row]['parent'] in totals}
+        if of:
+            unit['totals'] = of
         if tip and tip[1] is None:
             unit['tip'], unit['shown'] = True, text
         elif (not tip and labels.NUMBER.match(text) and any(char.isdigit() for char in text)
