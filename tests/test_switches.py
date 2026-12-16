@@ -115,7 +115,7 @@ def test_the_choice_of_a_dropdown_is_a_value_and_an_entry_of_an_open_one_is_not(
     for one in tree:
         by_parent.setdefault(one['parent'], []).append(one)
     acts = {name: controls.control(by_address[name], by_address, by_parent) for name in ('choice', 'entry', 'number', 'title')}
-    assert acts == {'choice': {'press': 'button', 'dropdown': 'drop'}, 'entry': None,
+    assert acts == {'choice': {'press': 'button', 'opens': 'button', 'dropdown': 'drop'}, 'entry': None,
                     'number': {'lower': 'down', 'higher': 'up'}, 'title': None}
     assert controls.entries({'tree': tree}, 'drop') == [('Every month', 'pick')]
 

@@ -69,6 +69,19 @@ def turn(area: int, points: float, over: tuple[int, int], nodes: widgettree.Node
         time.sleep(STEP)
 
 
+def into_view(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
+              classes: dict[int, str | None]) -> widgettree.Nodes:
+    """The tree after every scroll area around this widget was turned until its middle lies inside,
+    for an entry of an open dropdown, whose list the game builds whole."""
+    for area in areas(nodes, address, classes):
+        y, high = geometry.screen_pos(nodes, address, scales)[1], geometry.screen_size(nodes, address, scales)[1]
+        top, height = geometry.screen_pos(nodes, area, scales)[1], geometry.screen_size(nodes, area, scales)[1]
+        over = None if top <= y + high / 2 < top + height else spot(area, nodes, scales, classes)
+        if over is not None:
+            nodes = turn(area, y + high / 2 - (top + height / 2), over, nodes)
+    return nodes
+
+
 def changed(area: int, before: widgettree.Nodes, after: widgettree.Nodes, classes: dict[int, str | None]) -> bool:
     """Did the turn build, drop, fill again or lay elsewhere a widget in the area, so that what was
     read of it no longer holds?"""

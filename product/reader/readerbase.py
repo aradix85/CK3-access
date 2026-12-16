@@ -14,6 +14,7 @@ from product.engine import (
     onscreen,
     pan,
     recorded,
+    scroll,
     widgettree,
 )
 from product.map import grid, placenames, places, tallies
@@ -342,11 +343,13 @@ class ReaderBase:
 
     def in_view(self, address: str, ground: topwindow.Ground) -> topwindow.Ground:
         """The tree with this widget dragged into view where it hangs in a zoom area (`pan.into_view`),
-        kept for the lines that were read from it."""
-        moved = (pan.into_view(int(address, 16), *ground), *ground[1:])
+        kept for the lines that were read from it, and an entry of an open dropdown scrolled into view;
+        a line itself was before it was said (`Scrolling.show`)."""
+        nodes = pan.into_view(int(address, 16), *ground)
         if ground is self.ground:
-            self.ground = moved
-        return moved
+            self.ground = (nodes, *ground[1:])
+            return self.ground
+        return scroll.into_view(int(address, 16), nodes, *ground[1:]), *ground[1:]
 
     def tip(self, line: reading.Line) -> tooltip.Tip:
         """The tooltip the game itself shows for the widget of this line (`tip_on`)."""

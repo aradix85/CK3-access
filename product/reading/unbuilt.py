@@ -71,20 +71,19 @@ def pitch(rows: list[recorded.Harvested], height: float, by_parent: dict[str, li
     return max((one['screen_rect'][3] for one in by_parent.get(rows[0]['address'], []) if one['screen_rect'][3] < height), default=height)
 
 
-def totals(record: recorded.Record) -> dict[str, int]:
-    """Per fixed grid of one column whose rows are not all built, how many there are: its height by the
-    pitch of its rows, 181 for the 10 the character finder held, as the game says itself.
-
-    A grid of more columns may end in a row that is not full, so its count stays what is built."""
+def totals(record: recorded.Record) -> dict[str, int | None]:
+    """Per fixed grid whose rows are not all built, how many items it has: its height by the pitch of
+    its rows, 181 for the 10 the character finder held, as the game says itself, or None for a grid of
+    more columns, whose last row may not be full."""
     by_parent, _ = pairing.live_tree(record)
-    out: dict[str, int] = {}
+    out: dict[str, int | None] = {}
     for node in record['tree']:
         rows = by_parent.get(node['address'], []) if node['class'] == widgets.FIXED_GRID else []
-        if len(rows) > 1 and len({round(one['screen_rect'][0]) for one in rows}) == 1:
+        if len(rows) > 1:
             height = node['screen_rect'][3]
-            count = round(height / pitch(rows, height, by_parent))
-            if count > len(rows):
-                out[node['address']] = count
+            lines, built = int(height / pitch(rows, height, by_parent) + 1 - PART), {round(one['screen_rect'][1]) for one in rows}
+            if lines > len(built):
+                out[node['address']] = lines if len({round(one['screen_rect'][0]) for one in rows}) == 1 else None
     return out
 
 

@@ -10,7 +10,7 @@ import pytest
 
 from product.engine import channel, gamewindow, geometry, onscreen, recorded, scroll, widgettree
 from product.reader import readerscroll
-from product.reading import reading, tooltip, topwindow, unbuilt, units
+from product.reading import controls, reading, tooltip, topwindow, unbuilt, units
 
 ROWS, PITCH, VIEW = 30, 92, 5
 AREA, CONTENT, GRID, HEAD, FOOT = 2, 3, 4, 5, 6
@@ -145,11 +145,33 @@ def test_the_rows_stand_a_pitch_apart_and_not_their_height(monkeypatch: pytest.M
     whole = _grid((0, 50), (50, 50), height=100)
     assert unbuilt.gaps(whole, unbuilt.order(whole)) == []
     assert unbuilt.totals(whole) == {}
-    assert unbuilt.totals(_grid((0, 50), (0, 50), (50, 50), (50, 50), height=450, across=2)) == {}
+    assert unbuilt.totals(_grid((0, 50), (0, 50), (50, 50), (50, 50), height=450, across=2)) == {f'{GRID:x}': None}
+    assert unbuilt.totals(_grid((0, 30), height=45)) == {}       # half a row of space is no row
 
 
 def test_a_list_counts_the_rows_the_game_has_not_built() -> None:
-    found: list[units.Unit] = [
-        {'text': name, 'model': '[Window.GetWars]', 'models': ('[Window.GetWars]',), 'rows': (name,), 'fills': None, 'name': '',
-         'state': None, 'explain': None, 'address': name, 'parent': 'p', 'totals': {name: 24}} for name in ('one', 'two')]
-    assert reading.sentences(found, 'ledger_window')[0]['say'].startswith('24 ')
+    def first(whole: int | None) -> str:
+        found: list[units.Unit] = [
+            {'text': name, 'model': '[Window.GetWars]', 'models': ('[Window.GetWars]',), 'rows': (name,), 'fills': None, 'name': '',
+             'state': None, 'explain': None, 'address': name, 'parent': 'p', 'totals': {name: whole}} for name in ('one', 'two')]
+        return reading.sentences(found, 'ledger_window')[0]['say']
+
+    assert first(24) == '24 Wars:'
+    assert first(None) == 'Wars:'           # two columns: the last row may not be full
+
+
+def test_enter_clicks_the_check_button_of_a_line_that_has_a_dropdown_too() -> None:
+    dropdown: controls.Act = {'press': 'arrow', 'opens': 'arrow', 'dropdown': 'drop', 'choice': 'Popup'}
+    check: controls.Act = {'press': 'box'}
+    for found in (controls.both(dropdown, check), controls.both(check, dropdown)):
+        assert found == {'press': 'box', 'opens': 'arrow', 'dropdown': 'drop', 'choice': 'Popup'}
+    assert controls.both(None, check) == check
+
+
+def test_an_entry_out_of_view_is_turned_to(standing: tuple[readerscroll.Scrolling, Game]) -> None:
+    _, game = standing
+    nodes = game.nodes()
+    classes: dict[int, str | None] = {a: 'ScrollArea' if a == AREA else 'Textbox' for a in nodes}
+    scales = dict.fromkeys(nodes, (1.0, 1.0))
+    assert geometry.middle_clipped(nodes, FOOT, scales, classes)
+    assert not geometry.middle_clipped(scroll.into_view(FOOT, nodes, scales, classes), FOOT, scales, classes)

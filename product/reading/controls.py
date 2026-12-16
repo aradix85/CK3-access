@@ -6,12 +6,14 @@ from product.reading import icons, labels
 
 
 class Act(TypedDict, total=False):
-    """What the control on a line answers to, as addresses of the record: the widget Enter clicks,
-    the two arrow buttons of a slider, and the dropdown whose entries left and right step through."""
+    """What the controls on a line answer to, as addresses of the record: the widget Enter clicks,
+    the two arrow buttons of a slider, and the dropdown whose entries left and right step through with
+    the button that opens it."""
     press: str
     lower: str
     higher: str
     dropdown: str
+    opens: str
     choice: str         # what the dropdown shows now, to find among its entries
 
 
@@ -40,9 +42,24 @@ def control(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
         if above['class'] == 'PushButton' and button is None:
             button = above['address']
         if above['class'] == 'Dropdown':
-            return {'press': button, 'dropdown': above['address']} if button else None
+            return {'press': button, 'opens': button, 'dropdown': above['address']} if button else None
         above = by_address.get(above['parent'])
     return None
+
+
+def both(first: Act | None, second: Act | None) -> Act | None:
+    """The controls of two values on one line as one: left and right step the dropdown or slider, and
+    Enter clicks the check button where one of them is.
+
+    In the message settings each line has a dropdown and a check button, and only the check button
+    could be set (16 December 2026)."""
+    if first is None or second is None:
+        return first or second
+    out: Act = {**first, **second}
+    for one in (first, second):
+        if 'press' in one and 'dropdown' not in one:
+            out['press'] = one['press']
+    return out
 
 
 def entries(record: recorded.Record, dropdown: str) -> list[tuple[str, str]]:

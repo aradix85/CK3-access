@@ -355,6 +355,7 @@ returns a pair, passed on as one thing, costs a run.
 | `content(nodes, area)` | value | What the area scrolls, its first child. |
 | `spot(area, nodes, scales, classes)` | 2-tuple of NoneType | A point in the frame of the area and in no scroll area inside it, which would take the wheel. |
 | `turn(area, points, over, nodes)` | value | The tree after the area moved this many points towards its end, or towards its start when |
+| `into_view(address, nodes, scales, classes)` | value | The tree after every scroll area around this widget was turned until its middle lies inside, |
 | `changed(area, before, after, classes)` | value | Did the turn build, drop, fill again or lay elsewhere a widget in the area, so that what was |
 | `spot_in(nodes, address, area, scales)` | 2-tuple | Where a widget stands, from the start of what this area scrolls when it lies in there, which no |
 
@@ -599,6 +600,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `control(node, by_address, by_parent)` | dict of NoneType of value | The control a text is the value of: the slider beside it under the same parent, or the |
+| `both(first, second)` | value | The controls of two values on one line as one: left and right step the dropdown or slider, and |
 | `entries(record, dropdown)` | list | (text, the button to click) for every entry an open dropdown draws, top to bottom; a shut |
 
 ## product\reading\descent.py
@@ -740,7 +742,7 @@ returns a pair, passed on as one thing, costs a run.
 | `order(record)` | value | Per widget its place in drawing order, depth first. |
 | `gaps(record, places)` | value | Every such stretch in a drawn grid inside a scroll area, in drawing order. |
 | `pitch(rows, height, by_parent)` | value | How far apart the rows of a grid of this height stand, and of a single row how high it or the |
-| `totals(record)` | value | Per fixed grid of one column whose rows are not all built, how many there are: its height by the |
+| `totals(record)` | value | Per fixed grid whose rows are not all built, how many items it has: its height by the pitch of |
 
 ## product\reading\units.py
 *The units of a window: every text a player has on it, in the order the game draws, with what*

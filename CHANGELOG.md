@@ -7,6 +7,8 @@ Outcomes, newest day first. No release yet.
 - A requirement to create a title says met or not met, as the tick or cross before it: You have the approval of the Head of Faith was said behind a cross too.
 - The reader scrolls along: a line out of view comes into view before it is said, so its tooltip and Enter work, and rows the game had not built yet are built and read on.
 - A list counts all its rows and not only the built ones, 220 candidates for a marriage where it said 5; a row is found again by its place, since the game fills its widgets again.
+- A line with a dropdown and a check button sets both, as every message in the message settings: left and right choose, Enter ticks; an unfolded line stays open and stood on.
+- An entry out of view in an open dropdown is scrolled to, and a list of more columns that is not all built says its name without a count it cannot know.
 - The dynasty tree says who is whose child and how many children, also for members out of view, and drags one into view itself before it reads their tooltip or clicks.
 - A tooltip that stands fast under the mouse no longer catches a click or gives a picture its title: the reader takes it away first, or says the line is covered by a tooltip.
 - A grid that fills row by row is read row by row, the terms of a republic as 5, 10, 15, 20, where the game builds it in another order; a state shared in one line is said once.

@@ -47,9 +47,8 @@ class Lines(readerscroll.Scrolling):
             return
         line = self.lines[self.at]
         address = (line.get('act') or {}).get('press') or line.get('address')
-        # An item opened under its row is not there after the window is read again: the row is.
         if address and self.click(address, self.ground):
-            self.refresh(asked=False, stay=line.get('within', self.at))
+            self.again()
 
     def context(self) -> None:
         """Shift+F10 or the Applications key: a right click on what the gui files give a right click
@@ -61,25 +60,31 @@ class Lines(readerscroll.Scrolling):
             speech.output(wording.say('no_right_click'))
             return
         if self.click(address, self.ground, right=True):
-            self.refresh(asked=False, stay=self.at)
+            self.again()
 
     def adjust(self, step: int) -> None:
         """Left or right: a slider one step with its own buttons, a dropdown one entry by opening it and
-        clicking the entry, and a row that unfolds folded (`fold`)."""
-        if self.lines and ('inner' in self.lines[self.at] or 'within' in self.lines[self.at]):
+        clicking the entry, also on an item of a row that was unfolded, and a row or another item folded
+        (`fold`)."""
+        if not self.lines:
+            return
+        self.show(1)
+        line = self.lines[self.at]
+        act = line.get('act')
+        steps = act is not None and ('lower' in act or 'dropdown' in act)
+        if 'inner' in line or ('within' in line and not steps):
             self.fold(step)
             return
-        act = self.lines[self.at].get('act') if self.lines else None
         if not act or self.ground is None or self.window is None:
             return
         if 'lower' in act:
             if self.click(act['lower'] if step < 0 else act['higher'], self.ground):
-                    self.refresh(asked=False, stay=self.at)
+                self.again()
             return
-        if 'dropdown' not in act or not self.click(act['press'], self.ground):
+        if 'dropdown' not in act or not self.click(act['opens'], self.ground):
             return
         here = next((address for address, name in self.stacked if name == self.window), None)
-        record, nodes, scales, classes = livewindow.record(self.game, self.window, here)
+        record, nodes, scales, classes = livewindow.record(self.game, self.window, here, self.ground[0])
         found = controls.entries(record, act['dropdown'])
         names = [text for text, _ in found]
         if act['choice'] not in names:
@@ -89,7 +94,7 @@ class Lines(readerscroll.Scrolling):
         at = names.index(act['choice'])
         goal = min(max(at + step, 0), len(found) - 1)
         if self.click(found[goal][1], (nodes, scales, classes)):
-            self.refresh(asked=False, stay=self.at, quiet=goal == at)
+            self.again(quiet=goal == at)
 
     def fold(self, step: int) -> None:
         """Right on a row that holds a list puts its items under it and says the first, Left on the row or

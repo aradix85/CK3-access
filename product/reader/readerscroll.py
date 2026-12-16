@@ -4,6 +4,7 @@ has not built yet are built before it steps past them.
 from product.engine import gamewindow, geometry, recorded, scroll
 from product.reader import readerbase
 from product.reading import reading, tooltip, topwindow, unbuilt
+from product.voice import speech
 
 ROOM = 1.5          # rows between the edge of the frame and the stretch that comes in: the line it came from
 EDGE = 40           # points between the edge of the frame and a line that comes in
@@ -128,6 +129,25 @@ class Scrolling(readerbase.ReaderBase):
         if item:
             self.unfold(row)
         return row + item
+
+    def again(self, quiet: bool = False) -> None:
+        """Reads the window again after a click and says the line the reader stood on, the row of an item
+        it opened opened again; another window from its top."""
+        within = self.lines[self.at].get('within')
+        if within is None:
+            self.refresh(asked=False, stay=self.at, quiet=quiet)
+            return
+        item, before = self.at - within - 1, (self.window, self.lines[0]['say'])
+        self.refresh(asked=False, stay=within, quiet=True)
+        if not self.lines:
+            return
+        if (self.window, self.lines[0]['say']) == before and item < len(self.lines[self.at].get('inner', [])):
+            self.unfold(self.at)
+            self.at += 1 + item
+            self.claim()
+        if not quiet:
+            speech.output(self.said())
+        self.tell_arrived()
 
     def unfold(self, row: int) -> None:
         """Puts the items of a row under it as lines."""

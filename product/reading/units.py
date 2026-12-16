@@ -28,7 +28,7 @@ class Unit(TypedDict):
     model: str | None           # the innermost list it belongs to, or None
     models: tuple[str, ...]     # every list around it, outermost first
     rows: tuple[str, ...]       # per list around it, the row it stands in, as a live address
-    totals: NotRequired[dict[str, int]]     # row -> how many rows its list has, where not all are built
+    totals: NotRequired[dict[str, int | None]]      # row -> how many its list has, where not all are built (`totals`)
     fills: str | None           # the data function its gui file puts in it
     source: NotRequired[str | None]     # what its gui file writes into it: data functions or a key
     name: str

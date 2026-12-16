@@ -94,7 +94,7 @@ def labelled(found: list[units.Unit]) -> list[units.Unit]:
         merged = out[nearest].copy()
         # A label that ends in a colon already says a value follows: "Sort by: Rank".
         merged['text'] = '{}{} {}'.format(merged['text'], '' if merged['text'].endswith(':') else ',', unit['text'])
-        merged['act'] = unit.get('act')
+        merged['act'] = controls.both(merged.get('act'), unit.get('act'))
         merged['keys'] = merged.get('keys') or unit.get('keys', '')
         out[nearest] = merged
         del out[next(index for index, other in enumerate(out) if other is unit)]
@@ -180,10 +180,12 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
         rows_up = unit['rows']
         return rows_up[depth - 1] if len(rows_up) >= depth else unit['address']
 
-    def counted(rows_of: dict[str, units.Unit]) -> int:
+    def counted(rows_of: dict[str, units.Unit]) -> int | None:
         """How many rows a list has, by these rows of it, each with a unit that stands in it: the ones
-        there are, or the whole where the game built only a part (`unbuilt.totals`)."""
-        return max([len(rows_of), *(unit.get('totals', {}).get(row, 0) for row, unit in rows_of.items())])
+        there are, or the whole where the game built only a part, None where that cannot be known
+        (`unbuilt.totals`)."""
+        whole = [unit['totals'][row] for row, unit in rows_of.items() if row in unit.get('totals', {})]
+        return whole[0] if whole else len(rows_of)
 
     out: list[Line] = []
     at = 0
@@ -230,14 +232,15 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
                 at_line = max((index for index, unit in enumerate(own) if place[id(unit)] < place[id(members[0])]),
                               default=0)
                 inner_rows = {row_at(one, base + 1): one for one in members}
-                if counted(inner_rows) == 1:
+                held = counted(inner_rows)
+                if held == 1:
                     # One visible entry is said in full: the chosen value of a dropdown - "New
                     # Heir, Toast" - or the one county of a duchy, and a count would hide exactly
                     # what the row is about.
                     said_here[at_line] += ', ' + together(members, own[at_line]['state'] if own else None)
                     joined_in.setdefault(at_line, []).extend(members)
                 else:
-                    said_here[at_line] += f', {counted(inner_rows)} {labels.label_of(model_inner)}'
+                    said_here[at_line] += ', ' + ' '.join(str(one) for one in (held, labels.label_of(model_inner)) if one)
                     # The items go with the row, one line each, for the reader to open there.
                     items: dict[str, list[units.Unit]] = {}
                     for one in members:
@@ -258,7 +261,7 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
         if count == 1:
             out += lines
             continue
-        out.append({'say': wording.say('list_count', count=count, items=word), 'explain': None, 'opens': True})
+        out.append({'say': wording.say('list_count', count=count, items=word) if count else wording.say('list_head', items=word), 'explain': None, 'opens': True})
         out += lines
         if screenrules.closes(outer):
             out.append({'say': wording.say('list_end', items=word), 'explain': None})
