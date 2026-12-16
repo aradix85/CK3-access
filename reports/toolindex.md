@@ -549,6 +549,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `marks(record, by_address, source_of, area)` | value | Button -> what the game draws over the whole of it while a condition holds, in words: a |
+| `crossed(record, by_address, source_of, area)` | value | The buttons the game draws its red cross on while a condition holds, though they still take a |
 | `onclicks(source)` | value | What the gui file has a click on this widget call, each call with its spaces evened out. |
 | `switched(source)` | value | What a click on this widget switches, in the game's own name for it, when every `onclick` |
 | `lender(button, by_address, by_parent, source_of)` | NoneType of value | The button whose shortcut this one answers to while it holds none itself: a drawn button |
@@ -638,6 +639,7 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `spoken(unit)` | value | One unit as it is said: its state and marks first, a bare number with the label of its data |
 | `named(unit)` | value | The text of a unit, a bare number with the label of its data function in front. |
+| `together(found, state=None)` | value | Units said in one line, a state they share with the one before, `state` at first, said once: |
 | `labelled(found)` | value | The value of a control and the nearest text on its line, its label, as one unit, label |
 | `joined(found)` | value | A bare number and the text beside it under the same parent as one unit, label first: |
 | `sentences(found, window)` | value | The units as the lines a player hears: a list said once with its count, a list inside a |
@@ -689,7 +691,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `units(window, tables, record, area)` | value | Every unit this window says, in order, on the drawing area the record was taken on, a |
+| `units(window, tables, record, area)` | value | Every unit this window says, in reading order, on the drawing area the record was taken on, a |
 
 ## product\reading\widgets.py
 *The widgets of a window beside their source in the gui files, and which of them a player has.*
@@ -697,7 +699,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `models(node, chain=(), out=None)` | value | Per widget on disk, the data models of the repeated containers above it, outermost first, |
-| `live_order(by_parent, top)` | value | The live widgets depth first in child order - the order the game draws them in. |
+| `live_order(by_parent, top, source_of)` | value | The live widgets depth first in child order, the order the game draws them in, but the items |
 | `fills(source, words)` | NoneType of value | The data function the gui file puts in this widget, itself or through the localisation key |
 | `appears(source)` | value | Does the gui file raise this widget's alpha when the mouse enters it, so that it is there |
 | `on_screen(node, by_address, area, hover=False)` | bool of value | Is this widget there for a player: in the drawing area by itself or by its scroll area, |
@@ -707,7 +709,7 @@ returns a pair, passed on as one thing, costs a run.
 | `sources(window, tables, record)` | 2-tuple | (per widget on disk the lists around it, per live widget of the record its source on disk): |
 | `button_of(node, by_address)` | value of NoneType | The button a widget stands on: itself, or the nearest button at most `BUTTON_ABOVE` layouts |
 | `around(button, by_address)` | value | Where a widget that belongs to a button hangs: under the button itself, under its parent, |
-| `state_word(state)` | value | `unavailable` in front of a line whose button the game has switched off, 0x02 in the |
+| `state_word(state, crossed=False)` | value | `unavailable` in front of a line whose button the game has switched off, 0x02 in the |
 
 ## product\voice\speech.py
 *Thin seam to NVDA: everything a player hears passes through `output`, and a fault through*

@@ -47,6 +47,31 @@ def marks(record: recorded.Record, by_address: dict[str, recorded.Harvested],
     return found
 
 
+CROSS = 'icon_cross.dds'        # the red cross of the game, on a choice that cannot be made
+
+
+def crossed(record: recorded.Record, by_address: dict[str, recorded.Harvested],
+            source_of: dict[int, guibuild.Node | None], area: tuple[int, int]) -> set[str]:
+    """The buttons the game draws its red cross on while a condition holds, though they still take a
+    click, such as a decision that is not possible, leaving out a cross with a tooltip, a line itself.
+
+    Without the condition every save said unavailable, for the cross in the picture that says its
+    achievements are off (16 December 2026)."""
+    found: set[str] = set()
+    for node in record['tree']:
+        source = source_of.get(id(node))
+        if (source is None or not (guibuild.attribute(source, 'texture') or '').endswith(CROSS)
+                or not (guibuild.attribute(source, 'visible') or '').startswith('[')
+                or any(guibuild.attribute(source, key) for key in ('tooltip', 'raw_tooltip'))
+                or not widgets.on_screen(node, by_address, area)):
+            continue
+        hangs_in = by_address.get(node['parent'])
+        button = widgets.button_of(hangs_in, by_address) if hangs_in is not None else None
+        if button is not None:
+            found.add(button['address'])
+    return found
+
+
 def onclicks(source: guibuild.Node | None) -> set[str]:
     """What the gui file has a click on this widget call, each call with its spaces evened out."""
     return {' '.join(str(value).split()) for key, value in source['attrs'] if key == 'onclick' and value} if source else set()
@@ -132,7 +157,8 @@ def keyed_buttons(window: str, tables: guimap.Tables, record: recorded.Record, a
     words = labels.words_table()
     by_address = {node['address']: node for node in record['tree']}
     by_parent, top = pairing.live_tree(record)
-    order = widgets.live_order(by_parent, top)
+    order = widgets.live_order(by_parent, top, source_of)
+    barred = crossed(record, by_address, source_of, area)
     text_on: dict[str, str] = {}
     for node in order:
         text = icons.spoken(node['text'] or '', words)
@@ -154,7 +180,7 @@ def keyed_buttons(window: str, tables: guimap.Tables, record: recorded.Record, a
         name = ('' if labels.NUMBER.match(text) else text) or tip
         what = name or switched(source_of.get(id(node))) or hotkeys.words(held)
         entry: Keyed = {'keys': hotkeys.either(found), 'count': len(found),
-                        'what': ', '.join(part for part in (widgets.state_word(state), what) if part),
+                        'what': ', '.join(part for part in (widgets.state_word(state, node['address'] in barred), what) if part),
                         'address': node['address'], 'named': bool(name)}
         before = out.get(held)
         if found and (before is None or (entry['count'], entry['named']) > (before['count'], before['named'])):

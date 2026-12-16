@@ -3,7 +3,9 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-16
-- The 1.21.2 round done: 20 windows recorded again, the rewritten ones heard in the game, events too; the player's place derived on a patrician, where one of six held another character.
+- A choice the game draws its red cross on says unavailable: decisions, laws and activities, which still take a click and sounded like ones that can be made.
+- A grid that fills row by row is read row by row, the terms of a republic as 5, 10, 15, 20, where the game builds it in another order; a state shared in one line is said once.
+- The 1.21.2 round done: 20 windows recorded again, the rewritten ones heard in the game; the player's place derived on a patrician, where one of six held another character.
 
 ## 2026-12-15
 - A fresh clone works alone: line endings kept by .gitattributes, the channel commands in the README, no pointer to private notes, and check.py stops with a sentence.

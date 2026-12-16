@@ -54,6 +54,19 @@ def named(unit: units.Unit) -> str:
     return unit['text']
 
 
+def together(found: list[units.Unit], state: str | None = None) -> str:
+    """Units said in one line, a state they share with the one before, `state` at first, said once:
+    "unavailable, Grand Wedding, Average Cost: Gold 150"."""
+    said: list[str] = []
+    for unit in found:
+        bare = unit.copy()
+        if unit['state'] == state:
+            bare['state'] = None
+        said.append(spoken(bare))
+        state = unit['state']
+    return ', '.join(said)
+
+
 def labelled(found: list[units.Unit]) -> list[units.Unit]:
     """The value of a control and the nearest text on its line, its label, as one unit, label
     first: "Show nudity, checked", "Pan Speed, 50%".
@@ -212,7 +225,7 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
                     # One visible entry is said in full: the chosen value of a dropdown - "New
                     # Heir, Toast" - or the one county of a duchy, and a count would hide exactly
                     # what the row is about.
-                    said_here[at_line] += ', ' + ', '.join(spoken(one) for one in members)
+                    said_here[at_line] += ', ' + together(members, own[at_line]['state'] if own else None)
                     joined_in.setdefault(at_line, []).extend(members)
                 else:
                     said_here[at_line] += f', {len(inner_rows)} {labels.label_of(model_inner)}'
@@ -221,7 +234,7 @@ def sentences(found: list[units.Unit], window: str) -> list[Line]:
                     for one in members:
                         items.setdefault(row_at(one, base + 1), []).append(one)
                     folded.setdefault(at_line, []).extend(
-                        _folded(_line(', '.join(spoken(one) for one in item), item[0]), item[1:])
+                        _folded(_line(together(item), item[0]), item[1:])
                         for item in items.values())
             first = own[0] if own else None
             for index, say in enumerate(said_here):

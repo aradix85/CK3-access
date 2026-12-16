@@ -27,15 +27,23 @@ def models(node: guibuild.Node, chain: tuple[str, ...] = (),
     return out
 
 
-def live_order(by_parent: dict[str, list[recorded.Harvested]],
-               top: recorded.Harvested) -> list[recorded.Harvested]:
-    """The live widgets depth first in child order - the order the game draws them in."""
+def live_order(by_parent: dict[str, list[recorded.Harvested]], top: recorded.Harvested,
+               source_of: dict[int, guibuild.Node | None]) -> list[recorded.Harvested]:
+    """The live widgets depth first in child order, the order the game draws them in, but the items
+    of a grid that fills row by row (`flipdirection`) by their place, row by row from the left.
+
+    The game builds such a grid in another order: in 13 of the 16 harvested ones with more than one
+    row and column the children did not stand row by row (16 December 2026)."""
     out: list[recorded.Harvested] = []
     work = [top]
     while work:
         node = work.pop()
         out.append(node)
-        work += reversed(by_parent.get(node['address'], []))
+        children = by_parent.get(node['address'], [])
+        source = source_of.get(id(node))
+        if source is not None and guibuild.attribute(source, 'flipdirection') == 'yes':
+            children = sorted(children, key=lambda item: (round(item['screen_rect'][1]), item['screen_rect'][0]))
+        work += reversed(children)
     return out
 
 
@@ -150,10 +158,10 @@ def around(button: recorded.Harvested, by_address: dict[str, recorded.Harvested]
 BUTTON_ABOVE = 3        # a text sits in its button, or at most this many layouts below it
 
 
-def state_word(state: int) -> str | None:
+def state_word(state: int, crossed: bool = False) -> str | None:
     """`unavailable` in front of a line whose button the game has switched off, 0x02 in the
-    state byte, or nothing.
+    state byte, or has drawn its red cross on (`buttons.crossed`), or nothing.
 
     The save button of the save dialog went from 0x00 to 0x06 and back as its name field was
     emptied and filled (20 September 2026)."""
-    return wording.say('line_unavailable') if state & onscreen.SWITCHED_OFF else None
+    return wording.say('line_unavailable') if crossed or state & onscreen.SWITCHED_OFF else None

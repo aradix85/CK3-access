@@ -48,7 +48,7 @@ class Unit(TypedDict):
 
 def units(window: str, tables: guimap.Tables, record: recorded.Record,
           area: tuple[int, int]) -> list[Unit]:
-    """Every unit this window says, in order, on the drawing area the record was taken on, a
+    """Every unit this window says, in reading order, on the drawing area the record was taken on, a
     button saying its key once, on its first text."""
     model_of, source_of = widgets.sources(window, tables, record)
     words = labels.words_table()
@@ -57,10 +57,11 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     out: list[Unit] = []
     keyed: set[str] = set()
     marked = buttons.marks(record, by_address, source_of, area)
+    barred = buttons.crossed(record, by_address, source_of, area)
     texted = widgets.holding_text(record, by_address)
     witnessed = conditions.witnessed(record['tree'], source_of, by_address)
     tipped: set[str] = set()
-    for node in widgets.live_order(by_parent, top):
+    for node in widgets.live_order(by_parent, top, source_of):
         text = icons.spoken(node['text'] or '', words)
         checked = node.get('checked')
         if checked is not None:
@@ -93,7 +94,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
                       'fills': None if tip else widgets.fills(source, words),
                       'source': None if tip else guibuild.written(source) if source else None,
                       'name': node['name'],
-                      'state': widgets.state_word(state),
+                      'state': widgets.state_word(state, button is not None and button['address'] in barred),
                       'explain': (tip[1] if tip else None) or filetips.explanation(node['address'], by_address, source_of, words),
                       'address': node['address'], 'parent': node['parent'],
                       'rect': node['screen_rect'],
