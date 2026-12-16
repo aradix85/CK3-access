@@ -16,7 +16,7 @@ from collections.abc import Callable, Iterable
 import pytest
 
 from product.engine import onscreen, recorded, widgettree
-from product.reader import readerbase
+from product.reader import notices
 from product.reading import widgets
 
 # address -> (vtable, x, y, width, height, parent, name, text), as `widgettree.widgets` returns it
@@ -65,7 +65,7 @@ def toast_with(monkeypatch: pytest.MonkeyPatch, flags: dict[int, int]) -> str | 
     monkeypatch.setattr(widgettree, 'widgets', subtree)
     monkeypatch.setattr(widgettree, 'class_map',
                         lambda _pid, addresses: {a: TOAST_CLASSES.get(a, 'Widget') for a in addresses})
-    return readerbase.toast_text(0, [13], ABOVE)
+    return notices.toast_text(0, [13], ABOVE)
 
 
 def test_only_0x08_along_the_chain_hides(monkeypatch: pytest.MonkeyPatch) -> None:

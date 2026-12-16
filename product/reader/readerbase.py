@@ -8,7 +8,7 @@ from product.disk import guimap, guiparse
 from product.engine import channel, click, geometry, memory, onscreen, recorded, widgettree
 from product.map import grid, placenames, places, tallies
 from product.reader import hud, notices, readerkeys, screenkeys
-from product.reading import buttons, icons, labels, livewindow, reading, tooltip, topwindow
+from product.reading import buttons, labels, livewindow, reading, tooltip, topwindow
 from product.voice import speech, wording
 
 OPENS = 0.6         # seconds a dropdown takes to draw its entries after the click on its button
@@ -26,24 +26,6 @@ def gui_tables() -> guimap.Tables:
     labels.words_table()
     memory.widget_vtables()
     return tables
-
-
-def toast_text(pid: int, containers: list[int], above: widgettree.Nodes) -> str | None:
-    """The text of the toast showing now, from the text classes drawn in its containers, or None
-    when none is."""
-    showing = onscreen.shown(above, containers)
-    texts: list[str] = []
-    for container in showing:
-        below = widgettree.widgets(container)
-        kinds = widgettree.class_map(pid, {a: n[0] for a, n in below.items()})
-        candidates = [a for a, n in below.items()
-                      if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(n[7]).strip()]
-        drawn = onscreen.shown({**above, **below}, candidates)
-        for address in candidates:
-            text = icons.spoken(below[address][7], labels.words_table())
-            if address in drawn and text not in texts:
-                texts.append(text)
-    return ', '.join(texts) or None
 
 
 class ReaderBase:
@@ -116,7 +98,7 @@ class ReaderBase:
 
     def toast(self) -> str | None:
         """The text of the toast that is showing now, or None when none is."""
-        return toast_text(self.pid, self.toasts, self.above)
+        return notices.toast_text(self.pid, self.toasts, self.above)
 
     def claim(self) -> None:
         """Tells the DLL which keys to keep from the game, the list replaced: the toggle always, left and

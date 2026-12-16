@@ -497,6 +497,13 @@ returns a pair, passed on as one thing, costs a run.
 | `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `REQUESTS` for the |
 | `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
 
+## product\reader\notices.py
+*What arrives while nobody presses a key, and where it shows: the reader asks this every round.*
+
+| call | returns | does |
+|---|---|---|
+| `toast_text(pid, containers, above)` | value | The text of the toast showing now, from the text classes drawn in its containers, or None |
+
 ## product\reader\reader.py
 *The reader: one unit per keystroke, its keys taken from the game in the game's own window*
 
@@ -513,7 +520,6 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `gui_tables()` | value | The templates of every gui file, once, with the localisation and the widget classes warmed, |
-| `toast_text(pid, containers, above)` | value | The text of the toast showing now, from the text classes drawn in its containers, or None |
 
 ## product\reader\readerkeys.py
 *The keys of the reader from `keys.txt`, by their code as the hook reports them, and what*

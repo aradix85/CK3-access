@@ -176,3 +176,21 @@ class Watch:
         if self.drawn_now()[2]:
             lines.append((wording.say('notice_court'), next(a for a, k in nodes.items() if k[6] == COURT_BUTTON)))
         return lines, nodes
+
+
+def toast_text(pid: int, containers: list[int], above: widgettree.Nodes) -> str | None:
+    """The text of the toast showing now, from the text classes drawn in its containers, or None
+    when none is."""
+    showing = onscreen.shown(above, containers)
+    texts: list[str] = []
+    for container in showing:
+        below = widgettree.widgets(container)
+        kinds = widgettree.class_map(pid, {a: n[0] for a, n in below.items()})
+        candidates = [a for a, n in below.items()
+                      if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(n[7]).strip()]
+        drawn = onscreen.shown({**above, **below}, candidates)
+        for address in candidates:
+            text = icons.spoken(below[address][7], gamewords.localization())
+            if address in drawn and text not in texts:
+                texts.append(text)
+    return ', '.join(texts) or None
