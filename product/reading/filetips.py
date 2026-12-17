@@ -39,8 +39,8 @@ def tooltip_of(node: recorded.Harvested, source_of: dict[int, guibuild.Node | No
 
 
 TIP_KEYS = ('tooltip', 'tooltip_text')
-# A widget the game draws because what it would show is not there: the portrait of an empty post.
-ABSENT = re.compile(r'\[\s*Not\(\s*[\w.]+\.IsValid\s*\)\s*\]')
+# A widget the game draws because there is no character to show: the portrait of an empty post.
+ABSENT = re.compile(r'\[\s*Not\(\s*Character\.IsValid\s*\)\s*\]')
 
 
 def shows_tip(source: guibuild.Node, witnessed: dict[str, bool | None]) -> bool:
@@ -88,7 +88,7 @@ def at_times(node: recorded.Harvested, button: recorded.Harvested, by_address: d
 
 
 def stands_for_nobody(source: guibuild.Node | None) -> bool:
-    """Does the game draw this widget only where what it would show is not there?
+    """Does the game draw this widget only where there is no character to show?
 
     Of 170 pictures in eight windows 24 had an empty tooltip, the portrait and the plus on each of twelve
     vacant posts of the court, all with this condition and with the name of the post on them

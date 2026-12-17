@@ -50,7 +50,7 @@ class Unit(TypedDict):
     concept: NotRequired[bool]          # for `value`: a concept names it already (`names_itself`)
     person: NotRequired[str]            # the item of the person in a family tree this unit belongs to
     named: NotRequired[bool]            # the name of that person, with the four below
-    states: NotRequired[list[str]]      # what the pictures beside it say: dead, You
+    states: NotRequired[list[str]]      # what the pictures beside it say: dead, You, vacant
     portrait: NotRequired[str]          # the button that opens them
     child_of: NotRequired[str]          # the name of the parent they stand under
     paragraph: NotRequired[int]         # of a text of more lines: which of them, as memory counts them
@@ -137,7 +137,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
             unit['paragraph'] = line
         out.append(unit)
         out += [{**unit, 'text': one, 'keys': '', 'marks': [], 'paragraph': at} for at, one in paragraphs]
-    out = [unit for unit in out if unit['address'] not in vacant or not _holds_words(unit, out)]
+    out = _say_vacant(out, vacant)
     _name_kin(out, tipped, descent.kin(widgets.EXPANDED[window], record, by_address, source_of), record, by_address, source_of)
     # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
     # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
@@ -154,11 +154,23 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     return out
 
 
-def _holds_words(picture: Unit, found: list[Unit]) -> bool:
-    """Do words stand on this picture, so that a click and the explain key on them reach it as well?"""
-    x, y, width, height = picture['rect']
-    middles = [geometry.middle((unit['rect'][0], unit['rect'][1], unit['rect'][2], unit['rect'][3])) for unit in found if not unit.get('tip')]
-    return any(x <= across < x + width and y <= down < y + height for across, down in middles)
+def _say_vacant(found: list[Unit], vacant: set[str]) -> list[Unit]:
+    """The units without the pictures that stand for nobody and have words on them, the first of those
+    words saying it is vacant, "Guru, vacant": a click and the explain key on them reach the picture too.
+
+    A post that is filled says who holds it by their portrait, her decision of 17 December 2026."""
+    spots = [(geometry.middle((unit['rect'][0], unit['rect'][1], unit['rect'][2], unit['rect'][3])), unit)
+             for unit in found if not unit.get('tip')]
+    out: list[Unit] = []
+    for unit in found:
+        if unit['address'] in vacant:
+            x, y, width, height = unit['rect']
+            words = next((one for (across, down), one in spots if x <= across < x + width and y <= down < y + height), None)
+            if words is not None:
+                words['states'] = [wording.say('line_vacant')]
+                continue
+        out.append(unit)
+    return out
 
 
 def _paragraphs(text: str | None, words: dict[str, str]) -> list[tuple[int, str]]:

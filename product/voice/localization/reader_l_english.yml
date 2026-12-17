@@ -118,6 +118,7 @@ l_english:
  line_not_checked: "not checked"
  line_selected: "selected"
  line_unavailable: "unavailable"
+ line_vacant: "vacant"
  line_child_of: "child of $parent$"
  line_children_one: "$count$ child"
  line_children_other: "$count$ children"

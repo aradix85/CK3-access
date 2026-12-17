@@ -642,7 +642,7 @@ returns a pair, passed on as one thing, costs a run.
 | `shows_tip(source, witnessed)` | bool of value | Does the gui file hang a tooltip on this widget that the window does not show to be off |
 | `names_number(node, by_address, source_of, witnessed)` | bool | Is this bare number one the game's tooltip may name: does a tooltip hang on it or on a holder |
 | `at_times(node, button, by_address, source_of)` | bool | Does a `visible` condition hang on this widget or on one between it and its button: is it a |
-| `stands_for_nobody(source)` | value | Does the game draw this widget only where what it would show is not there? |
+| `stands_for_nobody(source)` | value | Does the game draw this widget only where there is no character to show? |
 | `tip_words(node, by_address, source_of, texted, tipped, words, witnessed)` | NoneType of 2-tuple | (the words for a drawn widget that shows no text but carries a tooltip of its own, the |
 
 ## product\reading\icons.py

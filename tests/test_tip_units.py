@@ -62,7 +62,7 @@ def test_an_empty_text_box_is_no_picture_and_an_empty_input_field_is_one() -> No
     assert _words(_widget('filter', 'top', 'Editbox', name='filter', text=''), _source(tooltip='TRAIT_TT')) == ('filter', None)
 
 
-def test_a_picture_for_want_of_a_person_is_no_line_where_words_stand_on_it(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_post_without_a_person_says_vacant_and_not_its_empty_portrait(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every vacant post of the court said icon twice before its name, for an empty portrait and a plus
     without a tooltip (17 December 2026, Ghur); a click on the name opens the same choice."""
     nobody = '[Not( Character.IsValid )]'
@@ -81,9 +81,9 @@ def test_a_picture_for_want_of_a_person_is_no_line_where_words_stand_on_it(monke
         monkeypatch.setattr(labels, 'words_table', dict)
         for at, one in enumerate(tree[1:]):
             one['depth'], one['index'] = 1, at
-        return [unit['text'] for unit in units.units('court_window', None, {'tree': tree}, (1920, 1200))]   # type: ignore[arg-type]
+        return [reading.spoken(unit) for unit in units.units('court_window', None, {'tree': tree}, (1920, 1200))]   # type: ignore[arg-type]
 
-    assert said(nobody, name) == ['Guru'] and said('[Character.IsValid]', name) == ['Guru', 'icon']
+    assert said(nobody, name) == ['Guru, vacant'] and said('[Character.IsValid]', name) == ['Guru', 'icon']
     assert said(nobody, below) == ['Tutor', 'icon']            # nothing on it says what it is for
 
 
