@@ -121,6 +121,7 @@ returns a pair, passed on as one thing, costs a run.
 | `named(text)` | value | The keys of the concepts a text links to, in the order it names them, each once. |
 | `aliases()` | value | Alias -> the concept it stands for, from common\game_concepts; a concept stands for itself. |
 | `plain(sentence, words, depth=0)` | NoneType of value | A sentence of the files as a player reads it, or None when the game has to fill it in. |
+| `mentions(key, words)` | value | The keys of the concepts the explanation of this one names, as the files write it. |
 | `explained(key, words)` | NoneType of 2-tuple | (the name of the concept, its explanation or None when only the game can give it) for a |
 
 ## product\disk\database.py
@@ -141,6 +142,19 @@ returns a pair, passed on as one thing, costs a run.
 | `object_of(chain)` | NoneType of value | The type of the object the last call of a chain is made on, or None when the chain passes a |
 | `kind_of(chain)` | value | The type of the object whose name a chain of data functions gives, or None when the chain |
 | `chains(source, words, depth=0)` | list of value | The chains of data functions in what a gui file writes into a text: its own, or those of |
+
+## product\disk\fonts.py
+*What the game draws a text with, as its files give it: the font of a style, the size and slant a*
+
+| call | returns | does |
+|---|---|---|
+| `files()` | value | (font, its style) -> the font file the game's language is drawn with, the first of its group. |
+| `width(text, font, style, size)` | value | How wide this text is drawn, in points, each letter a whole number of them as the font gives it |
+| `line_height(font, size)` | value | The height of a line: 21 for the standard font at size 15 (11 December 2026). |
+| `formats()` | value | The name of a style, in small letters as a text writes it either way, -> what the files say it is. |
+| `styled(code, under)` | value | The style a code sets over the one it stands in: `weak` is `low;italic`, and `size:18` a size. |
+| `icons()` | value | Every icon a text can hold, by its name. |
+| `icon_size(name, size)` | value | How wide and high an icon is drawn in a text of this size, nothing for one the files do not know; |
 
 ## product\disk\gamewords.py
 *The game's own sentences: the localization of every layer in the language the game shows, and*
@@ -258,8 +272,8 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `window_classes()` | value | - |
-| `on_screen(address, nodes, scales, classes, hover=False)` | value of NoneType | Why this widget cannot be clicked, or None when it can: its alpha up the chain, `hover` |
-| `window_above(address, chain, nodes, scales)` | value of NoneType | A drawn window later in the tree whose rectangle holds this widget's middle, or None. |
+| `on_screen(address, nodes, scales, classes, hover=False, point=None)` | value of NoneType | Why this widget cannot be clicked, or None when it can: its alpha up the chain, `hover` |
+| `window_above(address, chain, nodes, point)` | value of NoneType | A drawn window later in the tree than this widget whose rectangle holds this point of it, or None. |
 | `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
 | `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, only where it is really on |
 
@@ -286,7 +300,8 @@ returns a pair, passed on as one thing, costs a run.
 | `moves(kind)` | value | Does a widget of this class show a part of what it holds, the rest a scroll or a drag away: a |
 | `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll or zoom area with a size above a widget (`moves`), or None. |
 | `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list, not wholly in the box of the nearest scroll |
-| `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget, where a click goes, lie outside the frame of its list? |
+| `middle_clipped(nodes, address, scales, classes, point=None)` | bool of value | Does the middle of this widget, where a click goes, or another `point` of it, lie outside the |
+| `middle(nodes, address, scales)` | 2-tuple | The middle of a widget on screen. |
 | `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll or zoom area above the widget, or None outside any: |
 
 ## product\engine\hotkeys.py
@@ -541,7 +556,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `gui_tables()` | value | The templates of every gui file, once, with the localisation and the widget classes warmed, |
+| `gui_tables()` | value | The templates of every gui file, once, with the localisation, the styles and icons of a text and |
 
 ## product\reader\readerkeys.py
 *The keys of the reader from `keys.txt`, by their code as the hook reports them, and what*
@@ -701,6 +716,17 @@ returns a pair, passed on as one thing, costs a run.
 | `screen_rules()` | value | Per window, the lines a screen file puts first (`order`), collecting on the way the list by |
 | `closes(model)` | value | Does a list filled from this data function say its end: one a screen file closes, or a |
 | `in_order(window, found)` | list | The units with what a screen file names first, first: a whole list by its data function, or the |
+
+## product\reading\textplace.py
+*Where a link of a text stands on screen: the text laid out word by word as the game draws it.*
+
+| call | returns | does |
+|---|---|---|
+| `box_of(source)` | value | The text box a gui file describes, a margin of one side over the one for both. |
+| `links(text)` | value | Every link of a text as memory holds it, in the order it names them. |
+| `places(text, box, rect, scale)` | value | Per link of a text (`links`), by its number, where its pieces stand that hold no link inside |
+| `aim(pieces)` | 2-tuple | The point to rest on for a link: the middle of its widest piece. |
+| `under(placed, x, y)` | value | The link this point lies on, or None. |
 
 ## product\reading\ticks.py
 *What the red cross and the green tick of the game say where no text does: a choice that cannot be*

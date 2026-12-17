@@ -30,6 +30,7 @@ class Line(TypedDict):
     folded: NotRequired[list[tuple[str, str, bool]]]
     value: NotRequired[str]             # a bare number the game's tooltip names, said as `shown` until it is read
     concept: NotRequired[bool]          # for `value`: a concept names it already (`names_itself`)
+    paragraph: NotRequired[int]         # of a text of more lines: which of them this is
 
 
 def spoken(unit: units.Unit) -> str:
@@ -158,6 +159,8 @@ def _line(say: str, unit: units.Unit) -> Line:
         line['concept'] = True
     if unit.get('hover'):
         line['hover'] = True
+    if 'paragraph' in unit:
+        line['paragraph'] = unit['paragraph']
     return line
 
 

@@ -4,6 +4,9 @@ Outcomes, newest day first. No release yet.
 
 ## 2026-12-17
 - The reader and the harvest take a window through one function, so a harvested window reads line for line as the live one, with its paragraphs.
+- The explain key pressed again says the tooltip of each word of the line that has one: a character, a title, a house, a bonus, and a concept only the game explains.
+- Where such a word stands is worked out from the text, its box and the game's own fonts, and one out of view in a long text is scrolled to first.
+- Of a text of more paragraphs the explain and the place key take only the words of the line stood on, and a line with no tooltip of its own says its first word at once.
 - A text box that draws nothing is no longer said by the name of its widget: the council said title where a ruler has no spouse, the war overview icon twice.
 
 ## 2026-12-16

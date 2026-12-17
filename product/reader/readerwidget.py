@@ -76,7 +76,12 @@ class OnWidget:
 
     def raw(self, line: reading.Line) -> str:
         """The text of this line as memory holds it, with its links, or '' where its widget shows
-        no text of its own."""
+        no text of its own; of a text of more lines the one that is this line."""
+        whole = self.whole(line)
+        return whole.split('\n')[line['paragraph']] if 'paragraph' in line and '\n' in whole else whole
+
+    def whole(self, line: reading.Line) -> str:
+        """The text of the widget of this line as memory holds it, every line of it."""
         address = line.get('address')
         if not address or self.ground is None:
             return ''

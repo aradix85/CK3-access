@@ -24,23 +24,24 @@ def window_classes() -> set[int]:
 
 
 def on_screen(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
-              classes: dict[int, str | None], hover: bool = False) -> str | None:
+              classes: dict[int, str | None], hover: bool = False,
+              point: tuple[float, float] | None = None) -> str | None:
     """Why this widget cannot be clicked, or None when it can: its alpha up the chain, `hover`
-    letting its own be zero, its middle inside its list and the drawing area, nothing hiding it or
-    its window, and no later window over its middle.
+    letting its own be zero, its middle, or another `point` of it, inside its list and the drawing
+    area, nothing hiding it or its window, and no later window over that point.
 
     By alpha alone the three `create_faith` widgets passed inside a shut window, and a click there
     lands on the map (28 August 2026)."""
     if not onscreen.is_visible(nodes, address, hover):
         return wording.say('click_not_visible')
-    if geometry.middle_clipped(nodes, address, scales, classes):
+    x, y = point or geometry.middle(nodes, address, scales)
+    if geometry.middle_clipped(nodes, address, scales, classes, (x, y)):
         return wording.say('click_scrolled_away')
-    x, y = geometry.screen_pos(nodes, address, scales)
     width, height = geometry.screen_size(nodes, address, scales)
     if width <= 0 or height <= 0:
         return wording.say('click_no_size')
     screen_width, screen_height = onscreen.drawing_area()
-    if not (0 <= x + width / 2 < screen_width and 0 <= y + height / 2 < screen_height):
+    if not (0 <= x < screen_width and 0 <= y < screen_height):
         return wording.say('click_off_screen')
     # **The game hides a widget with 0x08 in its state byte, on itself or on an ancestor, and leaves
     # alpha up** - a window as much as a button (`onscreen.flags_for`). One question for the chain.
@@ -51,7 +52,7 @@ def on_screen(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
         node = nodes[node][5]
     if not onscreen.shown(nodes, [address]):
         return wording.say('click_hidden')
-    above = window_above(address, chain, nodes, scales)
+    above = window_above(address, chain, nodes, (x, y))
     if above is not None:
         return wording.say('click_covered', window=above)
     return None
@@ -62,8 +63,8 @@ def on_screen(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
 _above: tuple[tuple[int, int], dict[int, int], list[int], geometry.Scales] | None = None
 
 
-def window_above(address: int, chain: list[int], nodes: widgettree.Nodes, scales: geometry.Scales) -> str | None:
-    """A drawn window later in the tree whose rectangle holds this widget's middle, or None.
+def window_above(address: int, chain: list[int], nodes: widgettree.Nodes, point: tuple[float, float]) -> str | None:
+    """A drawn window later in the tree than this widget whose rectangle holds this point of it, or None.
 
     **Later in the tree is drawn on top**: measured 21 September 2026 - of two event windows the
     one at path (0, 8, 0), in the layer `top`, caught a click meant for the one at (0, 7, 0) in the
@@ -108,9 +109,7 @@ def window_above(address: int, chain: list[int], nodes: widgettree.Nodes, scales
             a = nodes[a][5]
         return tuple(reversed(out))
 
-    x, y = geometry.screen_pos(nodes, address, scales)
-    width, height = geometry.screen_size(nodes, address, scales)
-    px, py = x + width / 2, y + height / 2
+    px, py = point
     mine, own = path(address), set(chain)
     for win in drawn:
         if win in own or path(win) <= mine:
@@ -124,9 +123,8 @@ def window_above(address: int, chain: list[int], nodes: widgettree.Nodes, scales
 
 def middle(address: int, nodes: widgettree.Nodes, scales: geometry.Scales) -> tuple[int, int]:
     """The point a click on this widget goes to."""
-    x, y = geometry.screen_pos(nodes, address, scales)
-    width, height = geometry.screen_size(nodes, address, scales)
-    return int(x + width / 2), int(y + height / 2)
+    x, y = geometry.middle(nodes, address, scales)
+    return int(x), int(y)
 
 
 def press(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,

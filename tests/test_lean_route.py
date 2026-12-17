@@ -1,4 +1,4 @@
-"""The product is the lean route: the reader loads every module of `product\\` and nothing else, and the product imports nothing but itself, the standard library, and numpy and PIL for the map.
+"""The product is the lean route: the reader loads every module of `product\\` and nothing else, and the product imports nothing but itself, the standard library, and numpy and PIL for the map and the fonts.
 
 Every import statement counts, also one inside a function: until 11 December 2026 the reader
 imported the harvest, the recogniser and the window map inside the function that reads a live window.
@@ -13,7 +13,7 @@ READER = 'product.reader.__main__'      # what python -m product.reader runs
 # and the module beside them, `paths`.
 LAYERS = ['disk', 'voice', 'engine', 'derivation', 'model', 'map', 'reading', 'reader']
 # What the product may name from outside itself and the standard library: the province map, read by
-# `mapdata`, until the C++ version reads it without them.
+# `mapdata`, and the width of a letter, by `fonts`, until the C++ version reads them without.
 INSTALLED = {'numpy', 'PIL'}
 
 

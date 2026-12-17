@@ -11,7 +11,7 @@ the 921 explanations the files give whole stood word for word in the harvested e
 import pytest
 
 from product.disk import concepts
-from product.engine import channel, gamewindow, widgettree
+from product.engine import channel, click, gamewindow, widgettree
 from product.reader import reader
 from product.reading import labels, reading, tooltip
 from product.voice import speech
@@ -26,14 +26,16 @@ ALIASES = {'vassal': 'vassal', 'liege': 'liege', 'ruler': 'ruler', 'subject_obli
 
 
 def standing(monkeypatch: pytest.MonkeyPatch, line: reading.Line, shown: list[str],
-             named: tuple[str, ...] = ()) -> reader.Reader:
-    """A reader on one line whose widget shows this tooltip in the game, naming these concepts."""
+             named: tuple[str, ...] = (), text: str = '') -> reader.Reader:
+    """A reader on one line with this text in memory, whose widget shows this tooltip in the game,
+    naming these concepts."""
     monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(shown, list(named)))
-    monkeypatch.setattr(reader.Reader, 'links', lambda _self, _line: [])
+    monkeypatch.setattr(reader.Reader, 'whole', lambda _self, _line: text)
+    monkeypatch.setattr(reader.Reader, 'places', lambda _self: {})
     monkeypatch.setattr(labels, 'words_table', lambda: WORDS)
     monkeypatch.setattr(concepts, 'ALIASES', ALIASES)
     found = reader.Reader.__new__(reader.Reader)
-    found.lines, found.at, found.window = [line], 0, 'council_window'
+    found.lines, found.at, found.window, found.ground = [line], 0, 'council_window', None
     return found
 
 
@@ -57,6 +59,58 @@ def test_the_key_pressed_again_goes_through_the_concepts_and_stops_after_the_las
     found.said()        # the line said again, as after a step or Ctrl+Left
     found.explain()
     assert heard.spoken[-1] == 'Vassal Taxes'
+
+
+def test_a_word_only_the_game_can_explain_says_its_own_tooltip(monkeypatch: pytest.MonkeyPatch,
+                                                               heard: speech.Recorder) -> None:
+    """Of the second line of a text only its own words, a concept the files explain without a hover, one
+    they leave to the game and a character by the tooltip on the word, and no word twice."""
+    text = ('\x15TOOLTIP:GAME_CONCEPT,ruler Ruler\x15!\n\x15TOOLTIP:GAME_CONCEPT,obligations Obligations\x15! of a '
+            '\x15TOOLTIP:GAME_CONCEPT,vassal Vassal\x15!, \x15TOOLTIP:CHARACTER,7 \x15L Earl Godwine\x15!\x15!, '
+            '\x15TOOLTIP:GAME_CONCEPT,vassal Vassals\x15!')
+    tips = {1: ['Subject Obligations', '5 a month'], 3: ['Earl Godwine of Wessex, 60', '+20']}
+    monkeypatch.setattr(reader.Reader, 'word', lambda _self, at: tooltip.Tip(tips[at], []))
+    words = {**WORDS, 'game_concept_subject_obligations': 'Subject Obligations'}
+    found = standing(monkeypatch, {'say': 'Obligations of', 'explain': None, 'paragraph': 1}, [], text=text)
+    monkeypatch.setattr(labels, 'words_table', lambda: words)
+    for _ in range(3):
+        found.explain()
+    assert heard.spoken == ['Subject Obligations, 5 a month',      # no tooltip of its own: the first word at once
+                            'Vassal: A Vassal is a Ruler sworn to a Liege. So it is.', 'Earl Godwine of Wessex, 60, +20']
+    tips[1] = ['Council', 'Opens the council']      # the place was missed: another tooltip is not its own
+    found.said()
+    found.explain()
+    assert heard.spoken[-1] == 'Obligations: its explanation is only in the game'
+
+
+def test_the_tooltip_of_a_word_the_middle_of_the_text_lies_on_is_not_the_line(monkeypatch: pytest.MonkeyPatch,
+                                                                              heard: speech.Recorder) -> None:
+    """The middle of six requirements lay on Sunni in the fourth, and the sixth said that faith, under the
+    title "Organized Muslim Faith" (17 December 2026, Ghur)."""
+    text = '\x15TOOLTIP:GAME_CONCEPT,ruler Ruler\x15!\n\x15TOOLTIP:GAME_CONCEPT,liege Liege\x15!\nnothing more'
+    monkeypatch.setattr(click, 'middle', lambda *_: (45, 10))
+    monkeypatch.setattr(reader.Reader, 'word', lambda _self, _at: tooltip.NONE)
+    for paragraph, say in enumerate(('Ruler', 'Liege', 'nothing more')):
+        line: reading.Line = {'say': say, 'explain': None, 'address': 'a1', 'paragraph': paragraph}
+        found = standing(monkeypatch, line, ['Organized Muslim Faith'], text=text)
+        found.ground = ({}, {}, {})
+        monkeypatch.setattr(reader.Reader, 'places', lambda _self: {0: [(0, 0, 90, 20)], 1: [(0, 20, 90, 20)]})
+        found.explain()
+    assert heard.spoken == ['Ruler: its explanation is only in the game', 'Liege: The one a Vassal is sworn to.', 'no tooltip here']
+
+
+def test_after_the_words_of_the_line_come_the_concepts_they_name_each_once(monkeypatch: pytest.MonkeyPatch,
+                                                                           heard: speech.Recorder) -> None:
+    monkeypatch.setattr(concepts, 'ALIASES', {**ALIASES, 'vassal_i': 'vassal'})
+    words = {**WORDS, 'game_concept_vassal_i': '@vassal_icon!'}
+    found = standing(monkeypatch, {'say': 'Vassal', 'explain': None}, [],
+                     text='\x15TOOLTIP:GAME_CONCEPT,vassal_i \x16vassal_icon!\x15! \x15TOOLTIP:GAME_CONCEPT,vassal Vassal\x15!')
+    monkeypatch.setattr(concepts, 'ALIASES', {**ALIASES, 'vassal_i': 'vassal'})
+    monkeypatch.setattr(labels, 'words_table', lambda: words)
+    for _ in range(4):
+        found.explain()
+    assert heard.spoken == ['Vassal: A Vassal is a Ruler sworn to a Liege. So it is.',
+                            'Ruler: its explanation is only in the game', 'Liege: The one a Vassal is sworn to.']
 
 
 def test_a_line_without_text_says_its_tooltip_or_else_what_kind_it_is(monkeypatch: pytest.MonkeyPatch) -> None:

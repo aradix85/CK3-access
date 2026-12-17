@@ -4,7 +4,7 @@ and the keys it claims.
 import time
 from collections.abc import Container
 
-from product.disk import guimap, guiparse
+from product.disk import fonts, guimap, guiparse
 from product.engine import (
     channel,
     click,
@@ -27,10 +27,12 @@ STILL_WALKS = 20
 
 
 def gui_tables() -> guimap.Tables:
-    """The templates of every gui file, once, with the localisation and the widget classes warmed,
-    so that the first keystroke does not wait seconds."""
+    """The templates of every gui file, once, with the localisation, the styles and icons of a text and
+    the widget classes warmed, so that the first keystroke does not wait seconds."""
     tables = guimap.tables()
     labels.words_table()
+    fonts.formats()
+    fonts.icons()
     memory.widget_vtables()
     return tables
 
@@ -39,10 +41,7 @@ class ReaderBase(readerwidget.OnWidget):
     """Where the reader stands: which window, which line, and whether it is listening at all."""
 
 
-    # Where the explain key was pressed last, the concepts named there and how many were said.
-    explaining: tuple[str | None, int] | None = None
-    terms: tuple[str, ...] = ()
-    heard = 0
+    explaining: tuple[str | None, int] | None = None        # where the explain key was pressed last
     # Where the place key was pressed last, what it says there and how much of it was said.
     locating: tuple[str | None, int] | None = None
     located: tuple[str, ...] = ()

@@ -103,7 +103,8 @@ Seven parts, 6.1 to 6.7 below, split where a game patch is most likely to hit.
 beside it — no Python, no paths to fill in. So what a player needs moves into the DLL in one go,
 speech and braille included, once it is complete in Python; the measuring tools stay in Python. What
 moves is what the reader can import: `tests/test_lean_route.py` holds that list, and no measuring
-tool is on it. Beyond the standard library it needs numpy and PIL alone, to read the province map.
+tool is on it. Beyond the standard library it needs numpy and PIL alone, to read the province map
+and the width of a letter in the game's fonts.
 
 ### 6.1 The channel
 
@@ -321,7 +322,7 @@ The same for Python and C++:
 - **Modular:** what belongs together stays together, one file per group of functions, at most 400
   lines; what a player gets, in `product/`, stays apart from the measuring tools in `tools/`, which
   may use it and never the other way round, and the product loads nothing outside the standard
-  library but numpy and PIL for the map (`tests/test_lean_route.py`).
+  library but numpy and PIL for the map and the fonts (`tests/test_lean_route.py`).
 - **A docstring starts with one sentence on what the function does;** the measurement behind a
   choice gets one sentence at most, the rest of the story is in git.
 - **A script only defines when it is loaded;** its work starts under `if __name__ == '__main__':`.

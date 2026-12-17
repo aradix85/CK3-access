@@ -80,11 +80,18 @@ def plain(sentence: str, words: dict[str, str], depth: int = 0) -> str | None:
     return ' '.join(sentence.replace('\\n', ' ').split())
 
 
+def mentions(key: str, words: dict[str, str]) -> list[str]:
+    """The keys of the concepts the explanation of this one names, as the files write it."""
+    return NAMED.findall(words.get(f'game_concept_{aliases().get(key)}_desc', ''))
+
+
 def explained(key: str, words: dict[str, str]) -> tuple[str, str | None] | None:
     """(the name of the concept, its explanation or None when only the game can give it) for a
     key a text links to; None for a key the files do not know."""
     concept = aliases().get(key)
-    name = words.get(f'game_concept_{key}') or (words.get(f'game_concept_{concept}') if concept else None)
+    name = words.get(f'game_concept_{key}')
+    if name is None or name.startswith('@'):        # an alias that is only the icon of its concept
+        name = words.get(f'game_concept_{concept}') if concept else None
     if concept is None or name is None:
         return None
     told = words.get(f'game_concept_{concept}_desc')

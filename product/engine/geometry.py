@@ -154,18 +154,26 @@ def is_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: d
     return not (ax - 1 <= x and ay - 1 <= y and x + width <= ax + aw + 1 and y + height <= ay + ah + 1)
 
 
-def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: dict[int, str | None]) -> bool:
-    """Does the middle of this widget, where a click goes, lie outside the frame of its list?
+def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: dict[int, str | None],
+                   point: tuple[float, float] | None = None) -> bool:
+    """Does the middle of this widget, where a click goes, or another `point` of it, lie outside the
+    frame of its list?
 
     The puppet portraits of the intrigue window stick out of their list, and a click on their middle
     opened the puppet choice six times of six (10 December 2026, 1.21.1.1)."""
     box = frame(nodes, address, scales, classes)
     if box is None:
         return False
+    x, y = point or middle(nodes, address, scales)
+    ax, ay, aw, ah = box
+    return not (ax <= x < ax + aw and ay <= y < ay + ah)
+
+
+def middle(nodes: widgettree.Nodes, address: int, scales: Scales) -> tuple[float, float]:
+    """The middle of a widget on screen."""
     x, y = screen_pos(nodes, address, scales)
     width, height = screen_size(nodes, address, scales)
-    ax, ay, aw, ah = box
-    return not (ax <= x + width / 2 < ax + aw and ay <= y + height / 2 < ay + ah)
+    return x + width / 2, y + height / 2
 
 
 def scroll_box(node: recorded.Harvested, by_address: dict[str, recorded.Harvested]) -> list[float] | None:

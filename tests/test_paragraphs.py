@@ -15,8 +15,8 @@ NEEDS = ('\x16trigger_fail! Your Level of Fame is Illustrious\n\n\x16trigger_pas
 
 def test_every_requirement_is_a_line_with_its_own_box() -> None:
     assert units._paragraphs(NEEDS, {}) == [
-        'not met: Your Level of Fame is Illustrious', 'met: You are the Top Liege', 'At least one of these:']
-    assert units._paragraphs(None, {}) == ['']
+        (0, 'not met: Your Level of Fame is Illustrious'), (2, 'met: You are the Top Liege'), (3, 'At least one of these:')]
+    assert units._paragraphs(None, {}) == [(0, '')]
 
 
 def _box(address: int, text: str) -> recorded.Harvested:

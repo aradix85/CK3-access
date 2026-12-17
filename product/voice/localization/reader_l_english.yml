@@ -20,7 +20,7 @@ l_english:
  reader_on: "on"
  reader_off: "off"
 
- # The explain key, Ctrl+Right, and pressed again the concepts a line names.
+ # The explain key, Ctrl+Right, and pressed again what the words of the line mean.
  no_tooltip: "no tooltip here"
  concept: "$name$: $explanation$"
  concept_only_in_game: "its explanation is only in the game"
@@ -48,7 +48,7 @@ l_english:
  does_shift_enter: "clicks the line with Shift held"
  does_left: "on a slider or a dropdown, one step down or back; on an opened row, closes it"
  does_right: "on a slider or a dropdown, one step up or on; on a row with items, opens them under it"
- does_ctrl_right: "says the game's tooltip for the line; pressed again, the concepts it names"
+ does_ctrl_right: "says the game's tooltip for the line; pressed again, that of each word in it that has one"
  does_ctrl_left: "says the line again"
  does_ctrl_tab: "goes to the next window open under this one, and from the lowest back to the top"
  does_ctrl_shift_tab: "goes to the window open above this one"

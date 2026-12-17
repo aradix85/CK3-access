@@ -53,6 +53,7 @@ class Unit(TypedDict):
     states: NotRequired[list[str]]      # what the pictures beside it say: dead, You
     portrait: NotRequired[str]          # the button that opens them
     child_of: NotRequired[str]          # the name of the parent they stand under
+    paragraph: NotRequired[int]         # of a text of more lines: which of them, as memory counts them
     title: NotRequired[bool]            # the title of the window, where it does not come first by itself
     children: NotRequired[int]          # and how many children the tree shows under it
 
@@ -75,7 +76,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     tipped: set[str] = set()
     totals = unbuilt.totals(record)
     for node in widgets.live_order(by_parent, top, source_of):
-        text, *paragraphs = _paragraphs(node['text'], words)
+        (line, text), *paragraphs = _paragraphs(node['text'], words)
         if node['address'] in required:
             text = f"{required[node['address']]} {text}"
         checked = node.get('checked')
@@ -128,8 +129,10 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
                 unit['concept'] = True
         if hover:
             unit['hover'] = True
+        if '\n' in (node['text'] or ''):
+            unit['paragraph'] = line
         out.append(unit)
-        out += [{**unit, 'text': one, 'keys': '', 'marks': []} for one in paragraphs]
+        out += [{**unit, 'text': one, 'keys': '', 'marks': [], 'paragraph': at} for at, one in paragraphs]
     _name_kin(out, tipped, descent.kin(widgets.EXPANDED[window], record, by_address, source_of), record, by_address, source_of)
     # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
     # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
@@ -146,10 +149,11 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     return out
 
 
-def _paragraphs(text: str | None, words: dict[str, str]) -> list[str]:
-    """The lines of a text as they are said, each with its own icons, empty ones left out: the effects
-    and requirements of a decision one by one, "met: You are the Top Liege"; [''] for no text."""
-    return [line for line in (icons.spoken(one, words) for one in (text or '').split('\n')) if line] or ['']
+def _paragraphs(text: str | None, words: dict[str, str]) -> list[tuple[int, str]]:
+    """The lines of a text with their number as they are said, each with its own icons, empty ones left
+    out: the effects and requirements of a decision one by one, "met: You are the Top Liege"; one
+    empty line for no text."""
+    return [(at, line) for at, one in enumerate((text or '').split('\n')) if (line := icons.spoken(one, words))] or [(0, '')]
 
 
 TITLE = 18          # points, the smallest letter a title has; a plain text has 15
