@@ -51,6 +51,17 @@ def test_a_picture_with_a_tooltip_of_its_own_is_a_unit() -> None:
     assert _words(unnamed, _source()) is None                                           # no tooltip: nothing
 
 
+def test_an_empty_text_box_is_no_picture_and_an_empty_input_field_is_one() -> None:
+    """Without a spouse the council writes the name of that seat as colour codes around nothing, and the
+    reader said its widget, title (17 December 2026, Ghur); a text of one icon is a picture, and into an
+    empty input field a player types."""
+    for nothing in ('', '\x15E; \x15!'):
+        assert _words(_widget('title', 'top', 'Textbox', name='title', text=nothing), _source(tooltip='TRAIT_TT')) is None
+    icon = _widget('popular', 'top', 'Textbox', name='popular', text='\x16tenet_popularity:2!')
+    assert _words(icon, _source(tooltip='TRAIT_TT')) == ('popular', None)
+    assert _words(_widget('filter', 'top', 'Editbox', name='filter', text=''), _source(tooltip='TRAIT_TT')) == ('filter', None)
+
+
 def test_a_picture_the_words_of_its_button_or_a_shortcut_or_an_outer_tooltip_say_is_no_unit() -> None:
     button = _widget('button', 'top', 'PushButton')
     words = _widget('words', 'button', 'Textbox', text='Gift Artifact')

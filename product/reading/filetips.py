@@ -4,7 +4,7 @@ only its tooltip names.
 import re
 
 from product.disk import gamewords, guibuild
-from product.engine import recorded
+from product.engine import recorded, widgettree
 from product.reading import conditions, icons, widgets
 from product.voice import wording
 
@@ -85,19 +85,26 @@ def at_times(node: recorded.Harvested, button: recorded.Harvested, by_address: d
     return False
 
 
+def _draws_nothing(node: recorded.Harvested) -> bool:
+    """Is this a text box with no letter and no icon in it, be it a name in colour codes that is empty?"""
+    text = node['text'] or ''
+    return node['class'] == 'Textbox' and '\x16' not in text and not widgettree.strip_markup(text)
+
+
 def tip_words(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
               source_of: dict[int, guibuild.Node | None], texted: set[str], tipped: set[str],
               words: dict[str, str], witnessed: dict[str, bool | None]) -> tuple[str, str | None] | None:
     """(the words for a drawn widget that shows no text but carries a tooltip of its own, the
-    whole sentence of that tooltip where its gui file gives one), or None for any other, one with a
-    shortcut, one inside another such, one the game puts on a button with words always and one whose
-    tooltip the window shows to be off (`conditions.holds`, `witnessed`) among them.
+    whole sentence of that tooltip where its gui file gives one), or None for any other, a text box
+    that draws nothing, one with a shortcut, one inside another such, one the game puts
+    on a button with words always and one whose tooltip the window shows to be off (`conditions.holds`,
+    `witnessed`) among them.
 
     Of the 87 such pictures on a button with words in the 271 harvested windows, 61 stand there only
     at times, as the mark of a save of another version, and the 26 others say the button again, as
     the key of an event option (14 December 2026)."""
     source = source_of.get(id(node))
-    if source is None or node['address'] in texted or node.get('shortcut'):
+    if source is None or node['address'] in texted or node.get('shortcut') or _draws_nothing(node):
         return None
     if any(key == 'shortcut' and value for key, value in source['attrs']):
         return None

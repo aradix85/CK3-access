@@ -2,6 +2,10 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-17
+- The reader and the harvest take a window through one function, so a harvested window reads line for line as the live one, with its paragraphs.
+- A text box that draws nothing is no longer said by the name of its widget: the council said title where a ruler has no spouse, the war overview icon twice.
+
 ## 2026-12-16
 - A choice under the red cross says unavailable, as decisions, laws and activities, and a requirement to create a title says met or not met, as the tick or cross before it.
 - The reader scrolls along: a line out of view comes into view before it is said, so its tooltip and Enter work, and rows the game had not built yet are built and read on.
