@@ -657,10 +657,11 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches, shortcuts)` | dict | One widget as a record holds it, with every field this project can read, the state of a |
+| `widget_record(nodes, address, depth, index, scales, classes, flags, alphas, switches, shortcuts)` | dict | One widget with the fields a reader takes of it (`recorded.Harvested`), text only from a text box |
 | `widget_records(nodes, family, scales, classes)` | list | Every widget of a window's family (`widgettree.subtree`) as a record holds it, its state byte, |
+| `window_tree(game, nodes, address)` | 3-tuple | The widgets of the window at `address` as the reader takes them, for the reader and the harvest |
 | `keep_line_ends(tree, field)` | nothing | Gives every text longer than a label its own line ends, which the walk of the tree gives as spaces. |
-| `record(game, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the harvest writes them and |
+| `record(game, window, address=None, nodes=None)` | 4-tuple | The widgets of the window that is drawn right now, in the shape the pairing reads them. |
 
 ## product\reading\pairing.py
 *Pairs the widget tree on disk with the widget tree the game built, window by window, with the*
@@ -1452,7 +1453,8 @@ returns a pair, passed on as one thing, costs a run.
 |---|---|---|
 | `header(game, baseline)` | dict | What every record of one round shares, read now: when, the build, the date, the bare |
 | `capture(pid, name)` | dict | The window as pixels and everything the recogniser reads in it, refused when smaller than the |
-| `confirmed(tree, lines, size)` | 3-tuple | (text boxes that should be on screen, how many the recogniser reads back, how many lie outside |
+| `confirmed(tree, clipped, lines, size)` | 3-tuple | (text boxes that should be on screen, how many the recogniser reads back, how many lie outside |
+| `beside(address, nodes, scales, classes)` | dict | What only the harvest keeps of a widget. |
 | `settled(nodes, address)` | value | The tree with the window at `address` as it stands once it stopped moving, an animation taken |
 | `record_window(game, name, nodes, header, route, attempts, file, started, views)` | dict | Everything this project can read of one drawn window, plus a capture, leaving it open. |
 

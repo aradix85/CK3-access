@@ -9,8 +9,8 @@ from tools.ck3 import harvestrecord, witness
 
 def widget(address: str, text: str | None, rect: list[float], parent: str = 'w') -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 1, 'index': 0, 'class': 'Textbox', 'name': address,
-            'text': text, 'own_rect': rect, 'screen_rect': rect, 'scale': [1.0, 1.0], 'alpha': 1.0,
-            'state': 0, 'clipped': False}
+            'text': text, 'screen_rect': rect, 'alpha': 1.0,
+            'state': 0}
 
 
 def unit(address: str, text: str) -> units.Unit:

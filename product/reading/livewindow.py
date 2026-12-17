@@ -37,28 +37,22 @@ class Game:
 
 
 def widget_record(nodes: widgettree.Nodes, address: int, depth: int, index: int, scales: geometry.Scales,
-                  classes: dict[int, str | None], flags: dict[int, int],
-                  alphas: dict[int, float],
+                  classes: dict[int, str | None], flags: dict[int, int], alphas: dict[int, float],
                   switches: tuple[dict[int, int], dict[int, int]],
                   shortcuts: dict[int, str]) -> recorded.Harvested:
-    """One widget as a record holds it, with every field this project can read, the state of a
-    switch and the shortcut where a button has them, and text only from a text box or an input
-    field.
+    """One widget with the fields a reader takes of it (`recorded.Harvested`), text only from a text box
+    or an input field.
 
     On other classes the text offset holds other bytes, and an input field keeps what was typed at
     that same offset (24 August and 20 September 2026)."""
-    _vtable, x, y, width, height, parent, name, text = nodes[address]
+    parent, name, text = nodes[address][5:]
     screen_x, screen_y = geometry.screen_pos(nodes, address, scales)
     drawn_width, drawn_height = geometry.screen_size(nodes, address, scales)
-    own, above = scales[address]
     kind = classes[address]
     return {'address': f'{address:x}', 'parent': f'{parent:x}', 'depth': depth, 'index': index,
             'class': kind, 'name': name, 'text': text if kind in widgettree.TEXT_CLASSES else None,
-            'own_rect': [x, y, width, height],
             'screen_rect': [screen_x, screen_y, drawn_width, drawn_height],
-            'scale': [own, above], 'alpha': alphas.get(address),
-            'state': flags.get(address),
-            'clipped': geometry.is_clipped(nodes, address, scales, classes),
+            'alpha': alphas.get(address), 'state': flags.get(address),
             'checked': switches[0].get(address), 'frame': switches[1].get(address),
             'shortcut': shortcuts.get(address)}
 
@@ -76,6 +70,32 @@ def widget_records(nodes: widgettree.Nodes, family: list[tuple[int, int, int]], 
             for a, d, i in family]
 
 
+def window_tree(game: Game, nodes: widgettree.Nodes, address: int) -> tuple[list[recorded.Harvested], geometry.Scales,
+                                                                           dict[int, str | None]]:
+    """The widgets of the window at `address` as the reader takes them, for the reader and the harvest
+    alike, with the scales and classes of the window and of everything above it.
+
+    The harvest built its own and kept no line ends: the encyclopedia was 2523 lines there and 4869
+    in the reader (17 December 2026, Ghur played)."""
+    family = widgettree.subtree(nodes, address)
+    # **Ask the scales for this window, not for the whole tree.** They come back four hundred
+    # addresses per channel question, so over eighty-seven thousand nodes that is two hundred
+    # questions where two will do - and on a keystroke that was most of the wait. What
+    # `screen_pos` walks is this subtree plus the chain from the window up to the root, so that is
+    # what is asked for, and the whole chain: a scale that was never asked for stops `screen_pos`
+    # with a KeyError.
+    needed = {a for a, _, _ in family}
+    walk = address
+    while walk in nodes:
+        needed.add(walk)
+        walk = nodes[walk][5]
+    scales = geometry.scales_for(needed)
+    classes = widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed})
+    tree = widget_records(nodes, family, scales, classes)
+    keep_line_ends(tree, game.fields['text'])
+    return tree, scales, classes
+
+
 def keep_line_ends(tree: list[recorded.Harvested], field: int) -> None:
     """Gives every text longer than a label its own line ends, which the walk of the tree gives as spaces."""
     long = {int(one['address'], 16): one for one in tree if len(widgettree.strip_markup(one['text'] or '')) > LABEL}
@@ -86,8 +106,7 @@ def keep_line_ends(tree: list[recorded.Harvested], field: int) -> None:
 def record(game: Game, window: str, address: int | None = None,
            nodes: widgettree.Nodes | None = None) -> tuple[recorded.Record, widgettree.Nodes, geometry.Scales,
                                                         dict[int, str | None]]:
-    """The widgets of the window that is drawn right now, in the shape the harvest writes them and
-    the pairing reads them.
+    """The widgets of the window that is drawn right now, in the shape the pairing reads them.
 
     The chain cannot use a harvested record: the buttons inside a window sit at addresses of this
     moment, and half of them are rows built from data that was not there when the harvest ran.
@@ -117,21 +136,5 @@ def record(game: Game, window: str, address: int | None = None,
         address = onscreen.drawn_one(nodes, named, window)
     below, _ = widgettree.settled(address, STILL, STILL_WALKS)
     nodes = widgettree.grafted(nodes, address, below)
-    family = widgettree.subtree(nodes, address)
-    addresses = [a for a, _, _ in family]
-    # **Ask the scales for this window, not for the whole tree.** They come back four hundred
-    # addresses per channel question, so over eighty-seven thousand nodes that is two hundred
-    # questions where two will do - and on a keystroke that was most of the wait. What
-    # `screen_pos` and `is_clipped` walk is this subtree plus the chain from the window up to the
-    # root, so that is what is asked for, and the whole chain: a scale that was never asked for
-    # stops `screen_pos` with a KeyError.
-    needed = set(addresses)
-    walk = address
-    while walk in nodes:
-        needed.add(walk)
-        walk = nodes[walk][5]
-    scales = geometry.scales_for(needed)
-    classes = widgettree.class_map(game.pid, {a: nodes[a][0] for a in needed})
-    tree = widget_records(nodes, family, scales, classes)
-    keep_line_ends(tree, game.fields['text'])
+    tree, scales, classes = window_tree(game, nodes, address)
     return {'tree': tree}, nodes, scales, classes

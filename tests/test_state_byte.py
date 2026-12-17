@@ -83,8 +83,8 @@ def test_switched_off_is_read_on_the_widget_itself() -> None:
 
 def record_widget(address: str, parent: str, state: int | None, alpha: float | None) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': 'Textbox',
-            'name': address, 'text': address, 'own_rect': [0, 0, 10, 10], 'screen_rect': [0, 0, 10, 10],
-            'scale': [1.0, 1.0], 'alpha': alpha, 'state': state, 'clipped': False}
+            'name': address, 'text': address, 'screen_rect': [0, 0, 10, 10],
+            'alpha': alpha, 'state': state}
 
 
 def test_a_record_is_drawn_by_the_same_rule() -> None:
@@ -110,8 +110,7 @@ def test_everything_in_a_scroll_area_on_screen_is_read() -> None:
 
     The reader said nothing of a description 1153 points high in a box showing a third of it."""
     def at(address: str, parent: str, kind: str, rect: list[float]) -> recorded.Harvested:
-        return {**record_widget(address, parent, 0x00, 1.0), 'class': kind, 'screen_rect': rect,
-                'clipped': True}
+        return {**record_widget(address, parent, 0x00, 1.0), 'class': kind, 'screen_rect': rect}
 
     tree = {'w': at('w', 'root', 'Window', [400, 300, 700, 600]),
             's': at('s', 'w', 'ScrollArea', [435, 392, 480, 170]),

@@ -38,6 +38,14 @@ class Capture(TypedDict):
     recognised: list[Recognised]
 
 
+class Beside(TypedDict):
+    """What only the measuring tools ask of a widget, kept beside the tree the reader takes: its own
+    place and size, its two scales and whether it is scrolled out of view."""
+    own_rect: list[float]
+    scale: list[float]
+    clipped: bool
+
+
 class Record(Header, Capture):
     """One harvested window as its file in the harvest keeps it, `views` holding every view without a
     window name that a press brought it up along (`reached_views`)."""
@@ -52,6 +60,7 @@ class Record(Header, Capture):
     tree_size: int
     seconds: float
     tree: list[recorded.Harvested]
+    beside: dict[str, Beside]
     boxes: int
     confirmed: int
     offscreen: int

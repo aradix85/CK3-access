@@ -44,7 +44,7 @@ def _flat(text: str) -> str:
     return re.sub(r'[^a-z0-9]', '', text.lower())
 
 
-def confirmed(tree: list[recorded.Harvested], lines: list[harvestrecord.Recognised],
+def confirmed(tree: list[recorded.Harvested], clipped: set[str], lines: list[harvestrecord.Recognised],
               size: list[int]) -> tuple[int, int, int]:
     """(text boxes that should be on screen, how many the recogniser reads back, how many lie outside
     the drawing area), a witness the round measures as it runs.
@@ -55,7 +55,7 @@ def confirmed(tree: list[recorded.Harvested], lines: list[harvestrecord.Recognis
     by_address = {w['address']: w for w in tree}
     boxes = seen = offscreen = 0
     for w in tree:
-        if w['class'] not in widgettree.TEXT_CLASSES or not w['text'] or w['clipped']:
+        if w['class'] not in widgettree.TEXT_CLASSES or not w['text'] or w['address'] in clipped:
             continue
         want = _flat(widgettree.strip_markup(w['text']))
         x, y, width, height = w['screen_rect']
@@ -78,6 +78,13 @@ def confirmed(tree: list[recorded.Harvested], lines: list[harvestrecord.Recognis
     return boxes, seen, offscreen
 
 
+def beside(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
+           classes: dict[int, str | None]) -> harvestrecord.Beside:
+    """What only the harvest keeps of a widget."""
+    return {'own_rect': list(nodes[address][1:5]), 'scale': list(scales[address]),
+            'clipped': geometry.is_clipped(nodes, address, scales, classes)}
+
+
 def settled(nodes: widgettree.Nodes, address: int) -> widgettree.Nodes:
     """The tree with the window at `address` as it stands once it stopped moving, an animation taken
     as it stands and a window that keeps changing stopping the round."""
@@ -96,10 +103,8 @@ def record_window(game: gamecontrol.Game, name: str, nodes: widgettree.Nodes, he
     named = [a for a in windows if nodes[a][6] == name]
     address = onscreen.drawn_one(nodes, named, name)
     nodes = settled(nodes, address)
-    family = widgettree.subtree(nodes, address)
-    scales = geometry.scales_for(list(nodes))
-    classes = widgettree.class_map(game.pid, {a: k[0] for a, k in nodes.items()})
-    tree = livewindow.widget_records(nodes, family, scales, classes)
+    tree, scales, classes = livewindow.window_tree(game, nodes, address)
+    others = {one['address']: beside(int(one['address'], 16), nodes, scales, classes) for one in tree}
     seconds = round(time.time() - started, 1)
     # The console is how most of these windows were opened, and it is drawn over the left third
     # of the screen while it stands open. Leaving it there costs nothing in the tree and everything
@@ -111,8 +116,8 @@ def record_window(game: gamecontrol.Game, name: str, nodes: widgettree.Nodes, he
     picture = capture(game.pid, name)
     if console:
         game.set_console(True)
-    boxes, seen, offscreen = confirmed(tree, picture['recognised'], picture['size'])
+    boxes, seen, offscreen = confirmed(tree, {a for a, kept in others.items() if kept['clipped']}, picture['recognised'], picture['size'])
     return {**header, 'window': name, 'opened': True, 'attempts': attempts, 'file': file,
-            'route': route, 'views': views, 'address': f'{address:x}', 'widgets': len(family),
-            'tree_size': len(nodes), 'seconds': seconds, 'tree': tree, **picture,
+            'route': route, 'views': views, 'address': f'{address:x}', 'widgets': len(tree),
+            'tree_size': len(nodes), 'seconds': seconds, 'tree': tree, 'beside': others, **picture,
             'boxes': boxes, 'confirmed': seen, 'offscreen': offscreen}

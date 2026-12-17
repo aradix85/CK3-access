@@ -17,8 +17,8 @@ def _widget(address: str, parent: str, kind: str, name: str = '', text: str | No
             shortcut: str | None = None) -> recorded.Harvested:
     rect = [100.0, 100.0, 40.0, 40.0]
     node: recorded.Harvested = {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': name,
-                               'text': text, 'own_rect': rect, 'screen_rect': rect, 'scale': [1, 1], 'alpha': 1.0,
-                               'state': 0, 'clipped': False}
+                               'text': text, 'screen_rect': rect, 'alpha': 1.0,
+                               'state': 0}
     if shortcut:
         node['shortcut'] = shortcut
     return node

@@ -21,7 +21,7 @@ def test_every_requirement_is_a_line_with_its_own_box() -> None:
 
 def _box(address: int, text: str) -> recorded.Harvested:
     return {'address': f'{address:x}', 'parent': '1', 'depth': 1, 'index': 0, 'class': 'Textbox', 'name': '', 'text': text,
-            'own_rect': [0, 0, 9, 9], 'screen_rect': [0, 0, 9, 9], 'scale': [1, 1], 'alpha': 1.0, 'state': 0, 'clipped': False}
+            'screen_rect': [0, 0, 9, 9], 'alpha': 1.0, 'state': 0}
 
 
 def test_only_a_text_longer_than_a_label_gets_its_line_ends(monkeypatch: pytest.MonkeyPatch) -> None:

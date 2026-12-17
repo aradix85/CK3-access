@@ -97,8 +97,7 @@ def test_a_choice_and_a_number_join_the_label_on_their_left_and_no_other() -> No
 
 def node(address: str, parent: str, kind: str) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': '', 'text': None,
-            'own_rect': [0, 0, 0, 0], 'screen_rect': [0, 0, 0, 0], 'scale': [1, 1], 'alpha': 1.0, 'state': 0,
-            'clipped': False}
+            'screen_rect': [0, 0, 0, 0], 'alpha': 1.0, 'state': 0}
 
 
 def test_the_choice_of_a_dropdown_is_a_value_and_an_entry_of_an_open_one_is_not() -> None:

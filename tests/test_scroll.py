@@ -62,8 +62,8 @@ def _record(nodes: widgettree.Nodes) -> recorded.Record:
         index = counts[node[5]] = counts.get(node[5], -1) + 1
         rect = [*geometry.screen_pos(nodes, address, scales), *geometry.screen_size(nodes, address, scales)]
         tree.append({'address': f'{address:x}', 'parent': f'{node[5]:x}', 'depth': 0 if address == 1 else 1, 'index': index,
-                     'class': kind.get(address, 'Textbox'), 'name': '', 'text': node[7], 'own_rect': rect, 'screen_rect': rect,
-                     'scale': [1, 1], 'alpha': 1.0, 'state': 0, 'clipped': False})
+                     'class': kind.get(address, 'Textbox'), 'name': '', 'text': node[7], 'screen_rect': rect,
+                     'alpha': 1.0, 'state': 0})
     return {'tree': tree}
 
 

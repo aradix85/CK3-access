@@ -159,8 +159,8 @@ def test_a_widget_met_again_inside_itself_is_followed_as_deep_as_the_game_built_
     def built(kind: str, name: str, parent: str, depth: int, index: int = 0) -> str:
         address = str(len(live) + 1)
         live.append({'address': address, 'parent': parent, 'depth': depth, 'index': index,
-                     'class': kind, 'name': name, 'text': None, 'own_rect': [], 'screen_rect': [],
-                     'scale': [], 'alpha': 1.0, 'state': 0, 'clipped': False})
+                     'class': kind, 'name': name, 'text': None, 'screen_rect': [],
+                     'alpha': 1.0, 'state': 0})
         return address
 
     above = built('Window', 'w', '0', 0)

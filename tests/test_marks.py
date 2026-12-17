@@ -13,7 +13,7 @@ from product.reading import buttons, reading, units
 def _widget(address: str, parent: str, kind: str, rect: list[float], name: str = '', text: str | None = None,
             state: int = 0) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': name, 'text': text,
-            'own_rect': rect, 'screen_rect': rect, 'scale': [1, 1], 'alpha': 1.0, 'state': state, 'clipped': False}
+            'screen_rect': rect, 'alpha': 1.0, 'state': state}
 
 
 def _source(**attrs: str) -> guibuild.Node:

@@ -11,8 +11,8 @@ from tools.ck3 import clickmap, interactions
 
 def widget(address: int, parent: int, text: str | None = None, name: str = '') -> recorded.Harvested:
     return {'address': f'{address:x}', 'parent': f'{parent:x}', 'depth': 0, 'index': 0, 'class': None,
-            'name': name, 'text': text, 'own_rect': [0, 0, 0, 0], 'screen_rect': [0, 0, 0, 0],
-            'scale': [1, 1], 'alpha': 1.0, 'state': 0, 'clipped': False}
+            'name': name, 'text': text, 'screen_rect': [0, 0, 0, 0],
+            'alpha': 1.0, 'state': 0}
 
 
 # The menu (1) holds a title (5), three categories (2, 3, 4), each with its name and its rows, and

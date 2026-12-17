@@ -84,8 +84,7 @@ def test_the_place_of_a_shortcut_is_the_one_where_every_string_is_a_binding(monk
 
 def _widget(address: str, parent: str, kind: str, shortcut: str | None = None) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': kind, 'name': '', 'text': None,
-            'own_rect': [0, 0, 1, 1], 'screen_rect': [0, 0, 1, 1], 'scale': [1, 1], 'alpha': 1.0, 'state': 0,
-            'clipped': False, 'shortcut': shortcut}
+            'screen_rect': [0, 0, 1, 1], 'alpha': 1.0, 'state': 0, 'shortcut': shortcut}
 
 
 def test_a_text_stands_on_the_nearest_button_above_it() -> None:

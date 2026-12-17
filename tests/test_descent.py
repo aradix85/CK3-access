@@ -18,7 +18,7 @@ def _node(kind: str, *children: guibuild.Node, **attrs: str) -> guibuild.Node:
 
 def _widget(address: str, parent: str, state: int = 0) -> recorded.Harvested:
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': 'Container', 'name': '', 'text': None,
-            'own_rect': [0, 0, 9, 9], 'screen_rect': [0, 0, 9, 9], 'scale': [1, 1], 'alpha': 1.0, 'state': state, 'clipped': False}
+            'screen_rect': [0, 0, 9, 9], 'alpha': 1.0, 'state': state}
 
 
 def _tree(list_of: str) -> tuple[guibuild.Node, guibuild.Node]:

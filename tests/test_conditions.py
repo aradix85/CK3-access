@@ -26,8 +26,8 @@ def test_and_or_not_over_what_is_witnessed() -> None:
 def _widget(address: str, parent: str, state: int | None) -> recorded.Harvested:
     rect = [0.0, 0.0, 10.0, 10.0]
     return {'address': address, 'parent': parent, 'depth': 0, 'index': 0, 'class': 'Widget', 'name': '',
-            'text': None, 'own_rect': rect, 'screen_rect': rect, 'scale': [1, 1], 'alpha': 1.0,
-            'state': state, 'clipped': False}
+            'text': None, 'screen_rect': rect, 'alpha': 1.0,
+            'state': state}
 
 
 def test_a_widget_witnesses_its_own_condition_where_its_parent_is_drawn() -> None:
