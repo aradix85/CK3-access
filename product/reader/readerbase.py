@@ -1,5 +1,5 @@
 """Where the reader stands and what it reads: the window on top or the one picked, its lines,
-the keys it claims, and a click or a tooltip on a widget of it.
+and the keys it claims.
 """
 import time
 from collections.abc import Container
@@ -8,21 +8,17 @@ from product.disk import guimap, guiparse
 from product.engine import (
     channel,
     click,
-    gamewindow,
     geometry,
     memory,
     onscreen,
-    pan,
     recorded,
-    scroll,
     widgettree,
 )
 from product.map import grid, placenames, places, tallies
-from product.reader import hud, notices, readerkeys, screenkeys
+from product.reader import hud, notices, readerkeys, readerwidget, screenkeys
 from product.reading import buttons, labels, livewindow, reading, tooltip, topwindow
 from product.voice import speech, wording
 
-OPENS = 0.6         # seconds a dropdown takes to draw its entries after the click on its button
 MAP = 'layer_window'        # the labels on the map: the window that is drawn when no other is
 # After the game built its windows anew the screen is read once two walks this many seconds apart
 # agree, and after this many walks as it stands (`still`).
@@ -39,7 +35,7 @@ def gui_tables() -> guimap.Tables:
     return tables
 
 
-class ReaderBase:
+class ReaderBase(readerwidget.OnWidget):
     """Where the reader stands: which window, which line, and whether it is listening at all."""
 
 
@@ -322,67 +318,6 @@ class ReaderBase:
         """Where the reader stands: the window, by its first line, and the line in it, to come back to on
         leaving the help or the map grid."""
         return self.window, self.lines[0]['say'] if self.lines else None, self.at
-
-    def click(self, address: str, ground: topwindow.Ground, right: bool = False) -> bool:
-        """Clicks a widget of the window that was read, with the right button when `right`, after the
-        questions a click asks; one that cannot land says why and is not made.
-
-        Two seconds after a posted click on a check box the tooltip root was empty, so the hover
-        point stays where the click put it (11 December 2026, Ghur played)."""
-        ground = self.in_view(address, ground)
-        if tooltip.cleared(self.game, *click.middle(int(address, 16), *ground[:2])):
-            why = click.press(int(address, 16), *ground, right=right)
-        else:
-            why = wording.say('click_covered', window=wording.say('click_a_tooltip'))
-        if why:
-            speech.failure(wording.say('where_click'), wording.say('not_clickable', why=why),
-                           wording.say('not_clickable_remedy'))
-            return False
-        time.sleep(OPENS)       # the game acts on a posted click a frame later, and then lays out
-        return True
-
-    def in_view(self, address: str, ground: topwindow.Ground) -> topwindow.Ground:
-        """The tree with this widget dragged into view where it hangs in a zoom area (`pan.into_view`),
-        kept for the lines that were read from it, and an entry of an open dropdown scrolled into view;
-        a line itself was before it was said (`Scrolling.show`)."""
-        nodes = pan.into_view(int(address, 16), *ground)
-        if ground is self.ground:
-            self.ground = (nodes, *ground[1:])
-            return self.ground
-        return scroll.into_view(int(address, 16), nodes, *ground[1:]), *ground[1:]
-
-    def tip(self, line: reading.Line) -> tooltip.Tip:
-        """The tooltip the game itself shows for the widget of this line (`tip_on`)."""
-        return self.tip_on(line.get('address'), line.get('hover', False))
-
-    def tip_on(self, address: str | None, hover: bool = False) -> tooltip.Tip:
-        """The tooltip the game shows for this widget of the window, or nothing when there is no widget,
-        a click would not reach it or the game is not in front (`tooltip.at`); `hover`: it appears
-        when the mouse enters."""
-        if not address or self.ground is None:
-            return tooltip.NONE
-        nodes, scales, classes = self.in_view(address, self.ground) if gamewindow.in_front(self.pid) else self.ground
-        if click.on_screen(int(address, 16), nodes, scales, classes, hover):
-            return tooltip.NONE
-        return tooltip.at(self.game, *click.middle(int(address, 16), nodes, scales))
-
-    def tip_at(self, address: int, nodes: widgettree.Nodes) -> tooltip.Tip:
-        """The game's tooltip for a widget of the HUD, found in a tree the watch walked."""
-        chain, walk = [], address
-        while walk in nodes:
-            chain.append(walk)
-            walk = nodes[walk][5]
-        return tooltip.at(self.game, *click.middle(address, nodes, geometry.scales_for(chain)))
-
-    def raw(self, line: reading.Line) -> str:
-        """The text of this line as memory holds it, with its links, or '' where its widget shows
-        no text of its own."""
-        address = line.get('address')
-        if not address or self.ground is None:
-            return ''
-        if self.ground[2].get(int(address, 16)) not in widgettree.TEXT_CLASSES:
-            return ''       # on any other widget the text field is the neighbour's
-        return widgettree.strings([int(address, 16)], self.game.fields['text']).get(int(address, 16), '')
 
     def toggle(self) -> None:
         self.on = not self.on
