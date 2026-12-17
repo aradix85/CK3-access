@@ -12,6 +12,7 @@ from product.engine import channel, onscreen, recorded, widgettree
 Scales = dict[int, tuple[float, float]]
 # Per window name: does the centring correction apply in x, and in y.
 Anchors = dict[str, tuple[bool, bool]]
+Box = tuple[float, float, float, float]      # x, y, width, height on the drawing area
 
 
 def scales_for(addresses: Iterable[int]) -> Scales:
@@ -126,7 +127,7 @@ def moves(kind: str | None) -> bool:
 
 
 def frame(nodes: widgettree.Nodes, address: int, scales: Scales,
-          classes: dict[int, str | None]) -> tuple[float, float, float, float] | None:
+          classes: dict[int, str | None]) -> Box | None:
     """The box of the nearest scroll or zoom area with a size above a widget (`moves`), or None."""
     p = nodes[address][5]
     while p in nodes:
@@ -154,26 +155,67 @@ def is_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: d
     return not (ax - 1 <= x and ay - 1 <= y and x + width <= ax + aw + 1 and y + height <= ay + ah + 1)
 
 
-def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: dict[int, str | None],
-                   point: tuple[float, float] | None = None) -> bool:
-    """Does the middle of this widget, where a click goes, or another `point` of it, lie outside the
-    frame of its list?
-
-    The puppet portraits of the intrigue window stick out of their list, and a click on their middle
-    opened the puppet choice six times of six (10 December 2026, 1.21.1.1)."""
+def middle_clipped(nodes: widgettree.Nodes, address: int, scales: Scales, classes: dict[int, str | None]) -> bool:
+    """Does the middle of this widget lie outside the frame of its list, so that it has to be brought in?"""
     box = frame(nodes, address, scales, classes)
     if box is None:
         return False
-    x, y = point or middle(nodes, address, scales)
+    x, y = middle(rect(nodes, address, scales))
     ax, ay, aw, ah = box
     return not (ax <= x < ax + aw and ay <= y < ay + ah)
 
 
-def middle(nodes: widgettree.Nodes, address: int, scales: Scales) -> tuple[float, float]:
-    """The middle of a widget on screen."""
-    x, y = screen_pos(nodes, address, scales)
-    width, height = screen_size(nodes, address, scales)
-    return x + width / 2, y + height / 2
+def rect(nodes: widgettree.Nodes, address: int, scales: Scales) -> Box:
+    """Where a widget lies on screen and how large it is drawn."""
+    return (*screen_pos(nodes, address, scales), *screen_size(nodes, address, scales))
+
+
+def middle(box: Box) -> tuple[float, float]:
+    return box[0] + box[2] / 2, box[1] + box[3] / 2
+
+
+def overlap(one: Box, other: Box) -> Box:
+    """What two rectangles share, its width or height below zero where they lie apart."""
+    x, y = max(one[0], other[0]), max(one[1], other[1])
+    return x, y, min(one[0] + one[2], other[0] + other[2]) - x, min(one[1] + one[3], other[1] + other[3]) - y
+
+
+def visible(nodes: widgettree.Nodes, address: int, scales: Scales) -> Box | None:
+    """The part of a widget a player sees and a click reaches, inside the drawing area and the frame of
+    every ancestor that cuts off its children (`onscreen.CLIPS`), or None when there is none.
+
+    Of two court positions with 11 of their 220 points in view a click on those opened the position,
+    and one on the rest the encyclopedia or the clock under it (17 December 2026, Ghur)."""
+    box = overlap(rect(nodes, address, scales), (0, 0, *onscreen.drawing_area()))
+    above = []
+    walk = nodes[address][5]
+    while walk in nodes:
+        above.append(walk)
+        walk = nodes[walk][5]
+    for holder, flag in onscreen.flags_for(above).items():
+        if flag & onscreen.CLIPS:
+            box = overlap(box, rect(nodes, holder, scales))
+    return box if min(box[2:]) > 1 else None
+
+
+def visible_in_record(node: recorded.Harvested, by_address: dict[str, recorded.Harvested], area: tuple[int, int]) -> Box:
+    """`visible` for a widget as a record holds it, all that a scroll or zoom area holds counting as that
+    area, since a player can bring it in."""
+    def box_of(one: recorded.Harvested) -> Box:
+        x, y, width, height = one['screen_rect']
+        return x, y, width, height
+
+    box = box_of(node)
+    above = by_address.get(node['parent'])
+    while above is not None:
+        if moves(above['class']) and min(above['screen_rect'][2:]) > 1:
+            if min(box[2:]) < 0:
+                return box              # cut off inside the list, and so wherever the list is turned to
+            box = box_of(above)
+        elif (above['state'] or 0) & onscreen.CLIPS:
+            box = overlap(box, box_of(above))
+        above = by_address.get(above['parent'])
+    return overlap(box, (0, 0, *area))
 
 
 def scroll_box(node: recorded.Harvested, by_address: dict[str, recorded.Harvested]) -> list[float] | None:

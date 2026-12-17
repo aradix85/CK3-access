@@ -30,7 +30,7 @@ class OnWidget:
         Two seconds after a posted click on a check box the tooltip root was empty, so the hover
         point stays where the click put it (11 December 2026, Ghur played)."""
         ground = self.in_view(address, ground)
-        if tooltip.cleared(self.game, *click.middle(int(address, 16), *ground[:2])):
+        if tooltip.cleared(self.game, *click.aim(int(address, 16), *ground[:2])):
             why = click.press(int(address, 16), *ground, right=right)
         else:
             why = wording.say('click_covered', window=wording.say('click_a_tooltip'))
@@ -64,7 +64,7 @@ class OnWidget:
         nodes, scales, classes = self.in_view(address, self.ground) if gamewindow.in_front(self.pid) else self.ground
         if click.on_screen(int(address, 16), nodes, scales, classes, hover):
             return tooltip.NONE
-        return tooltip.at(self.game, *click.middle(int(address, 16), nodes, scales))
+        return tooltip.at(self.game, *click.aim(int(address, 16), nodes, scales))
 
     def tip_at(self, address: int, nodes: widgettree.Nodes) -> tooltip.Tip:
         """The game's tooltip for a widget of the HUD, found in a tree the watch walked."""
@@ -72,7 +72,7 @@ class OnWidget:
         while walk in nodes:
             chain.append(walk)
             walk = nodes[walk][5]
-        return tooltip.at(self.game, *click.middle(address, nodes, geometry.scales_for(chain)))
+        return tooltip.at(self.game, *click.aim(address, nodes, geometry.scales_for(chain)))
 
     def raw(self, line: reading.Line) -> str:
         """The text of this line as memory holds it, with its links, or '' where its widget shows

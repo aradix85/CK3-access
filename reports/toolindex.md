@@ -274,8 +274,8 @@ returns a pair, passed on as one thing, costs a run.
 | `window_classes()` | value | - |
 | `on_screen(address, nodes, scales, classes, hover=False, point=None)` | value of NoneType | Why this widget cannot be clicked, or None when it can: its alpha up the chain, `hover` |
 | `window_above(address, chain, nodes, point)` | value of NoneType | A drawn window later in the tree than this widget whose rectangle holds this point of it, or None. |
-| `middle(address, nodes, scales)` | 2-tuple | The point a click on this widget goes to. |
-| `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click the middle of a widget, with the right button when `right`, only where it is really on |
+| `aim(address, nodes, scales)` | 2-tuple | The point a click or a hover on this widget goes to: the middle of the part of it in view, or of |
+| `press(address, nodes, scales, classes, right=False)` | value of NoneType | Click a widget (`aim`), with the right button when `right`, only where it is really on screen: |
 
 ## product\engine\gamewindow.py
 *The window of the game as Windows holds it: which one it is, and the drawing area inside it.*
@@ -300,8 +300,12 @@ returns a pair, passed on as one thing, costs a run.
 | `moves(kind)` | value | Does a widget of this class show a part of what it holds, the rest a scroll or a drag away: a |
 | `frame(nodes, address, scales, classes)` | 4-tuple of NoneType | The box of the nearest scroll or zoom area with a size above a widget (`moves`), or None. |
 | `is_clipped(nodes, address, scales, classes)` | bool of value | Is this widget scrolled out of view inside a list, not wholly in the box of the nearest scroll |
-| `middle_clipped(nodes, address, scales, classes, point=None)` | bool of value | Does the middle of this widget, where a click goes, or another `point` of it, lie outside the |
-| `middle(nodes, address, scales)` | 2-tuple | The middle of a widget on screen. |
+| `middle_clipped(nodes, address, scales, classes)` | bool of value | Does the middle of this widget lie outside the frame of its list, so that it has to be brought in? |
+| `rect(nodes, address, scales)` | 2-tuple | Where a widget lies on screen and how large it is drawn. |
+| `middle(box)` | 2-tuple | - |
+| `overlap(one, other)` | 4-tuple | What two rectangles share, its width or height below zero where they lie apart. |
+| `visible(nodes, address, scales)` | value | The part of a widget a player sees and a click reaches, inside the drawing area and the frame of |
+| `visible_in_record(node, by_address, area)` | value | `visible` for a widget as a record holds it, all that a scroll or zoom area holds counting as that |
 | `scroll_box(node, by_address)` | value of NoneType | The rectangle of the nearest scroll or zoom area above the widget, or None outside any: |
 
 ## product\engine\hotkeys.py
@@ -532,7 +536,7 @@ returns a pair, passed on as one thing, costs a run.
 | `running(nodes)` | value | Is the clock running, by the pause icon, the first child of `CLOCK`, drawn only while it |
 | `stopped_by_hand(nodes)` | value | Is the clock stopped the way a space stops it, by the icon drawn while it stands by hand, the |
 | `icons_in(nodes, row)` | list | Every `action_icon` drawn in one row of the top bar, left to right: `REQUESTS` for the |
-| `inside(nodes, address)` | bool | Does the middle of this widget lie within the frame of every ancestor that cuts off its |
+| `inside(nodes, address)` | value | Does the bar show a part of this icon, where a click reaches it (`geometry.visible`)? |
 
 ## product\reader\notices.py
 *What arrives while nobody presses a key, and where it shows: the reader asks this every round.*
@@ -791,7 +795,7 @@ returns a pair, passed on as one thing, costs a run.
 | `live_order(by_parent, top, source_of)` | value | The live widgets depth first in child order, the order the game draws them in, but the items |
 | `fills(source, words)` | NoneType of value | The data function the gui file puts in this widget, itself or through the localisation key |
 | `appears(source)` | value | Does the gui file raise this widget's alpha when the mouse enters it, so that it is there |
-| `on_screen(node, by_address, area, hover=False)` | bool of value | Is this widget there for a player: in the drawing area by itself or by its scroll area, |
+| `on_screen(node, by_address, area, hover=False)` | bool of value | Is this widget there for a player: in view by itself or by its scroll area |
 | `expansion(window, table, local, known)` | value | The window as the gui files describe it, expanded once and then kept, since the files do |
 | `rows_of(node, by_address, source_of)` | value | The row this unit stands in per list around it, outermost first, as live addresses, a list |
 | `holding_text(record, by_address)` | value | Every widget that holds text, itself or below it. |

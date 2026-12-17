@@ -4,7 +4,7 @@ the mouse, since the game gives what lies outside its frame no tooltip and takes
 The tree moves as far as the drag, at once and also with the game behind another window (measured
 16 December 2026, Harold, 1.21.2).
 """
-from product.engine import channel, click, geometry, onscreen, widgettree
+from product.engine import channel, geometry, onscreen, widgettree
 
 Point = tuple[float, float]
 Box = tuple[float, float, float, float]         # x, y, width, height on the drawing area
@@ -47,7 +47,7 @@ def into_view(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
     for _ in range(STROKES):
         if not geometry.middle_clipped(nodes, address, scales, classes):
             break
-        held = stroke(frame, _taken(zoom, nodes, scales, classes), click.middle(address, nodes, scales), onscreen.drawing_area())
+        held = stroke(frame, _taken(zoom, nodes, scales, classes), geometry.middle(geometry.rect(nodes, address, scales)), onscreen.drawing_area())
         if held is None:
             break
         for command, (x, y) in (('mousedown', held[0]), ('drag', held[1]), ('mouseup', held[1])):

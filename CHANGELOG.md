@@ -3,6 +3,8 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-17
+- A click and a hover go to the middle of the part of a button in view, inside every frame that cuts it off, where one whose middle lay outside was refused.
+- What a frame that does not scroll cuts off whole is no longer said, as the relation icons below a column of 60 points: soulmate, best friend and nemesis of one person.
 - The reader and the harvest take a window through one function, so a harvested window reads line for line as the live one, with its paragraphs.
 - The explain key pressed again says the tooltip of each word of the line that has one: a character, a title, a house, a bonus, and a concept only the game explains.
 - Where such a word stands is worked out from the text, its box and the game's own fonts, and one out of view in a long text is scrolled to first.

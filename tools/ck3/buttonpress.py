@@ -153,7 +153,7 @@ def try_button(game: gamecontrol.Game, row: viewbuttons.Button, address: int, no
         # Where it went, so a click that landed somewhere else shows in the result.
         x, y = geometry.screen_pos(nodes, address, scales)
         width, height = geometry.screen_size(nodes, address, scales)
-        row['point'] = list(click.middle(address, nodes, scales))
+        row['point'] = list(click.aim(address, nodes, scales))
         row['box'] = [round(x), round(y), round(width), round(height)]
     if row['reason'] is not None:
         row['opens'] = None

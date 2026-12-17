@@ -4,7 +4,7 @@ the gui files say about it.
 from typing import NotRequired, TypedDict
 
 from product.disk import guibuild, guimap
-from product.engine import hotkeys, recorded
+from product.engine import geometry, hotkeys, recorded
 from product.reading import (
     buttons,
     conditions,
@@ -90,7 +90,8 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         tip: tuple[str, str | None] | None = None
         if not text:
             tip = filetips.tip_words(node, by_address, source_of, texted, tipped, words, witnessed)
-            if tip is None:
+            # A picture of a point high shows nothing: the court hangs a tooltip on such an anchor.
+            if tip is None or min(geometry.visible_in_record(node, by_address, area)[2:]) <= 1:
                 continue
             tipped.add(node['address'])
             text = tip[0]

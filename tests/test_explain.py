@@ -88,7 +88,7 @@ def test_the_tooltip_of_a_word_the_middle_of_the_text_lies_on_is_not_the_line(mo
     """The middle of six requirements lay on Sunni in the fourth, and the sixth said that faith, under the
     title "Organized Muslim Faith" (17 December 2026, Ghur)."""
     text = '\x15TOOLTIP:GAME_CONCEPT,ruler Ruler\x15!\n\x15TOOLTIP:GAME_CONCEPT,liege Liege\x15!\nnothing more'
-    monkeypatch.setattr(click, 'middle', lambda *_: (45, 10))
+    monkeypatch.setattr(click, 'aim', lambda *_: (45, 10))
     monkeypatch.setattr(reader.Reader, 'word', lambda _self, _at: tooltip.NONE)
     for paragraph, say in enumerate(('Ruler', 'Liege', 'nothing more')):
         line: reading.Line = {'say': say, 'explain': None, 'address': 'a1', 'paragraph': paragraph}

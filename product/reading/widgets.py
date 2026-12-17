@@ -80,15 +80,15 @@ def appears(source: guibuild.Node | None) -> bool:
 
 def on_screen(node: recorded.Harvested, by_address: dict[str, recorded.Harvested],
               area: tuple[int, int], hover: bool = False) -> bool:
-    """Is this widget there for a player: in the drawing area by itself or by its scroll area,
-    and shown along its parent chain (`onscreen.shown_in_record`), with `hover` when its gui
-    file shows it as the mouse enters (`appears`)?
+    """Is this widget there for a player: in view by itself or by its scroll area
+    (`geometry.visible_in_record`), and shown along its parent chain (`onscreen.shown_in_record`),
+    with `hover` when its gui file shows it as the mouse enters (`appears`)?
 
     A scroll area counts as a whole, her decision of 27 October 2026, since before it the
     2805 characters of `debug.1000` on Ghur were silent but for the title and options."""
-    width, height = area
-    x, y, w, h = geometry.scroll_box(node, by_address) or node['screen_rect']
-    if x + w <= 0 or y + h <= 0 or x >= width or y >= height:
+    part = geometry.visible_in_record(node, by_address, area)
+    # A text the game gave no height yet is still said: it may have none of its own.
+    if any(left < 0 or (left == 0 and own > 0) for left, own in zip(part[2:], node['screen_rect'][2:], strict=True)):
         return False
     return onscreen.shown_in_record(node, by_address, hover)
 

@@ -1,9 +1,9 @@
 """A click on a widget of the running game, and the questions it asks first.
 
 A posted click lands on whatever lies at its point, not on the widget that was meant. So before
-one goes out: is the widget visible, inside the frame of its list, of a size, with its middle in
-the drawing area, not hidden by the game anywhere up its chain, and not under a window drawn over
-it. This is the product side of clicking: the reader presses with it, and so does every round of
+one goes out: is the widget visible, of a size, with a part of it in view, not hidden by the game
+anywhere up its chain, and not under a window drawn over it; and it goes to the middle of the part
+in view (`aim`). This is the product side of clicking: the reader presses with it, and so does every round of
 the measuring tools.
 
 `game_classes` is where the window classes of this run are loaded (`windowflags.window_classes_of`); a
@@ -27,22 +27,21 @@ def on_screen(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
               classes: dict[int, str | None], hover: bool = False,
               point: tuple[float, float] | None = None) -> str | None:
     """Why this widget cannot be clicked, or None when it can: its alpha up the chain, `hover`
-    letting its own be zero, its middle, or another `point` of it, inside its list and the drawing
-    area, nothing hiding it or its window, and no later window over that point.
+    letting its own be zero, a part of it in view (`geometry.visible`) that holds `point` where one is
+    asked, nothing hiding it or its window, and no later window over the point.
 
     By alpha alone the three `create_faith` widgets passed inside a shut window, and a click there
     lands on the map (28 August 2026)."""
     if not onscreen.is_visible(nodes, address, hover):
         return wording.say('click_not_visible')
-    x, y = point or geometry.middle(nodes, address, scales)
-    if geometry.middle_clipped(nodes, address, scales, classes, (x, y)):
-        return wording.say('click_scrolled_away')
     width, height = geometry.screen_size(nodes, address, scales)
     if width <= 0 or height <= 0:
         return wording.say('click_no_size')
-    screen_width, screen_height = onscreen.drawing_area()
-    if not (0 <= x < screen_width and 0 <= y < screen_height):
-        return wording.say('click_off_screen')
+    part = geometry.visible(nodes, address, scales)
+    x, y = point or geometry.middle(part or (0, 0, 0, 0))
+    if part is None or not (part[0] <= x < part[0] + part[2] and part[1] <= y < part[1] + part[3]):
+        in_list = geometry.frame(nodes, address, scales, classes) is not None
+        return wording.say('click_scrolled_away' if in_list else 'click_off_screen')
     # **The game hides a widget with 0x08 in its state byte, on itself or on an ancestor, and leaves
     # alpha up** - a window as much as a button (`onscreen.flags_for`). One question for the chain.
     chain = []
@@ -121,19 +120,20 @@ def window_above(address: int, chain: list[int], nodes: widgettree.Nodes, point:
     return None
 
 
-def middle(address: int, nodes: widgettree.Nodes, scales: geometry.Scales) -> tuple[int, int]:
-    """The point a click on this widget goes to."""
-    x, y = geometry.middle(nodes, address, scales)
+def aim(address: int, nodes: widgettree.Nodes, scales: geometry.Scales) -> tuple[int, int]:
+    """The point a click or a hover on this widget goes to: the middle of the part of it in view, or of
+    the whole where none is."""
+    x, y = geometry.middle(geometry.visible(nodes, address, scales) or geometry.rect(nodes, address, scales))
     return int(x), int(y)
 
 
 def press(address: int, nodes: widgettree.Nodes, scales: geometry.Scales,
           classes: dict[int, str | None], right: bool = False) -> str | None:
-    """Click the middle of a widget, with the right button when `right`, only where it is really on
-    screen: None, or why not."""
+    """Click a widget (`aim`), with the right button when `right`, only where it is really on screen:
+    None, or why not."""
     reason = on_screen(address, nodes, scales, classes)
     if reason:
         return reason
-    x, y = middle(address, nodes, scales)
+    x, y = aim(address, nodes, scales)
     channel.ask(f"{'rmouse' if right else 'mouse'} {int(x)} {int(y)}")
     return None

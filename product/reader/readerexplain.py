@@ -51,7 +51,7 @@ class Explain(readerscroll.Scrolling):
         self.terms, self.heard = (), 0
         placed = self.places() if links else {}
         on_word = self.ground is not None and placed and textplace.under(
-            placed, *click.middle(int(line['address'], 16), *self.ground[:2])) is not None
+            placed, *click.aim(int(line['address'], 16), *self.ground[:2])) is not None
         shown = tooltip.NONE if on_word else self.tip(line)
         self.headed = tooltip.title(shown)
         self.add([(at, link) for at, link in enumerate(links) if link.paragraph == line.get('paragraph', link.paragraph)])
@@ -131,6 +131,6 @@ class Explain(readerscroll.Scrolling):
         if source is None:
             return {}
         address, (nodes, scales, _) = int(line['address'], 16), self.ground
-        rect = (*geometry.screen_pos(nodes, address, scales), *geometry.screen_size(nodes, address, scales))
         own, above = scales[address]
-        return textplace.places(self.whole(line), textplace.box_of(source), rect, own * above)
+        return textplace.places(self.whole(line), textplace.box_of(source),
+                                geometry.rect(nodes, address, scales), own * above)
