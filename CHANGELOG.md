@@ -3,6 +3,7 @@
 Outcomes, newest day first. No release yet.
 
 ## 2026-12-17
+- A vacant post of the court says its name alone, where it said icon twice before it, for an empty portrait and a plus; a widget without a tooltip is given up in half a second.
 - A click and a hover go to the middle of the part of a button in view, inside every frame that cuts it off, where one whose middle lay outside was refused.
 - What a frame that does not scroll cuts off whole is no longer said, as the relation icons below a column of 60 points: soulmate, best friend and nemesis of one person.
 - The reader and the harvest take a window through one function, so a harvested window reads line for line as the live one, with its paragraphs.

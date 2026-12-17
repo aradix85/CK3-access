@@ -9,7 +9,7 @@ import pytest
 from product.disk import guibuild
 from product.engine import recorded
 from product.reader import reader
-from product.reading import filetips, reading, tooltip, units, widgets
+from product.reading import filetips, labels, reading, tooltip, units, widgets
 from product.voice import speech
 
 
@@ -60,6 +60,31 @@ def test_an_empty_text_box_is_no_picture_and_an_empty_input_field_is_one() -> No
     icon = _widget('popular', 'top', 'Textbox', name='popular', text='\x16tenet_popularity:2!')
     assert _words(icon, _source(tooltip='TRAIT_TT')) == ('popular', None)
     assert _words(_widget('filter', 'top', 'Editbox', name='filter', text=''), _source(tooltip='TRAIT_TT')) == ('filter', None)
+
+
+def test_a_picture_for_want_of_a_person_is_no_line_where_words_stand_on_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every vacant post of the court said icon twice before its name, for an empty portrait and a plus
+    without a tooltip (17 December 2026, Ghur); a click on the name opens the same choice."""
+    nobody = '[Not( Character.IsValid )]'
+    assert filetips.stands_for_nobody(_source(visible=nobody))
+    assert not filetips.stands_for_nobody(_source(visible='[Not( Character.IsAlive )]'))
+    assert not filetips.stands_for_nobody(_source(visible='[And( Not(Character.IsValid), Title.IsValid )]'))
+    window, plus = _widget('top', '', 'Window'), _widget('plus', 'top', 'PushButton')
+    name, below = _widget('name', 'top', 'Textbox', text='Guru'), _widget('below', 'top', 'Textbox', text='Tutor')
+    below['screen_rect'] = [100.0, 300.0, 40.0, 20.0]
+
+    def said(condition: str, *texts: recorded.Harvested) -> list[str]:
+        tree = [window, plus, *texts]
+        sources = {id(plus): _source(visible=condition, tooltip='TRAIT_TT'), **{id(text): _source() for text in texts}}
+        monkeypatch.setattr(widgets, 'sources', lambda *_: ({}, sources))
+        monkeypatch.setitem(widgets.EXPANDED, 'court_window', _source())
+        monkeypatch.setattr(labels, 'words_table', dict)
+        for at, one in enumerate(tree[1:]):
+            one['depth'], one['index'] = 1, at
+        return [unit['text'] for unit in units.units('court_window', None, {'tree': tree}, (1920, 1200))]   # type: ignore[arg-type]
+
+    assert said(nobody, name) == ['Guru'] and said('[Character.IsValid]', name) == ['Guru', 'icon']
+    assert said(nobody, below) == ['Tutor', 'icon']            # nothing on it says what it is for
 
 
 def test_a_picture_the_words_of_its_button_or_a_shortcut_or_an_outer_tooltip_say_is_no_unit() -> None:

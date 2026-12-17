@@ -74,6 +74,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
     texted = widgets.holding_text(record, by_address)
     witnessed = conditions.witnessed(record['tree'], source_of, by_address)
     tipped: set[str] = set()
+    vacant: set[str] = set()
     totals = unbuilt.totals(record)
     for node in widgets.live_order(by_parent, top, source_of):
         (line, text), *paragraphs = _paragraphs(node['text'], words)
@@ -123,6 +124,8 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
             unit['totals'] = of
         if tip and tip[1] is None:
             unit['tip'], unit['shown'] = True, text
+            if filetips.stands_for_nobody(source):
+                vacant.add(node['address'])
         elif (not tip and labels.NUMBER.match(text) and any(char.isdigit() for char in text)
               and filetips.names_number(node, by_address, source_of, witnessed)):
             unit['value'] = text
@@ -134,6 +137,7 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
             unit['paragraph'] = line
         out.append(unit)
         out += [{**unit, 'text': one, 'keys': '', 'marks': [], 'paragraph': at} for at, one in paragraphs]
+    out = [unit for unit in out if unit['address'] not in vacant or not _holds_words(unit, out)]
     _name_kin(out, tipped, descent.kin(widgets.EXPANDED[window], record, by_address, source_of), record, by_address, source_of)
     # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
     # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
@@ -148,6 +152,13 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         if unit['address'] in targets:
             unit['right'] = targets[unit['address']]
     return out
+
+
+def _holds_words(picture: Unit, found: list[Unit]) -> bool:
+    """Do words stand on this picture, so that a click and the explain key on them reach it as well?"""
+    x, y, width, height = picture['rect']
+    middles = [geometry.middle((unit['rect'][0], unit['rect'][1], unit['rect'][2], unit['rect'][3])) for unit in found if not unit.get('tip')]
+    return any(x <= across < x + width and y <= down < y + height for across, down in middles)
 
 
 def _paragraphs(text: str | None, words: dict[str, str]) -> list[tuple[int, str]]:

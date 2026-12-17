@@ -17,7 +17,10 @@ from product.disk import concepts, gamewords
 from product.engine import channel, gamewindow, geometry, onscreen, widgettree
 from product.reading import icons, livewindow
 
-WAIT = 1.0      # seconds a tooltip is given to stand; an icon's stood after 0.13 (12 December 2026)
+WAIT = 1.0      # seconds a tooltip is given to stand still
+# Seconds after which a widget that shows nothing has no tooltip: of 145 in eight windows the last stood
+# after 0.2 (17 December 2026, Ghur).
+NOTHING = 0.5
 STEP = 0.05
 # After the hover point went back to the pointer, what lies under the pointer shows its own tooltip
 # within this many seconds. Asked sooner, the county under the mouse was taken for the tooltip of a
@@ -199,10 +202,12 @@ def _at(game: livewindow.Game, x: int, y: int) -> Tip:
     before = texts(game, top)
     channel.ask(f'hover {int(x)} {int(y)}')
     last: Tip | None = None
-    deadline = time.time() + WAIT
-    while time.time() < deadline:
+    start = time.time()
+    while time.time() < start + WAIT:
         time.sleep(STEP)
         now = texts(game, top)
+        if not now.lines and time.time() > start + NOTHING:
+            return NONE
         if now.lines and now != before and now == last:
             return now
         last = now
