@@ -6,6 +6,8 @@ Outcomes, newest day first. No release yet.
 - A toast is read as a window is: its title and text, and each portrait by who it shows with the opinion behind it, where it said a bare +42.
 - A toast is said once: a number that changes on it while it stands, as the opinion of a new heir, no longer says it again.
 - A window begins with its first text that is no bare number: the royal court began with current level 2.
+- A wave of messages in the feed is one line, 3 new messages, in the message log; the log of the game, on M and Ctrl+2, reads each back with its date.
+- A message that says the same as one still in the feed is said as well; it was passed over.
 - A block of the main screen that takes its name from its type is known, the toasts, the message feed and the credits among them.
 
 ## 2026-12-17

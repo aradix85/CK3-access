@@ -22,6 +22,7 @@ The words for what the game shows only as an icon are the reader's own, in the l
 (`wording`, `notice_`); the sentence for the icons out of view is her choice of two proposals,
 5 November 2026.
 """
+import collections
 import time
 from collections.abc import Container
 from typing import NamedTuple
@@ -96,16 +97,21 @@ class Watch:
         return channel.field_for(dict.fromkeys(self.rows, ''), self.game.fields['count'], 4)
 
     def feed_text(self) -> list[str]:
-        """The titles and texts the feed shows, oldest first; it keeps several messages at once."""
-        texts: list[str] = []
+        """The messages the feed shows, each its title with its text behind it, oldest first; it keeps
+        several at once."""
+        messages: list[str] = []
         for feed in self.feeds:
             below = widgettree.widgets(feed)
             kinds = widgettree.class_map(self.game.pid, {a: k[0] for a, k in below.items()})
             for address, node in below.items():
                 text = icons.spoken(node[7], gamewords.localization())
-                if node[6] in ('title', 'text') and kinds[address] in widgettree.TEXT_CLASSES and text:
-                    texts.append(text)
-        return texts
+                if not text or kinds[address] not in widgettree.TEXT_CLASSES:
+                    continue
+                if node[6] == 'title':
+                    messages.append(text)
+                elif node[6] == 'text' and messages:
+                    messages[-1] = f'{messages[-1]}, {text}'
+        return messages
 
     def rebase(self) -> None:
         """Take what stands now as known: after a key, when the player made the change."""
@@ -138,9 +144,18 @@ class Watch:
         if court and not self.court:
             found.append(Notice('court', wording.say('notice_court')))
         fed = self.feed_text()
-        new = [text for text in fed if text not in self.fed]
+        # Counted, not looked up: a message that says the same as one still in the feed is new as well.
+        known = collections.Counter(self.fed)
+        new: list[str] = []
+        for text in fed:
+            if known[text]:
+                known[text] -= 1
+            else:
+                new.append(text)
         if new:
-            found.append(Notice('feed', ', '.join(new)))
+            # A wave of messages is one line, and the message log of the game has each of them, her
+            # decision of 23 August 2026.
+            found.append(Notice('feed', new[0] if len(new) == 1 else wording.say('notice_messages', count=len(new))))
         self.drawn, self.clock, self.court, self.counted, self.fed = drawn, clock, court, counted, fed
         return found
 

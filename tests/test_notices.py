@@ -17,6 +17,7 @@ from product.voice import speech
 
 class Game:
     """A game that is never asked: every question of the watch is answered here."""
+    pid = 0
 
     def tree(self) -> dict[int, tuple[int, float, float, float, float, int, str, str]]:
         return {}
@@ -112,10 +113,35 @@ def test_a_request_is_said_with_how_many_lie_out_of_view(monkeypatch: pytest.Mon
 
 
 def test_a_court_event_and_a_line_in_the_feed_are_said(monkeypatch: pytest.MonkeyPatch) -> None:
-    found = watch(monkeypatch, [(set(), False, False, 0, ['Old']), (set(), False, True, 0, ['Old', 'Beacon', 'it burns']),
-                                (set(), False, True, 0, ['Old', 'Beacon', 'it burns'])], [], set())
+    found = watch(monkeypatch, [(set(), False, False, 0, ['Old']), (set(), False, True, 0, ['Old', 'Beacon, it burns']),
+                                (set(), False, True, 0, ['Old', 'Beacon, it burns'])], [], set())
     assert kinds(found) == [('court', 'court event waiting', 0), ('feed', 'Beacon, it burns', 0)]
     assert kinds(found) == []
+
+
+def test_a_wave_of_messages_in_the_feed_is_one_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each of them stands in the message log of the game, with its date (18 December 2026, Harold)."""
+    found = watch(monkeypatch, [(set(), False, False, 0, ['Old']), (set(), False, False, 0, ['Old', 'Child Born', 'Vassal Died, of age'])],
+                  [], set())
+    assert kinds(found) == [('feed', '2 new messages, in the message log', 0)]
+
+
+def test_a_message_that_says_the_same_as_one_in_the_feed_is_said_as_well(monkeypatch: pytest.MonkeyPatch) -> None:
+    found = watch(monkeypatch, [(set(), False, False, 0, ['Child Born']), (set(), False, False, 0, ['Child Born', 'Child Born']),
+                                (set(), False, False, 0, ['Child Born', 'Child Born'])], [], set())
+    assert kinds(found) == [('feed', 'Child Born', 0)]
+    assert kinds(found) == []
+
+
+def test_a_message_of_the_feed_is_its_title_with_its_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    below = {1: (0, 0.0, 0.0, 9.0, 9.0, 0, 'message_feed', ''), 2: (0, 0.0, 0.0, 9.0, 9.0, 1, 'title', 'Child Born'),
+             3: (0, 0.0, 0.0, 9.0, 9.0, 1, 'date', '15 Sep'), 4: (0, 0.0, 0.0, 9.0, 9.0, 1, 'title', 'Vassal Died'),
+             5: (0, 0.0, 0.0, 9.0, 9.0, 1, 'text', 'of age'), 6: (0, 0.0, 0.0, 9.0, 9.0, 1, 'title', 'An icon')}
+    monkeypatch.setattr(widgettree, 'widgets', lambda _root: below)
+    monkeypatch.setattr(widgettree, 'class_map', lambda _pid, asked: {a: 'Icon' if a == 6 else 'Textbox' for a in asked})
+    found = notices.Watch.__new__(notices.Watch)
+    found.game, found.feeds = Game(), [1]     # type: ignore[assignment]
+    assert found.feed_text() == ['Child Born', 'Vassal Died, of age']
 
 
 def test_the_clock_is_left_alone_while_a_message_stands_or_it_already_stands(monkeypatch: pytest.MonkeyPatch,

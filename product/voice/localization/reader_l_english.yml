@@ -147,6 +147,8 @@ l_english:
  notice_out_of_view_one: "$count$ more item out of view; deal with the first ones to bring it in"
  notice_out_of_view_other: "$count$ more items out of view; deal with the first ones to bring them in"
  notice_court: "court event waiting"
+ notice_messages_one: "$count$ new message, in the message log"
+ notice_messages_other: "$count$ new messages, in the message log"
  notice_behind: "behind this window: $line$"
 
  # Ctrl+Tab: where the window it went to stands among the windows open, the top one being 1.
