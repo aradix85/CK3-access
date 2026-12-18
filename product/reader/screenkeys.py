@@ -40,7 +40,7 @@ def main_screen_keys(game: livewindow.Game, tables: guimap.Tables) -> tuple[list
     # (12 December 2026), so the answer is kept for as long as the same buttons are drawn.
     if _SCREEN_KEYS and _SCREEN_KEYS[0][0] == frozenset(drawn):
         return _SCREEN_KEYS[0][1], _SCREEN_KEYS[0][2]
-    described = guimap.parts(tables[2])
+    described = guimap.parts(tables[2], tables[0])
     within: dict[int, list[int]] = {}       # a part of the main screen -> its drawn buttons with a key
     for address in drawn:
         part, above = None, nodes[address][5]

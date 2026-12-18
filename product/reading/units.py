@@ -139,10 +139,12 @@ def units(window: str, tables: guimap.Tables, record: recorded.Record,
         out += [{**unit, 'text': one, 'keys': '', 'marks': [], 'paragraph': at} for at, one in paragraphs]
     out = _say_vacant(out, vacant)
     _name_kin(out, tipped, descent.kin(widgets.EXPANDED[window], record, by_address, source_of), record, by_address, source_of)
-    # A window starts with its first text, which names it in the help and on Ctrl+Tab: a picture
-    # before it, a coat of arms before the title of a vassal, comes right after it - unless it is
+    # A window starts with its first text that is no bare number, which names it in the help and on
+    # Ctrl+Tab: a picture before it, a coat of arms before the title of a vassal, or the opinion on a
+    # portrait, comes right after it - unless it is
     # a row of the same list, which moving would cut in two.
-    first = next((index for index, unit in enumerate(out) if unit['address'] not in tipped), 0)
+    first = next((index for index, unit in enumerate(out)
+                  if unit['address'] not in tipped and not labels.NUMBER.match(unit['text'])), 0)
     if not out[first:] or not any(unit['models'][:1] == out[first]['models'][:1] != () for unit in out[:first]):
         out = out[first:first + 1] + out[:first] + out[first + 1:]
     _mark_title(out, {unit['address']: _size(source_of.get(id(by_address[unit['address']]))) for unit in out

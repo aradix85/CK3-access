@@ -29,7 +29,7 @@ def standing(monkeypatch: pytest.MonkeyPatch, line: reading.Line, shown: list[st
              named: tuple[str, ...] = (), text: str = '') -> reader.Reader:
     """A reader on one line with this text in memory, whose widget shows this tooltip in the game,
     naming these concepts."""
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(shown, list(named)))
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line, _ground=None: tooltip.Tip(shown, list(named)))
     monkeypatch.setattr(reader.Reader, 'whole', lambda _self, _line: text)
     monkeypatch.setattr(reader.Reader, 'places', lambda _self: {})
     monkeypatch.setattr(labels, 'words_table', lambda: WORDS)

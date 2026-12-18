@@ -65,7 +65,8 @@ def toast_with(monkeypatch: pytest.MonkeyPatch, flags: dict[int, int]) -> str | 
     monkeypatch.setattr(widgettree, 'widgets', subtree)
     monkeypatch.setattr(widgettree, 'class_map',
                         lambda _pid, addresses: {a: TOAST_CLASSES.get(a, 'Widget') for a in addresses})
-    return notices.toast_text(0, [13], ABOVE)
+    found = notices.toast(0, [13], ABOVE)
+    return ', '.join(found.texts) if found else None
 
 
 def test_only_0x08_along_the_chain_hides(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -133,3 +134,19 @@ def test_a_toast_is_hidden_from_above(monkeypatch: pytest.MonkeyPatch) -> None:
     unreadable = {a: flag for a, flag in TOAST_FLAGS.items() if a != 12}
     assert toast_with(monkeypatch, unreadable) is None, 'an ancestor that cannot be read is not drawn'
     assert toast_with(monkeypatch, {**TOAST_FLAGS, 13: 0x18}) is None, 'a shut container says nothing'
+
+
+def test_a_number_that_changes_on_a_toast_is_the_same_toast_and_a_portrait_more_is_another(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The opinion on the portrait of a toast went from +42 to +57 while it stood, and the game showed
+    the next toast in the same widgets with no moment between (18 December 2026, Harold)."""
+    def toast(title: str, opinion: str | None) -> notices.Toast | None:
+        tree = {**TOAST, 16: (*TOAST[16][:7], title), 19: (*TOAST[19][:7], opinion or '')}
+        monkeypatch.setattr(onscreen, 'flags_for', flags_from({**TOAST_FLAGS, 19: 0x00 if opinion else 0x08}))
+        monkeypatch.setattr(widgettree, 'widgets', lambda _root: {a: node for a, node in tree.items() if a >= 13})
+        monkeypatch.setattr(widgettree, 'class_map', lambda _pid, addresses: {a: TOAST_CLASSES.get(a, 'Widget') for a in addresses})
+        return notices.toast(0, [13], ABOVE)
+
+    first = toast('New Heir', '+42')
+    assert first is not None and first.texts == ('New Heir',)
+    assert toast('New Heir', '+57') == first
+    assert toast('New Heir', None) != first and toast('Heir Died', '+42') != first

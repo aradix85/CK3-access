@@ -82,14 +82,14 @@ class ReaderBase(readerwidget.OnWidget):
         self.layers = {a: (n[6] or '-') for a, n in tree.items() if n[5] == self.game.root}
         self.counted = self.counts()
         self.find_toasts(tree)
-        self.toast_said: str | None = None
-        self.parts: Container[str] = guimap.parts(self.tables[2])     # the blocks, the screen out of a play
+        self.toast_said: notices.Toast | None = None
+        self.parts: Container[str] = guimap.parts(self.tables[2], self.tables[0])     # the blocks, the screen out of a play
         self.watch = notices.Watch(self.game, self.parts)
 
     def find_toasts(self, tree: widgettree.Nodes) -> None:
         """Takes the toast containers from this tree, each with its chain up to the root, so
         `onscreen.shown` can walk it."""
-        self.toasts = [a for a, n in tree.items() if n[6] == 'toast_container_widget']
+        self.toasts = [a for a, n in tree.items() if n[6] == notices.TOAST]
         self.above: widgettree.Nodes = {}
         for container in self.toasts:
             walk = container
@@ -103,8 +103,14 @@ class ReaderBase(readerwidget.OnWidget):
         return channel.field_for(self.layers, self.game.fields['count'], 4)
 
     def toast(self) -> str | None:
-        """The text of the toast that is showing now, or None when none is."""
-        return notices.toast_text(self.pid, self.toasts, self.above)
+        """What a toast that came since the last round says, read as a window is, a portrait by the title
+        of its tooltip; None while the same toast stands, a number on it changing or not."""
+        now = notices.toast(self.pid, self.toasts, self.above)
+        before, self.toast_said = self.toast_said, now
+        if now is None or now == before:
+            return None
+        _, lines, _, ground = topwindow.live(self.pid, notices.TOAST, game=self.game, tables=self.tables, here=now.container)
+        return ', '.join(self.spoken(line, ground) for line in lines) or None
 
     def claim(self) -> None:
         """Tells the DLL which keys to keep from the game, the list replaced: the toggle always, left and
@@ -279,10 +285,14 @@ class ReaderBase(readerwidget.OnWidget):
         its tooltip, or what kind of thing it is while that cannot be read."""
         self.explaining = None      # the line is said again: the explain key starts over on it
         self.locating = None        # and so does the place key
-        line = self.lines[self.at]
+        return self.spoken(self.lines[self.at])
+
+    def spoken(self, line: reading.Line, ground: topwindow.Ground | None = None) -> str:
+        """What a line says, of the window that was read or of another tree, `ground`: its pictures by
+        the title of their tooltip, a bare number by the line of its tooltip that names it."""
         say = line['say']
         if line.get('tip'):
-            named = tooltip.title(self.tip(line))
+            named = tooltip.title(self.tip(line, ground))
             if named:
                 # its title in the place of the words that stood in for it; the rest waits for the
                 # explain key
@@ -293,7 +303,7 @@ class ReaderBase(readerwidget.OnWidget):
             # (Average)", and where none does and no concept names it, the title before it, "Vassals
             # 8.5" for "value breakdown 8.5" (14 December 2026, Harold); "Prowess 5" said less than
             # "Prowess: 5 (Poor)" (15 December 2026, Doge Domenico).
-            named = tooltip.naming(self.tip(line), value, line.get('concept', False))
+            named = tooltip.naming(self.tip(line, ground), value, line.get('concept', False))
             if named:
                 say = say.replace(line.get('shown', value), named, 1)
         # A picture folded into the line stands after the line's own words, so the last stand-ins
@@ -305,7 +315,7 @@ class ReaderBase(readerwidget.OnWidget):
             at = next((index for index in range(end - 1, -1, -1) if parts[index] == shown), None)
             if at is None:
                 break
-            named = tooltip.title(self.tip_on(address, hover))
+            named = tooltip.title(self.tip_on(address, hover, ground))
             if named in parts:
                 del parts[at]
             elif named:

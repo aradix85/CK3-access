@@ -2,6 +2,12 @@
 
 Outcomes, newest day first. No release yet.
 
+## 2026-12-18
+- A toast is read as a window is: its title and text, and each portrait by who it shows with the opinion behind it, where it said a bare +42.
+- A toast is said once: a number that changes on it while it stands, as the opinion of a new heir, no longer says it again.
+- A window begins with its first text that is no bare number: the royal court began with current level 2.
+- A block of the main screen that takes its name from its type is known, the toasts, the message feed and the credits among them.
+
 ## 2026-12-17
 - A vacant post of the court says so, Guru, vacant, 3 tasks, where it said icon twice before its name for an empty portrait and a plus.
 - A widget without a tooltip is given up after half a second instead of one.

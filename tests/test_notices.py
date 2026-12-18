@@ -268,7 +268,7 @@ def test_on_the_bare_screen_the_top_bar_stands_before_the_labels_of_the_map(monk
     bar: list[reading.Line] = [{'say': 'warning in the top bar', 'explain': None, 'address': 'a1', 'tip': True}]
     monkeypatch.setattr(reader.Reader, 'counts', lambda _self: {})
     monkeypatch.setattr(reader.Reader, 'claim', lambda _self: None)
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(['Heir Unmarried'], []))
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line, _ground=None: tooltip.Tip(['Heir Unmarried'], []))
     monkeypatch.setattr(reader.Reader, 'top_bar', lambda _self: (bar, ({}, {}, {})))
     monkeypatch.setattr(topwindow, 'live', lambda *_args, **_how: (readerbase.MAP, labels, {'window': readerbase.MAP}, ({}, {}, {})))
     monkeypatch.setattr(reader.Reader, 'windows', lambda _self: ({}, [(0, readerbase.MAP)]))

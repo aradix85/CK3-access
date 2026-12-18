@@ -193,7 +193,7 @@ returns a pair, passed on as one thing, costs a run.
 | call | returns | does |
 |---|---|---|
 | `windows(rows=None, table=None)` | value | Every window on disk as name -> (virtual path, its entry), in four shapes: a literal window at |
-| `parts(known)` | value | Every named block at the top of a gui file that is no window, read once, among them the top bar, |
+| `parts(known, table)` | value | Every named block at the top of a gui file that is no window, read once, among them the top bar, |
 | `tables()` | 4-tuple | Everything a window is expanded with, built once, a few seconds over some six hundred files. |
 | `window(name, table=None, local=None, known=None)` | value | A window, or a named block the game builds under the root (`parts`), resolved into a widget |
 | `window_attributes(name, tables)` | list | The attributes of the window itself, inherited and mixed in as `window` expands it, |
@@ -543,7 +543,7 @@ returns a pair, passed on as one thing, costs a run.
 
 | call | returns | does |
 |---|---|---|
-| `toast_text(pid, containers, above)` | value | The text of the toast showing now, from the text classes drawn in its containers, or None |
+| `toast(pid, containers, above)` | value of NoneType | The toast showing now, or None when none is, a bare number left out of its texts. |
 
 ## product\reader\reader.py
 *The reader: one unit per keystroke, its keys taken from the game in the game's own window*

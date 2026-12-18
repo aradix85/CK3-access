@@ -131,7 +131,7 @@ def test_a_tooltip_reads_as_the_screen_shows_it() -> None:
 
 def test_a_line_says_the_title_of_the_tooltip_in_the_place_of_its_stand_in(monkeypatch: pytest.MonkeyPatch,
                                                                           heard: speech.Recorder) -> None:
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(['Arbitrary', 'Personality Trait'], []))
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line, _ground=None: tooltip.Tip(['Arbitrary', 'Personality Trait'], []))
     found = reader.Reader.__new__(reader.Reader)
     found.lines = [{'say': 'unavailable, normal trait', 'explain': None, 'address': 'a', 'tip': True,
                     'shown': 'normal trait'},
@@ -140,7 +140,7 @@ def test_a_line_says_the_title_of_the_tooltip_in_the_place_of_its_stand_in(monke
     assert found.said() == 'unavailable, Arbitrary'
     found.at = 1
     assert found.said() == 'Arbitrary'           # no stand-in named: the whole line
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.NONE)
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line, _ground=None: tooltip.NONE)
     assert found.said() == 'warning in the top bar'
     assert heard.spoken == []
 
@@ -151,8 +151,8 @@ def test_a_picture_folded_into_a_line_says_its_own_title_there(monkeypatch: pyte
     folded into a line is asked by its own widget, from the back, so the line's own picture in front
     keeps its place."""
     titles = {'own': ['Grain'], 'first': ['Wheat'], 'second': ['Venice']}
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, line: tooltip.Tip(titles[line['address']], []))
-    monkeypatch.setattr(reader.Reader, 'tip_on', lambda _self, address, _hover=False: tooltip.Tip(titles[address], []))
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, line, _ground=None: tooltip.Tip(titles[line['address']], []))
+    monkeypatch.setattr(reader.Reader, 'tip_on', lambda _self, address, _hover=False, _ground=None: tooltip.Tip(titles[address], []))
     found = reader.Reader.__new__(reader.Reader)
     found.lines = [{'say': 'icon, The Venetian Grain Route, icon, 3 Markets, icon', 'explain': None, 'address': 'own',
                     'tip': True, 'shown': 'icon', 'folded': [('first', 'icon', False), ('second', 'icon', False)]}]
@@ -173,7 +173,7 @@ def test_a_number_without_a_name_says_the_title_that_names_it(monkeypatch: pytes
               'level': ['Level 19'], 'soldiers': ['0', 'Low Quality', 'Total Soldiers: 0/0', '• Levies: 0'],
               'income': ['Vassals', 'Temples in your Domain', '0.8', 'Total:', '3.8'], 'quality': ['0', 'Low Quality'],
               'prowess': ['Prowess: 5 (Poor)', 'Base: 5'], 'tax': ['Vassals', 'Temples in your Domain', '0.8', 'Total:', '3.8']}
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, line: tooltip.Tip(titles[line['address']], []))
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, line, _ground=None: tooltip.Tip(titles[line['address']], []))
     found = reader.Reader.__new__(reader.Reader)
     found.lines = [{'say': '9', 'explain': None, 'address': 'skill', 'value': '9', 'shown': '9'},
                    {'say': 'unavailable, character list 20', 'explain': None, 'address': 'advantage', 'value': '20',

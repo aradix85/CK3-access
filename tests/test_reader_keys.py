@@ -241,7 +241,7 @@ def test_the_help_says_the_window_the_keys_of_its_buttons_and_the_keys_of_the_re
     assert heard.spoken == ['Help for Council']
     # a key is a line on its button, and one the game did not name asks the game's tooltip
     assert [line.get('address') for line in found.lines[2:4]] == ['a1', 'a2']
-    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line: tooltip.Tip(['Close', 'Closes this window'], []))
+    monkeypatch.setattr(reader.Reader, 'tip', lambda _self, _line, _ground=None: tooltip.Tip(['Close', 'Closes this window'], []))
     found.at = 2
     assert found.said() == 'Escape: Close'
     found.at = 3

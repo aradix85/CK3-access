@@ -61,9 +61,8 @@ def loop(reader: Reader) -> None:
         if not reader.on:
             continue
         said = reader.toast()
-        if said and said != reader.toast_said:
+        if said:
             speech.output(said)
-        reader.toast_said = said
         now = reader.counts()
         if now != reader.counted:
             moved = sorted(reader.layers[a] for a in now if now[a] != reader.counted.get(a))

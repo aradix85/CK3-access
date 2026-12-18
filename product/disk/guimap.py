@@ -66,22 +66,35 @@ def windows(rows: list[guifiles.Row] | None = None, table: guifiles.Table | None
 _PARTS: Known | None = None
 
 
-def parts(known: Known) -> Known:
+def parts(known: Known, table: guifiles.Table) -> Known:
     """Every named block at the top of a gui file that is no window, read once, among them the top bar,
-    the bottom bar, the clock and the screens of the main menu, which the game builds under the root.
+    the bottom bar, the clock and the screens of the main menu, which the game builds under the root; a
+    block that writes no name has the one of its type, as the toasts and the message feed.
 
-    468 of them on 1.21.1.1, most of them tools of the developers."""
+    478 of them on 1.21.2, most of them tools of the developers."""
     global _PARTS
     if _PARTS is None:
         _PARTS = {}
         for _, virtual, full in guifiles.files():
             for entry in guiparse.read(full):
-                if not entry['body'] or entry['key'] in DEFINITIONS:
+                if entry['body'] is None or entry['key'] in DEFINITIONS:
                     continue
-                name = _own_name(entry['body'], 'blockoverride')
+                name = _own_name(entry['body'], 'blockoverride') or _type_name(entry['key'], table)
                 if name and name not in known:
                     _PARTS[name] = (virtual, entry)
     return _PARTS
+
+
+def _type_name(key: str | None, table: guifiles.Table) -> str | None:
+    """The name a type gives what is built from it, its own or that of the type it inherits from."""
+    seen: set[str | None] = set()
+    while key in table and key not in seen:
+        seen.add(key)
+        name = _own_name(table[key]['body'], 'block')
+        if name:
+            return name
+        key = table[key]['parent']
+    return None
 
 
 def _own_name(body: list[guiparse.Entry], block: str) -> str | None:
@@ -122,7 +135,7 @@ def window(name: str, table: guifiles.Table | None = None, local: guifiles.Local
     if known is None:
         known = windows(rows if rows is not None else guifiles.files())
     if name not in known:
-        known = parts(known)
+        known = parts(known, table)
     if name not in known:
         raise guiparse.GuiError(f'no window or block named {name!r} on disk')
     virtual, entry = known[name]

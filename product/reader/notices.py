@@ -29,10 +29,11 @@ from typing import NamedTuple
 from product.disk import gamewords
 from product.engine import channel, onscreen, widgettree
 from product.reader import hud
-from product.reading import icons, livewindow, topwindow
+from product.reading import icons, labels, livewindow, topwindow
 from product.voice import wording
 
 MESSAGE = 'window_message_popup'
+TOAST = 'toast_container_widget'
 FEED, COURT_BUTTON = 'message_feed', 'royal_court_button_tutorial_uses_this'
 SPACE = 32
 SETTLE = 4          # rounds, each a walk of the tree, that a row is looked at again after its count changed
@@ -178,19 +179,26 @@ class Watch:
         return lines, nodes
 
 
-def toast_text(pid: int, containers: list[int], above: widgettree.Nodes) -> str | None:
-    """The text of the toast showing now, from the text classes drawn in its containers, or None
-    when none is."""
-    showing = onscreen.shown(above, containers)
-    texts: list[str] = []
-    for container in showing:
+class Toast(NamedTuple):
+    """The toast that shows now, by what tells it from the next one: the game shows the next in the
+    same widgets, with no moment between them (18 December 2026, Harold)."""
+    container: int
+    texts: tuple[str, ...]      # what its text boxes say, a bare number aside
+    drawn: frozenset[int]       # its widgets that are drawn: a portrait more or less
+
+
+def toast(pid: int, containers: list[int], above: widgettree.Nodes) -> Toast | None:
+    """The toast showing now, or None when none is, a bare number left out of its texts.
+
+    The opinion on a portrait went from +42 to +57 while its toast stood, and the toast was said
+    again (18 December 2026, Harold)."""
+    for container in onscreen.shown(above, containers):
         below = widgettree.widgets(container)
         kinds = widgettree.class_map(pid, {a: n[0] for a, n in below.items()})
-        candidates = [a for a, n in below.items()
-                      if kinds[a] in widgettree.TEXT_CLASSES and widgettree.strip_markup(n[7]).strip()]
-        drawn = onscreen.shown({**above, **below}, candidates)
-        for address in candidates:
-            text = icons.spoken(below[address][7], gamewords.localization())
-            if address in drawn and text not in texts:
-                texts.append(text)
-    return ', '.join(texts) or None
+        drawn = onscreen.shown({**above, **below}, list(below))
+        texts = [icons.spoken(below[a][7], gamewords.localization()) for a in below
+                 if a in drawn and kinds[a] in widgettree.TEXT_CLASSES]
+        said = tuple(dict.fromkeys(text for text in texts if text and not labels.NUMBER.match(text)))
+        if said:
+            return Toast(container, said, frozenset(drawn))
+    return None

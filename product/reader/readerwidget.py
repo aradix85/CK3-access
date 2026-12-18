@@ -51,17 +51,18 @@ class OnWidget:
             return self.ground
         return scroll.into_view(int(address, 16), nodes, *ground[1:]), *ground[1:]
 
-    def tip(self, line: reading.Line) -> tooltip.Tip:
+    def tip(self, line: reading.Line, ground: topwindow.Ground | None = None) -> tooltip.Tip:
         """The tooltip the game itself shows for the widget of this line (`tip_on`)."""
-        return self.tip_on(line.get('address'), line.get('hover', False))
+        return self.tip_on(line.get('address'), line.get('hover', False), ground)
 
-    def tip_on(self, address: str | None, hover: bool = False) -> tooltip.Tip:
-        """The tooltip the game shows for this widget of the window, or nothing when there is no widget,
-        a click would not reach it or the game is not in front (`tooltip.at`); `hover`: it appears
-        when the mouse enters."""
-        if not address or self.ground is None:
+    def tip_on(self, address: str | None, hover: bool = False, ground: topwindow.Ground | None = None) -> tooltip.Tip:
+        """The tooltip the game shows for this widget of the window that was read, or of `ground`, or
+        nothing when there is no widget, a click would not reach it or the game is not in front
+        (`tooltip.at`); `hover`: it appears when the mouse enters."""
+        ground = ground or self.ground
+        if not address or ground is None:
             return tooltip.NONE
-        nodes, scales, classes = self.in_view(address, self.ground) if gamewindow.in_front(self.pid) else self.ground
+        nodes, scales, classes = self.in_view(address, ground) if gamewindow.in_front(self.pid) else ground
         if click.on_screen(int(address, 16), nodes, scales, classes, hover):
             return tooltip.NONE
         return tooltip.at(self.game, *click.aim(int(address, 16), nodes, scales))
